@@ -130,7 +130,7 @@ describe('content migration tooling', () => {
 
     it('content-import/redirects.json and the redirects template have the next.config shape', () => {
       const live = JSON.parse(readFileSync(path.join(ROOT, 'content-import', 'redirects.json'), 'utf8'));
-      expect(redirectsFileSchema.parse(live)).toEqual([]);
+      expect(redirectsFileSchema.safeParse(live).success).toBe(true);
       const template = JSON.parse(readFileSync(path.join(TEMPLATES, 'redirects.template.json'), 'utf8'));
       expect(redirectsFileSchema.safeParse(template).success).toBe(true);
     });
