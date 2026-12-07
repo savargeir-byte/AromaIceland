@@ -1,0 +1,579 @@
+{
+  "_comment": "Redirects for pending products/categories. Move an entry to content-import/redirects.json only when its product or category is approved and live; until then these old URLs 404 (never redirect them to the homepage).",
+  "redirects": [
+    {
+      "source": "/services-8-1",
+      "destination": "/en/categories/kynlifstaeki",
+      "permanent": true
+    },
+    {
+      "source": "/is/services-8-1",
+      "destination": "/is/flokkar/kynlifstaeki",
+      "permanent": true
+    },
+    {
+      "source": "/services-8-3",
+      "destination": "/en/categories/sleipiefni",
+      "permanent": true
+    },
+    {
+      "source": "/is/services-8-3",
+      "destination": "/is/flokkar/sleipiefni",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/swiss-navy-chocolate-bliss-lube",
+      "destination": "/en/products/swiss-navy-chocolate-bliss-lube",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/swiss-navy-chocolate-bliss-lube",
+      "destination": "/is/vorur/swiss-navy-chocolate-bliss-lube",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/drywell-flexible-bending-vibrator",
+      "destination": "/en/products/drywell-flexible-bending-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/drywell-flexible-bending-vibrator",
+      "destination": "/is/vorur/drywell-flexible-bending-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/top-socks",
+      "destination": "/en/products/top-socks",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/top-socks",
+      "destination": "/is/vorur/top-socks",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/fist-lube-powder-100g-10l-af-lube",
+      "destination": "/en/products/fist-lube-powder-100g-10l-af-lube",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/fist-lube-powder-100g-10l-af-lube",
+      "destination": "/is/vorur/fist-lube-powder-100g-10l-af-lube",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/pjur-analyse-me",
+      "destination": "/en/products/pjur-analyse-me",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/pjur-analyse-me",
+      "destination": "/is/vorur/pjur-analyse-me",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/double-sided-dildo",
+      "destination": "/en/products/double-sided-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/double-sided-dildo",
+      "destination": "/is/vorur/double-sided-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/cockring-vibrator",
+      "destination": "/en/products/cockring-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/cockring-vibrator",
+      "destination": "/is/vorur/cockring-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/private-sex-machine-with-dildo",
+      "destination": "/en/products/private-sex-machine-with-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/private-sex-machine-with-dildo",
+      "destination": "/is/vorur/private-sex-machine-with-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/anal-metallic-beads",
+      "destination": "/en/products/anal-metallic-beads",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/anal-metallic-beads",
+      "destination": "/is/vorur/anal-metallic-beads",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/spit-water-based-lube",
+      "destination": "/en/products/spit-water-based-lube",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/spit-water-based-lube",
+      "destination": "/is/vorur/spit-water-based-lube",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/swiss-navy-4-in-1-playful-flavors-passion-fruit",
+      "destination": "/en/products/swiss-navy-4-in-1-playful-flavors-passion-fruit",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/swiss-navy-4-in-1-playful-flavors-passion-fruit",
+      "destination": "/is/vorur/swiss-navy-4-in-1-playful-flavors-passion-fruit",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/cock-ring-vibrator-1",
+      "destination": "/en/products/cock-ring-vibrator-1",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/cock-ring-vibrator-1",
+      "destination": "/is/vorur/cock-ring-vibrator-1",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/strap-on-dildo-me%C3%B0-titring-og-strap-on",
+      "destination": "/en/products/strap-on-dildo-med-titring-og-strap-on",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/strap-on-dildo-me%C3%B0-titring-og-strap-on",
+      "destination": "/is/vorur/strap-on-dildo-med-titring-og-strap-on",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/bttm-socks",
+      "destination": "/en/products/bttm-socks",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/bttm-socks",
+      "destination": "/is/vorur/bttm-socks",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/svartur-og-st%C3%B3r-me%C3%B0-titra-29cm",
+      "destination": "/en/products/svartur-og-stor-med-titra-29cm",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/svartur-og-st%C3%B3r-me%C3%B0-titra-29cm",
+      "destination": "/is/vorur/svartur-og-stor-med-titra-29cm",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/black-thrusting-dildo",
+      "destination": "/en/products/black-thrusting-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/black-thrusting-dildo",
+      "destination": "/is/vorur/black-thrusting-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/mr-rabbit",
+      "destination": "/en/products/mr-rabbit",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/mr-rabbit",
+      "destination": "/is/vorur/mr-rabbit",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/butt-plug",
+      "destination": "/en/products/butt-plug",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/butt-plug",
+      "destination": "/is/vorur/butt-plug",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/cock-ring-2-pcs",
+      "destination": "/en/products/cock-ring-2-pcs",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/cock-ring-2-pcs",
+      "destination": "/is/vorur/cock-ring-2-pcs",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/vers-socks",
+      "destination": "/en/products/vers-socks",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/vers-socks",
+      "destination": "/is/vorur/vers-socks",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/pjur-analyse-me-comfort-glide",
+      "destination": "/en/products/pjur-analyse-me-comfort-glide",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/pjur-analyse-me-comfort-glide",
+      "destination": "/is/vorur/pjur-analyse-me-comfort-glide",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/swiss-navy-waterbased-lubricant-1",
+      "destination": "/en/products/swiss-navy-waterbased-lubricant-1",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/swiss-navy-waterbased-lubricant-1",
+      "destination": "/is/vorur/swiss-navy-waterbased-lubricant-1",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/satisfyer-pr%C3%AAt-%C3%A0-porter",
+      "destination": "/en/products/satisfyer-pret-a-porter",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/satisfyer-pr%C3%AAt-%C3%A0-porter",
+      "destination": "/is/vorur/satisfyer-pret-a-porter",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/strawberry-lubricant-100ml",
+      "destination": "/en/products/strawberry-lubricant-100ml",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/strawberry-lubricant-100ml",
+      "destination": "/is/vorur/strawberry-lubricant-100ml",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/swiss-navy-4-in-1-playful-flavors-chocolate-sensation",
+      "destination": "/en/products/swiss-navy-4-in-1-playful-flavors-chocolate-sensation",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/swiss-navy-4-in-1-playful-flavors-chocolate-sensation",
+      "destination": "/is/vorur/swiss-navy-4-in-1-playful-flavors-chocolate-sensation",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/cock-ring-vibrator",
+      "destination": "/en/products/cock-ring-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/cock-ring-vibrator",
+      "destination": "/is/vorur/cock-ring-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/rotating-anal-vibrator",
+      "destination": "/en/products/rotating-anal-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/rotating-anal-vibrator",
+      "destination": "/is/vorur/rotating-anal-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/vibrating-cockring",
+      "destination": "/en/products/vibrating-cockring",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/vibrating-cockring",
+      "destination": "/is/vorur/vibrating-cockring",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/drywell-thin-lubricated-condom",
+      "destination": "/en/products/drywell-thin-lubricated-condom",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/drywell-thin-lubricated-condom",
+      "destination": "/is/vorur/drywell-thin-lubricated-condom",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/4-in-1-vibrator",
+      "destination": "/en/products/4-in-1-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/4-in-1-vibrator",
+      "destination": "/is/vorur/4-in-1-vibrator",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/thrusting-dildo",
+      "destination": "/en/products/thrusting-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/thrusting-dildo",
+      "destination": "/is/vorur/thrusting-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/pjur-backdoor-1",
+      "destination": "/en/products/pjur-backdoor-1",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/pjur-backdoor-1",
+      "destination": "/is/vorur/pjur-backdoor-1",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/exs-clear-lube-x-10-sachets",
+      "destination": "/en/products/exs-clear-lube-x-10-sachets",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/exs-clear-lube-x-10-sachets",
+      "destination": "/is/vorur/exs-clear-lube-x-10-sachets",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/anal-plug",
+      "destination": "/en/products/anal-plug",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/anal-plug",
+      "destination": "/is/vorur/anal-plug",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/metal-butt-plug",
+      "destination": "/en/products/metal-butt-plug",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/metal-butt-plug",
+      "destination": "/is/vorur/metal-butt-plug",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/double-dildo",
+      "destination": "/en/products/double-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/double-dildo",
+      "destination": "/is/vorur/double-dildo",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/exs-clear-lube",
+      "destination": "/en/products/exs-clear-lube",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/exs-clear-lube",
+      "destination": "/is/vorur/exs-clear-lube",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/fuck-fist-powder-lubricant-285gr-23l-af-lube",
+      "destination": "/en/products/fuck-fist-powder-lubricant-285gr-23l-af-lube",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/fuck-fist-powder-lubricant-285gr-23l-af-lube",
+      "destination": "/is/vorur/fuck-fist-powder-lubricant-285gr-23l-af-lube",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/dildo",
+      "destination": "/en/products/dildo",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/dildo",
+      "destination": "/is/vorur/dildo",
+      "permanent": true
+    },
+    {
+      "source": "/product-page/prostate-stimulator",
+      "destination": "/en/products/prostate-stimulator",
+      "permanent": true
+    },
+    {
+      "source": "/is/product-page/prostate-stimulator",
+      "destination": "/is/vorur/prostate-stimulator",
+      "permanent": true
+    }
+  ],
+  "noDestination": [
+    "/services-8",
+    "/is/services-8",
+    "/services-8-2",
+    "/is/services-8-2",
+    "/poppers-pack",
+    "/is/poppers-pack",
+    "/inquiry-services-page",
+    "/is/inquiry-services-page",
+    "/product-page/cenforce-200-pack-of-10",
+    "/is/product-page/cenforce-200-pack-of-10",
+    "/product-page/cenforce-200-1-pc-tablet",
+    "/is/product-page/cenforce-200-1-pc-tablet",
+    "/product-page/vidalista-60-pack-of-10",
+    "/is/product-page/vidalista-60-pack-of-10",
+    "/product-page/vidalista-60-1pc-tablet",
+    "/is/product-page/vidalista-60-1pc-tablet",
+    "/product-page/super-kamagra-jelly",
+    "/is/product-page/super-kamagra-jelly",
+    "/product-page/kamagra-100mg-pack-of-4",
+    "/is/product-page/kamagra-100mg-pack-of-4",
+    "/product-page/kamagra-jelly-100mg-5mg-sachet",
+    "/is/product-page/kamagra-jelly-100mg-5mg-sachet",
+    "/product-page/kamagra-jelly-one-week-pack",
+    "/is/product-page/kamagra-jelly-one-week-pack",
+    "/product-page/viagra-200-mg-tablet",
+    "/is/product-page/viagra-200-mg-tablet",
+    "/product-page/lovegra-100-for-woman",
+    "/is/product-page/lovegra-100-for-woman",
+    "/product-page/cobra-120",
+    "/is/product-page/cobra-120",
+    "/product-page/cobra-120-pack-of-5",
+    "/is/product-page/cobra-120-pack-of-5",
+    "/product-page/sildalist-120-pack-of-6",
+    "/is/product-page/sildalist-120-pack-of-6",
+    "/product-page/sildalist-120-1-pc-tablet",
+    "/is/product-page/sildalist-120-1-pc-tablet",
+    "/product-page/iron-fist-starlight-small",
+    "/is/product-page/iron-fist-starlight-small",
+    "/product-page/super-rush-blacklabel",
+    "/is/product-page/super-rush-blacklabel",
+    "/product-page/fist-2",
+    "/is/product-page/fist-2",
+    "/product-page/rush-brut-premium",
+    "/is/product-page/rush-brut-premium",
+    "/product-page/iron-first",
+    "/is/product-page/iron-first",
+    "/product-page/mini-iron-fist",
+    "/is/product-page/mini-iron-fist",
+    "/product-page/everest-brutal",
+    "/is/product-page/everest-brutal",
+    "/product-page/deja-vu",
+    "/is/product-page/deja-vu",
+    "/product-page/everest-hard-fist",
+    "/is/product-page/everest-hard-fist",
+    "/product-page/xtra-hard-no-limit-30ml",
+    "/is/product-page/xtra-hard-no-limit-30ml",
+    "/product-page/gold-rush",
+    "/is/product-page/gold-rush",
+    "/product-page/amyl-vintage-extra-strong",
+    "/is/product-page/amyl-vintage-extra-strong",
+    "/product-page/super-rush-1",
+    "/is/product-page/super-rush-1",
+    "/product-page/hypo-power",
+    "/is/product-page/hypo-power",
+    "/product-page/banana-amyl",
+    "/is/product-page/banana-amyl",
+    "/product-page/climax-by-evrest",
+    "/is/product-page/climax-by-evrest",
+    "/product-page/everest-hard-fist-l%C3%ADtil",
+    "/is/product-page/everest-hard-fist-l%C3%ADtil",
+    "/product-page/liquid-amyl",
+    "/is/product-page/liquid-amyl",
+    "/product-page/liquid-colors-titanium",
+    "/is/product-page/liquid-colors-titanium",
+    "/product-page/amsterdam-new-formula",
+    "/is/product-page/amsterdam-new-formula",
+    "/product-page/amyl-poppers-1",
+    "/is/product-page/amyl-poppers-1",
+    "/product-page/no-2-amyl-30ml",
+    "/is/product-page/no-2-amyl-30ml",
+    "/product-page/iron-fist-starlight",
+    "/is/product-page/iron-fist-starlight",
+    "/product-page/amyl-pocket",
+    "/is/product-page/amyl-pocket",
+    "/product-page/amsterdam-xxx",
+    "/is/product-page/amsterdam-xxx",
+    "/product-page/iron-fist-black-label",
+    "/is/product-page/iron-fist-black-label",
+    "/product-page/the-unbreakable-ultra-strong-amyl",
+    "/is/product-page/the-unbreakable-ultra-strong-amyl",
+    "/product-page/amyl-titanium-l%C3%ADtil",
+    "/is/product-page/amyl-titanium-l%C3%ADtil",
+    "/product-page/daddy",
+    "/is/product-page/daddy",
+    "/product-page/amyl-double-black",
+    "/is/product-page/amyl-double-black",
+    "/product-page/super-rush-xl-1",
+    "/is/product-page/super-rush-xl-1",
+    "/product-page/rush-radikal",
+    "/is/product-page/rush-radikal",
+    "/product-page/amsterdam-black-label",
+    "/is/product-page/amsterdam-black-label",
+    "/product-page/fuck-fist-10ml-hetta",
+    "/is/product-page/fuck-fist-10ml-hetta",
+    "/product-page/no-2-butanol-30ml",
+    "/is/product-page/no-2-butanol-30ml",
+    "/product-page/super-rush-xl-black-label",
+    "/is/product-page/super-rush-xl-black-label",
+    "/product-page/super-rush",
+    "/is/product-page/super-rush",
+    "/product-page/mini-iron-fist-ultra-strong",
+    "/is/product-page/mini-iron-fist-ultra-strong",
+    "/product-page/iron-fist-ultra-strong",
+    "/is/product-page/iron-fist-ultra-strong",
+    "/product-page/amyl-titanium",
+    "/is/product-page/amyl-titanium",
+    "/product-page/rush-zero",
+    "/is/product-page/rush-zero",
+    "/product-page/everest-ultra-strong-xl",
+    "/is/product-page/everest-ultra-strong-xl",
+    "/product-page/canna-juice-1",
+    "/is/product-page/canna-juice-1",
+    "/product-page/iron-fist",
+    "/is/product-page/iron-fist",
+    "/product-page/juic-d-platinum",
+    "/is/product-page/juic-d-platinum",
+    "/product-page/rush-imperial-gold",
+    "/is/product-page/rush-imperial-gold",
+    "/product-page/pig-black",
+    "/is/product-page/pig-black",
+    "/product-page/amsterdam-ultra-strong",
+    "/is/product-page/amsterdam-ultra-strong",
+    "/product-page/stay-hard-delay-spray",
+    "/is/product-page/stay-hard-delay-spray",
+    "/product-page/deep-throat-spray-50ml",
+    "/is/product-page/deep-throat-spray-50ml",
+    "/product-page/no-flip-holder-24ml-square-bottles",
+    "/is/product-page/no-flip-holder-24ml-square-bottles",
+    "/product-page/no-flip-holder-15ml-round-bottle",
+    "/is/product-page/no-flip-holder-15ml-round-bottle",
+    "/product-page/poppers-sniffer-cap-small",
+    "/is/product-page/poppers-sniffer-cap-small",
+    "/product-page/poppers-sniffer-cap-large",
+    "/is/product-page/poppers-sniffer-cap-large",
+    "/product-page/poppers-mask",
+    "/is/product-page/poppers-mask",
+    "/product-page/poppers-mask-inhaler",
+    "/is/product-page/poppers-mask-inhaler",
+    "/product-page/poppers-power-sniffer",
+    "/is/product-page/poppers-power-sniffer",
+    "/product-page/box-for-poppers-bottles-to-travel",
+    "/is/product-page/box-for-poppers-bottles-to-travel"
+  ]
+}

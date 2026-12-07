@@ -1,0 +1,765 @@
+{
+  "_comment": "Owner + legal review register. Tier R = prescription medicines (never migrated), U = legally uncertain (not migrated), A = lawful, migrated as pending.",
+  "counts": {
+    "total": 112,
+    "A": 40,
+    "R": 14,
+    "U": 58
+  },
+  "pending": [
+    {
+      "oldSlug": "swiss-navy-chocolate-bliss-lube",
+      "slug": "swiss-navy-chocolate-bliss-lube",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "drywell-flexible-bending-vibrator",
+      "slug": "drywell-flexible-bending-vibrator",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "top-socks",
+      "slug": "top-socks",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "fist-lube-powder-100g-10l-af-lube",
+      "slug": "fist-lube-powder-100g-10l-af-lube",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "pjur-analyse-me",
+      "slug": "pjur-analyse-me",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "double-sided-dildo",
+      "slug": "double-sided-dildo",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "cockring-vibrator",
+      "slug": "cockring-vibrator",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "private-sex-machine-with-dildo",
+      "slug": "private-sex-machine-with-dildo",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "anal-metallic-beads",
+      "slug": "anal-metallic-beads",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "spit-water-based-lube",
+      "slug": "spit-water-based-lube",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "swiss-navy-4-in-1-playful-flavors-passion-fruit",
+      "slug": "swiss-navy-4-in-1-playful-flavors-passion-fruit",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "cock-ring-vibrator-1",
+      "slug": "cock-ring-vibrator-1",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "strap-on-dildo-með-titring-og-strap-on",
+      "slug": "strap-on-dildo-med-titring-og-strap-on",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "en is a draft"
+    },
+    {
+      "oldSlug": "bttm-socks",
+      "slug": "bttm-socks",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "svartur-og-stór-með-titra-29cm",
+      "slug": "svartur-og-stor-med-titra-29cm",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "en is a draft"
+    },
+    {
+      "oldSlug": "black-thrusting-dildo",
+      "slug": "black-thrusting-dildo",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "mr-rabbit",
+      "slug": "mr-rabbit",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "butt-plug",
+      "slug": "butt-plug",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "cock-ring-2-pcs",
+      "slug": "cock-ring-2-pcs",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "vers-socks",
+      "slug": "vers-socks",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "pjur-analyse-me-comfort-glide",
+      "slug": "pjur-analyse-me-comfort-glide",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "swiss-navy-waterbased-lubricant-1",
+      "slug": "swiss-navy-waterbased-lubricant-1",
+      "categories": [
+        "sleipiefni",
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "satisfyer-prêt-à-porter",
+      "slug": "satisfyer-pret-a-porter",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "strawberry-lubricant-100ml",
+      "slug": "strawberry-lubricant-100ml",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "swiss-navy-4-in-1-playful-flavors-chocolate-sensation",
+      "slug": "swiss-navy-4-in-1-playful-flavors-chocolate-sensation",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "cock-ring-vibrator",
+      "slug": "cock-ring-vibrator",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "rotating-anal-vibrator",
+      "slug": "rotating-anal-vibrator",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "vibrating-cockring",
+      "slug": "vibrating-cockring",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "drywell-thin-lubricated-condom",
+      "slug": "drywell-thin-lubricated-condom",
+      "categories": [
+        "kynlifstaeki",
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "4-in-1-vibrator",
+      "slug": "4-in-1-vibrator",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "thrusting-dildo",
+      "slug": "thrusting-dildo",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "pjur-backdoor-1",
+      "slug": "pjur-backdoor-1",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "exs-clear-lube-x-10-sachets",
+      "slug": "exs-clear-lube-x-10-sachets",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "anal-plug",
+      "slug": "anal-plug",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "metal-butt-plug",
+      "slug": "metal-butt-plug",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "double-dildo",
+      "slug": "double-dildo",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "exs-clear-lube",
+      "slug": "exs-clear-lube",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "fuck-fist-powder-lubricant-285gr-23l-af-lube",
+      "slug": "fuck-fist-powder-lubricant-285gr-23l-af-lube",
+      "categories": [
+        "sleipiefni"
+      ],
+      "categorySource": "old-site",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "dildo",
+      "slug": "dildo",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    },
+    {
+      "oldSlug": "prostate-stimulator",
+      "slug": "prostate-stimulator",
+      "categories": [
+        "kynlifstaeki"
+      ],
+      "categorySource": "inferred",
+      "translation": "is is a draft"
+    }
+  ],
+  "excluded": [
+    {
+      "slug": "cenforce-200-pack-of-10",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "cenforce-200-1-pc-tablet",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "vidalista-60-pack-of-10",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "vidalista-60-1pc-tablet",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "super-kamagra-jelly",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "kamagra-100mg-pack-of-4",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "kamagra-jelly-100mg-5mg-sachet",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "kamagra-jelly-one-week-pack",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "viagra-200-mg-tablet",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "lovegra-100-for-woman",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "cobra-120",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "cobra-120-pack-of-5",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "sildalist-120-pack-of-6",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "sildalist-120-1-pc-tablet",
+      "tier": "R",
+      "reason": "Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated."
+    },
+    {
+      "slug": "iron-fist-starlight-small",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "super-rush-blacklabel",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "fist-2",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "rush-brut-premium",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "iron-first",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "mini-iron-fist",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "everest-brutal",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "deja-vu",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "everest-hard-fist",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "xtra-hard-no-limit-30ml",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "gold-rush",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amyl-vintage-extra-strong",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "super-rush-1",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "hypo-power",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "banana-amyl",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "climax-by-evrest",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "everest-hard-fist-lítil",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "liquid-amyl",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "liquid-colors-titanium",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amsterdam-new-formula",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amyl-poppers-1",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "no-2-amyl-30ml",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "iron-fist-starlight",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amyl-pocket",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amsterdam-xxx",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "iron-fist-black-label",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "the-unbreakable-ultra-strong-amyl",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amyl-titanium-lítil",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "daddy",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amyl-double-black",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "super-rush-xl-1",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "rush-radikal",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amsterdam-black-label",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "fuck-fist-10ml-hetta",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "no-2-butanol-30ml",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "super-rush-xl-black-label",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "super-rush",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "mini-iron-fist-ultra-strong",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "iron-fist-ultra-strong",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amyl-titanium",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "rush-zero",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "everest-ultra-strong-xl",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "canna-juice-1",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "iron-fist",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "juic-d-platinum",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "rush-imperial-gold",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "pig-black",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "amsterdam-ultra-strong",
+      "tier": "U",
+      "reason": "Alkyl-nitrite inhalant (\"poppers\") – legal status for retail sale in Iceland unclear; not migrated pending legal review."
+    },
+    {
+      "slug": "stay-hard-delay-spray",
+      "tier": "U",
+      "reason": "Delay / numbing spray (local anaesthetic type) – may be a medicinal product; not migrated pending legal review."
+    },
+    {
+      "slug": "deep-throat-spray-50ml",
+      "tier": "U",
+      "reason": "Delay / numbing spray (local anaesthetic type) – may be a medicinal product; not migrated pending legal review."
+    },
+    {
+      "slug": "no-flip-holder-24ml-square-bottles",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    },
+    {
+      "slug": "no-flip-holder-15ml-round-bottle",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    },
+    {
+      "slug": "poppers-sniffer-cap-small",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    },
+    {
+      "slug": "poppers-sniffer-cap-large",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    },
+    {
+      "slug": "poppers-mask",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    },
+    {
+      "slug": "poppers-mask-inhaler",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    },
+    {
+      "slug": "poppers-power-sniffer",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    },
+    {
+      "slug": "box-for-poppers-bottles-to-travel",
+      "tier": "U",
+      "reason": "Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review."
+    }
+  ],
+  "inconsistencies": [
+    {
+      "slug": "cenforce-200-1-pc-tablet",
+      "note": "Slug says \"Cenforce 200\" but the title is \"Viagra 100/ 1 pc tablet\"."
+    },
+    {
+      "slug": "viagra-200-mg-tablet",
+      "note": "Slug says \"Viagra 200\" but the title is \"Cenforce 200 mg / tablet\"."
+    },
+    {
+      "slug": "rush-brut-premium",
+      "note": "Title \"RUSH TURBO PENTYL\" but the description says \"Rush Brut Premium 10ml\"."
+    },
+    {
+      "slug": "rush-imperial-gold",
+      "note": "Title \"RUSH TURBO AMYL\" but the description says \"Rush Imperial Gold\"."
+    },
+    {
+      "slug": "black-thrusting-dildo",
+      "note": "Title says 28cm, description says \"Rechargeable 22cm Dildo\"."
+    },
+    {
+      "slug": "drywell-thin-lubricated-condom",
+      "note": "Listed under both \"Sextoys\" and \"Lubes\" on the old site."
+    },
+    {
+      "slug": "swiss-navy-waterbased-lubricant-1",
+      "note": "Listed under both \"Sextoys\" and \"Lubes\" on the old site."
+    }
+  ]
+}

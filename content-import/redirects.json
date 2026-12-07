@@ -1,1 +1,42 @@
-[]
+[
+  {
+    "source": "/about-us",
+    "destination": "/en/about",
+    "permanent": true
+  },
+  {
+    "source": "/is/about-us",
+    "destination": "/is/um-okkur",
+    "permanent": true
+  },
+  {
+    "source": "/contact-us",
+    "destination": "/en/contact",
+    "permanent": true
+  },
+  {
+    "source": "/is/contact-us",
+    "destination": "/is/hafa-samband",
+    "permanent": true
+  },
+  {
+    "source": "/delivery",
+    "destination": "/en/delivery",
+    "permanent": true
+  },
+  {
+    "source": "/is/delivery",
+    "destination": "/is/afhending",
+    "permanent": true
+  },
+  {
+    "source": "/shop",
+    "destination": "/en/products",
+    "permanent": true
+  },
+  {
+    "source": "/is/shop",
+    "destination": "/is/vorur",
+    "permanent": true
+  }
+]
