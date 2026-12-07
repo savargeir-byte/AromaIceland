@@ -6,6 +6,9 @@ import path from 'node:path';
 const isDev = process.env.NODE_ENV !== 'production';
 const siteEnv = process.env.NEXT_PUBLIC_SITE_ENV ?? 'development';
 const isProductionSite = siteEnv === 'production';
+/** Same rule as indexingAllowed() in src/lib/env.ts: demo content is never indexable. */
+const indexable =
+  isProductionSite && process.env.CONTENT_SOURCE === 'sanity' && Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID);
 const analytics = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER === 'plausible' && isProductionSite;
 
 /**
@@ -65,8 +68,8 @@ const securityHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
   ...(isProductionSite ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
-  // Development and preview deployments must never be indexed.
-  ...(!isProductionSite ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : []),
+  // Development, preview and demonstration-content deployments must never be indexed.
+  ...(!indexable ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : []),
 ];
 
 type Redirect = { source: string; destination: string; permanent: boolean };

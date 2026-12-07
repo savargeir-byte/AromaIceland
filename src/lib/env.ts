@@ -107,3 +107,22 @@ export function serverEnv(): ServerEnv {
 export const siteUrl = publicEnv.NEXT_PUBLIC_SITE_URL.replace(/\/$/, '');
 export const isProduction = publicEnv.NEXT_PUBLIC_SITE_ENV === 'production';
 export const isSanityConfigured = publicEnv.NEXT_PUBLIC_SANITY_PROJECT_ID.length > 0;
+
+/**
+ * Search engines may index the site only on a production deployment that
+ * serves real CMS content. Demonstration content is never indexable, even on
+ * production, so a misconfigured launch cannot get demo products into Google.
+ * (Mirrors selectProviderName() in src/lib/content; kept here to avoid an import cycle.)
+ */
+export function indexingAllowed(a: { siteEnv: string; contentSource: string; sanityProjectId: string }): boolean {
+  return a.siteEnv === 'production' && a.contentSource === 'sanity' && a.sanityProjectId.length > 0;
+}
+
+/** Server-only convenience wrapper around indexingAllowed(). */
+export function isIndexable(): boolean {
+  return indexingAllowed({
+    siteEnv: publicEnv.NEXT_PUBLIC_SITE_ENV,
+    contentSource: serverEnv().CONTENT_SOURCE,
+    sanityProjectId: publicEnv.NEXT_PUBLIC_SANITY_PROJECT_ID,
+  });
+}

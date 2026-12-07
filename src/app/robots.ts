@@ -1,9 +1,12 @@
 import type { MetadataRoute } from 'next';
-import { isProduction, siteUrl } from '@/lib/env';
+import { isIndexable, siteUrl } from '@/lib/env';
 
-/** Only production may be crawled. Development and preview deployments disallow everything. */
+/**
+ * Only production with real CMS content may be crawled. Development, preview
+ * and demonstration-content deployments disallow everything.
+ */
 export default function robots(): MetadataRoute.Robots {
-  if (!isProduction) {
+  if (!isIndexable()) {
     return { rules: [{ userAgent: '*', disallow: '/' }] };
   }
   return {

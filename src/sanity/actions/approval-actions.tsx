@@ -37,7 +37,7 @@ function useApprovalAction(props: DocumentActionProps, mode: Mode) {
       const token = client.config().token;
       if (!token) {
         setMessage(
-          'This Studio session has no API token available, so the server cannot verify your role. Use `npm run approve` (see docs/SANITY_GUIDE.md, "Approving content").',
+          'This Studio session has no API token available, so the server cannot verify your role. Use `npm run approve` (see docs/SANITY_GUIDE.md, section 7a "Approvals").',
         );
         return;
       }

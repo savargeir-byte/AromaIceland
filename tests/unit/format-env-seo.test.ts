@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formatIsk } from '@/lib/format';
-import { parsePublicEnv, parseServerEnv, productionContentProblems } from '@/lib/env';
+import { indexingAllowed, parsePublicEnv, parseServerEnv, productionContentProblems } from '@/lib/env';
 
 describe('formatIsk', () => {
   it('formats Icelandic krónur without decimals', () => {
@@ -45,5 +45,14 @@ describe('environment validation', () => {
     // Local demo content / non-production are never blocked.
     expect(productionContentProblems(parseServerEnv({}), pub)).toEqual([]);
     expect(productionContentProblems(parseServerEnv({ CONTENT_SOURCE: 'sanity' }), parsePublicEnv({}))).toEqual([]);
+  });
+  it('allows indexing only on production with real CMS content', () => {
+    const real = { siteEnv: 'production', contentSource: 'sanity', sanityProjectId: 'abc123' };
+    expect(indexingAllowed(real)).toBe(true);
+    // Demonstration content is never indexable, even on production.
+    expect(indexingAllowed({ ...real, contentSource: 'local' })).toBe(false);
+    expect(indexingAllowed({ ...real, sanityProjectId: '' })).toBe(false);
+    expect(indexingAllowed({ ...real, siteEnv: 'preview' })).toBe(false);
+    expect(indexingAllowed({ ...real, siteEnv: 'development' })).toBe(false);
   });
 });

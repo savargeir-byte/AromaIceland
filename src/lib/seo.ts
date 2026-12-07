@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getPathname } from '@/i18n/navigation';
 import { defaultLocale, locales, type Locale } from '@/i18n/routing';
 import type { InternalHref } from '@/lib/content/types';
-import { isProduction, siteUrl } from '@/lib/env';
+import { isIndexable, siteUrl } from '@/lib/env';
 
 export const SITE_NAME = 'Aroma Iceland';
 
@@ -17,9 +17,9 @@ export function alternatesFor(locale: Locale, href: InternalHref): NonNullable<M
   return { canonical: absoluteUrl(locale, href), languages };
 }
 
-/** Non-production deployments (local, preview) must never be indexed. */
+/** Non-production deployments (local, preview) and demonstration content must never be indexed. */
 export function robotsFor(noIndex?: boolean): Metadata['robots'] {
-  if (!isProduction || noIndex) return { index: false, follow: false, googleBot: { index: false, follow: false } };
+  if (!isIndexable() || noIndex) return { index: false, follow: false, googleBot: { index: false, follow: false } };
   return { index: true, follow: true };
 }
 
