@@ -33,19 +33,19 @@ export function Hero({ hero }: { hero: HeroData }) {
           </div>
         )}
         <div className="absolute inset-0 bg-[radial-gradient(70%_60%_at_70%_25%,rgb(168_85_247/0.22),transparent_70%)]" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/55 to-ink-900/20" />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink-900/85 via-ink-900/30 to-transparent lg:via-ink-900/10" />
         {!hero.image?.url ? (
-          <div className="absolute bottom-0 right-[3%] hidden h-[82%] w-[44%] lg:block xl:right-[6%]">
-            <div className="absolute bottom-[6%] left-1/2 h-[30%] w-[85%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(168_85_247/0.28),transparent)] blur-2xl" />
-            <div className="absolute bottom-0 left-[4%] h-full w-[62%]">
+          <div className="absolute bottom-[4%] right-[3%] hidden h-[80%] w-[44%] [mask-image:linear-gradient(to_bottom,black_78%,transparent)] lg:block xl:right-[6%]">
+            <div className="absolute bottom-[8%] left-1/2 h-[42%] w-[90%] -translate-x-1/2 rounded-[50%] bg-[radial-gradient(closest-side,rgb(168_85_247/0.38),transparent)] blur-2xl" />
+            <div className="absolute bottom-0 left-[4%] h-full w-[62%] brightness-[1.35] saturate-[1.15]">
               <Art seed={23} hue={270} motif="vessel" bare decorative />
             </div>
-            <div className="absolute bottom-0 right-[2%] h-[62%] w-[42%]">
+            <div className="absolute bottom-0 right-[2%] h-[62%] w-[42%] brightness-[1.3]">
               <Art seed={41} hue={288} motif="candle" bare decorative />
             </div>
           </div>
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-900 via-ink-900/55 to-ink-900/20" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink-900/85 via-ink-900/30 to-transparent lg:via-ink-900/10" />
       </div>
       <div className="container-page pb-16 pt-[calc(var(--header-h)+6rem)] md:pb-24">
         <div className="max-w-3xl motion-safe:animate-fade-up">

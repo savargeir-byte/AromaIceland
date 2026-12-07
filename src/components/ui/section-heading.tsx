@@ -8,6 +8,7 @@ export function SectionHeading({
   action,
   id,
   as: Tag = 'h2',
+  stacked = false,
   className,
 }: {
   eyebrow?: string;
@@ -16,10 +17,12 @@ export function SectionHeading({
   action?: ReactNode;
   id?: string;
   as?: 'h1' | 'h2';
+  /** Keep the action below the heading on every breakpoint. */
+  stacked?: boolean;
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col gap-6 md:flex-row md:items-end md:justify-between', className)}>
+    <div className={cn('flex flex-col gap-6', !stacked && 'md:flex-row md:items-end md:justify-between', className)}>
       <div className="max-w-2xl">
         {eyebrow ? <p className="eyebrow mb-4">{eyebrow}</p> : null}
         <Tag id={id} className="font-display text-display-md text-fg">

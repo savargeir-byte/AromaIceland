@@ -204,7 +204,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                     title={s.title}
                     intro={s.intro}
                     action={<SectionCta section={s} />}
-                    className="md:flex-col md:items-start md:justify-start"
+                    stacked
                   />
                   <FaqList items={faqs} />
                 </div>
