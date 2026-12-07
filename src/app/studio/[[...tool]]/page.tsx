@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { CSSProperties } from 'react';
-import { metadata as studioMetadata, viewport as studioViewport } from 'next-sanity/studio';
 import { isSanityConfigured } from '@/lib/env';
+import { StudioLoader } from './StudioLoader';
 
 /**
  * Embedded Sanity Studio at /studio.
@@ -10,18 +10,23 @@ import { isSanityConfigured } from '@/lib/env';
  * Studio bundle is never imported (StudioClient is loaded dynamically below).
  */
 
-export const metadata: Metadata = {
-  ...studioMetadata,
+const baseMetadata: Metadata = {
   title: 'Aroma Iceland Studio',
   robots: { index: false, follow: false, nocache: true },
 };
 
-export const viewport: Viewport = { ...studioViewport };
+/**
+ * Equivalent of next-sanity's studio metadata, declared here so the setup notice
+ * does not import `next-sanity/studio` (which pulls in the Studio's global font
+ * CSS and would request fonts from Sanity's CDN even when no Studio is shown).
+ */
+export const metadata: Metadata = { ...baseMetadata, referrer: 'same-origin' };
 
-export default async function StudioPage() {
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
+export default function StudioPage() {
   if (!isSanityConfigured) return <SetupNotice />;
-  const { StudioClient } = await import('./StudioClient');
-  return <StudioClient />;
+  return <StudioLoader />;
 }
 
 const code: CSSProperties = {
