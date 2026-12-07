@@ -1,0 +1,92 @@
+{
+  "tool": "Playwright + CDP (not Lighthouse)",
+  "base": "http://localhost:3418",
+  "runsPerPage": 3,
+  "measuredAt": "2026-12-07T13:47:08.503Z",
+  "results": {
+    "mobile": {
+      "/is": {
+        "lcp": 1348,
+        "fcp": 1264,
+        "cls": 0,
+        "tbt": 112,
+        "jsKB": 201,
+        "totalKB": 317
+      },
+      "/is/vorur": {
+        "lcp": 1328,
+        "fcp": 1328,
+        "cls": 0,
+        "tbt": 89,
+        "jsKB": 211,
+        "totalKB": 322
+      },
+      "/is/vorur/keramikvasi-hekla": {
+        "lcp": 1156,
+        "fcp": 1156,
+        "cls": 0,
+        "tbt": 100,
+        "jsKB": 211,
+        "totalKB": 316
+      },
+      "/en/categories/kerti": {
+        "lcp": 1220,
+        "fcp": 1220,
+        "cls": 0,
+        "tbt": 99,
+        "jsKB": 211,
+        "totalKB": 324
+      },
+      "/is/skilmalar": {
+        "lcp": 1036,
+        "fcp": 1036,
+        "cls": 0,
+        "tbt": 108,
+        "jsKB": 195,
+        "totalKB": 279
+      }
+    },
+    "desktop": {
+      "/is": {
+        "lcp": 844,
+        "fcp": 844,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 201,
+        "totalKB": 328
+      },
+      "/is/vorur": {
+        "lcp": 636,
+        "fcp": 636,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 211,
+        "totalKB": 352
+      },
+      "/is/vorur/keramikvasi-hekla": {
+        "lcp": 656,
+        "fcp": 656,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 211,
+        "totalKB": 339
+      },
+      "/en/categories/kerti": {
+        "lcp": 616,
+        "fcp": 616,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 211,
+        "totalKB": 354
+      },
+      "/is/skilmalar": {
+        "lcp": 472,
+        "fcp": 472,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 201,
+        "totalKB": 312
+      }
+    }
+  }
+}

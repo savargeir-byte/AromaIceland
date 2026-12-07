@@ -1,0 +1,118 @@
+{
+  "base": "http://localhost:3418",
+  "takenAt": "2026-12-07T13:44:38.761Z",
+  "results": [
+    {
+      "name": "is-home-desktop",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-home-desktop.jpg"
+    },
+    {
+      "name": "is-home-mobile",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-home-mobile.jpg"
+    },
+    {
+      "name": "en-home-desktop",
+      "url": "/en",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/en-home-desktop.jpg"
+    },
+    {
+      "name": "is-catalog-desktop",
+      "url": "/is/vorur",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-catalog-desktop.jpg"
+    },
+    {
+      "name": "is-catalog-mobile",
+      "url": "/is/vorur",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-catalog-mobile.jpg"
+    },
+    {
+      "name": "is-category-desktop",
+      "url": "/is/flokkar/kerti",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-category-desktop.jpg"
+    },
+    {
+      "name": "is-product-desktop",
+      "url": "/is/vorur/keramikvasi-hekla",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-product-desktop.jpg"
+    },
+    {
+      "name": "is-product-mobile",
+      "url": "/is/vorur/keramikvasi-hekla",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-product-mobile.jpg"
+    },
+    {
+      "name": "is-contact-desktop",
+      "url": "/is/hafa-samband",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-contact-desktop.jpg"
+    },
+    {
+      "name": "is-terms-desktop",
+      "url": "/is/skilmalar",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-terms-desktop.jpg"
+    },
+    {
+      "name": "is-search-desktop",
+      "url": "/is/leit?q=kerti",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-search-desktop.jpg"
+    },
+    {
+      "name": "is-404-desktop",
+      "url": "/is/ekki-til",
+      "status": 404,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-404-desktop.jpg"
+    },
+    {
+      "name": "is-bag-desktop",
+      "url": "/is/innkaupapoki",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-bag-desktop.jpg"
+    },
+    {
+      "name": "is-bag-mobile",
+      "url": "/is/innkaupapoki",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-bag-mobile.jpg"
+    },
+    {
+      "name": "is-mobile-navigation",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/is-mobile-navigation.jpg"
+    },
+    {
+      "name": "studio",
+      "url": "/studio",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/studio.jpg"
+    }
+  ]
+}
