@@ -1,0 +1,96 @@
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import { notFound } from 'next/navigation';
+import localFont from 'next/font/local';
+import { hasLocale, NextIntlClientProvider } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { routing, type Locale } from '@/i18n/routing';
+import { getContent } from '@/lib/content';
+import { siteUrl } from '@/lib/env';
+import { robotsFor, SITE_NAME } from '@/lib/seo';
+import { DemoBanner } from '@/components/layout/demo-banner';
+import { Header } from '@/components/layout/header';
+import { Footer } from '@/components/layout/footer';
+import { Analytics } from '@/components/layout/analytics';
+import { DraftModeBanner } from '@/components/layout/draft-mode-banner';
+
+/**
+ * Fonts are self-hosted (no requests to Google Fonts):
+ *  - Geist (SIL OFL 1.1, see src/fonts/geist/OFL.txt) for UI and body text.
+ *  - Headings use a curated system serif stack (no font files shipped).
+ * The owner can later supply licensed brand fonts; swap them in here.
+ */
+const geist = localFont({
+  // Latin subset covers U+0000–00FF, i.e. every Icelandic letter (á ð é í ó ú ý þ æ ö).
+  src: [{ path: '../../fonts/geist/geist-latin.woff2', weight: '400 600', style: 'normal' }],
+  variable: '--font-geist',
+  display: 'swap',
+  fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+});
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export const viewport: Viewport = {
+  themeColor: '#101014',
+  colorScheme: 'dark',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const settings = await (await getContent()).getSiteSettings(locale);
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
+    description: settings.description,
+    applicationName: SITE_NAME,
+    robots: robotsFor(),
+    formatDetection: { telephone: false, email: false, address: false },
+  };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  const content = await getContent();
+  const [settings, navigation] = await Promise.all([
+    content.getSiteSettings(locale as Locale),
+    content.getNavigation(locale as Locale),
+  ]);
+  const t = await getTranslations({ locale, namespace: 'common' });
+
+  return (
+    <html lang={locale} className={geist.variable}>
+      <body className="flex min-h-dvh flex-col bg-ink-900 text-fg">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-accent-soft focus:px-5 focus:py-2.5 focus:text-sm focus:font-medium focus:text-ink-900"
+        >
+          {t('skipToContent')}
+        </a>
+        <NextIntlClientProvider>
+          <DraftModeBanner locale={locale} />
+          {settings.isDemoContent ? <DemoBanner /> : null}
+          <Header navigation={navigation} siteName={settings.siteName} locale={locale as Locale} />
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <Footer navigation={navigation} settings={settings} locale={locale as Locale} />
+        </NextIntlClientProvider>
+        <Analytics />
+      </body>
+    </html>
+  );
+}

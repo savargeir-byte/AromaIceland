@@ -1,0 +1,231 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------
+   Aroma Iceland design tokens
+   Dark, premium, discreet. Purple is used as light, not as decoration.
+   ------------------------------------------------------------------ */
+@theme {
+  /* Colour */
+  --color-ink-950: #0b0b0e;
+  --color-ink-900: #101014; /* main background */
+  --color-ink-800: #18181f; /* secondary background */
+  --color-ink-700: #22222b; /* cards */
+  --color-ink-600: #2c2c37;
+  --color-ink-500: #3a3a47;
+  --color-line: rgb(255 255 255 / 0.08);
+  --color-line-strong: rgb(255 255 255 / 0.14);
+
+  --color-accent: #a855f7; /* primary accent – text ≥ 4.5:1 on ink-900 */
+  --color-accent-soft: #d8b4fe; /* secondary accent */
+  --color-accent-deep: #7e22ce; /* button fill – white text 7:1 */
+  --color-accent-glow: rgb(168 85 247 / 0.35);
+
+  --color-fg: #f8fafc; /* main text */
+  --color-fg-muted: #a1a1aa; /* secondary text – 7.6:1 on ink-900 */
+  --color-fg-subtle: #8b8b95; /* tertiary – 5.3:1 on ink-900, use ≥ 14px */
+
+  --color-success: #86efac;
+  --color-warning: #fcd34d;
+  --color-danger: #fca5a5;
+
+  /* Typography */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* System serif stack: Iowan/Palatino on Apple, Palatino Linotype on Windows, Noto Serif on Android. */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', 'Noto Serif', ui-serif, Georgia, serif;
+
+  --text-display-xl: clamp(2.75rem, 1.6rem + 4.6vw, 5.75rem);
+  --text-display-xl--line-height: 1.02;
+  --text-display-xl--letter-spacing: -0.02em;
+  --text-display-lg: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+  --text-display-lg--line-height: 1.08;
+  --text-display-lg--letter-spacing: -0.015em;
+  --text-display-md: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem);
+  --text-display-md--line-height: 1.15;
+  --text-eyebrow: 0.75rem;
+  --text-eyebrow--line-height: 1.2;
+  --text-eyebrow--letter-spacing: 0.22em;
+
+  /* Breakpoints (Tailwind defaults + xs and 3xl) */
+  --breakpoint-xs: 24rem;
+  --breakpoint-3xl: 112rem;
+
+  /* Radius */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-premium: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --animate-fade-up: fade-up 0.8s var(--ease-premium) both;
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  :root {
+    color-scheme: dark;
+    --header-h: 4.25rem;
+  }
+
+  html {
+    background: var(--color-ink-900);
+    color: var(--color-fg);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+
+  body {
+    min-height: 100dvh;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: rgb(168 85 247 / 0.45);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Native <dialog> backdrop */
+  dialog::backdrop {
+    background: rgb(5 5 8 / 0.72);
+    backdrop-filter: blur(4px);
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Components (small set of shared classes; everything else is utility based)
+   ------------------------------------------------------------------ */
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  .eyebrow {
+    font-size: var(--text-eyebrow);
+    line-height: var(--text-eyebrow--line-height);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-accent-soft);
+  }
+
+  .prose-aroma {
+    color: var(--color-fg-muted);
+    max-width: 68ch;
+  }
+  .prose-aroma h2 {
+    font-family: var(--font-display);
+    font-size: var(--text-display-md);
+    line-height: 1.2;
+    color: var(--color-fg);
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .prose-aroma h3 {
+    font-weight: 600;
+    color: var(--color-fg);
+    margin-top: 1.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .prose-aroma p + p {
+    margin-top: 1rem;
+  }
+  .prose-aroma ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+    margin-block: 1rem;
+  }
+  .prose-aroma li + li {
+    margin-top: 0.4rem;
+  }
+
+  .hairline {
+    border-color: var(--color-line);
+  }
+
+  .card-surface {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(255 255 255 / 0)) , var(--color-ink-800);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+  }
+
+  .glow-purple {
+    background:
+      radial-gradient(60% 60% at 50% 0%, rgb(168 85 247 / 0.16), transparent 70%),
+      radial-gradient(40% 50% at 85% 20%, rgb(216 180 254 / 0.06), transparent 70%);
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

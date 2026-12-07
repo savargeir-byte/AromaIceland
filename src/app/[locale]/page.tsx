@@ -1,0 +1,65 @@
+import type { Metadata } from 'next';
+import { getContent } from '@/lib/content';
+import { buildMetadata, SITE_NAME } from '@/lib/seo';
+import { siteUrl } from '@/lib/env';
+import { Hero } from '@/components/home/hero';
+import { HomeSections } from '@/components/home/sections';
+import { JsonLd } from '@/components/ui/json-ld';
+import { resolveLocale, type LocaleParams } from './_lib/params';
+
+export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
+  const locale = await resolveLocale(params);
+  const content = await getContent();
+  const [home, settings] = await Promise.all([content.getHomePage(locale), content.getSiteSettings(locale)]);
+  return buildMetadata({
+    locale,
+    href: { pathname: '/' },
+    title: home.seo.title ?? `${SITE_NAME} – ${settings.tagline}`,
+    description: home.seo.description ?? settings.description,
+    noIndex: home.seo.noIndex,
+    absoluteTitle: true,
+  });
+}
+
+export default async function HomePage({ params }: LocaleParams) {
+  const locale = await resolveLocale(params);
+  const content = await getContent();
+  const [home, products, categories, faqs, announcements, settings] = await Promise.all([
+    content.getHomePage(locale),
+    content.getProducts(locale),
+    content.getCategories(locale),
+    content.getFaqs(locale),
+    content.getAnnouncements(locale),
+    content.getSiteSettings(locale),
+  ]);
+
+  return (
+    <>
+      <Hero hero={home.hero} />
+      <HomeSections sections={home.sections} data={{ products, categories, faqs, announcements, settings }} locale={locale} />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: SITE_NAME,
+          url: `${siteUrl}/${locale}`,
+          inLanguage: locale,
+        }}
+      />
+      {/* Organization data is only emitted once the owner has verified the business details. */}
+      {settings.contact.verified && settings.contact.companyName ? (
+        <JsonLd
+          data={{
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: settings.contact.companyName,
+            url: siteUrl,
+            ...(settings.contact.email ? { email: settings.contact.email } : {}),
+            ...(settings.contact.phone ? { telephone: settings.contact.phone } : {}),
+            ...(settings.contact.social?.length ? { sameAs: settings.contact.social.map((s) => s.url) } : {}),
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
