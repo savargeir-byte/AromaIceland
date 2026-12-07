@@ -1,17 +1,19 @@
+import { approvedCategories, approvedProducts, type ApprovedCategory, type ApprovedImage, type ApprovedProduct } from '@/data/catalog/approved';
 import { demoCategories, demoProducts, type DemoProduct } from '@/data/demo/catalog';
 import {
-  demoAnnouncements,
-  demoFaqs,
-  demoHero,
-  demoHomeSections,
-  demoNavigation,
-  demoPages,
-  demoSettings,
-} from '@/data/demo/site';
+  siteAnnouncements,
+  siteFaqs,
+  siteHero,
+  siteHomeSections,
+  siteNavigation,
+  sitePages,
+  siteSettings,
+} from '@/data/site/content';
 import type {
   Category,
   ContentProvider,
   Cta,
+  ImageAsset,
   Locale,
   Localized,
   NavItem,
@@ -20,9 +22,17 @@ import type {
   Product,
 } from './types';
 
-/** Local demonstration content provider. Pure, synchronous data wrapped in promises. */
+/**
+ * Local content provider. General site content is the migrated, owner-authorized
+ * content in `src/data/site/`. The catalog is the APPROVED real catalog
+ * (`src/data/catalog/approved.ts`); while that is empty, the neutral demonstration
+ * catalog is used instead and the site is flagged as demonstration content.
+ */
 
 const t = <T,>(value: Localized<T>, locale: Locale): T => value[locale] ?? value.is;
+
+/** True while no real product has been approved and the demonstration catalog is shown. */
+export const usesDemoCatalog = approvedProducts.length === 0;
 
 const cta = (c: { label: Localized; href: Cta['href']; variant?: Cta['variant'] } | undefined, locale: Locale): Cta | undefined =>
   c ? { label: t(c.label, locale), href: c.href, variant: c.variant } : undefined;
@@ -32,6 +42,13 @@ const nav = (item: LNav, locale: Locale): NavItem => ({
   label: t(item.label, locale),
   href: item.href,
   children: item.children?.map((c) => nav(c, locale)),
+});
+
+const image = (img: ApprovedImage, locale: Locale): ImageAsset => ({
+  url: img.src,
+  alt: t(img.alt, locale),
+  width: img.width,
+  height: img.height,
 });
 
 export function toProduct(p: DemoProduct, locale: Locale): Product {
@@ -61,6 +78,27 @@ export function toProduct(p: DemoProduct, locale: Locale): Product {
   };
 }
 
+function fromApprovedProduct(p: ApprovedProduct, locale: Locale): Product {
+  const title = t(p.title, locale);
+  return {
+    id: p.id,
+    slug: p.slug,
+    title,
+    shortDescription: t(p.short, locale),
+    description: t(p.description, locale),
+    price: p.price,
+    salePrice: p.salePrice,
+    availability: p.availability,
+    categorySlugs: p.categories,
+    images: p.images.map((img) => image(img, locale)),
+    featured: p.featured,
+    isNew: p.isNew,
+    publishedAt: p.publishedAt,
+    isDemo: false,
+    seo: { title, description: t(p.short, locale) },
+  };
+}
+
 function toCategory(c: (typeof demoCategories)[number], locale: Locale): Category {
   const title = t(c.title, locale);
   return {
@@ -80,8 +118,30 @@ function toCategory(c: (typeof demoCategories)[number], locale: Locale): Categor
   };
 }
 
+function fromApprovedCategory(c: ApprovedCategory, locale: Locale): Category {
+  const title = t(c.title, locale);
+  return {
+    id: c.id,
+    slug: c.slug,
+    title,
+    description: t(c.description, locale),
+    image: c.image ? image(c.image, locale) : { alt: title, art: { seed: c.order * 31, hue: 270, motif: 'aurora' }, width: 1200, height: 1500 },
+    featured: c.featured,
+    order: c.order,
+    seo: { title, description: t(c.description, locale) },
+  };
+}
+
+const categoriesFor = (locale: Locale): Category[] =>
+  (usesDemoCatalog ? demoCategories.map((c) => toCategory(c, locale)) : approvedCategories.map((c) => fromApprovedCategory(c, locale))).sort(
+    (a, b) => a.order - b.order,
+  );
+
+const productsFor = (locale: Locale): Product[] =>
+  usesDemoCatalog ? demoProducts.map((p) => toProduct(p, locale)) : approvedProducts.map((p) => fromApprovedProduct(p, locale));
+
 function toPage(key: PageKey, locale: Locale): Page {
-  const p = demoPages[key];
+  const p = sitePages[key];
   return {
     key,
     title: t(p.title, locale),
@@ -90,7 +150,7 @@ function toPage(key: PageKey, locale: Locale): Page {
     status: p.status,
     isLegal: p.isLegal,
     updatedAt: p.updatedAt,
-    seo: { title: t(p.title, locale), description: t(p.intro, locale), noIndex: p.status === 'draft' },
+    seo: { title: t(p.seoTitle ?? p.title, locale), description: t(p.intro, locale), noIndex: p.status === 'draft' },
   };
 }
 
@@ -98,37 +158,47 @@ export const localProvider: ContentProvider = {
   name: 'local',
 
   async getSiteSettings(locale) {
+    const { contact } = siteSettings;
     return {
-      siteName: demoSettings.siteName,
-      tagline: t(demoSettings.tagline, locale),
-      description: t(demoSettings.description, locale),
-      isDemoContent: true,
-      contact: { verified: false },
-      seo: { title: demoSettings.siteName, description: t(demoSettings.description, locale) },
+      siteName: siteSettings.siteName,
+      tagline: t(siteSettings.tagline, locale),
+      description: t(siteSettings.description, locale),
+      isDemoContent: usesDemoCatalog,
+      contact: { verified: contact.verified, email: contact.email, social: contact.social },
+      seo: { title: siteSettings.siteName, description: t(siteSettings.description, locale) },
     };
   },
 
   async getNavigation(locale) {
+    const categories = categoriesFor(locale);
     return {
-      main: demoNavigation.main.map((i) => nav(i, locale)),
-      footer: demoNavigation.footer.map((col) => ({
+      main: siteNavigation.main.map((i) => {
+        const item = nav(i, locale);
+        // The "Categories" entry lists the active catalog's categories.
+        if (i.label.en !== 'Categories') return item;
+        return {
+          ...item,
+          children: categories.map((c) => ({ label: c.title, href: { pathname: '/categories/[slug]', params: { slug: c.slug } } })),
+        };
+      }),
+      footer: siteNavigation.footer.map((col) => ({
         title: t(col.title, locale),
         links: col.links.map((l) => nav(l, locale)),
       })),
-      footerNote: t(demoNavigation.footerNote, locale),
+      footerNote: t(siteNavigation.footerNote, locale),
     };
   },
 
   async getHomePage(locale) {
     return {
       hero: {
-        eyebrow: t(demoHero.eyebrow, locale),
-        headline: t(demoHero.headline, locale),
-        description: t(demoHero.description, locale),
-        primaryCta: cta(demoHero.primaryCta, locale),
-        secondaryCta: cta(demoHero.secondaryCta, locale),
+        eyebrow: t(siteHero.eyebrow, locale),
+        headline: t(siteHero.headline, locale),
+        description: t(siteHero.description, locale),
+        primaryCta: cta(siteHero.primaryCta, locale),
+        secondaryCta: cta(siteHero.secondaryCta, locale),
       },
-      sections: demoHomeSections.map((s) => ({
+      sections: siteHomeSections.map((s) => ({
         key: s.key,
         type: s.type,
         visible: s.visible,
@@ -144,35 +214,33 @@ export const localProvider: ContentProvider = {
   },
 
   async getCategories(locale) {
-    return demoCategories.map((c) => toCategory(c, locale)).sort((a, b) => a.order - b.order);
+    return categoriesFor(locale);
   },
 
   async getCategory(locale, slug) {
-    const c = demoCategories.find((x) => x.slug === slug);
-    return c ? toCategory(c, locale) : null;
+    return categoriesFor(locale).find((c) => c.slug === slug) ?? null;
   },
 
   async getProducts(locale) {
-    return demoProducts.map((p) => toProduct(p, locale));
+    return productsFor(locale);
   },
 
   async getProduct(locale, slug) {
-    const p = demoProducts.find((x) => x.slug === slug);
-    return p ? toProduct(p, locale) : null;
+    return productsFor(locale).find((p) => p.slug === slug) ?? null;
   },
 
   async getPage(locale, key) {
-    return key in demoPages ? toPage(key, locale) : null;
+    return key in sitePages ? toPage(key, locale) : null;
   },
 
   async getFaqs(locale) {
-    return demoFaqs
+    return siteFaqs
       .map((f) => ({ id: f.id, question: t(f.question, locale), answer: t(f.answer, locale), group: t(f.group, locale), order: f.order }))
       .sort((a, b) => a.order - b.order);
   },
 
   async getAnnouncements(locale) {
-    return demoAnnouncements.map((a) => ({
+    return siteAnnouncements.map((a) => ({
       id: a.id,
       title: t(a.title, locale),
       body: t(a.body, locale),

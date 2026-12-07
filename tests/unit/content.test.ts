@@ -48,10 +48,15 @@ describe('local demonstration content integrity', () => {
     }
   });
 
-  it('never renders unverified contact details and keeps the demo flag on', async () => {
+  it('exposes only verified public contact details and flags the demo catalog', async () => {
     const s = await localProvider.getSiteSettings('is');
+    // The real catalog is empty until products are approved, so the demo catalog is shown.
     expect(s.isDemoContent).toBe(true);
-    expect(s.contact).toEqual({ verified: false });
+    expect(s.contact.verified).toBe(true);
+    expect(s.contact.email).toBe('iceland.aroma@gmail.com');
+    // Phone numbers conflict on the old site (owner review) – none is published.
+    expect(s.contact.phone).toBeUndefined();
+    expect(s.contact.addressLines).toBeUndefined();
   });
 
   it('keeps legal / policy pages as drafts excluded from indexing', async () => {

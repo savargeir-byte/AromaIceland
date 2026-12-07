@@ -54,6 +54,8 @@ export default async function HomePage({ params }: LocaleParams) {
             '@type': 'Organization',
             name: settings.contact.companyName,
             url: siteUrl,
+            // Official logo from the old site (optimised copy, served locally).
+            logo: `${siteUrl}/media/site/aroma-iceland-logo.jpg`,
             ...(settings.contact.email ? { email: settings.contact.email } : {}),
             ...(settings.contact.phone ? { telephone: settings.contact.phone } : {}),
             ...(settings.contact.social?.length ? { sameAs: settings.contact.social.map((s) => s.url) } : {}),
