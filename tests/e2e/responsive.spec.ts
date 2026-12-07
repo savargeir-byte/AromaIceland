@@ -1,16 +1,16 @@
 import { test, expect } from './fixtures';
 
 const WIDTHS = [375, 390, 768, 1024, 1440, 1920];
-const PAGES = ['/is', '/en/products', '/is/vorur/gjafaaskja-nordurljos', '/is/flokkar/kerti', '/is/innkaupapoki', '/is/skilmalar', '/is/hafa-samband'];
+const PAGES = ['/is', '/en/products', '/is/vorur/strap-on-dildo-med-titring-og-strap-on', '/is/flokkar/sleipiefni', '/is/innkaupapoki', '/is/skilmalar', '/is/hafa-samband'];
 
 test.describe('responsive layout', () => {
   test.skip(({ isMobile }) => isMobile, 'viewport widths are set explicitly');
   for (const width of WIDTHS) {
     test(`no horizontal overflow at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/is/vorur/hordukur-lin');
+      await page.goto('/is/vorur/mr-rabbit');
       await page.evaluate(() =>
-        localStorage.setItem('aroma-bag', JSON.stringify([{ slug: 'hordukur-lin', qty: 12 }, { slug: 'ullarteppi-heidi', qty: 1 }])),
+        localStorage.setItem('aroma-bag', JSON.stringify([{ slug: 'mr-rabbit', qty: 12 }, { slug: 'fuck-fist-powder-lubricant-285gr-23l-af-lube', qty: 1 }])),
       );
       for (const path of PAGES) {
         await page.goto(path);

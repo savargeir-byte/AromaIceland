@@ -3,6 +3,7 @@ import { selectProviderName, withFallback } from '@/lib/content';
 import { localProvider } from '@/lib/content/local-provider';
 import type { ContentProvider, PageKey } from '@/lib/content/types';
 import { locales } from '@/i18n/routing';
+import { excludedProducts } from '../../scripts/migration/aroma/catalog-review';
 import is from '../../messages/is.json';
 import en from '../../messages/en.json';
 
@@ -30,13 +31,15 @@ describe('content provider selection', () => {
   });
 });
 
-describe('local demonstration content integrity', () => {
-  it.each(locales)('every product is valid and demo-labelled (%s)', async (locale) => {
+describe('local content integrity', () => {
+  it.each(locales)('every product is valid, real and locally hosted (%s)', async (locale) => {
     const [products, categories] = await Promise.all([localProvider.getProducts(locale), localProvider.getCategories(locale)]);
     const catSlugs = new Set(categories.map((c) => c.slug));
     const slugs = new Set<string>();
     for (const p of products) {
-      expect(p.isDemo).toBe(true);
+      expect(p.isDemo).toBe(false);
+      // No runtime dependency on the old Wix site.
+      expect(p.images.every((i) => i.url?.startsWith('/media/catalog/'))).toBe(true);
       expect(p.title.trim()).not.toBe('');
       expect(p.images.length).toBeGreaterThan(0);
       expect(p.images.every((i) => i.alt.length > 3)).toBe(true);
@@ -48,10 +51,16 @@ describe('local demonstration content integrity', () => {
     }
   });
 
-  it('exposes only verified public contact details and flags the demo catalog', async () => {
+  it('never publishes excluded (prescription / nitrite inhalant) products', async () => {
+    const active = new Set((await localProvider.getProducts('is')).map((p) => p.slug));
+    expect(excludedProducts.length).toBe(72);
+    for (const x of excludedProducts) expect(active.has(x.slug)).toBe(false);
+    expect([...active].some((slug) => /poppers|amyl|pentyl|rush|cenforce|viagra|kamagra|vidalista|cialis/.test(slug))).toBe(false);
+  });
+
+  it('exposes only verified public contact details and serves the real catalog', async () => {
     const s = await localProvider.getSiteSettings('is');
-    // The real catalog is empty until products are approved, so the demo catalog is shown.
-    expect(s.isDemoContent).toBe(true);
+    expect(s.isDemoContent).toBe(false);
     expect(s.contact.verified).toBe(true);
     expect(s.contact.email).toBe('iceland.aroma@gmail.com');
     // Phone numbers conflict on the old site (owner review) – none is published.
@@ -76,7 +85,9 @@ describe('local demonstration content integrity', () => {
 
   it('Icelandic and English content differ (no untranslated copies)', async () => {
     const [pis, pen] = await Promise.all([localProvider.getProducts('is'), localProvider.getProducts('en')]);
-    pis.forEach((p, i) => expect(p.shortDescription).not.toBe(pen[i]!.shortDescription));
+    // Brand-only texts (e.g. "Satisfyer Mr Rabbit") are the same in both languages.
+    const same = pis.filter((p, i) => p.shortDescription === pen[i]!.shortDescription);
+    expect(same.length).toBeLessThanOrEqual(2);
   });
 });
 

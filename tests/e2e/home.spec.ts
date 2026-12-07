@@ -1,12 +1,12 @@
 import { test, expect } from './fixtures';
 
 test.describe('homepage', () => {
-  test('Icelandic homepage renders hero, demo notice and sections', async ({ page }) => {
+  test('Icelandic homepage renders hero and sections without the demo banner', async ({ page }) => {
     const res = await page.goto('/is');
     expect(res?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'is');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Velkomin til Aroma Iceland');
-    await expect(page.getByRole('note').first()).toContainText('Þróunarútgáfa');
+    await expect(page.getByText('Þróunarútgáfa')).toHaveCount(0);
     for (const s of ['home-categories', 'home-featured', 'home-new', 'home-about', 'home-faq', 'home-contact']) {
       await expect(page.locator(`[data-section="${s}"]`)).toBeVisible();
     }

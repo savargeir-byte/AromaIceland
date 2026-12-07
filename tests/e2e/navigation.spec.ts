@@ -17,7 +17,7 @@ test.describe('navigation', () => {
     await trigger.focus();
     await page.keyboard.press('Enter');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.getByRole('list', { name: 'Undirvalmynd: Flokkar' }).getByRole('link', { name: 'Kerti og ljós' })).toBeVisible();
+    await expect(page.getByRole('list', { name: 'Undirvalmynd: Flokkar' }).getByRole('link', { name: 'Kynlífstæki' })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     await expect(trigger).toBeFocused();
@@ -32,8 +32,8 @@ test.describe('navigation', () => {
     await page.keyboard.press('Escape');
     await expect(drawer).toBeHidden();
     await page.getByTestId('mobile-menu-button').click();
-    await drawer.getByRole('link', { name: 'Textíll' }).click();
-    await expect(page).toHaveURL(/\/is\/flokkar\/textill$/);
+    await drawer.getByRole('link', { name: 'Kynlífstæki' }).click();
+    await expect(page).toHaveURL(/\/is\/flokkar\/kynlifstaeki$/);
     await expect(drawer).toBeHidden();
   });
 
@@ -41,9 +41,9 @@ test.describe('navigation', () => {
     test.skip(isMobile, 'covered on desktop');
     await page.goto('/en');
     await page.getByRole('button', { name: 'Open search' }).click();
-    await page.getByRole('searchbox').fill('linen');
+    await page.getByRole('searchbox').fill('prostate');
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/en\/search\?q=linen$/);
-    await expect(page.getByTestId('search-result').first()).toContainText('Lín linen tablecloth');
+    await expect(page).toHaveURL(/\/en\/search\?q=prostate$/);
+    await expect(page.getByTestId('search-result').first()).toContainText('Prostate Stimulator');
   });
 });

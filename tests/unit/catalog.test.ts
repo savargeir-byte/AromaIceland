@@ -9,10 +9,12 @@ import {
   searchDocuments,
   sortProducts,
 } from '@/lib/catalog';
-import { localProvider } from '@/lib/content/local-provider';
+import { demoProducts } from '@/data/demo/catalog';
+import { toProduct } from '@/lib/content/local-provider';
 import type { SearchDocument } from '@/lib/content/types';
 
-const productsIs = await localProvider.getProducts('is');
+// Catalog logic is tested against the fixed demonstration catalog, independent of the live product list.
+const productsIs = demoProducts.map((p) => toProduct(p, 'is'));
 
 describe('parseCatalogQuery', () => {
   it('uses safe defaults for missing / invalid params', () => {
