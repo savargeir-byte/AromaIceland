@@ -1,0 +1,20 @@
+import { createClient } from 'next-sanity';
+import { defineEnableDraftMode } from 'next-sanity/draft-mode';
+import { serverEnv } from '@/lib/env';
+import { apiVersion, dataset, isSanityProjectConfigured, projectId } from '@/sanity/env';
+
+/**
+ * Enables Next.js draft mode for Sanity's Presentation tool. next-sanity
+ * validates a short-lived preview secret stored in the dataset, so only Studio
+ * users with access can turn preview on. Requires SANITY_API_READ_TOKEN.
+ */
+export async function GET(request: Request) {
+  const token = serverEnv().SANITY_API_READ_TOKEN;
+  if (!isSanityProjectConfigured || !token) {
+    return new Response('Draft preview is not configured.', { status: 503 });
+  }
+  const { GET: enable } = defineEnableDraftMode({
+    client: createClient({ projectId, dataset, apiVersion, useCdn: false, token }),
+  });
+  return enable(request);
+}
