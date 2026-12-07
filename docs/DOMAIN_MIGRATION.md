@@ -76,8 +76,9 @@ changed until launch day.
 - [ ] Open Graph images render. Each locale has a generated
       `/<locale>/opengraph-image`. Product images come from Sanity once real
       photos exist.
-- [ ] Structured data: Organization and WebSite on the homepage; Product +
-      BreadcrumbList on product pages.
+- [ ] Structured data: Organization and WebSite on the homepage;
+      BreadcrumbList on product pages, plus Product, which is emitted **only for
+      real (non-demo) products**, so check it after the content import.
       - Validate with the Rich Results Test.
       - `Offer` data is emitted **without** a purchasable checkout, because
         there is no live ordering.

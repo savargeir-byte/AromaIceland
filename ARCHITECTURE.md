@@ -89,7 +89,7 @@ Implemented in `next.config.ts`:
 
 ## Testing
 
-- **Unit (Vitest, 142 tests):**
+- **Unit (Vitest, 145 tests):**
   - catalog query parsing, filtering and search
   - bag reducer
   - formatting, env and SEO helpers
