@@ -1,0 +1,49 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# next.js / build
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# testing
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+
+# vercel / sanity
+.vercel
+.sanity/
+dist/
+
+# logs & os
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# local migration inputs (owner-supplied raw content is reviewed before commit)
+content-import/inbox/**
+!content-import/inbox/.gitkeep
+tmp/
+.state/
+
+# migration: raw owner imports, normalised output and validation reports may contain
+# unreviewed or sensitive content – never commit before owner review
+content-import/raw/
+content-import/normalized/
+reports/migration/
+reports/lighthouse/raw/
+*.ndjson
+*.tar.gz
