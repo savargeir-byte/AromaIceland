@@ -153,3 +153,19 @@ write token, which must only be provided by the owner and stored in `.env.local`
 That script will read `content-import/normalized/`, upload images, and create documents as **drafts**
 for the owner to review in Sanity Studio before publishing. Only `importable: true` products will be
 considered.
+
+## 11. Aroma Iceland: regenerating the inbox from the old site
+
+The Phase 2 migration is reproducible offline:
+
+```sh
+npx tsx scripts/migration/aroma/build-inbox.ts
+npm run migrate:validate
+```
+
+`build-inbox.ts` reads the downloaded originals in `content-import/raw/` (git-ignored) and the catalog
+review in `scripts/migration/aroma/catalog-review.ts`. It recreates `content-import/inbox/`, refreshes
+the committed registers in `content-import/inventory/`, and writes the active
+`content-import/redirects.json` (only redirects whose destination exists). Products of review tiers R and
+U are never written to the inbox. Approved products go into `src/data/catalog/approved.ts` (local
+launch) or, later, into Sanity as drafts.

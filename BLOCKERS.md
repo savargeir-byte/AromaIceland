@@ -1,6 +1,7 @@
 # Blockers and open items
 
-Development ran in **strict offline mode** on a work network:
+Phase 1 ran in **strict offline mode** on a work network (Phase 2, the content
+migration, used normal internet access for public, read-only requests):
 
 - no external requests
 - no package, font, image or browser downloads
@@ -17,8 +18,8 @@ Last updated: 2026-12-07.
 
 | # | Item | Status | How to resolve |
 | --- | --- | --- | --- |
-| A1 | **Content from the current site (aromaiceland.com)** | Blocked by the network filter; no content collected, and no request was retried or bypassed | At home, or from owner exports: follow `docs/CONTENT_IMPORT_GUIDE.md`, then `npm run migrate:validate` |
-| A2 | **Old URL inventory → redirects** | `content-import/redirects.json` is `[]` | Collect the Wix sitemap or Search Console URLs; review `reports/migration/proposed-redirects.json`; see `docs/DOMAIN_MIGRATION.md` §1 |
+| A1 | ~~Content from the current site~~ | **Resolved in Phase 2.** Public content inventoried and migrated; see `reports/CONTENT_MIGRATION_REPORT.md` | – |
+| A2 | Old URL inventory → redirects | **Mostly resolved.** 8 active redirects; 84 category/product redirects wait in `content-import/inventory/redirects.pending.json` for approval; 152 URLs have no destination. URLs only known to Search Console (not in the sitemap) are unchecked | Owner: export Search Console "Pages" to catch extra URLs; activate pending redirects together with the approved products |
 | A3 | **Lighthouse scores** | Lighthouse is not installed and cannot be downloaded. **No Lighthouse score is reported anywhere.** Local lab metrics from `npm run perf` (Playwright + CDP) are in `reports/performance.json` | `npx lighthouse http://localhost:3418/is --preset=desktop` (and mobile) on a production build, or PageSpeed Insights after deploy |
 | A4 | **`npm audit`** (dependency vulnerabilities) | Needs the npm registry; not run | `npm run audit:deps`; fix high/critical findings |
 | A5 | **Playwright's own Chromium** | Download failed (`SELF_SIGNED_CERT_IN_CHAIN`; TLS inspection). TLS checks were **not** disabled. All browser tests ran on the installed **Microsoft Edge 158** (`PLAYWRIGHT_CHANNEL=msedge`) | Optional: `npx playwright install chromium` at home, then run the suite without the channel variable. Firefox/WebKit were not tested |
@@ -39,11 +40,14 @@ Last updated: 2026-12-07.
 
 | # | Item |
 | --- | --- |
-| C1 | Logo (vector) and any brand fonts, with licence. The current wordmark is typographic and the fonts are Geist plus a system serif |
-| C2 | Real products: names, IS/EN texts, prices, categories, stock. The demo has 14 neutral products |
-| C3 | Product photography with usage rights. The site currently uses generated SVG artwork |
-| C4 | **Verified** contact details, company ID, VAT number, opening hours. None are shown until verified |
-| C5 | Delivery and payment information texts |
+| C1 | Logo: the old raster logo (blue on white) is stored locally; a vector or transparent version for the dark header is still needed, plus any brand fonts with licence |
+| C2 | **Legal and owner review of the 40 pending products** (`content-import/inbox/`, git-ignored; regenerate with `npx tsx scripts/migration/aroma/build-inbox.ts`). Confirm the 72 excluded R/U products stay off the site |
+| C3 | Confirm rights for the downloaded product photos (supplier images) before publishing |
+| C4 | Email `iceland.aroma@gmail.com` is shown. Still missing: company name, kennitala, VAT number, address. **Phone conflict**: +354 777-2010 (shown) vs +354 624-5752 (linked), so no phone is published |
+| C5 | Delivery page (draft): confirm prices; the old meta description says "free delivery above 12.000 kr" while the page lists a flat 2.500 kr. Payment methods conflict between pages. Typos "withiin" / "thru" are kept verbatim pending the owner's decision |
+| C9 | "NO RETURN" policy in the old text needs consumer-law review (moved into the Terms draft) |
+| C10 | Icelandic copy is a draft translation (the old `/is` pages are English); needs native review |
+| C11 | Old footer "©2023 by Poppers Aroma" and poppers wording on the about page: owner decision (about page is a draft) |
 | C6 | Terms, privacy and cookie texts, reviewed by a qualified person and approved in the Studio. These are **drafts** (noindex) now |
 | C7 | Decision on analytics (off by default; Plausible prepared) and on English content scope |
 | C8 | Ownership of GitHub repo, Vercel team, Sanity project, domain/DNS (`docs/HANDOVER.md` §4) |
@@ -58,6 +62,9 @@ Last updated: 2026-12-07.
   uses the `delivery` page document.
 - Search is client-side over the catalog loaded with the page. That is fine
   for hundreds of products, but revisit it for thousands.
-- e2e assertions use demo content, so adapt them once real content replaces it.
-- The `main` branch does not exist locally. All work is on `feat/website-v1`
-  and has **not been pushed**.
+- e2e catalog assertions use the demo catalog, so adapt them once approved
+  products replace it.
+- Branches: `main` exists locally and on `origin`. v1 is on `feat/website-v1`;
+  Phase 2 is on `feat/real-content-migration` (not merged). `origin` is
+  `github.com/sendowebmaster-creator/AromaIceland`; the Phase 2 brief names
+  `savargeir-byte/AromaIceland`, so confirm the canonical repository.

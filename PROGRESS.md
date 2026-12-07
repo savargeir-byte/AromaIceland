@@ -1,4 +1,25 @@
-# Progress checklist – offline session (Option 1)
+# Progress checklist
+
+## Phase 2 – real content migration
+
+Status on 2026-12-07, branch `feat/real-content-migration` (local commits; see
+the report for the push status of the branch).
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| P1 | Verify remote, branches, docs; fix stale "no `main`" claims | [x] | `main` exists locally and on `origin`; `MASTER_PLAN.md`, `BLOCKERS.md` updated. Origin is `sendowebmaster-creator/AromaIceland` (brief says `savargeir-byte`) |
+| P2 | Read-only inventory of aromaiceland.com | [x] | `content-import/inventory/source-register.json`: 22 page URLs, 112 products, robots.txt, hreflang |
+| P3 | Download authorized content; keep restricted content out | [x] | `catalog-review.json`: A 40 pending, R 14 + U 58 excluded (status only) |
+| P4 | Images: originals, integrity, hashes, dedup, optimised local copies | [x] | 75/75 product + 20 site images ok, 1 duplicate; `image-register.json`; logo at `public/media/site/` |
+| P5 | Structured migration (inbox, templates, redirects) | [x] | `npx tsx scripts/migration/aroma/build-inbox.ts`; `migrate:validate` / `migrate:dry-run` 0 errors, 72 warnings, 0 importable, nothing imported |
+| P6 | Replace demo site copy (IS/EN) | [x] | `src/data/site/content.ts`; `src/data/demo/site.ts` deleted; legal, delivery and about pages are drafts (noindex) |
+| P7 | Redirects and SEO | [x] / [~] | 8 active, 84 pending, 152 no destination; no chains, loops or homepage redirects |
+| P8 | Visual QA desktop + mobile | [x] | `reports/screenshots/migration/` (25), 0 px overflow |
+| P9 | Tests | [x] | See `reports/CONTENT_MIGRATION_REPORT.md` §15 |
+| P10 | Production preparation (no Sanity credentials needed locally) | [x] | Local provider default; no Supabase, payments, ordering or other-project dependencies |
+| P11 | Report + docs | [x] | `reports/CONTENT_MIGRATION_REPORT.md`, `DECISIONS.md` D22–D28 |
+
+## Phase 1 – offline session (Option 1)
 
 Status on 2026-12-07, branch `feat/website-v1` (local, not pushed).
 
