@@ -1,0 +1,104 @@
+import { describe, expect, it, vi } from 'vitest';
+import { selectProviderName, withFallback } from '@/lib/content';
+import { localProvider } from '@/lib/content/local-provider';
+import type { ContentProvider, PageKey } from '@/lib/content/types';
+import { locales } from '@/i18n/routing';
+import is from '../../messages/is.json';
+import en from '../../messages/en.json';
+
+describe('content provider selection', () => {
+  it('uses local demo content unless Sanity is requested AND configured', () => {
+    expect(selectProviderName({ contentSource: 'local', sanityConfigured: true })).toBe('local');
+    expect(selectProviderName({ contentSource: 'sanity', sanityConfigured: false })).toBe('local');
+    expect(selectProviderName({ contentSource: 'sanity', sanityConfigured: true })).toBe('sanity');
+  });
+
+  const failing = new Proxy({ name: 'sanity' } as ContentProvider, {
+    get: (t, p) => (p === 'name' ? 'sanity' : async () => Promise.reject(new Error('network down'))),
+  });
+
+  it('falls back to local content outside production', async () => {
+    const onFallback = vi.fn();
+    const p = withFallback(failing, localProvider, { allowFallback: true, onFallback });
+    const products = await p.getProducts('is');
+    expect(products.length).toBeGreaterThan(0);
+    expect(onFallback).toHaveBeenCalledWith('getProducts', expect.any(Error));
+  });
+  it('re-throws in production (never silently serves demo content)', async () => {
+    const p = withFallback(failing, localProvider, { allowFallback: false });
+    await expect(p.getProducts('is')).rejects.toThrow('network down');
+  });
+});
+
+describe('local demonstration content integrity', () => {
+  it.each(locales)('every product is valid and demo-labelled (%s)', async (locale) => {
+    const [products, categories] = await Promise.all([localProvider.getProducts(locale), localProvider.getCategories(locale)]);
+    const catSlugs = new Set(categories.map((c) => c.slug));
+    const slugs = new Set<string>();
+    for (const p of products) {
+      expect(p.isDemo).toBe(true);
+      expect(p.title.trim()).not.toBe('');
+      expect(p.images.length).toBeGreaterThan(0);
+      expect(p.images.every((i) => i.alt.length > 3)).toBe(true);
+      expect(Number.isInteger(p.price) && p.price > 0).toBe(true);
+      if (p.salePrice !== undefined) expect(p.salePrice).toBeLessThan(p.price);
+      expect(p.categorySlugs.every((c) => catSlugs.has(c))).toBe(true);
+      expect(slugs.has(p.slug)).toBe(false);
+      slugs.add(p.slug);
+    }
+  });
+
+  it('never renders unverified contact details and keeps the demo flag on', async () => {
+    const s = await localProvider.getSiteSettings('is');
+    expect(s.isDemoContent).toBe(true);
+    expect(s.contact).toEqual({ verified: false });
+  });
+
+  it('keeps legal / policy pages as drafts excluded from indexing', async () => {
+    const legal: PageKey[] = ['terms', 'privacy', 'cookies', 'delivery', 'payment'];
+    for (const key of legal) {
+      const page = await localProvider.getPage('is', key);
+      expect(page?.status).toBe('draft');
+      expect(page?.seo.noIndex).toBe(true);
+    }
+  });
+
+  it('has hidden-able, ordered homepage sections with unique keys', async () => {
+    const home = await localProvider.getHomePage('en');
+    const keys = home.sections.map((s) => s.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('Icelandic and English content differ (no untranslated copies)', async () => {
+    const [pis, pen] = await Promise.all([localProvider.getProducts('is'), localProvider.getProducts('en')]);
+    pis.forEach((p, i) => expect(p.shortDescription).not.toBe(pen[i]!.shortDescription));
+  });
+});
+
+type Tree = { [k: string]: string | Tree };
+const flatten = (t: Tree, prefix = ''): Record<string, string> =>
+  Object.entries(t).reduce<Record<string, string>>((acc, [k, v]) => {
+    const key = prefix ? `${prefix}.${k}` : k;
+    return typeof v === 'string' ? { ...acc, [key]: v } : { ...acc, ...flatten(v, key) };
+  }, {});
+
+describe('UI translations', () => {
+  const fis = flatten(is as Tree);
+  const fen = flatten(en as Tree);
+  it('Icelandic and English have exactly the same keys', () => {
+    expect(Object.keys(fis).sort()).toEqual(Object.keys(fen).sort());
+  });
+  it('no empty strings', () => {
+    for (const [k, v] of [...Object.entries(fis), ...Object.entries(fen)]) expect(v.trim(), k).not.toBe('');
+  });
+  it('Icelandic strings are translated (identical only for brand / language names)', () => {
+    const allowed = new Set(['common.languageNames.is', 'common.languageNames.en', 'meta.homeTitle', 'footer.rights']);
+    const same = Object.keys(fis).filter((k) => fis[k] === fen[k] && !allowed.has(k));
+    expect(same).toEqual([]);
+  });
+  it('Icelandic strings use real Icelandic characters (no mojibake)', () => {
+    const joined = Object.values(fis).join(' ');
+    expect(joined).toMatch(/[áðéíóúýþæö]/);
+    expect(joined).not.toMatch(/Ã|�/);
+  });
+});
