@@ -17,6 +17,7 @@
     "migrate:validate": "tsx scripts/migration/validate.ts",
     "migrate:dry-run": "tsx scripts/migration/validate.ts --dry-run",
     "screenshots": "tsx scripts/screenshots.ts",
+    "perf": "tsx scripts/perf.ts",
     "audit:deps": "npm audit --audit-level=high",
     "audit:secrets": "tsx scripts/secret-scan.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build",

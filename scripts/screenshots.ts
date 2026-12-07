@@ -1,7 +1,8 @@
 /**
  * Visual QA: full-page screenshots of key templates at desktop and mobile widths.
  *
- *   npx tsx scripts/screenshots.ts [--base http://localhost:3417] [--out reports/screenshots]
+ *   npx tsx scripts/screenshots.ts [--base http://localhost:3418] [--out reports/screenshots]
+ *   (run against a production build: `npm run build && npx next start -p 3418`)
  *
  * Also reports horizontal overflow per page (document wider than viewport).
  */
@@ -15,7 +16,7 @@ const arg = (name: string, fallback: string) => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 && args[i + 1] ? args[i + 1]! : fallback;
 };
-const BASE = arg('base', 'http://localhost:3417');
+const BASE = arg('base', 'http://localhost:3418');
 const OUT = arg('out', 'reports/screenshots');
 
 type Shot = { name: string; path: string; width: number; height: number; action?: (page: Page) => Promise<void> };
@@ -87,9 +88,9 @@ async function main() {
     if (s.action) await s.action(page);
     await page.evaluate(() => document.fonts.ready);
     const overflowPx = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    const file = path.join(OUT, `${s.name}.png`);
+    const file = path.join(OUT, `${s.name}.jpg`);
     const isModal = s.name.includes('navigation');
-    await page.screenshot({ path: file, fullPage: !isModal });
+    await page.screenshot({ path: file, fullPage: !isModal, type: 'jpeg', quality: 82 });
     results.push({ name: s.name, url: s.path, status: res?.status() ?? null, overflowPx, file: file.replace(/\\/g, '/') });
     console.log(`${s.name.padEnd(26)} ${String(res?.status()).padEnd(4)} overflow=${overflowPx}px`);
     await context.close();
