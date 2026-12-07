@@ -33,14 +33,16 @@ production it throws.
    <https://www.sanity.io/pricing> for the current free-plan limits (users,
    documents, API requests) before inviting many people.
 2. **Create project** → name "Aroma Iceland". Skip any template/CLI step.
-3. Create a dataset named **`production`**.
-   - *Public* dataset (default): published documents can be read without a
-     token. Drafts are never public.
-   - *Private* dataset: also set `SANITY_API_READ_TOKEN` (see below); the
-     server sends it with every query.
-   - Note: with a public dataset, published-but-not-approved products are
-     readable through the raw API even though the website never shows them.
-     Choose a private dataset if that matters.
+3. Create a dataset named **`production`** with visibility **Private**.
+   This is required, not optional: a public dataset lets anyone read every
+   *published* document through the raw Sanity API, including products and
+   legal pages that have not been approved. With a private dataset only the
+   website server (holding `SANITY_API_READ_TOKEN`) and logged-in Studio users
+   can read content. A production build with `CONTENT_SOURCE=sanity` refuses to
+   start without the read token (`productionContentProblems()` in
+   `src/lib/env.ts`).
+   - Check on <https://www.sanity.io/pricing> that private datasets are
+     included in the plan you choose (verify current terms; not checked offline).
 4. Copy the **Project ID** from the project overview.
 
 ## 3. Environment variables
@@ -53,13 +55,19 @@ Set these in `.env.local` (local) and in the hosting provider (preview + product
 | `NEXT_PUBLIC_SANITY_DATASET` | public | `production` |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | public | `2025-10-01` (date-based API version; bump deliberately) |
 | `CONTENT_SOURCE` | server | `sanity` to read content from Sanity (`local` = demo content) |
-| `SANITY_REVALIDATE_SECRET` | server, secret | Long random string, e.g. `openssl rand -hex 32`. Same value in the webhook. |
-| `SANITY_API_READ_TOKEN` | server, secret, optional | Only for a private dataset or future draft preview. Create under API → Tokens with the **Viewer** role. |
+| `SANITY_REVALIDATE_SECRET` | server, secret | Long random string (≥ 16 chars, e.g. `openssl rand -hex 32`). Same value in the webhook. |
+| `SANITY_API_READ_TOKEN` | server, secret, **required in production** | Private dataset + draft preview. API → Tokens, role **Viewer**. |
+| `SANITY_API_WRITE_TOKEN` | server, secret | Used **only** by `POST /api/approval` to store signed approvals. API → Tokens, role **Editor**. |
+| `APPROVAL_SIGNING_SECRET` | server, secret, **required in production** | ≥ 32 random chars (`openssl rand -hex 32`). Signs approvals. Changing it revokes every approval. |
 
 Rules:
 
 - **Never** prefix a token or secret with `NEXT_PUBLIC_` – it would be shipped to every browser.
-- **Never** create or store a token with Editor/Write/Deploy rights for the website. The site only reads.
+- The write token lives only in the hosting provider's server environment and is used by a
+  single route that first verifies the caller is a Sanity **administrator**. Never use a
+  Deploy/Administrator token for the website.
+- Use separate values for Preview and Production in Vercel (different signing secret and
+  webhook secret), so a preview deployment cannot sign production approvals.
 - Secrets are read only via `serverEnv()` in server code. `src/sanity/client.ts` imports `server-only`, so importing it from a client component fails the build.
 - Rotate `SANITY_REVALIDATE_SECRET` and tokens if they ever appear in logs, screenshots or chat.
 
@@ -85,8 +93,10 @@ there is no separate `sanity deploy`. `/studio` is excluded from the i18n proxy
 - When `NEXT_PUBLIC_SANITY_PROJECT_ID` is empty, `/studio` shows a setup notice
   and never loads the Studio bundle.
 - Invite editors under sanity.io/manage → **Members**. Give the owner the
-  **Administrator** role: only administrators can approve products and legal
-  pages (enforced with `readOnly` in the schema – see "Approval" below).
+  **Administrator** role and other people **Editor**: only administrators can
+  approve products and legal pages. The Studio hides the Approve action from
+  non-administrators, but the real enforcement is on the server – see
+  section 7a.
 
 ### First-time content setup
 
@@ -137,15 +147,16 @@ Add a second webhook for a preview deployment only if previews run with
 - **Locales**: every user-facing text is a `localeString` / `localeText` /
   `localeBlockContent` object with `is` (required) and `en` (optional, warns when
   empty). GROQ resolves `coalesce(field[$locale], field.is)`.
-- **Products**: only `approvalStatus == "approved"` products are ever queried,
-  including links to products in menus/buttons. New products default to
-  `pending`. `salePrice` must be a whole number lower than `price` (also
-  re-checked in the provider). Prices are whole ISK.
+- **Products**: only `approvalStatus == "approved"` products are queried,
+  including links to products in menus/buttons, **and** each one must then pass
+  the server-side signature check in 7a. New products default to `pending`.
+  `salePrice` must be a whole number lower than `price` (also re-checked in the
+  provider). Prices are whole ISK.
 - **Slugs**: products and categories have slugs generated from the Icelandic
   name (þ → th, æ → ae, ð → d, …) and unique per document type.
-- **Legal pages** (`page` with `isLegal: true`): status `draft` until an
-  administrator sets `approved` **and** fills `approvedBy` + `approvedAt`. The
-  provider reports `draft` if either is missing, whatever the status says.
+- **Legal pages** (`page` with `isLegal: true`): shown as a draft notice
+  (and `noindex`) until approved through 7a. Status, `approvedBy` and
+  `approvedAt` alone are not enough – the signed approval must verify.
 - **Contact info**: nothing is returned to the site until `verified` is true; an
   unverified document yields `{ verified: false }` only.
 - **Images**: `accessibleImage` has hotspot/crop and required localized alt text.
@@ -160,13 +171,70 @@ Add a second webhook for a preview deployment only if previews run with
 `tsc` enforces that the option lists in `src/sanity/schemaTypes/constants.ts`
 stay in sync with the unions in `types.ts`; the unit test checks it at runtime too.
 
+## 7a. Approvals – enforced on the server
+
+Studio permissions are a convenience: anyone with write access to the dataset
+could set `approvalStatus: "approved"` through the API. The website therefore
+trusts an approval only when it verifies **on the Next.js server at read time**
+(`src/lib/approval/approval.ts`, `passesApprovalGate()` in the provider):
+
+1. The document has an `approval` record `{ contentHash, approvedBy, approvedAt, signature }`.
+2. `signature` is a valid HMAC-SHA256 made with `APPROVAL_SIGNING_SECRET`, a
+   secret that exists only in the website's server environment (never in Sanity
+   or a browser). Editors therefore cannot forge an approval.
+3. `contentHash` equals the SHA-256 of the document's **current** substantive
+   fields:
+   - product: title, slug, short description, description, categories,
+     details, price, sale price, images, SEO
+   - legal page: key, title, intro, body, isLegal, SEO
+
+   Stock flags, featuring and ordering are not substantive.
+
+**Any substantive change after approval invalidates it automatically**: the
+product disappears from the site and a legal page reverts to its draft notice
+until an administrator approves the new content.
+
+How an approval is created:
+
+- In the Studio, an administrator opens the published product / legal page and
+  uses the document action **Approve** (or **Revoke approval**). The action
+  calls `POST /api/approval` with the administrator's own Studio session token.
+- The route asks Sanity (`/users/me`) who the caller is and rejects anyone who
+  is not a project **administrator** (`403`). It then reads the *published*
+  document, signs its current hash and writes the record with
+  `SANITY_API_WRITE_TOKEN`, then revalidates the site cache.
+- Responses: `503` not configured · `401` no/invalid token · `400` bad body ·
+  `403` not an administrator · `404` document not found · `422` not approvable
+  (e.g. a non-legal page) · `200` done.
+- CLI fallback (same server checks):
+  `SANITY_AUTH_TOKEN=<your personal token> npm run approve -- <documentId> approve --site https://<domain>`
+
+Behaviour without `APPROVAL_SIGNING_SECRET`: in production nothing passes (fail
+closed, and the build is refused); in development/preview the Studio status is
+used with a console warning.
+
+> **Untested against a real Sanity project.** The handler logic is unit-tested
+> offline (`tests/unit/approval.test.ts`), but the Studio action relies on the
+> Studio client exposing the user's session token and on the `/users/me` role
+> format. Verify both once a project exists (checklist in `BLOCKERS.md`); the
+> CLI fallback works without the Studio token.
+
 ## 8. Drafts and preview
 
-The site shows **published** content only (`perspective: 'published'`).
-`getSanityPreviewClient()` (drafts perspective, read token, no CDN) exists for
-a future draft-mode preview, but Next.js Draft Mode, the Presentation tool and
-Visual Editing are **not wired up yet**. To review unpublished changes today,
-use the Studio's document preview.
+The public site shows **published** content only (`perspective: 'published'`).
+Editors can preview unpublished drafts with Sanity's **Presentation** tool
+(left-hand menu in the Studio):
+
+- Presentation opens the site in an iframe and enables Next.js Draft Mode via
+  `/api/draft-mode/enable` (`defineEnableDraftMode` from `next-sanity`, which
+  validates a short-lived secret created by the Studio – only logged-in Studio
+  users can turn it on). `/api/draft-mode/disable` turns it off.
+- In draft mode the provider uses the drafts perspective with
+  `SANITY_API_READ_TOKEN` (server-side, uncached) and skips the approval gate so
+  editors can see pending work. A yellow banner ("Forskoðun á drögum" /
+  "Draft preview") with an exit link is shown at the top. Draft mode is a per-browser cookie; visitors never see drafts.
+- Requires `SANITY_API_READ_TOKEN`; without it the enable route returns `503`.
+- Untested against a real project (needs credentials + network).
 
 ## 9. Commands
 
@@ -187,8 +255,10 @@ of vitest because of drive-letter casing (`C:` vs `c:`) and fail with
   the public delivery page uses the `page` document with key `delivery`.
 - Rich text supports H2/H3, paragraphs, bullet lists and notices – no inline
   bold/italic/links, because the site renders plain-text `PortableBlock`s.
-- Product approval is per document, not per revision: editing an approved
-  product and publishing makes the change live without re-approval.
+- Approval is bound to the published content hash, so an approved product that
+  is edited and republished disappears from the site until it is re-approved.
+  Tell editors this before launch (see `docs/CMS_OWNER_MANUAL.md`).
+- Rotating `APPROVAL_SIGNING_SECRET` revokes **all** approvals at once.
 - If `cacheComponents` is enabled in `next.config`, `fetch` caching semantics
   change; keep the tag names (`sanity`, `<type>`) when migrating to `'use cache'`
   + `cacheTag`.

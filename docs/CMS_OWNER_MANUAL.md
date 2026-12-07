@@ -91,18 +91,31 @@ The new product starts as **Pending approval** *(Bíður samþykkis)* and is
 
 1. Open the product from **Awaiting approval**.
 2. Check text, price, images and alt text in both languages.
-3. In the **Approval** tab set **Approval status** to **Approved** *(Samþykkt)*.
-   To reject, choose **Rejected** *(Hafnað)* and write the reason in **Review note**.
-4. Click **Publish**. Approved products appear on the website within seconds.
+3. Make sure the latest changes are **published** (approval always applies to
+   the published version).
+4. Click the arrow next to **Publish** and choose **Approve (server-verified)**.
+   The website checks on its own server that you are an administrator, records
+   who approved it and when, and the product appears within seconds.
+   To reject instead, set **Approval status** to **Rejected** *(Hafnað)* and
+   write the reason in **Review note**.
 
-Only people with the Administrator role can change the approval status.
-Note: later edits to an already approved product go live as soon as they are
-published – they are not re-checked automatically.
+Only people with the Administrator role see the Approve button, and the website
+server double-checks the role – changing the status field by hand is not enough
+to make a product visible.
+
+**Important – changes need a new approval.** If an approved product's text,
+price, images, categories or SEO fields are changed and published, the product
+is **automatically hidden** from the website until an administrator approves it
+again (**Re-approve (server-verified)**). Changing stock status, featuring or
+ordering does not need a new approval.
+
+If the Approve button reports that the session has no token, ask your developer
+to approve from the command line (`npm run approve`, see the developer guide).
 
 ### Taking a product off the site
 
-Set its approval status back to **Pending** or **Rejected** and publish, or set
-availability to **Out of stock** if it should stay visible but not orderable.
+Choose **Revoke approval** from the Publish menu, or set availability to
+**Out of stock** if it should stay visible but not orderable.
 
 ## 6. Pages and legal texts
 
@@ -114,13 +127,16 @@ page in the **Page** field – each page can be used only once.
 
 - Legal pages **stay drafts** until you approve them. While they are drafts the
   website shows them with a clear "draft – not yet approved" notice.
-- To approve (administrators only), open the **Approval** tab and fill in:
-  1. **Approval status** → **Approved by owner** *(Samþykkt)*
-  2. **Approved by** *(Samþykkt af)* – your full name
-  3. **Approved on** *(Samþykkt þann)* – the date
-  
-  All three are required. Then click **Publish**.
+- To approve (administrators only): publish the final text, then choose
+  **Approve (server-verified)** from the arrow next to **Publish**. Your name and
+  the date are recorded automatically.
+- Any later change to the text, title or SEO fields turns the page back into a
+  draft on the website until it is approved again.
 - Please have legal texts reviewed (for example by a lawyer or accountant) before approving them.
+
+**Previewing before publishing:** open **Presentation** in the Studio's top
+menu to see unpublished changes on the real website layout. A yellow
+"Forskoðun á drögum" bar shows you are in preview; visitors never see drafts.
 
 Text formatting available: Heading 2, Heading 3, normal paragraphs, bullet
 lists and a **Notice** *(Athugasemd)* box (Information or Warning).
