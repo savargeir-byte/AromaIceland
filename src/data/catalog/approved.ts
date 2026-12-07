@@ -1,14 +1,14 @@
 /**
  * APPROVED REAL CATALOG – owner- and legally-approved records only.
  *
- * Empty on purpose: no product from the old site has been approved yet. Migrated
- * candidates wait in `content-import/inbox/` (git-ignored) with
- * `legalReviewStatus: pending`; regulated or legally uncertain products are kept
- * out of the migration entirely (see `reports/CONTENT_MIGRATION_REPORT.md`).
+ * The 40 lawful (tier A) products from the old site, published on the owner's
+ * instruction (2026-12-07) and generated into `./migrated.ts` by
+ * `scripts/migration/aroma/publish-catalog.ts`. Prescription medicines and
+ * nitrite inhalants (tiers R/U) are never published
+ * (see `reports/CONTENT_MIGRATION_REPORT.md`).
  *
- * While this list is empty the local provider shows the neutral demonstration
- * catalog, clearly marked as such and never indexable. As soon as one approved
- * product is added here, the demonstration catalog is no longer used.
+ * If this list is empty the local provider falls back to the neutral,
+ * never-indexable demonstration catalog.
  *
  * Images are local files under `public/media/catalog/` – nothing is loaded from Wix.
  */
@@ -50,5 +50,4 @@ export interface ApprovedProduct {
   approval: { by: string; date: string };
 }
 
-export const approvedCategories: ApprovedCategory[] = [];
-export const approvedProducts: ApprovedProduct[] = [];
+export { migratedCategories as approvedCategories, migratedProducts as approvedProducts } from './migrated';
