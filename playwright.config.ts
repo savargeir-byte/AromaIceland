@@ -9,6 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const baseURL = process.env.E2E_BASE_URL ?? 'http://localhost:3418';
 const channel = process.env.PLAYWRIGHT_CHANNEL || undefined;
+const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(baseURL);
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -27,10 +28,9 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'], channel, viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'], channel }, testMatch: /(navigation|responsive|bag|catalog)\.spec\.ts/ },
   ],
-  webServer: {
-    command: 'npx next start -p 3418',
-    url: baseURL,
-    reuseExistingServer: true,
-    timeout: 120_000,
-  },
+  // Start a local production server only when testing localhost; a deployed
+  // site (E2E_BASE_URL=https://…) is tested as-is.
+  webServer: isLocal
+    ? { command: 'npx next start -p 3418', url: baseURL, reuseExistingServer: true, timeout: 120_000 }
+    : undefined,
 });
