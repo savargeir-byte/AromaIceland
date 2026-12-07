@@ -134,6 +134,8 @@ function CatalogBody({
         </div>
 
         <div aria-busy={pending} className={cn('transition-opacity duration-300', pending && 'opacity-50')}>
+          {/* Keeps the outline h1 → h2 → h3 (product card titles) without a visual heading. */}
+          <h2 className="sr-only">{t('resultsHeading')}</h2>
           {result.items.length > 0 ? (
             <ProductGrid products={result.items} priorityCount={2} />
           ) : (

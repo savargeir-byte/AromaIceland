@@ -15,14 +15,17 @@ const PAGES = [
   '/is/ekki-til',
 ];
 
-test.describe('accessibility (axe-core, WCAG 2.2 A/AA rules)', () => {
+test.describe('accessibility (axe-core, WCAG 2.2 A/AA rules + best practices)', () => {
   for (const path of PAGES) {
-    test(`no serious or critical violations: ${path}`, async ({ page }) => {
+    test(`no axe violations of any impact: ${path}`, async ({ page }) => {
       await page.goto(path);
-      const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
-      const serious = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
+        .analyze();
       expect(
-        serious.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`),
+        results.violations.map(
+          (v) => `${v.impact}: ${v.id}: ${v.help} (${v.nodes.length}) → ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`,
+        ),
       ).toEqual([]);
     });
   }

@@ -3,6 +3,7 @@
     "skipToContent": "Skip to content",
     "demoBanner": "Development version – all content, products and prices are demonstration data. No orders are accepted.",
     "demoBadge": "Demo",
+    "demoLabel": "Development version notice",
     "draftBadge": "Draft",
     "close": "Close",
     "menu": "Menu",
@@ -64,6 +65,7 @@
     "title": "All products",
     "intro": "Demonstration products for testing the catalog, filters and sorting.",
     "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "resultsHeading": "Results",
     "sort": "Sort",
     "sortOptions": {
       "featured": "Featured",

@@ -3,6 +3,7 @@
     "skipToContent": "Fara beint í efni",
     "demoBanner": "Þróunarútgáfa – allt efni, vörur og verð eru sýnishorn. Engar pantanir eru mótteknar.",
     "demoBadge": "Sýnishorn",
+    "demoLabel": "Tilkynning um þróunarútgáfu",
     "draftBadge": "Uppkast",
     "close": "Loka",
     "menu": "Valmynd",
@@ -64,6 +65,7 @@
     "title": "Allar vörur",
     "intro": "Sýnishornsvörur til að prófa vörulista, síur og röðun.",
     "results": "{count, plural, =0 {Engar vörur} one {# vara} other {# vörur}}",
+    "resultsHeading": "Niðurstöður",
     "sort": "Röðun",
     "sortOptions": {
       "featured": "Valið",
