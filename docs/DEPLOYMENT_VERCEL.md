@@ -23,6 +23,26 @@ with the owner, on the owner's accounts.
       or you are deliberately launching with local demo content (not recommended:
       demo content is labelled as a demonstration on every page).
 
+### Commit author must be the account owner
+
+Vercel blocks a deployment when the commit author is not the owner (Hobby) or
+a member (Pro) of the Vercel team, for private repositories. The check uses the
+author **email**, which must be a verified email on the owner's GitHub account
+connected to Vercel.
+
+Commit on this repository with the owner's identity, set locally so other
+repositories are not affected:
+
+```bash
+git config --local user.name  "<owner GitHub username>"
+git config --local user.email "<owner's verified GitHub email>"
+git log -1 --format='%an <%ae>'   # check before pushing
+```
+
+Who *pushes* does not matter to Vercel. A developer added as a collaborator
+on the owner's repository can push commits that are authored by the owner's
+identity.
+
 ## 1. Import the project
 
 1. Vercel → **Add New… → Project** → import the repository.

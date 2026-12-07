@@ -111,7 +111,7 @@ Branch: `feat/website-v1`. All commits are local.
 | `df88071` | docs: handover, Vercel deployment, env reference, domain migration, maintenance |
 | `fa726a6` | fix(a11y): demo notice inside a labelled region; catalog heading order |
 | `ce7a5a6` | fix(security): JSON-LD escaping was a no-op; escape <, >, & and line separators |
-| *(next)* | docs: master plan, progress, final acceptance report and test results (the commit that adds this file; see `git log`) |
+| `fd19101` | docs: master plan, progress checklist, final acceptance report and test runs |
 
 ## 4. File structure
 
