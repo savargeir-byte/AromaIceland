@@ -1,0 +1,160 @@
+{
+  "common": {
+    "skipToContent": "Skip to content",
+    "demoBanner": "Development version – all content, products and prices are demonstration data. No orders are accepted.",
+    "demoBadge": "Demo",
+    "draftBadge": "Draft",
+    "close": "Close",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "search": "Search",
+    "openSearch": "Open search",
+    "searchPlaceholder": "Search products and pages…",
+    "bag": "Shopping bag",
+    "bagWithCount": "Shopping bag, {count, plural, =0 {empty} one {# item} other {# items}}",
+    "language": "Language",
+    "switchLanguage": "Change language",
+    "languageNames": { "is": "Íslenska", "en": "English" },
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "readMore": "Read more",
+    "loading": "Loading…",
+    "mainNavigation": "Main navigation",
+    "footerNavigation": "Footer",
+    "submenu": "Submenu: {label}",
+    "viewAll": "View all"
+  },
+  "home": {
+    "heroImageAlt": "Dark-toned illustration with soft purple light",
+    "announcementsLabel": "Announcements",
+    "contactUnverified": "Contact details have not yet been verified by the owner and are therefore not shown.",
+    "noAnnouncements": "No announcements at the moment.",
+    "servicePoints": {
+      "bag": "Shopping bag is saved in your browser",
+      "languages": "Icelandic and English",
+      "noData": "No personal data collected"
+    }
+  },
+  "product": {
+    "addToBag": "Add to bag",
+    "addedToBag": "{title} was added to your bag",
+    "unavailable": "Unavailable",
+    "availability": {
+      "in_stock": "In stock",
+      "low_stock": "Only a few left",
+      "out_of_stock": "Sold out",
+      "preorder": "Pre-order"
+    },
+    "sale": "Sale",
+    "new": "New",
+    "price": "Price",
+    "originalPrice": "Original price",
+    "salePrice": "Sale price",
+    "demoNotice": "This product is a demonstration record. It is not for sale and the price is not real.",
+    "details": "Details",
+    "description": "Description",
+    "related": "Related products",
+    "quantity": "Quantity",
+    "gallery": "Gallery",
+    "showImage": "Show image {index} of {total}",
+    "categories": "Categories"
+  },
+  "catalog": {
+    "title": "All products",
+    "intro": "Demonstration products for testing the catalog, filters and sorting.",
+    "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
+    "sort": "Sort",
+    "sortOptions": {
+      "featured": "Featured",
+      "newest": "Newest",
+      "price-asc": "Price: low to high",
+      "price-desc": "Price: high to low",
+      "name": "Name: A–Z"
+    },
+    "filters": "Filters",
+    "showFilters": "Show filters",
+    "category": "Category",
+    "allCategories": "All categories",
+    "availability": "Availability",
+    "inStockOnly": "Available products only",
+    "onSale": "On sale only",
+    "price": "Price (ISK)",
+    "priceMin": "Minimum",
+    "priceMax": "Maximum",
+    "apply": "Show results",
+    "reset": "Clear filters",
+    "empty": "No products found",
+    "emptyHint": "Try changing or clearing the filters.",
+    "pagination": "Pages",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {page}",
+    "pageOf": "Page {page} of {total}"
+  },
+  "search": {
+    "title": "Search",
+    "label": "Search terms",
+    "submit": "Search",
+    "results": "{count, plural, =0 {No results} one {# result} other {# results}} for “{query}”",
+    "empty": "Nothing found",
+    "emptyHint": "Try different or fewer search terms.",
+    "hint": "Type at least two characters.",
+    "kinds": { "product": "Product", "category": "Category", "page": "Page" }
+  },
+  "bag": {
+    "title": "Shopping bag",
+    "empty": "Your bag is empty",
+    "emptyHint": "Add demonstration products to try out the bag.",
+    "continue": "Continue shopping",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "remove": "Remove {title}",
+    "increase": "Increase quantity of {title}",
+    "decrease": "Decrease quantity of {title}",
+    "quantityOf": "Quantity of {title}",
+    "checkoutDisabled": "Checkout not available",
+    "demoNotice": "This is a demonstration shopping bag. It is stored only in this browser, no orders are sent and no payment details are collected.",
+    "shippingNote": "Shipping costs will be calculated once delivery options have been decided.",
+    "items": "{count, plural, =0 {No items} one {# item} other {# items}}",
+    "clear": "Empty bag",
+    "summary": "Summary"
+  },
+  "legal": {
+    "draftTitle": "Draft – not in effect",
+    "draftBody": "This text has not been reviewed or approved by the owner and has no legal effect.",
+    "updated": "Last updated {date}"
+  },
+  "contact": {
+    "unverified": "Contact details (email, phone, address and opening hours) will be shown here once confirmed by the owner.",
+    "email": "Email",
+    "phone": "Phone",
+    "address": "Address",
+    "hours": "Opening hours",
+    "social": "Social media"
+  },
+  "notFound": {
+    "eyebrow": "Error 404",
+    "title": "Page not found",
+    "body": "The page you were looking for does not exist or has been moved.",
+    "home": "Go to homepage",
+    "products": "Browse products"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "The page could not be loaded. Please try again in a moment.",
+    "retry": "Try again"
+  },
+  "footer": {
+    "rights": "© {year} Aroma Iceland",
+    "builtNote": "Development version",
+    "language": "Language"
+  },
+  "meta": {
+    "homeTitle": "Aroma Iceland",
+    "productsTitle": "All products",
+    "searchTitle": "Search",
+    "bagTitle": "Shopping bag",
+    "notFoundTitle": "Page not found"
+  }
+}

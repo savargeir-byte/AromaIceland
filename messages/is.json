@@ -1,0 +1,160 @@
+{
+  "common": {
+    "skipToContent": "Fara beint í efni",
+    "demoBanner": "Þróunarútgáfa – allt efni, vörur og verð eru sýnishorn. Engar pantanir eru mótteknar.",
+    "demoBadge": "Sýnishorn",
+    "draftBadge": "Uppkast",
+    "close": "Loka",
+    "menu": "Valmynd",
+    "openMenu": "Opna valmynd",
+    "closeMenu": "Loka valmynd",
+    "search": "Leit",
+    "openSearch": "Opna leit",
+    "searchPlaceholder": "Leita að vörum og síðum…",
+    "bag": "Innkaupapoki",
+    "bagWithCount": "Innkaupapoki, {count, plural, =0 {tómur} one {# vara} other {# vörur}}",
+    "language": "Tungumál",
+    "switchLanguage": "Skipta um tungumál",
+    "languageNames": { "is": "Íslenska", "en": "English" },
+    "home": "Forsíða",
+    "breadcrumb": "Brauðmolar",
+    "readMore": "Lesa meira",
+    "loading": "Hleður…",
+    "mainNavigation": "Aðalvalmynd",
+    "footerNavigation": "Síðufótur",
+    "submenu": "Undirvalmynd: {label}",
+    "viewAll": "Sjá allt"
+  },
+  "home": {
+    "heroImageAlt": "Myndskreyting í dökkum tónum með fjólublárri birtu",
+    "announcementsLabel": "Tilkynningar",
+    "contactUnverified": "Samskiptaupplýsingar hafa ekki enn verið staðfestar af eiganda og eru því ekki birtar.",
+    "noAnnouncements": "Engar tilkynningar í augnablikinu.",
+    "servicePoints": {
+      "bag": "Innkaupapoki vistast í vafranum",
+      "languages": "Íslenska og enska",
+      "noData": "Engum persónuupplýsingum safnað"
+    }
+  },
+  "product": {
+    "addToBag": "Setja í poka",
+    "addedToBag": "{title} var sett í innkaupapokann",
+    "unavailable": "Ekki fáanleg",
+    "availability": {
+      "in_stock": "Til á lager",
+      "low_stock": "Fá eintök eftir",
+      "out_of_stock": "Uppseld",
+      "preorder": "Forpöntun"
+    },
+    "sale": "Tilboð",
+    "new": "Nýtt",
+    "price": "Verð",
+    "originalPrice": "Upprunalegt verð",
+    "salePrice": "Tilboðsverð",
+    "demoNotice": "Þessi vara er sýnishorn. Hún er ekki til sölu og verðið er ekki raunverulegt.",
+    "details": "Nánar",
+    "description": "Lýsing",
+    "related": "Tengdar vörur",
+    "quantity": "Magn",
+    "gallery": "Myndasafn",
+    "showImage": "Sýna mynd {index} af {total}",
+    "categories": "Flokkar"
+  },
+  "catalog": {
+    "title": "Allar vörur",
+    "intro": "Sýnishornsvörur til að prófa vörulista, síur og röðun.",
+    "results": "{count, plural, =0 {Engar vörur} one {# vara} other {# vörur}}",
+    "sort": "Röðun",
+    "sortOptions": {
+      "featured": "Valið",
+      "newest": "Nýjast",
+      "price-asc": "Verð: lægst fyrst",
+      "price-desc": "Verð: hæst fyrst",
+      "name": "Nafn: A–Ö"
+    },
+    "filters": "Síur",
+    "showFilters": "Sýna síur",
+    "category": "Flokkur",
+    "allCategories": "Allir flokkar",
+    "availability": "Framboð",
+    "inStockOnly": "Aðeins fáanlegar vörur",
+    "onSale": "Aðeins tilboð",
+    "price": "Verð (kr.)",
+    "priceMin": "Lágmark",
+    "priceMax": "Hámark",
+    "apply": "Sýna niðurstöður",
+    "reset": "Hreinsa síur",
+    "empty": "Engar vörur fundust",
+    "emptyHint": "Prófaðu að breyta eða hreinsa síurnar.",
+    "pagination": "Síður",
+    "previous": "Fyrri síða",
+    "next": "Næsta síða",
+    "page": "Síða {page}",
+    "pageOf": "Síða {page} af {total}"
+  },
+  "search": {
+    "title": "Leit",
+    "label": "Leitarorð",
+    "submit": "Leita",
+    "results": "{count, plural, =0 {Engar niðurstöður} one {# niðurstaða} other {# niðurstöður}} fyrir „{query}“",
+    "empty": "Ekkert fannst",
+    "emptyHint": "Prófaðu önnur eða færri leitarorð.",
+    "hint": "Sláðu inn að minnsta kosti tvo stafi.",
+    "kinds": { "product": "Vara", "category": "Flokkur", "page": "Síða" }
+  },
+  "bag": {
+    "title": "Innkaupapoki",
+    "empty": "Innkaupapokinn er tómur",
+    "emptyHint": "Bættu sýnishornsvörum í pokann til að prófa virknina.",
+    "continue": "Halda áfram að versla",
+    "subtotal": "Millisamtala",
+    "total": "Samtals",
+    "remove": "Fjarlægja {title}",
+    "increase": "Auka magn af {title}",
+    "decrease": "Minnka magn af {title}",
+    "quantityOf": "Magn af {title}",
+    "checkoutDisabled": "Pöntun ekki virk",
+    "demoNotice": "Þetta er sýnishorn af innkaupapoka. Pokinn er eingöngu geymdur í þessum vafra, engar pantanir eru sendar og engum greiðsluupplýsingum er safnað.",
+    "shippingNote": "Sendingarkostnaður verður reiknaður þegar afhendingarmátar hafa verið ákveðnir.",
+    "items": "{count, plural, =0 {Engar vörur} one {# vara} other {# vörur}}",
+    "clear": "Tæma poka",
+    "summary": "Samantekt"
+  },
+  "legal": {
+    "draftTitle": "Uppkast – ekki í gildi",
+    "draftBody": "Þessi texti hefur ekki verið yfirfarinn eða samþykktur af eiganda og hefur ekkert lagalegt gildi.",
+    "updated": "Síðast uppfært {date}"
+  },
+  "contact": {
+    "unverified": "Samskiptaupplýsingar (netfang, sími, heimilisfang og opnunartími) verða birtar hér þegar eigandi hefur staðfest þær.",
+    "email": "Netfang",
+    "phone": "Sími",
+    "address": "Heimilisfang",
+    "hours": "Opnunartími",
+    "social": "Samfélagsmiðlar"
+  },
+  "notFound": {
+    "eyebrow": "Villa 404",
+    "title": "Síðan fannst ekki",
+    "body": "Síðan sem þú leitaðir að er ekki til eða hefur verið færð.",
+    "home": "Fara á forsíðu",
+    "products": "Skoða vörur"
+  },
+  "error": {
+    "title": "Eitthvað fór úrskeiðis",
+    "body": "Ekki tókst að hlaða síðunni. Reyndu aftur eftir smástund.",
+    "retry": "Reyna aftur"
+  },
+  "footer": {
+    "rights": "© {year} Aroma Iceland",
+    "builtNote": "Þróunarútgáfa",
+    "language": "Tungumál"
+  },
+  "meta": {
+    "homeTitle": "Aroma Iceland",
+    "productsTitle": "Allar vörur",
+    "searchTitle": "Leit",
+    "bagTitle": "Innkaupapoki",
+    "notFoundTitle": "Síða fannst ekki"
+  }
+}
