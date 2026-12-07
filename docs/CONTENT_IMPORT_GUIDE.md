@@ -1,0 +1,155 @@
+# Content import guide
+
+How the owner's content gets from the old Wix site into the new website – safely, with a
+dry run before anything is imported.
+
+> **Why this process?** The old site (Wix) could not be scraped from our network, and we do not use
+> private Wix APIs. Instead the **owner exports** the content from their own Wix account (or copies
+> it into the templates by hand), and we validate it locally. Nothing is imported or published by the
+> validation tooling.
+
+Roles: **Owner** = Aroma Iceland (owns the content, the Wix account and the usage rights).
+**Developer** = runs the tooling and prepares the import. **Legal reviewer** = signs off regulated
+product texts and legal pages.
+
+---
+
+## 1. Owner: export the content from Wix (manually)
+
+Log in to the Wix dashboard as the site owner and export what Wix allows:
+
+1. **Products:** *Store Products → More actions → Export to CSV*. This gives names, descriptions,
+   prices, SKUs and image URLs. The Wix CSV is **not** directly in our format – use it as a source
+   when filling `products.template.csv`.
+2. **Categories / collections:** note each collection's name, description and image.
+3. **Pages:** copy the text of About, Contact, Delivery, Payment, Terms, Privacy, Cookies and FAQ.
+4. **Images:** download the original product, category and hero images from the Wix *Media Manager*
+   (originals, not thumbnails). Only include images the owner has the right to use.
+5. **Old URLs:** export the sitemap (`/sitemap.xml` in the owner's browser, or *Settings → SEO Tools*)
+   and list every product, category and page URL – needed for redirects so search rankings carry over.
+6. **SEO:** for important pages, copy the SEO title and description from *Wix SEO settings*.
+
+Save spreadsheets as **CSV UTF-8**. Never re-type Icelandic letters through a tool that changes the
+encoding – the validator rejects mojibake such as `Ã°` (should be `ð`) or `Ã¾` (should be `þ`).
+
+See [`OWNER_CONTENT_CHECKLIST.md`](OWNER_CONTENT_CHECKLIST.md) for the complete list of what the owner
+must supply.
+
+## 2. Fill the templates
+
+Templates live in `content-import/templates/`. **Copy** them; do not edit the templates in place.
+Every demo row is clearly marked `DÆMI – skiptið út` / `EXAMPLE – replace` and uses the slug prefix
+`demo-` – delete those rows in your copies.
+
+| File | Notes |
+| --- | --- |
+| `products.csv` (or `.json`) | One row per product. `price_isk` whole ISK (`4990`). `categories` and `images` separated by `\|`. `legal_review_status` = `pending` until approved. `old_wix_url_is/en` = the product's old Wix URL. |
+| `categories.csv` | Slug, IS/EN title and description, image, order. |
+| `pages.json` | Localized blocks (`heading`, `paragraph`, `list`, `notice`). Legal pages: `"isLegal": true`, `"status": "draft"` until approved. |
+| `faq.csv` | `id,group_is,group_en,question_is,question_en,answer_is,answer_en,order`. |
+| `image-map.csv` | Every image: `file,sha256(optional),alt_is,alt_en,usage,source_url,rights_confirmed`. `usage` is `product`, `category`, `hero`, `hero-mobile`, `page`, `logo`, `og` or `other` (optionally `product:<slug>`). |
+| `translation-map.csv` | UI strings: `key,is,en,status` (`todo`, `draft`, `approved`). |
+| `slug-map.csv` | `old_url,locale,entity_type,entity_slug,new_path`. Leave `new_path` empty – it is computed from the site's routes (e.g. product `x` → `/is/vorur/x`, `/en/products/x`). |
+| `seo-map.csv` | SEO title (≤ 60 chars recommended) and description (≤ 160) per entity. |
+
+Slugs are lowercase ASCII with hyphens: `ilmkerti-lavender`, not `Ilmkerti Lavender` or `þang-kerti`.
+
+## 3. Drop the files into the inbox
+
+```text
+content-import/inbox/
+├── products.csv
+├── categories.csv
+├── pages.json
+├── faq.csv
+├── image-map.csv
+├── slug-map.csv
+└── images/
+    ├── ilmkerti-lavender-1.jpg
+    └── …
+```
+
+The inbox is **git-ignored** (except `.gitkeep`): raw owner content is never committed before review.
+
+## 4. Run the dry run
+
+```sh
+npx tsx scripts/migration/validate.ts --input content-import/inbox --dry-run --out reports/migration
+# same thing: npm run migrate:dry-run
+```
+
+`--dry-run` is the default. It writes only:
+
+- `reports/migration/validation-report.md` – human-readable report
+- `reports/migration/validation-report.json` – the same data, machine-readable
+- `reports/migration/proposed-redirects.json` – redirect candidates
+
+Exit code `1` = errors found; `0` = no errors (warnings allowed). An empty inbox exits `0` with a clear
+"inbox is empty" message.
+
+> **Windows tip:** run commands from a terminal whose current folder is spelled `C:\GitHub\AromaIceland`
+> (capital `C:`). Vitest on Windows can fail with "failed to find the current suite" when the drive
+> letter is lower-case (`c:\…`).
+
+To see what a good run looks like, validate the templates themselves:
+
+```sh
+npx tsx scripts/migration/validate.ts --input content-import/templates --out tmp/migration-check
+```
+
+## 5. Read the report
+
+| Section | What to do |
+| --- | --- |
+| **Errors** | Must be fixed. Schema errors (bad slug, price, availability), encoding/mojibake, missing or broken images, images without alt text/image-map entry, unknown categories, duplicate slugs, redirect conflicts. |
+| **Warnings** | Review. SEO text too long, missing English, small images, unused images, legal review pending. |
+| **Duplicates** | Duplicate slugs (error); duplicate titles, identical descriptions, identical image files (warnings – usually copy/paste mistakes). |
+| **Missing translations** | List of fields with no English (or Icelandic) text, plus coverage per content type. |
+| **Legal review** | Products that are `pending`/`rejected` and legal pages still in `draft`. |
+| **Importability** | Which products *would* be importable and why the others are blocked. |
+| **Images** | Format, pixel size, SHA-256, where each image is used. |
+| **Proposed redirects** | Old Wix path → new localized path. |
+
+## 6. Fix and repeat
+
+Fix the source files (preferably in the original spreadsheet, then re-export as CSV UTF-8) and run the
+dry run again until there are **no errors**.
+
+## 7. Legal review (required for regulated products)
+
+Product texts for regulated product categories (and all legal/policy pages) must be reviewed by the
+owner **and** a legal reviewer before publication:
+
+1. Send the reviewer the "Legal review" list from the report, together with the product texts.
+2. After written approval, set `legal_review_status` to `approved` (products) or `"status": "approved"`
+   (legal pages). Record who approved and when in the project notes.
+3. Rejected texts: set `rejected` (they are never imported) or rewrite and resubmit as `pending`.
+
+The tooling **never** marks a product importable unless its status is `approved`, it has no errors, and
+all its images have confirmed usage rights.
+
+## 8. Redirects
+
+1. Check `reports/migration/proposed-redirects.json`.
+2. Copy the approved entries into `content-import/redirects.json` (array of
+   `{ "source", "destination", "permanent" }`). `next.config.ts` reads that file directly.
+3. Re-run the dry run – sources that collide with new routes or conflict with each other are errors.
+
+## 9. Normalised output (optional)
+
+When the dry run has no errors:
+
+```sh
+npx tsx scripts/migration/validate.ts --input content-import/inbox --write
+```
+
+This writes normalised JSON to `content-import/normalized/` (products with resolved images, alt text,
+computed paths and an `importable` flag). It is **still not imported anywhere**.
+
+## 10. Later: Sanity import (not part of this tooling)
+
+Importing into Sanity is a separate, later step. It needs the owner's Sanity project ID, dataset and a
+write token, which must only be provided by the owner and stored in `.env.local` (never committed).
+That script will read `content-import/normalized/`, upload images, and create documents as **drafts**
+for the owner to review in Sanity Studio before publishing. Only `importable: true` products will be
+considered.

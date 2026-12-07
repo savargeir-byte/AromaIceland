@@ -1,0 +1,5 @@
+[
+  { "source": "/demo-example-old-page", "destination": "/en/about", "permanent": true },
+  { "source": "/is/demo-daemi-gomul-sida", "destination": "/is/um-okkur", "permanent": true },
+  { "source": "/demo-example-old-shop", "destination": "/is/vorur", "permanent": true }
+]

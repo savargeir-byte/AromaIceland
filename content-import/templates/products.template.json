@@ -1,0 +1,48 @@
+{
+  "_comment": "EXAMPLE – replace. Copy to content-import/inbox/products.json, replace every DÆMI/EXAMPLE value and remove nothing but the demo rows. Prices are whole ISK (4990, not 4.990 kr). legalReviewStatus stays 'pending' until owner + legal reviewer approve the text. Images are file names inside inbox/images/ and must also be listed in image-map.csv (alt text + usage rights).",
+  "items": [
+    {
+      "slug": "demo-example-product",
+      "title": {
+        "is": "DÆMI – Ilmkerti með þægilegum ilmi (skiptið út)",
+        "en": "EXAMPLE – Scented candle (replace)"
+      },
+      "shortDescription": {
+        "is": "DÆMI – skiptið út. Stutt lýsing með íslenskum stöfum: á, ð, é, í, ó, ú, ý, þ, æ, ö.",
+        "en": "EXAMPLE – replace. One-sentence summary shown on product cards."
+      },
+      "description": {
+        "is": [
+          "DÆMI – skiptið út. Fyrsta málsgrein lýsingarinnar: hvað varan er og hvernig hún er notuð.",
+          "Önnur málsgrein: innihald, stærð og umhirða. Þýðið ekki með vél án yfirlestrar."
+        ],
+        "en": [
+          "EXAMPLE – replace. First paragraph: what the product is and how it is used.",
+          "Second paragraph: ingredients, size and care."
+        ]
+      },
+      "priceIsk": 4990,
+      "salePriceIsk": 3990,
+      "availability": "in_stock",
+      "categories": ["demo-example-category"],
+      "images": ["demo-example-product-1.png"],
+      "seo": {
+        "title": {
+          "is": "DÆMI – Ilmkerti | Aroma Iceland",
+          "en": "EXAMPLE – Scented candle | Aroma Iceland"
+        },
+        "description": {
+          "is": "DÆMI – skiptið út. Lýsing fyrir leitarvélar, að hámarki 160 stafir.",
+          "en": "EXAMPLE – replace. Search engine description, max 160 characters."
+        }
+      },
+      "legalReviewStatus": "pending",
+      "oldWixUrl": {
+        "is": "/is/product-page/demo-example-product",
+        "en": "https://www.aromaiceland.com/product-page/demo-example-product"
+      },
+      "featured": true,
+      "isNew": false
+    }
+  ]
+}

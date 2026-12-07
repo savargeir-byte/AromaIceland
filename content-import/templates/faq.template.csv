@@ -1,0 +1,3 @@
+"id","group_is","group_en","question_is","question_en","answer_is","answer_en","order"
+"demo-faq-delivery","DÆMI – Afhending","EXAMPLE – Delivery","DÆMI – Hvað tekur afhending langan tíma? (skiptið út)","EXAMPLE – How long does delivery take? (replace)","DÆMI – skiptið út. Svarið þarf að vera staðfest af eiganda.","EXAMPLE – replace. The answer must be confirmed by the owner.","1"
+"demo-faq-returns","DÆMI – Skil og endurgreiðsla","EXAMPLE – Returns","DÆMI – Get ég skilað vöru? (skiptið út)","EXAMPLE – Can I return a product? (replace)","DÆMI – skiptið út. Vísið í samþykkta skilmála.","EXAMPLE – replace. Refer to the approved terms.","2"

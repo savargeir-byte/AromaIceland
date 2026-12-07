@@ -1,0 +1,43 @@
+{
+  "_comment": "EXAMPLE – replace. Copy to content-import/inbox/pages.json. 'key' is one of: about, contact, faq, delivery, payment, terms, privacy, cookies. Body blocks: {type:'heading',level:2|3,text}, {type:'paragraph',text}, {type:'list',items:[...]}, {type:'notice',tone:'info'|'warning',text}. Legal/policy pages (isLegal: true) stay status 'draft' until the owner and a legal reviewer approve the exact wording.",
+  "items": [
+    {
+      "key": "about",
+      "title": { "is": "DÆMI – Um okkur (skiptið út)", "en": "EXAMPLE – About us (replace)" },
+      "intro": {
+        "is": "DÆMI – skiptið út. Ein eða tvær setningar um fyrirtækið.",
+        "en": "EXAMPLE – replace. One or two sentences about the company."
+      },
+      "body": {
+        "is": [
+          { "type": "heading", "level": 2, "text": "DÆMI – Sagan okkar" },
+          { "type": "paragraph", "text": "DÆMI – skiptið út. Hér kemur saga fyrirtækisins með réttum stöfum: á, ð, é, í, ó, ú, ý, þ, æ, ö." },
+          { "type": "list", "items": ["DÆMI – fyrsta atriði", "DÆMI – annað atriði", "DÆMI – þriðja atriði"] }
+        ],
+        "en": [
+          { "type": "heading", "level": 2, "text": "EXAMPLE – Our story" },
+          { "type": "paragraph", "text": "EXAMPLE – replace. The company story goes here." },
+          { "type": "list", "items": ["EXAMPLE – first point", "EXAMPLE – second point", "EXAMPLE – third point"] }
+        ]
+      },
+      "isLegal": false,
+      "status": "draft",
+      "seo": {
+        "title": { "is": "DÆMI – Um okkur | Aroma Iceland", "en": "EXAMPLE – About us | Aroma Iceland" }
+      },
+      "oldWixUrl": { "is": "/is/um-okkur-gamalt", "en": "/about-us" }
+    },
+    {
+      "key": "terms",
+      "title": { "is": "DÆMI – Skilmálar (skiptið út)", "en": "EXAMPLE – Terms (replace)" },
+      "body": {
+        "is": [
+          { "type": "notice", "tone": "warning", "text": "DÆMI – Lögfræðilegur texti. Má ekki birta fyrr en eigandi og lögfræðingur hafa samþykkt hann." },
+          { "type": "paragraph", "text": "DÆMI – skiptið út. Skilmálar verslunarinnar koma hér." }
+        ]
+      },
+      "isLegal": true,
+      "status": "draft"
+    }
+  ]
+}

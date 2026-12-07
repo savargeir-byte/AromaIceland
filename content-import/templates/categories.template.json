@@ -1,0 +1,24 @@
+{
+  "_comment": "EXAMPLE – replace. Copy to content-import/inbox/categories.json. Slugs are lowercase ASCII with hyphens (no á/ð/þ). 'image' is a file inside inbox/images/ that must also be listed in image-map.csv.",
+  "items": [
+    {
+      "slug": "demo-example-category",
+      "title": { "is": "DÆMI – Ilmkerti (skiptið út)", "en": "EXAMPLE – Candles (replace)" },
+      "description": {
+        "is": "DÆMI – skiptið út. Stutt kynning á flokknum: ilmur, gæði og íslensk hönnun.",
+        "en": "EXAMPLE – replace. Short introduction to the category."
+      },
+      "image": "demo-example-category.svg",
+      "featured": true,
+      "order": 1,
+      "seo": {
+        "title": { "is": "DÆMI – Ilmkerti | Aroma Iceland", "en": "EXAMPLE – Candles | Aroma Iceland" },
+        "description": {
+          "is": "DÆMI – skiptið út. Lýsing flokks fyrir leitarvélar.",
+          "en": "EXAMPLE – replace. Category description for search engines."
+        }
+      },
+      "oldWixUrl": { "is": "/is/kerti", "en": "/candles" }
+    }
+  ]
+}
