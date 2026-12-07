@@ -1,5 +1,6 @@
-/** Renders JSON-LD safely (escapes `<` so content can never close the script tag). */
+import { serializeJsonLd } from '@/lib/json-ld';
+
+/** Renders JSON-LD safely: content can never close the script tag (see serializeJsonLd). */
 export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
-  const json = JSON.stringify(data).replace(/</g, '\u003c');
-  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(data) }} />;
 }
