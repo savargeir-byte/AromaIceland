@@ -44,7 +44,7 @@ at English text, so the old site has no Icelandic content.
 
 | Tier | Count | Content | Handling |
 | --- | --- | --- | --- |
-| A | 40 | Sex toys, lubricants, condoms, accessories | Migrated to the inbox as `legalReviewStatus: pending`; **not** active |
+| A | 40 | Sex toys, lubricants, condoms, accessories | **Published** on the owner's instruction (2026-12-07), see §8 |
 | R | 14 | Prescription medicines (sildenafil/tadalafil brands etc.) | **Excluded.** URL and status only; no text or images stored |
 | U | 58 | 48 nitrite inhalants ("poppers"), 2 sprays, 8 poppers accessories | **Excluded.** URL and status only; legal status in Iceland uncertain |
 
@@ -62,8 +62,8 @@ All 112 products are classified exactly once (the generator checks this).
   - payment
   - FAQ, built from source statements
   - terms, privacy and cookies (drafts)
-- `src/data/demo/site.ts` is removed. The demo **catalog** stays until the
-  first product is approved (see §8).
+- `src/data/demo/site.ts` is removed. The demo catalog is no longer shown:
+  the real catalog is active (see §8).
 
 ## 5. Original wording and flagged inconsistencies
 
@@ -119,9 +119,13 @@ products whose source is Icelandic are kept as written. 90 rows in
   - `slug-map.csv`
   - `seo-map.csv` (poppers and contradictory meta descriptions held back)
   - `redirects.json`
-- Active catalog: `src/data/catalog/approved.ts`. It is **empty on purpose**,
-  so no unapproved record reaches the active provider. While it is empty, the
-  neutral demonstration catalog is shown, marked as demo content and noindex.
+- Active catalog: on 2026-12-07 the owner instructed that the old-site
+  products be published. `npx tsx scripts/migration/aroma/publish-catalog.ts`
+  converts the 40 tier-A products and their 75 images (WebP, max edge 1600 px,
+  4.3 MB in `public/media/catalog/`) into the generated
+  `src/data/catalog/migrated.ts`, which `approved.ts` re-exports. Tier R/U are
+  never in the inbox and cannot be published; a unit test guards this. The
+  demo catalog is only a fallback when the list is empty.
 
 ## 9. Validation (`npm run migrate:validate` / `migrate:dry-run`)
 
@@ -132,18 +136,20 @@ products whose source is Icelandic are kept as written. 90 rows in
   - Icelandic SEO text missing
 - 78/78 images found. Redirect checks: no loop, chain, conflict or shadowed
   route.
-- **0 products importable; nothing imported.**
+- Nothing imported into Sanity. The 40 tier-A products are published locally (§8).
 
 ## 10. URL migration and redirects
 
 | Set | Count | File |
 | --- | --- | --- |
-| Active (destination exists) | 8 | `content-import/redirects.json` |
-| Pending (category/product, activate on approval) | 84 | `content-import/inventory/redirects.pending.json` |
+| Active (destination exists) | 92 | `content-import/redirects.json` |
+| Pending → activated with the published catalog | 84 (included above) | `content-import/inventory/redirects.pending.json` |
 | No valid destination | 152 | same file, `noDestination` |
 
-- Active redirects: `/about-us`, `/contact-us`, `/delivery`, `/shop`, each with
-  its `/is/…` twin, mapped to the matching localized pages.
+- Active redirects: `/about-us`, `/contact-us`, `/delivery`, `/shop` (+ `/is/…`
+  twins) and the 84 old product/category URLs, e.g.
+  `/product-page/prostate-stimulator` → `/en/products/prostate-stimulator`
+  (308, checked on the dev server).
 - URLs with no valid destination:
   - All Poppers, Sex Boosters, Offers
   - the empty inquiry page
@@ -190,8 +196,8 @@ variables; all tests ran that way.
 | --- | --- |
 | `tsc --noEmit` | exit 0 |
 | `eslint .` | exit 0 |
-| Vitest | **145/145 passed** (after updating the redirects test, which assumed an empty `redirects.json`) |
-| Playwright (Edge 158, production build on :3418) | **58 passed, 10 skipped by design, 0 failed** (after updating the two homepage assertions for the migrated hero) |
+| Vitest | **146/146 passed** (after publishing the catalog; includes the tier R/U guard) |
+| Playwright (Edge 158, production build on :3418) | **58 passed, 10 skipped by design, 0 failed** with the real catalog (specs moved from demo slugs to real products; the sold-out check was replaced because no migrated product is sold out) |
 | `migrate:validate` / `migrate:dry-run` | 0 errors, 72 warnings, 0 importable |
 | `next build` | exit 0 |
 | `npm audit` | **24 vulnerabilities (9 high, 15 moderate), all transitive**: js-yaml, tar, smol-toml, ws and minimatch, through the Sanity CLI tooling (`@sanity/cli`, `@vercel/frameworks`, module federation) and ESLint. npm's only fix downgrades `sanity`, `next-sanity` and `@sanity/vision` to older majors, so it was not applied. `npm audit fix` without `--force` changed nothing; the lockfile was restored. The vulnerable code runs in build and CLI tooling, not in pages served to visitors. Re-check after the next Sanity release |
@@ -230,12 +236,10 @@ Approved products can also be added to `approved.ts` for a local-only launch.
 
 ## 19. Risks
 
-- Launching with real products before the legal review would expose regulated
-  content.
-- The demo catalog stays visible until the first approval. It is marked and
-  noindex, but it is not real stock.
-- 84 old product and category URLs return 404 until their products are approved
-  and the pending redirects are activated.
+- The tier-A products are published locally and on the Vercel preview before a
+  formal legal review; the owner should still confirm them before production.
+- Prices and stock come from the old site and may be out of date.
+- Ordering is still disabled; the bag is local only.
 
 ## 20. Verdict
 
