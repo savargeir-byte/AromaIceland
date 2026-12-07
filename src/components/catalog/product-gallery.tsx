@@ -21,8 +21,8 @@ export function ProductGallery({ images }: { images: ImageAsset[] }) {
   const current = images[active] ?? images[0];
   if (!current) return null;
   return (
-    <div className="flex flex-col gap-4 lg:flex-row-reverse" aria-label={t('gallery')} role="region">
-      <div className="relative aspect-[4/5] flex-1 overflow-hidden rounded-[var(--radius-card)] border border-line bg-ink-800">
+    <div className="flex min-w-0 flex-col gap-4 lg:flex-row-reverse" aria-label={t('gallery')} role="region">
+      <div className="relative aspect-[4/5] min-w-0 flex-1 overflow-hidden rounded-[var(--radius-card)] border border-line bg-ink-800">
         <Visual image={current} sizes="(min-width: 1024px) 50vw, 100vw" priority />
       </div>
       {images.length > 1 ? (

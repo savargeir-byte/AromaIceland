@@ -7,6 +7,8 @@ describe('formatIsk', () => {
     expect(formatIsk(8900, 'is')).toBe('8.900 kr.');
     expect(formatIsk(24900, 'is')).toBe('24.900 kr.');
     expect(formatIsk(0, 'is')).toBe('0 kr.');
+    expect(formatIsk(1234567, 'is')).toBe('1.234.567 kr.');
+    expect(formatIsk(999.6, 'is')).toBe('1.000 kr.');
   });
   it('formats ISK for English', () => {
     expect(formatIsk(8900, 'en')).toBe('ISK 8,900');

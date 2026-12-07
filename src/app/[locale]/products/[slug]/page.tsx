@@ -86,7 +86,7 @@ export default async function ProductPage({ params }: SlugParams) {
       </div>
       <article className="container-page grid gap-10 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-14">
         <ProductGallery images={product.images} />
-        <div className="lg:pt-6">
+        <div className="min-w-0 lg:pt-6">
           <div className="flex flex-wrap gap-2">
             {product.isDemo ? <Badge tone="demo">{t('common.demoBadge')}</Badge> : null}
             {product.isNew ? <Badge tone="accent">{t('product.new')}</Badge> : null}

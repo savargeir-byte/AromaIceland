@@ -66,6 +66,7 @@ function CatalogBody({
   searchParams = '',
 }: CatalogProps & { query: CatalogQuery; update?: Update; pending?: boolean; searchParams?: string }) {
   const t = useTranslations('catalog');
+  const tc = useTranslations('common');
   const locale = useLocale();
   const result = queryCatalog(products, query, locale);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -171,7 +172,7 @@ function CatalogBody({
               type="button"
               onClick={() => dialogRef.current?.close()}
               className="inline-flex size-10 items-center justify-center rounded-full text-fg-muted hover:bg-white/[0.06] hover:text-fg"
-              aria-label={t('apply')}
+              aria-label={tc('close')}
             >
               <X aria-hidden className="size-5" />
             </button>

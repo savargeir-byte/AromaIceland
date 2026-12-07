@@ -38,13 +38,19 @@ export function LanguageSwitcher({ className, variant = 'compact' }: { className
             hrefLang={l}
             lang={l}
             aria-current={active ? 'true' : undefined}
-            aria-label={t(`languageNames.${l}`)}
             className={cn(
               'inline-flex h-8 items-center justify-center rounded-full px-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors',
               active ? 'bg-white/[0.08] text-fg' : 'text-fg-subtle hover:text-fg',
             )}
           >
-            {variant === 'full' ? t(`languageNames.${l}`) : l}
+            {variant === 'full' ? (
+              t(`languageNames.${l}`)
+            ) : (
+              <>
+                <span aria-hidden>{l}</span>
+                <span className="sr-only">{t(`languageNames.${l}`)}</span>
+              </>
+            )}
           </Link>
         );
       })}

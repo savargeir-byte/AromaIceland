@@ -44,7 +44,7 @@ function studioCsp(): string {
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://cdn.sanity.io https://*.sanity.io https://lh3.googleusercontent.com https://*.gravatar.com",
-    "font-src 'self' data:",
+    "font-src 'self' data: https://design-system-static.sanity.io",
     "connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.api.sanity.io wss://*.api.sanity.io",
     "frame-src 'self' https://*.sanity.io",
     "frame-ancestors 'self'",
