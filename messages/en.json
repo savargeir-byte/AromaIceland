@@ -63,7 +63,7 @@
   },
   "catalog": {
     "title": "All products",
-    "intro": "Demonstration products for testing the catalog, filters and sorting.",
+    "intro": "Our great selection of products will cover all of your needs, whatever and wherever they may be.",
     "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
     "resultsHeading": "Results",
     "sort": "Sort",

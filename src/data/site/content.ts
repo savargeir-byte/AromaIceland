@@ -432,8 +432,8 @@ export const siteFaqs: { id: string; question: Localized; answer: Localized; gro
     group: { is: 'Vefsíðan', en: 'The website' },
     question: { is: 'Eru vörurnar á síðunni raunverulegar?', en: 'Are the products on the site real?' },
     answer: {
-      is: 'Ekki enn. Vörur birtast þegar eigandi hefur samþykkt þær. Þangað til eru vörur, verð og birgðastaða sýnishorn.',
-      en: 'Not yet. Products appear once the owner has approved them. Until then, products, prices and stock levels are demonstration data.',
+      is: 'Já. Vörurnar, myndirnar og verðin koma af eldri vefsíðu Aroma Iceland. Ekki er enn hægt að panta á vefnum.',
+      en: 'Yes. The products, photos and prices come from the previous Aroma Iceland website. Ordering on the website is not available yet.',
     },
     order: 2,
   },
@@ -475,8 +475,8 @@ export const siteAnnouncements: { id: string; title: Localized; body: Localized;
     id: 'ann-1',
     title: { is: 'Ný vefsíða í smíðum', en: 'New website under construction' },
     body: {
-      is: 'Þú ert að skoða þróunarútgáfu. Vörur og verð eru sýnishorn þar til eigandi hefur samþykkt þau.',
-      en: 'You are viewing a development version. Products and prices are demonstration data until approved by the owner.',
+      is: 'Þú ert að skoða nýja vefsíðu Aroma Iceland í þróun. Ekki er enn hægt að panta á vefnum.',
+      en: 'You are viewing the new Aroma Iceland website in development. Ordering on the website is not available yet.',
     },
     cta: { label: { is: 'Spurt og svarað', en: 'Read the FAQ' }, href: { pathname: '/faq' } },
   },
