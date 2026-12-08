@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type ComponentType, type Reac
 import { useClient, useWorkspace } from 'sanity';
 import { useRouter } from 'sanity/router';
 import { apiVersion } from '../env';
+import { MIDNIGHT_STEEL as C } from '../theme';
 import {
   APPROVAL_LABELS,
   CONTENT_QUERY,
@@ -76,8 +77,11 @@ export function useStudioNav() {
   const base = basePath === '/' ? '' : basePath;
   return {
     base,
-    /** Open a document in the editor. */
-    edit: (id: string, type: string) => router.navigateIntent('edit', { id, type }),
+    /**
+     * Open a document in the editor. `path` focuses a field and opens the
+     * dialogs leading to it, e.g. `hero.scenes[_key=="a"].image`.
+     */
+    edit: (id: string, type: string, path?: string) => router.navigateIntent('edit', path ? { id, type, path } : { id, type }),
     /** Create a new document of a type. */
     create: (type: string, template?: string) => router.navigateIntent('create', template ? { type, template } : { type }),
     /** Go to a Studio path, e.g. "/efni/homePage" or "/myndasafn". */
@@ -106,14 +110,22 @@ export function ToolPage({
 }) {
   return (
     <Box
-      style={{ height: '100%', overflow: 'auto', background: 'radial-gradient(120% 60% at 80% -10%, rgba(147,51,234,0.16), transparent 60%)' }}
+      style={{
+        height: '100%',
+        overflow: 'auto',
+        background: `radial-gradient(110% 55% at 85% -12%, rgba(59,130,246,0.14), transparent 60%), ${C.bg}`,
+      }}
     >
       <Container width={5} paddingX={[3, 4, 5]} paddingY={[4, 5, 5]}>
         <Stack gap={[4, 5]}>
           <Flex gap={4} align={['flex-start', 'flex-start', 'center']} justify="space-between" direction={['column', 'column', 'row']}>
             <Flex gap={3} align="center">
-              <Card radius={3} padding={3} tone="primary" style={{ background: 'linear-gradient(135deg,#581C87,#9333EA)' }}>
-                <Text size={3} style={{ color: '#F5F3FF' }}>
+              <Card
+                radius={3}
+                padding={3}
+                style={{ background: `linear-gradient(140deg, ${C.midnight}, ${C.steel})`, border: '1px solid rgba(147,197,253,0.35)' }}
+              >
+                <Text size={3} style={{ color: '#BFDBFE' }}>
                   <Icon />
                 </Text>
               </Card>
@@ -122,7 +134,7 @@ export function ToolPage({
                   {title}
                 </Heading>
                 {description ? (
-                  <Text size={1} muted>
+                  <Text size={2} style={{ color: C.silverStrong }}>
                     {description}
                   </Text>
                 ) : null}
@@ -143,7 +155,7 @@ export function ToolPage({
 
 export function Section({ title, description, action, children }: { title: string; description?: ReactNode; action?: ReactNode; children: ReactNode }) {
   return (
-    <Card radius={4} padding={[3, 4]} border shadow={1}>
+    <Card radius={4} padding={[3, 4]} shadow={1} style={{ background: C.card, border: `1px solid ${C.borderStrong}` }}>
       <Stack gap={4}>
         <Flex justify="space-between" align="center" gap={3} wrap="wrap">
           <Stack gap={2}>
@@ -200,17 +212,23 @@ export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: (
 
 export function EmptyState({ icon: Icon, title, children, action }: { icon: ComponentType; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <Card padding={[4, 5]} radius={4} border tone="transparent" style={{ borderStyle: 'dashed' }}>
-      <Stack gap={4} style={{ textAlign: 'center', alignItems: 'center' }}>
-        <Text size={4} muted>
-          <Icon />
-        </Text>
+    <Card padding={[4, 5]} radius={4} style={{ background: C.surface, border: '1px dashed rgba(140,170,200,0.40)' }}>
+      <Stack gap={4} style={{ textAlign: 'center', justifyItems: 'center' }}>
+        <Flex
+          align="center"
+          justify="center"
+          style={{ width: 56, height: 56, borderRadius: 14, background: C.steel, border: '1px solid rgba(147,197,253,0.35)' }}
+        >
+          <Text size={4} style={{ color: '#BFDBFE' }}>
+            <Icon />
+          </Text>
+        </Flex>
         <Heading as="h3" size={1}>
           {title}
         </Heading>
         {children ? (
-          <Box style={{ maxWidth: 520, margin: '0 auto' }}>
-            <Text size={1} muted>
+          <Box style={{ maxWidth: 560, margin: '0 auto' }}>
+            <Text size={1} style={{ color: C.silverStrong, lineHeight: 1.6 }}>
               {children}
             </Text>
           </Box>
@@ -238,25 +256,34 @@ export function StatCard({
   tone?: 'default' | 'primary' | 'positive' | 'caution' | 'critical';
   onClick?: () => void;
 }) {
-  const accent = { default: '#C084FC', primary: '#C084FC', positive: '#4ADE80', caution: '#FBBF24', critical: '#F87171' }[tone];
+  const accent = { default: '#93C5FD', primary: C.accentSteel, positive: '#4ADE80', caution: '#FBBF24', critical: '#F87171' }[tone];
   return (
     <Card
       as={onClick ? 'button' : 'div'}
       onClick={onClick}
+      className={onClick ? 'aroma-qa' : undefined}
       padding={4}
       radius={3}
-      border
-      style={{ textAlign: 'left', cursor: onClick ? 'pointer' : 'default', borderTop: `3px solid ${accent}`, width: '100%' }}
+      shadow={1}
+      style={{
+        textAlign: 'left',
+        cursor: onClick ? 'pointer' : 'default',
+        width: '100%',
+        height: '100%',
+        background: C.card,
+        border: `1px solid ${C.borderStrong}`,
+        borderTop: `3px solid ${accent}`,
+      }}
     >
       <Stack gap={3}>
-        <Text size={1} muted>
+        <Text size={1} weight="medium" style={{ color: C.silverStrong }}>
           {label}
         </Text>
         <Text size={4} weight="bold" style={{ color: accent }}>
           {value}
         </Text>
         {hint ? (
-          <Text size={0} muted>
+          <Text size={1} style={{ color: C.silver }}>
             {hint}
           </Text>
         ) : null}
@@ -296,5 +323,5 @@ export function Thumb({ src, alt, size = 56, radius = 8 }: { src?: string; alt: 
     );
   }
   // eslint-disable-next-line @next/next/no-img-element -- Studio UI, Sanity CDN thumbnail
-  return <img src={src} alt={alt} loading="lazy" style={{ ...box, objectFit: 'cover', display: 'block', background: '#160B26' }} />;
+  return <img src={src} alt={alt} loading="lazy" style={{ ...box, objectFit: 'cover', display: 'block', background: C.bgDeep }} />;
 }

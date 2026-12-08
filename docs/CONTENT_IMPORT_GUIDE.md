@@ -164,24 +164,31 @@ review in `scripts/migration/aroma/catalog-review.ts`. It recreates `content-imp
 the committed registers in `content-import/inventory/`, and writes the active
 `content-import/redirects.json` (only redirects whose destination exists). Products of review tiers R and
 U are never written to the inbox. Approved products go into `src/data/catalog/approved.ts` (local
-launch) or, later, into Sanity as drafts.
+launch) and, through the import in §12, into Sanity with `approvalStatus: "pending"`.
 
-## 12. Sanity import (V2)
+## 12. Sanity import (V3)
 
 The migrated content becomes the website's permanent content in Sanity. It is
 imported once into the existing `production` dataset of project `iwtlvc0i`.
 There is no separate test dataset; automated tests use local fixtures only.
 
+> **The dataset is PUBLIC (owner decision 2026-12-08, `DECISIONS.md` D47).** The project stays on
+> Sanity Free. Anyone can read published documents through the API; drafts and release versions stay
+> private. So **only content approved for the public website is imported**. `approvalStatus` and the
+> signed approval decide what the website displays; they are not access control.
+
 ### What is imported
 
 `scripts/sanity/build-seed.ts` turns the reviewed local content
 (`src/data/catalog/approved.ts`, `src/data/site/content.ts`) into documents
-shaped exactly like the Studio schema. The current seed holds **58 documents
-and 75 images**:
+shaped exactly like the Studio schema. The current seed (dry run, 2026-12-08) holds **58 documents
+and 75 images**: 40 products, 8 pages, 3 FAQ items, 2 categories and one each of site settings,
+navigation, footer, contact info and homepage.
 
-- **Products:** all approved-for-import products, each `approvalStatus: "pending"`, with **no**
+- **Products:** the 40 approved tier A products, each `approvalStatus: "pending"`, with **no**
   approval record and a review note. None is visible on the website until an administrator approves it
-  in the Studio.
+  in the Studio (they are readable through the public API once imported, which is why only tier A
+  products are imported).
 - **Content:**
   - categories
   - homepage (hero and sections)
@@ -190,7 +197,6 @@ and 75 images**:
   - site settings
   - general pages
   - FAQ
-  - announcements
 - **Legal pages** (terms, privacy, cookies): `status: "draft"`, so the website shows them with a draft
   notice until approved.
 - **Contact information:** `verified: false`, so nothing shows until the owner switches on
@@ -213,52 +219,63 @@ npx tsx scripts/sanity/build-seed.ts
 
 | Rule | How |
 | --- | --- |
-| Dry run unless `--write` | Without `--write` it only prints the plan |
-| Dataset must be **private** | Reads the dataset's `aclMode` through the API and refuses to write unless it is `private` |
-| No approvals | `assertSafeSeed()` aborts if any document carries an approval, a product is not `pending`, a legal page is not a draft, an id is a draft/version id, or an id contains `demo` |
+| Dry run unless `--write` | Without `--write` it only prints the plan (no network, no token) |
+| Safe seed | `assertSafeSeed()` aborts if any document carries an approval, a product is not `pending`, a legal page is not `status: draft`, an id is a draft/version id, or an id contains `demo` |
+| Public-safe | `assertPublicSafe()` aborts unless every product is one of the 40 approved tier A products; a tier R/U (excluded) record is never imported |
+| References resolve | `findDanglingRefs()` aborts if any `_ref` points nowhere |
+| Backup first | Before writing, the current dataset is exported to `reports/backups/<dataset>-<timestamp>.ndjson` (documents only; git-ignored). If the export fails, nothing is written |
 | Owner edits are never overwritten | Default mode creates only documents that do not exist yet. `--replace` overwrites the seed documents and is meant for a fresh dataset only |
+| Read back | After writing, every seed id is read back; missing ids fail the run. The summary goes to `reports/sanity-import-log.json` |
 | Token never printed | Read from the environment, and never logged |
 | TLS stays on | `--use-system-ca` trusts the OS certificate store. **Never** set `NODE_TLS_REJECT_UNAUTHORIZED=0` |
 
+The script no longer requires a private dataset (D47).
+
 Use only `scripts/sanity/import.ts` against `production`. The NDJSON file can also be loaded with
-`npx sanity dataset import … --missing`, but that path does **not** check that the dataset is private.
+`npx sanity dataset import … --missing`, but that path skips the public-safe, reference, backup and
+read-back checks.
 
 ### Steps (developer, with the owner's approval)
 
-1. **Owner:** make the `production` dataset **Private** (`SANITY_GUIDE.md` §2; `BLOCKERS.md` V1).
-2. **Owner:** create a Viewer token and an Editor token in sanity.io/manage → API → Tokens. Put them in
-   `.env.local` as `SANITY_API_READ_TOKEN` and `SANITY_API_WRITE_TOKEN` (`BLOCKERS.md` V2). Never
-   commit them.
-3. Dry run:
+1. **Owner (administrator):** create an **Editor** token in sanity.io/manage → AromaIceland → API →
+   Tokens for the import, and give it to the developer through a safe channel. It goes in `.env.local`
+   as `SANITY_API_WRITE_TOKEN`. Never commit or print it. (The Viewer token, `SANITY_API_READ_TOKEN`,
+   is only for draft preview and is not needed here.)
+2. Dry run:
 
    ```sh
-   node --env-file=.env.local --use-system-ca --import tsx scripts/sanity/import.ts
+   node --use-system-ca --import tsx scripts/sanity/import.ts
    ```
 
    Check the printed target (`iwtlvc0i/production`), document counts per type and image count.
-4. Import:
+3. Import, with `SANITY_API_WRITE_TOKEN` in the environment (`--env-file=.env.local` loads it from
+   `.env.local`):
 
    ```sh
    node --env-file=.env.local --use-system-ca --import tsx scripts/sanity/import.ts --write
    ```
 
-   - Images are uploaded first. Sanity de-duplicates identical files.
-   - Documents are then written in transactions of 40.
-   - The summary is written to `reports/sanity-import-log.json`, with counts only and no secrets.
-     It always records `approvalsWritten: 0`.
-5. Open `/studio` and check:
+   - The checks above run first, then the backup export.
+   - Images are uploaded. Sanity de-duplicates identical files.
+   - Documents are created in transactions of 40 (existing ids are skipped).
+   - Every id is read back. The summary is written to `reports/sanity-import-log.json`, with counts
+     only and no secrets. It always records `approvalsWritten: 0`.
+4. Open `/studio` and check:
    - **Yfirlit** shows the products under *Bíða yfirferðar*.
    - **Efni → Forsíða** has the hero and sections.
    - **Myndasafn** lists the images.
-6. **Owner (administrator):**
+5. **Owner (administrator):**
+   - Rotate `APPROVAL_SIGNING_SECRET` **before** approving (`HANDOVER.md`).
    - Review the products and approve them from the **production** `/studio`
      (bulk approval: `CMS_OWNER_MANUAL.md` §6).
-   - Rotate `APPROVAL_SIGNING_SECRET` **before** approving (`HANDOVER.md`).
-7. Switch the site to Sanity: set `CONTENT_SOURCE=sanity` in Vercel (Production) and redeploy.
-   - After the switch the website reads content only from Sanity.
+6. Switch the site to Sanity: set `CONTENT_SOURCE=sanity` in Vercel (Production) and redeploy.
+   - After the switch the website reads content only from Sanity. Deployments never fall back to
+     repository content (D49): if Sanity fails, the build fails.
    - See `DECISIONS.md` for what happens to the local copies in `src/data/`.
-8. Run the smoke test (`DEPLOYMENT_VERCEL.md` §6) and export a first backup
-   (`BACKUP_AND_RECOVERY.md` §2).
+7. Create the publish webhook and the CORS origin if they do not exist yet (`SANITY_GUIDE.md` §6 and §4;
+   `BLOCKERS.md` V6, V7).
+8. Run the smoke test (`DEPLOYMENT_VERCEL.md` §6) and export a first full backup
+   (`BACKUP_AND_RECOVERY.md` §2). The import's own `.ndjson` export contains documents only.
 
 Re-running the import later is safe. Without `--replace` it skips every document that already exists,
 so the owner's edits are kept.

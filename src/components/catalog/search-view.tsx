@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Price } from '@/components/ui/price';
 import { ContentImage } from '@/components/ui/content-image';
 import { EmptyState } from './catalog';
+import { buttonClasses } from '@/components/ui/button';
 
 export function SearchView({ docs, action }: { docs: SearchDocument[]; action: string }) {
   return (
@@ -31,7 +32,7 @@ function SearchBody({ docs, action, query }: { docs: SearchDocument[]; action: s
   const results = trimmed.length >= 2 ? searchDocuments(docs, trimmed) : [];
   return (
     <div>
-      <form action={action} method="get" role="search" className="flex max-w-2xl items-center gap-3 rounded-full border border-line-strong bg-ink-800 p-1.5 pl-5" key={query}>
+      <form action={action} method="get" role="search" className="flex max-w-2xl items-center gap-3 rounded-full border border-line-strong bg-ink-800 p-1.5 pl-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition-[border-color,box-shadow] focus-within:border-accent-soft focus-within:shadow-[0_0_0_3px_rgb(96_165_250/0.25)]" key={query}>
         <Search aria-hidden className="size-5 shrink-0 text-accent-soft" strokeWidth={1.6} />
         <label htmlFor="search-page-input" className="sr-only">
           {t('label')}
@@ -44,10 +45,10 @@ function SearchBody({ docs, action, query }: { docs: SearchDocument[]; action: s
           minLength={2}
           maxLength={100}
           required
-          className="h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-subtle"
+          className="h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-fg-subtle focus-visible:outline-none"
           data-testid="search-input"
         />
-        <button type="submit" className="h-11 rounded-full bg-[linear-gradient(135deg,#9333ea,#7e22ce)] px-6 text-sm font-medium text-white">
+        <button type="submit" className={buttonClasses('primary', 'md')}>
           {t('submit')}
         </button>
       </form>

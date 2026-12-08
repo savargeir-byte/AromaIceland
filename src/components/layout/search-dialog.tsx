@@ -16,7 +16,7 @@ export function SearchDialog() {
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="inline-flex size-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
+        className="inline-flex size-11 items-center justify-center rounded-full text-fg-soft transition-colors hover:bg-white/[0.08] hover:text-fg"
         aria-label={t('openSearch')}
         aria-haspopup="dialog"
       >
@@ -25,7 +25,7 @@ export function SearchDialog() {
       <dialog
         ref={ref}
         aria-label={t('search')}
-        className="m-0 mx-auto mt-[12vh] w-[min(44rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-[1.75rem] border border-line-strong bg-ink-800 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(147_51_234/0.22),transparent_60%)] p-0 text-fg shadow-[0_40px_120px_-30px_rgb(147_51_234/0.45)] open:animate-[dialog-in_0.4s_var(--ease-premium)]"
+        className="m-0 mx-auto mt-[12vh] w-[min(44rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-[1.75rem] border border-line-strong bg-ink-800 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(31_58_95/0.6),transparent_60%)] p-0 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_120px_-30px_rgb(59_130_246/0.4)] open:animate-[dialog-in_0.4s_var(--ease-premium)]"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
@@ -44,7 +44,7 @@ export function SearchDialog() {
             minLength={2}
             maxLength={100}
             placeholder={t('searchPlaceholder')}
-            className="h-14 min-w-0 flex-1 bg-transparent font-display text-2xl outline-none placeholder:text-fg-subtle"
+            className="h-14 min-w-0 flex-1 bg-transparent font-display text-2xl tracking-[-0.02em] outline-none placeholder:text-fg-subtle"
           />
           <button
             type="button"

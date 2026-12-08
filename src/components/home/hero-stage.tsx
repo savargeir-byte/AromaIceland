@@ -161,14 +161,13 @@ export function HeroStage({
         ) : null}
       </div>
 
-      {/* Animated purple lighting and smoke; colours cross-fade with the scene */}
-      <div aria-hidden className="hero-atmos" data-lighting={scenes[active]?.lighting ?? 'amethyst'}>
+      {/* Steel-blue light and cold mist, screened over the photograph; colours cross-fade with the scene */}
+      <div aria-hidden className="hero-atmos" data-lighting={scenes[active]?.lighting ?? 'steel'}>
         <div className="hero-light hero-light--a" />
         <div className="hero-light hero-light--b" />
-        <div className="hero-smoke hero-smoke--3" />
         <div className="hero-light hero-light--c" />
-        <div className="hero-smoke hero-smoke--1" />
-        <div className="hero-smoke hero-smoke--2" />
+        <div className="hero-mist hero-mist--1" />
+        <div className="hero-mist hero-mist--2" />
       </div>
 
       {/* Floating layers per scene */}
@@ -180,13 +179,15 @@ export function HeroStage({
 
       {/* Readability scrims + film grain */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[3]">
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_2%,rgb(4_2_9/0.82)_30%,rgb(4_2_9/0.05)_70%)] md:bg-[linear-gradient(100deg,rgb(4_2_9/0.9)_8%,rgb(4_2_9/0.5)_42%,transparent_68%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_4%,rgb(4_6_10/0.86)_34%,rgb(4_6_10/0.25)_62%,rgb(4_6_10/0.45)_100%)] md:bg-[linear-gradient(100deg,rgb(4_6_10/0.92)_6%,rgb(4_6_10/0.62)_38%,rgb(4_6_10/0.1)_66%,transparent_80%)]" />
+        <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-ink-950/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-900 to-transparent" />
+        <div className="rule-glow absolute inset-x-0 bottom-0 opacity-50" />
         <div className="grain absolute inset-0" />
       </div>
 
       {/* Copy: every scene sits in the same grid cell, so the height never jumps */}
-      <div className="container-page relative z-[5] mt-auto pb-24 pt-[calc(var(--header-h)+19rem)] md:pb-28 md:pt-[calc(var(--header-h)+8rem)]">
+      <div className="container-page relative z-[5] mt-auto pb-24 pt-[calc(var(--header-h)+16rem)] md:pb-28 md:pt-[calc(var(--header-h)+8rem)]">
         <div className="hero-copy-stack max-w-[44rem]">
           {scenes.map((s, i) => (
             <div key={s.key} className="hero-copy" data-active={i === active || undefined} inert={i !== active}>
@@ -212,9 +213,9 @@ export function HeroStage({
                   className="group relative inline-flex h-11 w-12 items-center"
                   data-testid="hero-scene-button"
                 >
-                  <span className="relative block h-[2px] w-full overflow-hidden rounded-full bg-white/20">
+                  <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/20">
                     <span
-                      className="hero-progress absolute inset-0 rounded-full bg-accent-soft"
+                      className="hero-progress absolute inset-0 rounded-full bg-accent-soft shadow-[0_0_8px_rgb(96_165_250/0.8)]"
                       style={!rotating && i === active ? { transform: 'scaleX(1)' } : undefined}
                       data-active={rotating && i === active ? true : undefined}
                       key={`${active}-${rotating}`}
@@ -231,7 +232,7 @@ export function HeroStage({
               aria-pressed={userPaused}
               aria-label={userPaused ? labels.play : labels.pause}
               data-testid="hero-pause"
-              className="hero-pause inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-ink-900/40 text-fg-muted backdrop-blur-sm transition-colors hover:border-accent-soft/50 hover:text-fg"
+              className="hero-pause inline-flex size-11 items-center justify-center rounded-full border border-line-strong bg-ink-900/55 text-fg-soft backdrop-blur-md transition-colors hover:border-accent-soft/60 hover:text-fg"
             >
               {userPaused ? <Play aria-hidden className="size-4" /> : <Pause aria-hidden className="size-4" />}
             </button>

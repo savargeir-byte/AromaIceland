@@ -1,0 +1,50 @@
+{
+  "importedAt": "2026-12-08T18:12:06.615Z",
+  "target": "iwtlvc0i/production",
+  "backup": "reports/backups/production-2026-12-08T18-12-03-072Z.ndjson",
+  "assetsUploaded": 1,
+  "documentsPatched": [
+    "homePage"
+  ],
+  "changes": [
+    {
+      "id": "homePage",
+      "ops": [
+        "unset hero.scenes[_key==\"welcome\"].mobileImage (unused migration placeholder)",
+        "unset hero.scenes[_key==\"welcome\"].layers[_key==\"flacon\"] (unused placeholder layer)",
+        "unset hero.scenes[_key==\"welcome\"].layers[_key==\"orb\"] (unused placeholder layer)",
+        "unset hero.scenes[_key==\"delivery\"].mobileImage (unused migration placeholder)",
+        "unset hero.scenes[_key==\"delivery\"].layers[_key==\"orb\"] (unused placeholder layer)",
+        "insert contact after hero.scenes[_key==\"delivery\"] (scene missing)",
+        "unset sections[_key==\"discover\"].tiles[_key==\"toys\"].mobileImage (unused migration placeholder)",
+        "unset sections[_key==\"discover\"].tiles[_key==\"lubes\"].mobileImage (unused migration placeholder)",
+        "unset sections[_key==\"discover\"].tiles[_key==\"all\"].foreground (unused migration placeholder)",
+        "unset sections[_key==\"discover\"].tiles[_key==\"delivery\"].mobileImage (unused migration placeholder)"
+      ]
+    },
+    {
+      "id": "category-kynlifstaeki",
+      "ops": []
+    },
+    {
+      "id": "category-sleipiefni",
+      "ops": []
+    },
+    {
+      "id": "page-about",
+      "ops": []
+    },
+    {
+      "id": "page-contact",
+      "ops": []
+    },
+    {
+      "id": "page-faq",
+      "ops": []
+    },
+    {
+      "id": "page-delivery",
+      "ops": []
+    }
+  ]
+}

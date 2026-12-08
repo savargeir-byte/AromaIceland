@@ -22,13 +22,18 @@ import type {
   HeroLayerSlot,
   HeroMotion,
   HomeSectionType,
+  InfoCardIcon,
+  PageSectionType,
   LayerDepth,
   LayerSize,
   LightingPreset,
   Localized,
+  OverlayStrength,
   PageKey,
   PortableBlock,
   SectionLayout,
+  TextPlacement,
+  TileAspect,
   TileMotion,
 } from '@/lib/content/types';
 
@@ -110,9 +115,18 @@ export const siteNavigation = {
   footerNote: Localized;
 };
 
+/**
+ * Local image reference (root-relative, optimised by next/image like the catalog).
+ * Editorial imagery in public/media/editorial/ is ORIGINAL generated artwork
+ * (no catalog photographs, no people, nothing explicit); alt text and hotspots
+ * come from public/media/editorial/manifest.json.
+ */
+export type LImage = { src: string; alt: Localized; width: number; height: number; hotspot?: { x: number; y: number } };
+
 type LLayer = {
   key: string;
-  art: HeroArt;
+  art?: HeroArt;
+  image?: LImage;
   slot: HeroLayerSlot;
   depth: LayerDepth;
   size: LayerSize;
@@ -126,12 +140,77 @@ export type LocalHeroScene = {
   description: Localized;
   primaryCta?: LCta;
   secondaryCta?: LCta;
+  image?: LImage;
+  mobileImage?: LImage;
   layers: LLayer[];
   lighting: LightingPreset;
 };
 
+const ed = (name: string, width: number, height: number, alt: Localized, hotspot?: { x: number; y: number }): LImage => ({
+  src: `/media/editorial/${name}.webp`,
+  alt,
+  width,
+  height,
+  ...(hotspot ? { hotspot } : {}),
+});
+
+/** Original editorial imagery (V3 Midnight Steel), rendered by scripts/imagery. Provenance: public/media/editorial/manifest.json. */
+export const editorial = {
+  heroSteel1: ed('hero-steel-1', 2400, 1350, { is: 'Stálblá kyrralífsmynd í dimmu ljósi', en: 'Steel-blue still life in low light' }),
+  heroSteel1Mobile: ed('hero-steel-1-mobile', 1080, 1440, { is: 'Stálblá kyrralífsmynd í dimmu ljósi', en: 'Steel-blue still life in low light' }),
+  heroSteel2: ed('hero-steel-2', 2400, 1350, { is: 'Dökkblá umgjörð með köldu ljósi', en: 'Dark blue setting with cold light' }),
+  heroSteel2Mobile: ed('hero-steel-2-mobile', 1080, 1440, { is: 'Dökkblá umgjörð með köldu ljósi', en: 'Dark blue setting with cold light' }),
+  tileToys: ed('tile-toys', 1600, 1000, { is: 'Abstrakt form úr burstuðu stáli', en: 'Abstract brushed-steel forms' }),
+  tileToysMobile: ed('tile-toys-mobile', 900, 1125, { is: 'Abstrakt form úr burstuðu stáli', en: 'Abstract brushed-steel forms' }),
+  tileLubes: ed('tile-lubes', 1000, 1400, { is: 'Glerflaska í bláu ljósi', en: 'Glass bottle in blue light' }),
+  tileLubesMobile: ed('tile-lubes-mobile', 900, 1125, { is: 'Glerflaska í bláu ljósi', en: 'Glass bottle in blue light' }),
+  tileAll: ed('tile-all', 1200, 1200, { is: 'Kyrralíf í stálbláum tónum', en: 'Still life in steel-blue tones' }),
+  tileDelivery: ed('tile-delivery', 1800, 900, { is: 'Látlaus dökkur pakki', en: 'Discreet dark parcel' }),
+  tileDeliveryMobile: ed('tile-delivery-mobile', 900, 1125, { is: 'Látlaus dökkur pakki', en: 'Discreet dark parcel' }),
+  tileFaq: ed('tile-faq', 1200, 1200, { is: 'Mjúkt blátt ljós á dökkum fleti', en: 'Soft blue light on a dark surface' }),
+  tileAbout: ed('tile-about', 1600, 1000, { is: 'Kyrrlátt rými í miðnæturbláu', en: 'Quiet space in midnight blue' }),
+  tileAboutMobile: ed('tile-about-mobile', 900, 1125, { is: 'Kyrrlátt rými í miðnæturbláu', en: 'Quiet space in midnight blue' }),
+  fgSteelOrb: ed('fg-steel-orb', 800, 800, { is: 'Kúla úr burstuðu stáli', en: 'Brushed-steel sphere' }),
+  fgGlassFlacon: ed('fg-glass-flacon', 600, 900, { is: 'Glerflaska', en: 'Glass flacon' }),
+} satisfies Record<string, LImage>;
+
+const og = (name: string, width: number, height: number, alt: Localized, hotspot?: { x: number; y: number }): LImage => ({
+  src: `/media/original/${name}.webp`,
+  alt,
+  width,
+  height,
+  ...(hotspot ? { hotspot } : {}),
+});
+
 /**
- * Cinematic hero. Imagery is GENERATED, neutral artwork (no catalog photographs
+ * The owner's ORIGINAL website imagery (adult men in Icelandic landscapes),
+ * restored with the owner's authorization (2026-12-08) by
+ * scripts/imagery/originals.ts. Non-explicit images only; images that promote
+ * excluded products were not restored. Provenance and exclusions:
+ * public/media/original/manifest.json.
+ */
+export const original = {
+  hotSpringDay: og('hot-spring-day', 1199, 1312, { is: 'Hópur karlmanna slakar á í heitri laug við fjöll og foss í dagsbirtu', en: 'A group of men relaxing in a hot spring with mountains and a waterfall in daylight' }, { x: 0.5, y: 0.55 }),
+  hotSpringNight: og('hot-spring-night', 1199, 1312, { is: 'Karlmenn í heitri laug undir norðurljósum og fullu tungli', en: 'Men in a hot spring under the northern lights and a full moon' }, { x: 0.5, y: 0.5 }),
+  hotSpringSunset: og('hot-spring-sunset', 1122, 1402, { is: 'Brosandi maður við heita laug í sólsetri', en: 'A smiling man at a hot spring at sunset' }, { x: 0.5, y: 0.35 }),
+  deliveryTeam: og('delivery-team', 1312, 1199, { is: 'Tveir sendlar í einkennisfötum með pakka við sendibíl', en: 'Two delivery men in uniform holding parcels by a van' }, { x: 0.5, y: 0.12 }),
+  officeRetreat: og('office-retreat', 1199, 1312, { is: 'Skrifstofa með fjallaútsýni þar sem vefur Aroma Iceland er á skjánum', en: 'An office with a mountain view and the Aroma Iceland website on screen' }, { x: 0.5, y: 0 }),
+  vikingPleasure: og('viking-pleasure', 1024, 1280, { is: 'Maður í víkingaklæðum með kassa merktan unaðsvörum í snævi þöktu landslagi', en: 'A man in viking dress holding a box labelled pleasure products in a snowy landscape' }, { x: 0.5, y: 0.22 }),
+  vikingHarness: og('viking-harness', 1024, 1535, { is: 'Maður í víkingaklæðum með leðurbelti á snjóbreiðu', en: 'A man in viking dress with a leather harness on a snowfield' }, { x: 0.5, y: 0.08 }),
+  lubricantsSign: og('lubricants-sign', 1050, 1312, { is: 'Brosandi maður heldur á skilti sem á stendur sleipiefni, lúpínur og fjöll', en: 'A smiling man holding a lubricants sign among lupines and mountains' }, { x: 0.55, y: 0.4 }),
+  highlandAutumn: og('highland-autumn', 1254, 1254, { is: 'Brosandi maður hvílir sig í haustlitum lyngi við snævi þakin fjöll', en: 'A smiling man resting in autumn heather below snowy mountains' }, { x: 0.5, y: 0.35 }),
+  deliveryHandoffPoster: og('delivery-handoff-poster', 506, 337, { is: 'Sendill afhendir pakka frá Aroma Iceland við dyr', en: 'A delivery man hands over an Aroma Iceland parcel at a door' }),
+  friendsCallPoster: og('friends-call-poster', 507, 336, { is: 'Tveir vinir hlæja saman í símtali', en: 'Two friends laughing together on a phone call' }),
+} satisfies Record<string, LImage>;
+
+/** Original animations (MP4 + still poster). Reduced-motion users see only the poster. */
+export const originalMedia = {
+  deliveryHandoff: { src: '/media/original/delivery-handoff.mp4', poster: original.deliveryHandoffPoster, width: 506, height: 337 },
+  friendsCall: { src: '/media/original/friends-call.mp4', poster: original.friendsCallPoster, width: 507, height: 336 },
+};
+
+/**
+ * Cinematic hero. Imagery is the owner's ORIGINAL lifestyle photography (no catalog photographs
  * in promotional compositions). Copy is verified source copy only.
  */
 export const siteHero: { scenes: LocalHeroScene[]; motion: HeroMotion } = {
@@ -147,13 +226,9 @@ export const siteHero: { scenes: LocalHeroScene[]; motion: HeroMotion } = {
       },
       primaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'primary' },
       secondaryCta: { label: { is: 'Afhending', en: 'Delivery Information' }, href: { pathname: '/delivery' }, variant: 'secondary' },
-      lighting: 'amethyst',
-      layers: [
-        { key: 'halo', art: 'halo', slot: 'far-right', depth: 'back', size: 'lg' },
-        { key: 'flacon', art: 'flacon', slot: 'center-right', depth: 'mid', size: 'lg' },
-        { key: 'orb', art: 'orb', slot: 'top-right', depth: 'front', size: 'sm', hideOnMobile: true },
-        { key: 'silk', art: 'silk', slot: 'bottom-right', depth: 'front', size: 'md', hideOnMobile: true },
-      ],
+      image: original.hotSpringDay,
+      lighting: 'steel',
+      layers: [],
     },
     {
       key: 'delivery',
@@ -166,13 +241,24 @@ export const siteHero: { scenes: LocalHeroScene[]; motion: HeroMotion } = {
       },
       primaryCta: { label: { is: 'Um afhendingu', en: 'About delivery' }, href: { pathname: '/delivery' }, variant: 'primary' },
       secondaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'secondary' },
-      lighting: 'nebula',
-      layers: [
-        { key: 'smoke', art: 'smoke', slot: 'far-right', depth: 'back', size: 'lg' },
-        { key: 'prism', art: 'prism', slot: 'center-right', depth: 'mid', size: 'md' },
-        { key: 'petals', art: 'petals', slot: 'top-left', depth: 'front', size: 'sm', hideOnMobile: true },
-        { key: 'orb', art: 'orb', slot: 'bottom-right', depth: 'front', size: 'sm', hideOnMobile: true },
-      ],
+      image: original.deliveryTeam,
+      lighting: 'cobalt',
+      layers: [],
+    },
+    {
+      key: 'contact',
+      eyebrow: { is: 'Samband', en: 'Contact' },
+      // src: contact page heading "Send us a Note" and footer "Check Us Out" block.
+      headline: { is: 'Sendu okkur línu', en: 'Send us a Note' },
+      description: {
+        is: 'Hafðu samband við þjónustuverið okkar með spurningar eða athugasemdir.',
+        en: 'Contact our customer service with questions or comments.',
+      },
+      primaryCta: { label: { is: 'Hafa samband', en: 'Contact Us' }, href: { pathname: '/contact' }, variant: 'primary' },
+      secondaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'secondary' },
+      image: original.hotSpringNight,
+      lighting: 'midnight',
+      layers: [],
     },
   ],
   motion: { enabled: true, preset: 'float', speed: 'normal', sceneDuration: 9 },
@@ -184,10 +270,16 @@ type LTile = {
   title: Localized;
   description?: Localized;
   art: HeroArt;
+  image?: LImage;
+  mobileImage?: LImage;
+  foreground?: LImage;
   href?: Cta['href'];
   size: BentoTileSize;
   motion: TileMotion;
   lighting: LightingPreset;
+  overlay: OverlayStrength;
+  textPlacement: TextPlacement;
+  aspect: TileAspect;
 };
 export const siteHomeSections: {
   key: string;
@@ -201,6 +293,8 @@ export const siteHomeSections: {
   limit?: number;
   layout?: SectionLayout;
   lighting?: LightingPreset;
+  image?: LImage;
+  mobileImage?: LImage;
   art?: HeroArt;
   tiles?: LTile[];
 }[] = [
@@ -212,18 +306,22 @@ export const siteHomeSections: {
     // Tile copy reuses verified category descriptions and delivery/about source copy.
     title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
     layout: 'bento',
-    lighting: 'amethyst',
+    lighting: 'steel',
     tiles: [
       {
         key: 'toys',
         eyebrow: { is: 'Flokkur', en: 'Category' },
         title: { is: 'Kynlífstæki', en: 'Sex toys' },
         description: { is: 'Kynlífstæki fyrir fullorðna.', en: 'Sex toys for adults.' },
-        art: 'silk',
+        art: 'orb',
+        image: original.vikingPleasure,
         href: { pathname: '/categories/[slug]', params: { slug: 'kynlifstaeki' } },
         size: 'feature',
         motion: 'drift',
-        lighting: 'amethyst',
+        lighting: 'steel',
+        overlay: 'medium',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
       {
         key: 'lubes',
@@ -231,20 +329,28 @@ export const siteHomeSections: {
         title: { is: 'Sleipiefni', en: 'Lubes' },
         description: { is: 'Sleipiefni fyrir fullorðna.', en: 'Lubricants for adults.' },
         art: 'flacon',
+        image: original.lubricantsSign,
         href: { pathname: '/categories/[slug]', params: { slug: 'sleipiefni' } },
         size: 'tall',
         motion: 'zoom',
-        lighting: 'nebula',
+        lighting: 'cobalt',
+        overlay: 'medium',
+        textPlacement: 'bottom-left',
+        aspect: 'portrait',
       },
       {
         key: 'all',
         eyebrow: { is: 'Verslun', en: 'Shop' },
         title: { is: 'Allar vörur', en: 'All products' },
         art: 'orb',
+        image: original.vikingHarness,
         href: { pathname: '/products' },
         size: 'square',
         motion: 'zoom',
-        lighting: 'dusk',
+        lighting: 'graphite',
+        overlay: 'medium',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
       {
         key: 'delivery',
@@ -255,20 +361,28 @@ export const siteHomeSections: {
           en: 'Same day delivery within the Reykjavík capital area. Free for pick-up.',
         },
         art: 'smoke',
+        image: original.highlandAutumn,
         href: { pathname: '/delivery' },
         size: 'wide',
         motion: 'drift',
         lighting: 'midnight',
+        overlay: 'strong',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
       {
         key: 'faq',
         eyebrow: { is: 'Spurt og svarað', en: 'Questions' },
         title: { is: 'Algengar spurningar', en: 'Frequently asked questions' },
         art: 'prism',
+        image: original.hotSpringDay,
         href: { pathname: '/faq' },
         size: 'square',
         motion: 'zoom',
-        lighting: 'amethyst',
+        lighting: 'steel',
+        overlay: 'medium',
+        textPlacement: 'top-left',
+        aspect: 'auto',
       },
       {
         key: 'about',
@@ -279,13 +393,32 @@ export const siteHomeSections: {
           is: 'Njóttu framúrskarandi verslunarupplifunar og hafðu samband við þjónustuverið okkar með spurningar eða athugasemdir.',
           en: 'Enjoy our exceptional shopping experience and contact our customer service with questions or comments.',
         },
-        art: 'petals',
+        art: 'halo',
+        image: original.officeRetreat,
         href: { pathname: '/about' },
         size: 'wide',
         motion: 'drift',
-        lighting: 'dusk',
+        lighting: 'graphite',
+        overlay: 'strong',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
     ],
+  },
+  {
+    key: 'aurora',
+    type: 'imageBand',
+    visible: true,
+    // Full-width editorial separator with the original night hot spring. src: footer "Check Us Out" block.
+    eyebrow: { is: 'Aroma Iceland', en: 'Aroma Iceland' },
+    // Not the hero headline: two landmarks must not share a name (axe landmark-unique).
+    title: { is: 'Njóttu framúrskarandi verslunarupplifunar', en: 'Enjoy our exceptional shopping experience' },
+    intro: {
+      is: 'Mikið vöruúrval okkar uppfyllir allar þínar þarfir, hverjar og hvar sem þær eru.',
+      en: 'Our great selection of products will cover all of your needs, whatever and wherever they may be.',
+    },
+    image: original.hotSpringNight,
+    lighting: 'midnight',
   },
   {
     key: 'categories',
@@ -306,12 +439,15 @@ export const siteHomeSections: {
     cta: { label: { is: 'Allar vörur', en: 'All products' }, href: { pathname: '/products' } },
     limit: 6,
     layout: 'rail',
-    lighting: 'nebula',
+    lighting: 'cobalt',
   },
   {
     key: 'announcement',
     type: 'announcements',
-    visible: true,
+    // V3: hidden on the homepage. The only announcement is the dev-only "new website
+    // under construction" notice; the footer note and the bag/checkout notices still
+    // state that ordering is not available yet.
+    visible: false,
     title: { is: 'Tilkynningar', en: 'Announcements' },
   },
   {
@@ -342,7 +478,8 @@ export const siteHomeSections: {
     },
     cta: { label: { is: 'Lesa meira', en: 'Read more' }, href: { pathname: '/about' } },
     layout: 'split',
-    lighting: 'dusk',
+    lighting: 'graphite',
+    image: original.hotSpringSunset,
     art: 'flacon',
   },
   {
@@ -371,6 +508,7 @@ export const siteHomeSections: {
     cta: { label: { is: 'Um afhendingu', en: 'About delivery' }, href: { pathname: '/delivery' } },
     layout: 'spotlight',
     lighting: 'midnight',
+    image: original.deliveryTeam,
     art: 'smoke',
   },
   {
@@ -395,7 +533,7 @@ export const siteHomeSections: {
     },
     cta: { label: { is: 'Hafa samband', en: 'Contact Us' }, href: { pathname: '/contact' } },
     layout: 'centered',
-    lighting: 'amethyst',
+    lighting: 'steel',
     art: 'halo',
   },
 ];
@@ -412,9 +550,88 @@ const notice = (tone: 'info' | 'warning', is: string, en: string): Localized<Por
 });
 const OWNER_TEXT = p('[Texti frá eiganda – bíður samþykkis]', '[Owner-supplied text – awaiting approval]');
 
+type LInfoCard = { key: string; icon: InfoCardIcon; title: Localized; text: Localized; highlight?: Localized; image?: LImage };
+export type LPageSection = {
+  key: string;
+  type: PageSectionType;
+  visible: boolean;
+  eyebrow?: Localized;
+  title?: Localized;
+  body?: Localized<string[]>;
+  image?: LImage;
+  mobileImage?: LImage;
+  mediaSide?: 'left' | 'right';
+  cta?: LCta;
+  cards?: LInfoCard[];
+  note?: Localized;
+  decoration?: 'none' | 'route';
+  media?: { src: string; poster: LImage; width: number; height: number };
+  images?: LImage[];
+};
+
+/** Delivery options. Every fee and time is copied from the old delivery page; nothing is added. */
+const deliveryCards: LInfoCard[] = [
+  {
+    key: 'same-day',
+    icon: 'clock',
+    title: { is: 'Samdægurs', en: 'Same day' },
+    text: {
+      is: 'Afhending samdægurs á höfuðborgarsvæðinu milli kl. 10:00 og 21:00. Engin lágmarkspöntun.',
+      en: 'Same day delivery within Reykjavík Capital between 10:00 – 21:00. NO minimum order.',
+    },
+    highlight: { is: '2.500 kr.', en: '2.500 kr' },
+  },
+  {
+    key: 'evening',
+    icon: 'moon',
+    title: { is: 'Eftir kl. 21:00', en: 'After 21:00' },
+    text: { is: 'Fast sendingargjald fyrir ALLAR pantanir eftir kl. 21:00 (háð framboði).', en: 'Fixed delivery charge for ALL orders after 21:00 (subject to availability).' },
+    highlight: { is: '4.000 kr.', en: '4.000 kr' },
+  },
+  {
+    key: 'pickup',
+    icon: 'store',
+    title: { is: 'Sótt', en: 'Pick-up' },
+    text: { is: 'FRÍTT ef sótt er.', en: 'FREE for pick-up.' },
+    highlight: { is: 'Frítt', en: 'Free' },
+  },
+  {
+    key: 'postbox',
+    icon: 'locker',
+    title: { is: 'Póstbox', en: 'Postbox' },
+    text: {
+      is: 'Afhending í póstbox á höfuðborgarsvæðinu. Umsýslugjald bætist við pöntunina.',
+      en: 'Postbox delivery within Reykjavík Capital. A handling fee is charged on top of your order.',
+    },
+    highlight: { is: '+1.590 kr.', en: '+1590 kr' },
+  },
+  {
+    key: 'nationwide',
+    icon: 'truck',
+    title: { is: 'Utan höfuðborgarsvæðisins', en: 'Outside Reykjavík' },
+    text: { is: 'Við sendum með Póstinum. Sendingar- og umsýslugjald á við.', en: 'We send thru Pósturinn. Delivery fee and handling fee applies.' },
+  },
+  {
+    key: 'discreet',
+    icon: 'shield',
+    title: { is: 'Látlaus afhending', en: 'Discreet delivery' },
+    text: { is: 'Allar pantanir eru afhentar á látlausan hátt. Við seljum ekki ólögráða einstaklingum.', en: 'All orders will be delivered discreetly. We do not sell to minors.' },
+  },
+];
+
 export const sitePages: Record<
   PageKey,
-  { title: Localized; intro: Localized; body: Localized<PortableBlock>[]; status: 'draft' | 'approved'; isLegal: boolean; updatedAt: string; seoTitle?: Localized }
+  {
+    title: Localized;
+    intro: Localized;
+    body: Localized<PortableBlock>[];
+    status: 'draft' | 'approved';
+    isLegal: boolean;
+    updatedAt: string;
+    seoTitle?: Localized;
+    hero?: { image: LImage; mobileImage?: LImage };
+    sections?: LPageSection[];
+  }
 > = {
   about: {
     // src: /about-us. The original paragraph promotes poppers (legally uncertain), so the page
@@ -431,6 +648,30 @@ export const sitePages: Record<
     isLegal: false,
     updatedAt: COLLECTED,
     seoTitle: { is: 'Um okkur', en: 'About Us' },
+    hero: { image: original.officeRetreat },
+    sections: [
+      {
+        key: 'welcome',
+        type: 'imageFeature',
+        visible: true,
+        eyebrow: { is: 'Aroma Iceland', en: 'Aroma Iceland' },
+        // src: footer "Check Us Out" block.
+        title: { is: 'Velkomin til Aroma Iceland', en: 'Welcome to Aroma Iceland' },
+        body: { is: [siteSettings.description.is], en: [siteSettings.description.en] },
+        image: original.hotSpringDay,
+        mediaSide: 'right',
+        cta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' } },
+      },
+      {
+        key: 'iceland',
+        type: 'gallery',
+        visible: true,
+        eyebrow: { is: 'Ísland', en: 'Iceland' },
+        // src: homepage heading "Popular Categories" (gallery of the original category images).
+        title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
+        images: [original.vikingPleasure, original.lubricantsSign, original.highlandAutumn],
+      },
+    ],
   },
   contact: {
     // src: /contact-us ("Send us a Note").
@@ -443,6 +684,30 @@ export const sitePages: Record<
     status: 'approved',
     isLegal: false,
     updatedAt: COLLECTED,
+    hero: { image: original.hotSpringSunset },
+    sections: [
+      {
+        key: 'call',
+        type: 'animatedMedia',
+        visible: true,
+        eyebrow: { is: 'Þjónusta', en: 'Customer service' },
+        // src: footer "Check Us Out" block.
+        title: { is: 'Við erum hér fyrir þig', en: 'Questions or comments?' },
+        body: {
+          is: ['Njóttu framúrskarandi verslunarupplifunar og hafðu samband við þjónustuverið okkar með spurningar eða athugasemdir.'],
+          en: ['Enjoy our exceptional shopping experience and contact our customer service with questions or comments.'],
+        },
+        media: originalMedia.friendsCall,
+        mediaSide: 'left',
+      },
+      {
+        key: 'aurora',
+        type: 'imageBand',
+        visible: true,
+        title: { is: 'Við hlökkum til að heyra frá þér', en: 'We look forward to hearing from you' },
+        image: original.hotSpringNight,
+      },
+    ],
   },
   faq: {
     // The old site has no FAQ page. These answers describe the development website only.
@@ -455,6 +720,7 @@ export const sitePages: Record<
     status: 'approved',
     isLegal: false,
     updatedAt: COLLECTED,
+    hero: { image: original.highlandAutumn },
   },
   delivery: {
     // src: /delivery "Delivery Information". Source wording kept verbatim, including the
@@ -491,6 +757,42 @@ export const sitePages: Record<
     isLegal: false,
     updatedAt: COLLECTED,
     seoTitle: { is: 'Afhending', en: 'Delivery' },
+    hero: { image: original.deliveryTeam },
+    sections: [
+      {
+        key: 'options',
+        type: 'infoCards',
+        visible: true,
+        eyebrow: { is: 'Afhendingarleiðir', en: 'Delivery options' },
+        title: { is: 'Svona færðu pöntunina', en: 'How your order reaches you' },
+        cards: deliveryCards,
+        note: {
+          is: 'Gjöldin eru eins og þau birtast á núverandi vef Aroma Iceland og bíða staðfestingar eiganda.',
+          en: 'Fees as shown on the current Aroma Iceland website, awaiting owner confirmation.',
+        },
+        decoration: 'route',
+      },
+      {
+        key: 'handoff',
+        type: 'animatedMedia',
+        visible: true,
+        eyebrow: { is: 'Við afhendingu', en: 'On delivery' },
+        title: { is: 'Skoðaðu vöruna við afhendingu', en: 'Check your item on delivery' },
+        body: {
+          is: ['Vinsamlegast skoðaðu vöruna við afhendingu og láttu okkur vita ef eitthvað lekur, er skemmt eða brotið.'],
+          en: ['Please check the item upon delivery and notify us if there is something leaking, damaged or broken on the item.'],
+        },
+        media: originalMedia.deliveryHandoff,
+        mediaSide: 'right',
+      },
+      {
+        key: 'discreet',
+        type: 'imageBand',
+        visible: true,
+        title: { is: 'Allar pantanir eru afhentar á látlausan hátt', en: 'All orders will be delivered discreetly' },
+        image: original.hotSpringNight,
+      },
+    ],
   },
   payment: {
     // src: /delivery "Mode of Payment". CONFLICT: the homepage footer lists "Cash on Delivery, AUR,
@@ -512,6 +814,7 @@ export const sitePages: Record<
     status: 'draft',
     isLegal: true,
     updatedAt: COLLECTED,
+    hero: { image: original.hotSpringDay },
   },
   terms: {
     // src: /delivery, section headed "Terms and Conditions". Must be reviewed against Icelandic
@@ -657,3 +960,11 @@ export const siteAnnouncements: { id: string; title: Localized; body: Localized;
     cta: { label: { is: 'Spurt og svarað', en: 'Read the FAQ' }, href: { pathname: '/faq' } },
   },
 ];
+
+/** Editorial header photographs for the category pages (original old-site category imagery). */
+export const categoryHeroes: Record<string, LImage> = {
+  // src: /services-8-1 "Sextoys" banner.
+  kynlifstaeki: original.vikingHarness,
+  // src: homepage "Lubricants" gallery image (the /services-8-3 banner is not used, see manifest).
+  sleipiefni: original.lubricantsSign,
+};

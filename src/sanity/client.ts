@@ -6,12 +6,14 @@ import { apiVersion, dataset, isSanityProjectConfigured, projectId } from './env
 /**
  * Server-only Sanity clients.
  *
- * - `getSanityClient()` reads PUBLISHED content through the API CDN (token
- *   only if a private dataset requires it). Used by the content provider
+ * - `getSanityClient()` reads PUBLISHED content through the API CDN WITHOUT a
+ *   token. The dataset is public by decision (Sanity Free, DECISIONS D47):
+ *   anonymous reads only ever see published documents; drafts, versions and
+ *   other dotted-path documents stay private. Used by the content provider
  *   together with Next.js fetch tags.
- * - `getSanityPreviewClient()` reads DRAFTS with the server-side read token.
- *   It is only for a future draft-mode preview and must never be exposed to
- *   the browser (this module imports `server-only`).
+ * - `getSanityPreviewClient()` reads DRAFTS with the server-side Viewer token
+ *   (SANITY_API_READ_TOKEN) for draft-mode preview only. It must never be
+ *   exposed to the browser (this module imports `server-only`).
  *
  * Clients are created lazily so importing this module never throws when no
  * project id is configured.
@@ -28,10 +30,9 @@ function assertConfigured(): void {
 
 export function getSanityClient(): SanityClient {
   assertConfigured();
-  // With a PUBLIC dataset no token is needed. With a PRIVATE dataset the
-  // optional server-side read token (Viewer role) is sent; the API CDN
-  // supports authenticated requests. The token never leaves the server.
-  const token = serverEnv().SANITY_API_READ_TOKEN || undefined;
+  // Tokenless on purpose: published content of the public dataset needs no
+  // credentials, and a revoked/invalid read token can then never take the
+  // public website down (it only affects draft preview).
   publishedClient ??= createClient({
     projectId,
     dataset,
@@ -39,7 +40,6 @@ export function getSanityClient(): SanityClient {
     useCdn: true,
     perspective: 'published',
     stega: false,
-    ...(token ? { token } : {}),
   });
   return publishedClient;
 }

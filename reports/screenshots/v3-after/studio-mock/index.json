@@ -1,0 +1,111 @@
+{
+  "base": "http://localhost:3417",
+  "set": "mock",
+  "takenAt": "2026-12-08T13:44:48.556Z",
+  "results": [
+    {
+      "name": "mock-dashboard-desktop",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-dashboard-desktop.jpg"
+    },
+    {
+      "name": "mock-dashboard-mobile",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-dashboard-mobile.jpg"
+    },
+    {
+      "name": "mock-home-images-desktop",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-home-images-desktop.jpg"
+    },
+    {
+      "name": "mock-home-images-mobile",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-home-images-mobile.jpg"
+    },
+    {
+      "name": "mock-homepage-sections-desktop",
+      "url": "/studio/efni/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-homepage-sections-desktop.jpg"
+    },
+    {
+      "name": "mock-homepage-tiles-desktop",
+      "url": "/studio/efni/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-homepage-tiles-desktop.jpg"
+    },
+    {
+      "name": "mock-homepage-tiles-mobile",
+      "url": "/studio/efni/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-homepage-tiles-mobile.jpg"
+    },
+    {
+      "name": "mock-replace-tile-image-desktop",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-replace-tile-image-desktop.jpg"
+    },
+    {
+      "name": "mock-replace-tile-image-mobile",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-replace-tile-image-mobile.jpg"
+    },
+    {
+      "name": "mock-sort-tiles-desktop",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-sort-tiles-desktop.jpg"
+    },
+    {
+      "name": "mock-sort-tiles-mobile",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-sort-tiles-mobile.jpg"
+    },
+    {
+      "name": "mock-replace-hero-image-desktop",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-replace-hero-image-desktop.jpg"
+    },
+    {
+      "name": "mock-tiles-link-desktop",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-mock/mock-tiles-link-desktop.jpg"
+    }
+  ]
+}

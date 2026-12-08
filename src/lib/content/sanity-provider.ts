@@ -5,16 +5,18 @@ import { getSanityClient, getSanityPreviewClient } from '@/sanity/client';
 import { isProduction, serverEnv } from '@/lib/env';
 import { verifyApproval, type ApprovableType, type ApprovalRecord } from '@/lib/approval/approval';
 import { toImageAsset, type SanityImageResult } from '@/sanity/image';
+import { normalizeAspect, normalizeLighting, normalizeOverlay, normalizeTextPlacement } from './presets';
 import {
   BENTO_TILE_SIZES,
   HERO_ART_OPTIONS,
   HERO_LAYER_SLOTS,
   HOME_SECTION_TYPES,
+  INFO_CARD_ICONS,
   LAYER_DEPTHS,
   LAYER_SIZES,
-  LIGHTING_PRESETS,
   MOTION_PRESETS,
   MOTION_SPEEDS,
+  PAGE_SECTION_TYPES,
   resolveSectionLayout,
   STATIC_ROUTE_VALUES,
   TILE_MOTIONS,
@@ -43,7 +45,9 @@ import type {
   NavItem,
   Navigation,
   Page,
+  PageHero,
   PageKey,
+  PageSection,
   PortableBlock,
   Product,
   Seo,
@@ -125,6 +129,8 @@ const CATEGORY_PROJECTION = `{
   "title": ${loc('title')},
   "description": ${loc('description')},
   "image": image${IMAGE_PROJECTION},
+  "heroImage": heroImage${IMAGE_PROJECTION},
+  "heroMobileImage": heroMobileImage${IMAGE_PROJECTION},
   featured,
   order,
   "seo": seo${SEO_PROJECTION}
@@ -193,18 +199,25 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
     layout,
     lighting,
     "image": image${IMAGE_PROJECTION},
+    "mobileImage": mobileImage${IMAGE_PROJECTION},
     art,
     "tiles": tiles[]{
       _key,
       "eyebrow": ${loc('eyebrow')},
       "title": ${loc('title')},
       "description": ${loc('description')},
+      visible,
       "image": image${IMAGE_PROJECTION},
+      "mobileImage": mobileImage${IMAGE_PROJECTION},
+      "foreground": foreground${IMAGE_PROJECTION},
       art,
       "link": link${LINK_PROJECTION},
       size,
       motion,
-      lighting
+      lighting,
+      overlay,
+      textPlacement,
+      aspect
     }
   },
   "seo": seo${SEO_PROJECTION}
@@ -227,6 +240,25 @@ export const PAGE_QUERY = `*[_type == "page" && key == $key] | order(_updatedAt 
   _id,
   _updatedAt,
   "seo": seo${SEO_PROJECTION},
+  "hero": hero{ visible, "image": image${IMAGE_PROJECTION}, "mobileImage": mobileImage${IMAGE_PROJECTION} },
+  "sections": sections[]{
+    _key,
+    _type,
+    visible,
+    "eyebrow": ${loc('eyebrow')},
+    "title": ${loc('title')},
+    "body": ${loc('body')},
+    "image": image${IMAGE_PROJECTION},
+    "mobileImage": mobileImage${IMAGE_PROJECTION},
+    mediaSide,
+    "cta": cta${CTA_PROJECTION},
+    "cards": cards[]{ _key, icon, "title": ${loc('title')}, "text": ${loc('text')}, "highlight": ${loc('highlight')}, "image": image${IMAGE_PROJECTION} },
+    "note": ${loc('note')},
+    decoration,
+    "videoUrl": video.asset->url,
+    "poster": poster${IMAGE_PROJECTION},
+    "images": images[]${IMAGE_PROJECTION}
+  },
   ${APPROVAL_PROJECTION('page')}
 }`;
 
@@ -327,6 +359,8 @@ export interface RawCategory {
   title?: Maybe<string>;
   description?: Maybe<string>;
   image?: Maybe<SanityImageResult>;
+  heroImage?: Maybe<SanityImageResult>;
+  heroMobileImage?: Maybe<SanityImageResult>;
   featured?: Maybe<boolean>;
   order?: Maybe<number>;
   seo?: Maybe<RawSeo>;
@@ -343,8 +377,36 @@ export interface RawPage {
   _id?: Maybe<string>;
   _updatedAt?: Maybe<string>;
   seo?: Maybe<RawSeo>;
+  hero?: Maybe<{ visible?: Maybe<boolean>; image?: Maybe<SanityImageResult>; mobileImage?: Maybe<SanityImageResult> }>;
+  sections?: Maybe<RawPageSection[]>;
   approval?: Maybe<Partial<ApprovalRecord>>;
   approvalSource?: Maybe<Record<string, unknown>>;
+}
+export interface RawInfoCard {
+  _key: string;
+  icon?: Maybe<string>;
+  title?: Maybe<string>;
+  text?: Maybe<string>;
+  highlight?: Maybe<string>;
+  image?: Maybe<SanityImageResult>;
+}
+export interface RawPageSection {
+  _key: string;
+  _type?: Maybe<string>;
+  visible?: Maybe<boolean>;
+  eyebrow?: Maybe<string>;
+  title?: Maybe<string>;
+  body?: Maybe<string>;
+  image?: Maybe<SanityImageResult>;
+  mobileImage?: Maybe<SanityImageResult>;
+  mediaSide?: Maybe<string>;
+  cta?: Maybe<RawCta>;
+  cards?: Maybe<RawInfoCard[]>;
+  note?: Maybe<string>;
+  decoration?: Maybe<string>;
+  videoUrl?: Maybe<string>;
+  poster?: Maybe<SanityImageResult>;
+  images?: Maybe<SanityImageResult[]>;
 }
 export interface RawHomeSection {
   _key: string;
@@ -359,6 +421,7 @@ export interface RawHomeSection {
   layout?: Maybe<string>;
   lighting?: Maybe<string>;
   image?: Maybe<SanityImageResult>;
+  mobileImage?: Maybe<SanityImageResult>;
   art?: Maybe<string>;
   tiles?: Maybe<RawBentoTile[]>;
 }
@@ -367,12 +430,18 @@ export interface RawBentoTile {
   eyebrow?: Maybe<string>;
   title?: Maybe<string>;
   description?: Maybe<string>;
+  visible?: Maybe<boolean>;
   image?: Maybe<SanityImageResult>;
+  mobileImage?: Maybe<SanityImageResult>;
+  foreground?: Maybe<SanityImageResult>;
   art?: Maybe<string>;
   link?: Maybe<RawLink>;
   size?: Maybe<string>;
   motion?: Maybe<string>;
   lighting?: Maybe<string>;
+  overlay?: Maybe<string>;
+  textPlacement?: Maybe<string>;
+  aspect?: Maybe<string>;
 }
 export interface RawHeroLayer {
   _key: string;
@@ -599,10 +668,87 @@ export function mapCategory(raw: RawCategory): Category | null {
     // Category.image is required by the content model; without an uploaded
     // asset the UI receives an ImageAsset with neither `url` nor `art`.
     image: toImageAsset(raw.image, title) ?? { alt: title },
+    ...optional('heroImage', toImageAsset(raw.heroImage, title)),
+    ...optional('heroMobileImage', toImageAsset(raw.heroMobileImage, title)),
     featured: Boolean(raw.featured),
     order: typeof raw.order === 'number' ? raw.order : 9999,
     seo: mapSeo(raw.seo),
   };
+}
+
+/** Spread helper: `{ [key]: value }` only when value is defined. */
+function optional<K extends string, V>(key: K, value: V | undefined | null): { [P in K]?: V } {
+  return (value === undefined || value === null ? {} : { [key]: value }) as { [P in K]?: V };
+}
+
+export function mapPageHero(raw: RawPage['hero']): PageHero | undefined {
+  if (!raw || raw.visible === false) return undefined;
+  const image = toImageAsset(raw.image);
+  if (!image) return undefined;
+  return { image, ...optional('mobileImage', toImageAsset(raw.mobileImage)) };
+}
+
+/**
+ * One content-page section. Hidden sections, unknown `_type`s and sections
+ * missing the media they exist to show are dropped.
+ */
+export function mapPageSection(raw: RawPageSection): PageSection | null {
+  if (raw.visible === false) return null;
+  const type = PAGE_SECTION_TYPES.find((t) => t.schemaType === raw._type)?.value;
+  if (!type) return null;
+  const image = toImageAsset(raw.image);
+  const section: PageSection = {
+    key: raw._key,
+    type,
+    ...optional('eyebrow', optStr(raw.eyebrow)),
+    ...optional('title', optStr(raw.title)),
+    ...optional('image', image),
+    ...optional('mobileImage', toImageAsset(raw.mobileImage)),
+    ...optional('cta', mapCta(raw.cta)),
+    ...optional('note', optStr(raw.note)),
+  };
+  const body = splitParagraphs(raw.body);
+  if (body.length) section.body = body;
+  if (raw.mediaSide === 'left' || raw.mediaSide === 'right') section.mediaSide = raw.mediaSide;
+  if (raw.decoration === 'route') section.decoration = 'route';
+  switch (type) {
+    case 'imageFeature':
+    case 'imageBand':
+      if (!image) return null;
+      break;
+    case 'infoCards': {
+      const cards = (raw.cards ?? []).flatMap((c) => {
+        const title = optStr(c?.title);
+        const text = optStr(c?.text);
+        if (!title || !text) return [];
+        return [{
+          key: c._key,
+          icon: pickPreset(INFO_CARD_ICONS, c.icon) ?? 'package',
+          title,
+          text,
+          ...optional('highlight', optStr(c.highlight)),
+          ...optional('image', toImageAsset(c.image)),
+        }];
+      });
+      if (!cards.length) return null;
+      section.cards = cards;
+      break;
+    }
+    case 'animatedMedia': {
+      const poster = toImageAsset(raw.poster);
+      if (!poster) return null;
+      // Without a video file the poster still renders as a still image.
+      section.media = { src: optStr(raw.videoUrl) ?? '', poster, width: poster.width, height: poster.height };
+      break;
+    }
+    case 'gallery': {
+      const images = (raw.images ?? []).map((img) => toImageAsset(img)).filter((i): i is ImageAsset => Boolean(i));
+      if (images.length < 2) return null;
+      section.images = images;
+      break;
+    }
+  }
+  return section;
 }
 
 export function mapNavItems(items: Maybe<RawNavItem[]>): NavItem[] {
@@ -639,10 +785,11 @@ export function mapHomeSection(raw: RawHomeSection): HomeSection | null {
   if (cta) section.cta = cta;
   if (typeof raw.limit === 'number' && raw.limit > 0) section.limit = Math.floor(raw.limit);
   section.layout = resolveSectionLayout(section.type, raw.layout);
-  const lighting = pickPreset(LIGHTING_PRESETS, raw.lighting);
-  if (lighting) section.lighting = lighting;
+  if (typeof raw.lighting === 'string' && raw.lighting) section.lighting = normalizeLighting(raw.lighting);
   const image = toImageAsset(raw.image);
   if (image) section.image = image;
+  const mobileImage = toImageAsset(raw.mobileImage);
+  if (mobileImage) section.mobileImage = mobileImage;
   const art = pickPreset(HERO_ART_OPTIONS, raw.art);
   if (art) section.art = art;
   if (section.type === 'bento') {
@@ -707,7 +854,7 @@ export function mapHeroScene(raw: RawHeroScene): HeroScene | null {
     headline,
     description: str(raw.description),
     layers: (raw.layers ?? []).map(mapHeroLayer).filter((l): l is HeroLayer => l !== null),
-    lighting: presetOr(LIGHTING_PRESETS, raw.lighting),
+    lighting: normalizeLighting(raw.lighting),
   };
   const eyebrow = optStr(raw.eyebrow);
   const primaryCta = mapCta(raw.primaryCta);
@@ -735,8 +882,12 @@ export function mapHero(raw: Maybe<RawHero>): Hero | null {
   return hero;
 }
 
-/** A tile needs a title; it shows a photograph if set, else the art preset. */
+/**
+ * A tile needs a title and must not be hidden by the editor; it shows a
+ * photograph if set, else the art preset. Text always stays HTML.
+ */
 export function mapBentoTile(raw: RawBentoTile): BentoTile | null {
+  if (raw.visible === false) return null;
   const title = optStr(raw.title);
   if (!title) return null;
   const tile: BentoTile = {
@@ -744,11 +895,18 @@ export function mapBentoTile(raw: RawBentoTile): BentoTile | null {
     title,
     size: presetOr(BENTO_TILE_SIZES, raw.size),
     motion: presetOr(TILE_MOTIONS, raw.motion),
-    lighting: presetOr(LIGHTING_PRESETS, raw.lighting),
+    lighting: normalizeLighting(raw.lighting),
+    overlay: normalizeOverlay(raw.overlay),
+    textPlacement: normalizeTextPlacement(raw.textPlacement),
+    aspect: normalizeAspect(raw.aspect),
   };
   const eyebrow = optStr(raw.eyebrow);
   const description = optStr(raw.description);
   const image = toImageAsset(raw.image);
+  const mobileImage = toImageAsset(raw.mobileImage);
+  const foreground = toImageAsset(raw.foreground);
+  if (mobileImage) tile.mobileImage = mobileImage;
+  if (foreground) tile.foreground = foreground;
   const art = pickPreset(HERO_ART_OPTIONS, raw.art);
   const href = mapInternalHref(raw.link);
   if (eyebrow) tile.eyebrow = eyebrow;
@@ -938,6 +1096,9 @@ export const sanityProvider: ContentProvider = {
       isLegal: Boolean(row.isLegal),
       updatedAt: str(row._updatedAt),
       seo: mapSeo(row.seo),
+      // Legal pages never get imagery: their approved content is text only.
+      hero: row.isLegal ? undefined : mapPageHero(row.hero),
+      sections: row.isLegal ? [] : (row.sections ?? []).map(mapPageSection).filter((x): x is PageSection => x !== null),
     };
   },
 

@@ -94,12 +94,12 @@ function CatalogBody({
         <div className="sticky top-[calc(var(--header-h)+1.5rem)]">{filters('desk')}</div>
       </aside>
 
-      <div>
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5">
-          <p className="text-sm text-fg-muted" role="status" aria-live="polite" data-testid="result-count">
+      <div className="min-w-0">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-ink-800/70 px-4 py-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] sm:px-5">
+          <p className="text-sm font-medium text-fg-soft" role="status" aria-live="polite" data-testid="result-count">
             {t('results', { count: result.total })}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               onClick={() => dialogRef.current?.showModal()}
@@ -113,7 +113,7 @@ function CatalogBody({
                 <span className="rounded-full bg-accent-soft px-1.5 text-[0.65rem] font-semibold text-ink-900">{activeFilters}</span>
               ) : null}
             </button>
-            <label htmlFor={sortId} className="sr-only sm:not-sr-only sm:text-sm sm:text-fg-subtle">
+            <label htmlFor={sortId} className="sr-only sm:not-sr-only sm:text-sm sm:text-fg-muted">
               {t('sort')}
             </label>
             <select
@@ -121,7 +121,7 @@ function CatalogBody({
               value={query.sort}
               disabled={!update}
               onChange={(e) => update?.({ sort: e.target.value === 'featured' ? undefined : e.target.value })}
-              className="h-11 rounded-full border border-line-strong bg-ink-800 px-4 pr-8 text-sm text-fg"
+              className="field h-11 w-auto min-w-0 max-w-full cursor-pointer rounded-full bg-ink-800 pl-4 pr-9 text-sm font-medium"
               data-testid="sort-select"
             >
               {SORT_OPTIONS.map((s) => (
@@ -161,7 +161,7 @@ function CatalogBody({
       <dialog
         ref={dialogRef}
         aria-label={t('filters')}
-        className="m-0 mr-auto h-dvh max-h-none w-[min(24rem,90vw)] max-w-none border-r border-line bg-ink-900 bg-[radial-gradient(90%_50%_at_0%_0%,rgb(147_51_234/0.25),transparent_70%)] p-0 text-fg"
+        className="m-0 mr-auto h-dvh max-h-none w-[min(24rem,90vw)] max-w-none border-r border-line bg-ink-900 bg-[radial-gradient(90%_50%_at_0%_0%,rgb(31_58_95/0.55),transparent_70%)] open:animate-[drawer-in-left_0.45s_var(--ease-premium)] p-0 text-fg"
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
         }}
@@ -212,7 +212,7 @@ function FilterPanel({
     <div className="space-y-8 text-sm">
       {!fixedCategory ? (
         <fieldset>
-          <legend className="eyebrow mb-4 text-fg-subtle">{t('category')}</legend>
+          <legend className="eyebrow mb-4 text-fg-muted">{t('category')}</legend>
           <div className="space-y-1">
             {[{ slug: '', title: t('allCategories') }, ...categories].map((c) => {
               const id = `${idPrefix}-cat-${c.slug || 'all'}`;
@@ -227,7 +227,7 @@ function FilterPanel({
                     checked={checked}
                     disabled={disabled}
                     onChange={() => update?.({ category: c.slug || undefined })}
-                    className="size-4 accent-[#a855f7]"
+                    className="size-4 accent-[#3b82f6]"
                   />
                   <label htmlFor={id} className={cn('cursor-pointer py-1', checked ? 'text-fg' : 'text-fg-muted hover:text-fg')}>
                     {c.title}
@@ -240,7 +240,7 @@ function FilterPanel({
       ) : null}
 
       <fieldset>
-        <legend className="eyebrow mb-4 text-fg-subtle">{t('availability')}</legend>
+        <legend className="eyebrow mb-4 text-fg-muted">{t('availability')}</legend>
         <div className="space-y-2">
           <Check
             id={`${idPrefix}-stock`}
@@ -262,7 +262,7 @@ function FilterPanel({
       </fieldset>
 
       <fieldset>
-        <legend className="eyebrow mb-4 text-fg-subtle">{t('price')}</legend>
+        <legend className="eyebrow mb-4 text-fg-muted">{t('price')}</legend>
         <form
           className="grid grid-cols-2 gap-3"
           onSubmit={(e) => {
@@ -274,7 +274,7 @@ function FilterPanel({
         >
           {(['min', 'max'] as const).map((k) => (
             <div key={k}>
-              <label htmlFor={`${idPrefix}-${k}`} className="mb-1.5 block text-xs text-fg-subtle">
+              <label htmlFor={`${idPrefix}-${k}`} className="mb-1.5 block text-xs text-fg-muted">
                 {k === 'min' ? t('priceMin') : t('priceMax')}
               </label>
               <input
@@ -287,7 +287,7 @@ function FilterPanel({
                 disabled={disabled}
                 defaultValue={k === 'min' ? query.minPrice : query.maxPrice}
                 onBlur={(e) => e.currentTarget.form?.requestSubmit()}
-                className="h-10 w-full rounded-xl border border-line-strong bg-ink-900 px-3 tabular-nums text-fg"
+                className="field h-10 tabular-nums"
               />
             </div>
           ))}
@@ -333,7 +333,7 @@ function Check({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-4 rounded accent-[#a855f7]"
+        className="size-4 rounded accent-[#3b82f6]"
       />
       <label htmlFor={id} className="cursor-pointer py-1 text-fg-muted hover:text-fg">
         {children}
@@ -367,7 +367,7 @@ function Pagination({ page, totalPages, searchParams }: { page: number; totalPag
           scroll={false}
           aria-label={t('page', { page: p })}
           aria-current={p === page ? 'page' : undefined}
-          className={cn(item, p === page ? 'bg-white/[0.08] text-fg' : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg')}
+          className={cn(item, p === page ? 'bg-accent-strong font-semibold text-white shadow-[0_6px_20px_-8px_rgb(59_130_246/0.8)]' : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg')}
         >
           {p}
         </NextLink>
@@ -383,7 +383,7 @@ function Pagination({ page, totalPages, searchParams }: { page: number; totalPag
 
 export function EmptyState({ title, hint, action }: { title: string; hint: string; action?: ReactNode }) {
   return (
-    <div className="card-surface glow-purple flex flex-col items-center px-6 py-24 text-center" data-testid="empty-state">
+    <div className="card-surface glow-steel flex flex-col items-center px-6 py-24 text-center" data-testid="empty-state">
       <PackageSearch aria-hidden className="size-10 text-accent-soft/80" strokeWidth={1.25} />
       <h2 className="mt-5 font-display text-2xl text-fg">{title}</h2>
       <p className="mt-2 max-w-sm text-sm text-fg-muted">{hint}</p>

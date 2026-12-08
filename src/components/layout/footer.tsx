@@ -1,10 +1,15 @@
 import { getTranslations } from 'next-intl/server';
+import { Mail } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { Navigation, SiteSettings } from '@/lib/content/types';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 
+/**
+ * Footer: brand + contact on the left, grouped link columns on the right, an
+ * engraved steel wordmark, and a quiet legal bar with the language switcher.
+ */
 export async function Footer({
   navigation,
   settings,
@@ -21,24 +26,31 @@ export async function Footer({
   return (
     <footer className="relative isolate mt-24 overflow-hidden border-t border-line bg-ink-950">
       <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_85%_110%,rgb(88_28_135/0.45),transparent_70%),radial-gradient(40%_60%_at_0%_0%,rgb(147_51_234/0.12),transparent_70%)]" />
+      <div
+        aria-hidden
+        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_85%_115%,rgb(31_58_95/0.55),transparent_70%),radial-gradient(40%_60%_at_0%_0%,rgb(16_38_63/0.6),transparent_70%)]"
+      />
       <div aria-hidden className="grain absolute inset-0 -z-10" />
-      <div className="container-page grid gap-12 pb-12 pt-20 md:grid-cols-12">
+      <div className="container-page grid gap-12 pb-14 pt-16 md:grid-cols-12 md:pt-20">
         <div className="md:col-span-4">
           <Logo label={`${settings.siteName} – ${tc('home')}`} />
-          <p className="mt-6 max-w-xs text-fg-muted">{settings.tagline}</p>
-          {contact.verified ? (
-            <address className="mt-6 space-y-1 not-italic text-fg-muted">
+          <p className="mt-6 max-w-xs text-[0.95rem] leading-relaxed text-fg-muted">{settings.tagline}</p>
+          {contact.verified && (contact.email || contact.phone) ? (
+            <address className="mt-6 space-y-1 not-italic">
               {contact.email ? (
                 <p>
-                  <a href={`mailto:${contact.email}`} className="inline-flex min-h-11 items-center underline decoration-accent-soft/40 underline-offset-4 hover:text-fg hover:decoration-accent-soft">
+                  <a
+                    href={`mailto:${contact.email}`}
+                    className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-white/[0.03] px-4 text-sm font-medium text-fg-soft transition-colors hover:border-accent-soft/50 hover:text-fg"
+                  >
+                    <Mail aria-hidden className="size-4 text-accent-soft" />
                     {contact.email}
                   </a>
                 </p>
               ) : null}
               {contact.phone ? (
                 <p>
-                  <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center hover:text-fg">
+                  <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center text-fg-muted hover:text-fg">
                     {contact.phone}
                   </a>
                 </p>
@@ -46,14 +58,17 @@ export async function Footer({
             </address>
           ) : null}
         </div>
-        <nav aria-label={tc('footerNavigation')} className="grid grid-cols-2 gap-10 sm:grid-cols-3 md:col-span-8">
+        <nav aria-label={tc('footerNavigation')} className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 md:col-span-8 md:pl-8 lg:pl-16">
           {navigation.footer.map((col) => (
             <div key={col.title}>
-              <h2 className="eyebrow mb-4 text-fg-subtle">{col.title}</h2>
-              <ul>
+              <h2 className="mb-4 flex items-start gap-2 text-[0.72rem] font-semibold uppercase leading-snug tracking-[0.2em] text-fg">
+                <span aria-hidden className="mt-[0.5em] h-[2px] w-3 shrink-0 rounded-full bg-accent-soft" />
+                {col.title}
+              </h2>
+              <ul className="space-y-0.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className="inline-flex min-h-10 items-center text-fg-muted transition-colors hover:text-fg">
+                    <Link href={l.href} className="inline-flex min-h-10 items-center text-[0.95rem] text-fg-muted transition-colors hover:text-fg">
                       {l.label}
                     </Link>
                   </li>
@@ -63,19 +78,23 @@ export async function Footer({
           ))}
         </nav>
       </div>
-      {/* Oversized editorial wordmark */}
+      {/* Engraved steel wordmark */}
       <div aria-hidden className="container-page select-none overflow-hidden">
-        <p className="whitespace-nowrap pb-4 font-display text-[clamp(3rem,10.6vw,10.5rem)] italic leading-[0.9] tracking-[-0.03em] text-transparent [-webkit-text-stroke:1px_rgb(192_132_252/0.4)]">
-          Aroma Iceland
+        <p className="footer-wordmark whitespace-nowrap pb-2 text-[clamp(2.6rem,10.2vw,10rem)] font-semibold leading-[0.85] tracking-[-0.04em]">
+          AROMA ICELAND
         </p>
       </div>
-      <div className="border-t border-line">
-        <div className="container-page flex flex-col gap-4 py-6 text-sm text-fg-subtle md:flex-row md:items-center md:justify-between">
-          <p>
-            {t('rights', { year })} · {navigation.footerNote}
+      <div className="border-t border-line bg-ink-950/60">
+        <div className="container-page flex flex-col gap-4 py-6 text-sm text-fg-muted md:flex-row md:items-center md:justify-between">
+          <p className="max-w-3xl">
+            <span className="text-fg-soft">{t('rights', { year })}</span>
+            <span aria-hidden className="mx-2 text-fg-subtle">
+              ·
+            </span>
+            {navigation.footerNote}
           </p>
           <div className="flex items-center gap-3">
-            <span>{t('language')}</span>
+            <span className="text-fg-subtle">{t('language')}</span>
             <LanguageSwitcher />
           </div>
         </div>

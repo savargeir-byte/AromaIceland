@@ -14,16 +14,23 @@ import type {
   HeroArt,
   HeroLayerSlot,
   HomeSectionType,
+  InfoCardIcon,
   InternalHref,
   LayerDepth,
   LayerSize,
-  LightingPreset,
   MotionPreset,
   MotionSpeed,
   PageKey,
+  PageSectionType,
   SectionLayout,
   TileMotion,
 } from '../../lib/content/types';
+import {
+  LIGHTING_PRESETS as LIGHTING_VALUES,
+  OVERLAY_STRENGTHS as OVERLAY_VALUES,
+  TEXT_PLACEMENTS as TEXT_PLACEMENT_VALUES,
+  TILE_ASPECTS as TILE_ASPECT_VALUES,
+} from '../../lib/content/presets';
 
 /** API version used by Studio-side validation queries. */
 export const STUDIO_API_VERSION = '2025-10-01';
@@ -41,8 +48,37 @@ export const HOME_SECTION_TYPES = [
   { value: 'about', title: 'Um okkur' },
   { value: 'faq', title: 'Algengar spurningar' },
   { value: 'contact', title: 'Hafa samband' },
+  { value: 'imageBand', title: 'Breið mynd (borði)' },
 ] as const satisfies readonly { value: HomeSectionType; title: string }[];
 const homeSectionsExhaustive: Exhaustive<HomeSectionType, (typeof HOME_SECTION_TYPES)[number]['value']> = true;
+
+/**
+ * Content-page sections (Síður → Myndir og hlutar). Each value is stored as
+ * its own Sanity object type (`schemaType`) so Studio shows only the fields
+ * that section uses.
+ */
+export const PAGE_SECTION_TYPES = [
+  { value: 'imageFeature', schemaType: 'pageImageFeature', title: 'Mynd og texti' },
+  { value: 'infoCards', schemaType: 'pageInfoCards', title: 'Upplýsingaspjöld' },
+  { value: 'imageBand', schemaType: 'pageImageBand', title: 'Breið mynd (borði)' },
+  { value: 'animatedMedia', schemaType: 'pageAnimatedMedia', title: 'Hreyfimynd' },
+  { value: 'gallery', schemaType: 'pageGallery', title: 'Myndasafn' },
+] as const satisfies readonly { value: PageSectionType; schemaType: string; title: string }[];
+const pageSectionsExhaustive: Exhaustive<PageSectionType, (typeof PAGE_SECTION_TYPES)[number]['value']> = true;
+
+export const INFO_CARD_ICONS = [
+  { value: 'clock', title: 'Klukka' },
+  { value: 'moon', title: 'Tungl (kvöld)' },
+  { value: 'store', title: 'Verslun' },
+  { value: 'locker', title: 'Póstbox' },
+  { value: 'truck', title: 'Sendibíll' },
+  { value: 'shield', title: 'Skjöldur' },
+  { value: 'package', title: 'Pakki' },
+  { value: 'mail', title: 'Póstur' },
+  { value: 'chat', title: 'Spjall' },
+  { value: 'map', title: 'Kort' },
+] as const satisfies readonly { value: InfoCardIcon; title: string }[];
+const infoCardIconsExhaustive: Exhaustive<InfoCardIcon, (typeof INFO_CARD_ICONS)[number]['value']> = true;
 
 /* ------------------------------------------------------------------
    V2 visual presets – CLOSED lists. The CMS stores only these values;
@@ -84,13 +120,45 @@ export const LAYER_SIZES = [
 ] as const satisfies readonly { value: LayerSize; title: string }[];
 const layerSizeExhaustive: Exhaustive<LayerSize, (typeof LAYER_SIZES)[number]['value']> = true;
 
-export const LIGHTING_PRESETS = [
-  { value: 'amethyst', title: 'Ametyst – djúpfjólublátt' },
-  { value: 'nebula', title: 'Stjörnuþoka – bleikfjólublátt' },
-  { value: 'dusk', title: 'Ljósaskipti – hlýtt fjólublátt' },
-  { value: 'midnight', title: 'Miðnætti – dökkt og dempað' },
-] as const satisfies readonly { value: LightingPreset; title: string }[];
-const lightingExhaustive: Exhaustive<LightingPreset, (typeof LIGHTING_PRESETS)[number]['value']> = true;
+/** Closed option list built from a value list in src/lib/content/presets.ts; `Record` keeps it exhaustive. */
+function optionList<T extends string>(values: readonly T[], titles: Record<T, string>): readonly { value: T; title: string }[] {
+  return values.map((value) => ({ value, title: titles[value] }));
+}
+
+/**
+ * Midnight Steel lighting moods (V3). The order is the order in the Studio; the
+ * FIRST entry is the default. Legacy V2 values (amethyst, nebula, dusk) are
+ * mapped by normalizeLighting() in presets.ts.
+ */
+export const LIGHTING_PRESETS = optionList(LIGHTING_VALUES, {
+  steel: 'Stál – kalt, stálblátt ljós',
+  midnight: 'Miðnætti – djúpblátt og dempað',
+  graphite: 'Grafít – hlutlaust, dökkgrátt',
+  cobalt: 'Kóbalt – skærblár ljómi',
+});
+
+/** How dark the overlay over a tile image is (keeps the text readable). */
+export const OVERLAY_OPTIONS = optionList(OVERLAY_VALUES, {
+  soft: 'Létt',
+  medium: 'Miðlungs',
+  strong: 'Sterk',
+});
+
+/** Where the tile text sits on the image. */
+export const TEXT_PLACEMENT_OPTIONS = optionList(TEXT_PLACEMENT_VALUES, {
+  'bottom-left': 'Neðst til vinstri',
+  'bottom-center': 'Neðst fyrir miðju',
+  'top-left': 'Efst til vinstri',
+  center: 'Í miðju',
+});
+
+/** Shape of the tile. "Sjálfvirkt" follows the tile size in the grid. */
+export const TILE_ASPECT_OPTIONS = optionList(TILE_ASPECT_VALUES, {
+  auto: 'Sjálfvirkt (eftir stærð reits)',
+  landscape: 'Liggjandi',
+  portrait: 'Standandi',
+  square: 'Ferningur',
+});
 
 export const MOTION_PRESETS = [
   { value: 'float', title: 'Svífa – myndir svífa mjúklega' },
@@ -143,6 +211,7 @@ export const SECTION_LAYOUTS: Record<HomeSectionType, readonly SectionLayout[]> 
   about: ['split', 'editorial'],
   faq: ['split', 'editorial'],
   contact: ['centered', 'split'],
+  imageBand: ['centered'],
 };
 
 /** Section types that list products / categories / FAQs and therefore use "Max items". */
@@ -150,7 +219,7 @@ export const LIST_SECTION_TYPES: readonly HomeSectionType[] = ['featuredCategori
 /** Section types that show free body text. */
 export const BODY_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'customerService'];
 /** Section types that show a section image or generated artwork. */
-export const IMAGE_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'contact', 'customerService'];
+export const IMAGE_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'contact', 'customerService', 'imageBand'];
 
 /** Default for a section's layout when the stored value is missing or not supported by its type. */
 export function resolveSectionLayout(type: HomeSectionType, value: unknown): SectionLayout {
@@ -225,12 +294,13 @@ export const __exhaustive = [
   heroSlotExhaustive,
   layerDepthExhaustive,
   layerSizeExhaustive,
-  lightingExhaustive,
   motionPresetExhaustive,
   motionSpeedExhaustive,
   tileSizeExhaustive,
   tileMotionExhaustive,
   sectionLayoutExhaustive,
+  pageSectionsExhaustive,
+  infoCardIconsExhaustive,
 ] as const;
 
 /** Singleton documents: fixed document id === schema type name. */

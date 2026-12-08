@@ -1,6 +1,7 @@
 import { approvedCategories, approvedProducts, type ApprovedCategory, type ApprovedImage, type ApprovedProduct } from '@/data/catalog/approved';
 import { demoCategories, demoProducts, type DemoProduct } from '@/data/demo/catalog';
 import {
+  categoryHeroes,
   siteAnnouncements,
   siteFaqs,
   siteHero,
@@ -8,6 +9,8 @@ import {
   siteNavigation,
   sitePages,
   siteSettings,
+  type LImage,
+  type LPageSection,
 } from '@/data/site/content';
 import type {
   Category,
@@ -19,6 +22,7 @@ import type {
   NavItem,
   Page,
   PageKey,
+  PageSection,
   Product,
 } from './types';
 
@@ -50,6 +54,10 @@ const image = (img: ApprovedImage, locale: Locale): ImageAsset => ({
   width: img.width,
   height: img.height,
 });
+
+/** Editorial imagery (public/media/editorial) → ImageAsset with alt text for the locale and the hotspot. */
+const siteImage = (img: LImage | undefined, locale: Locale): ImageAsset | undefined =>
+  img ? { url: img.src, alt: t(img.alt, locale), width: img.width, height: img.height, ...(img.hotspot ? { hotspot: img.hotspot } : {}) } : undefined;
 
 export function toProduct(p: DemoProduct, locale: Locale): Product {
   const title = t(p.title, locale);
@@ -125,7 +133,8 @@ function fromApprovedCategory(c: ApprovedCategory, locale: Locale): Category {
     slug: c.slug,
     title,
     description: t(c.description, locale),
-    image: c.image ? image(c.image, locale) : { alt: title, art: { seed: c.order * 31, hue: 270, motif: 'aurora' }, width: 1200, height: 1500 },
+    image: c.image ? image(c.image, locale) : { alt: title, art: { seed: c.order * 31, hue: 214, motif: 'aurora' }, width: 1200, height: 1500 },
+    heroImage: siteImage(categoryHeroes[c.slug], locale),
     featured: c.featured,
     order: c.order,
     seo: { title, description: t(c.description, locale) },
@@ -140,13 +149,42 @@ const categoriesFor = (locale: Locale): Category[] =>
 const productsFor = (locale: Locale): Product[] =>
   usesDemoCatalog ? demoProducts.map((p) => toProduct(p, locale)) : approvedProducts.map((p) => fromApprovedProduct(p, locale));
 
+function toPageSection(s: LPageSection, locale: Locale): PageSection {
+  return {
+    key: s.key,
+    type: s.type,
+    eyebrow: s.eyebrow && t(s.eyebrow, locale),
+    title: s.title && t(s.title, locale),
+    body: s.body && t(s.body, locale),
+    image: siteImage(s.image, locale),
+    mobileImage: siteImage(s.mobileImage, locale),
+    mediaSide: s.mediaSide,
+    cta: cta(s.cta, locale),
+    cards: s.cards?.map((c) => ({
+      key: c.key,
+      icon: c.icon,
+      title: t(c.title, locale),
+      text: t(c.text, locale),
+      highlight: c.highlight && t(c.highlight, locale),
+      image: siteImage(c.image, locale),
+    })),
+    note: s.note && t(s.note, locale),
+    decoration: s.decoration,
+    media: s.media && { src: s.media.src, poster: siteImage(s.media.poster, locale)!, width: s.media.width, height: s.media.height },
+    images: s.images?.map((img) => siteImage(img, locale)!),
+  };
+}
+
 function toPage(key: PageKey, locale: Locale): Page {
   const p = sitePages[key];
+  const heroImage = siteImage(p.hero?.image, locale);
   return {
     key,
     title: t(p.title, locale),
     intro: t(p.intro, locale),
     body: p.body.map((b) => t(b, locale)),
+    hero: heroImage ? { image: heroImage, mobileImage: siteImage(p.hero?.mobileImage, locale) } : undefined,
+    sections: (p.sections ?? []).filter((s) => s.visible).map((s) => toPageSection(s, locale)),
     status: p.status,
     isLegal: p.isLegal,
     updatedAt: p.updatedAt,
@@ -199,7 +237,17 @@ export const localProvider: ContentProvider = {
           description: t(s.description, locale),
           primaryCta: cta(s.primaryCta, locale),
           secondaryCta: cta(s.secondaryCta, locale),
-          layers: s.layers.map((l) => ({ ...l })),
+          image: siteImage(s.image, locale),
+          mobileImage: siteImage(s.mobileImage, locale),
+          layers: s.layers.map((l) => ({
+            key: l.key,
+            art: l.art,
+            image: siteImage(l.image, locale),
+            slot: l.slot,
+            depth: l.depth,
+            size: l.size,
+            hideOnMobile: l.hideOnMobile,
+          })),
           lighting: s.lighting,
         })),
         motion: { ...siteHero.motion },
@@ -216,6 +264,8 @@ export const localProvider: ContentProvider = {
         limit: s.limit,
         layout: s.layout,
         lighting: s.lighting,
+        image: siteImage(s.image, locale),
+        mobileImage: siteImage(s.mobileImage, locale),
         art: s.art,
         tiles: s.tiles?.map((tile) => ({
           key: tile.key,
@@ -223,10 +273,16 @@ export const localProvider: ContentProvider = {
           title: t(tile.title, locale),
           description: tile.description && t(tile.description, locale),
           art: tile.art,
+          image: siteImage(tile.image, locale),
+          mobileImage: siteImage(tile.mobileImage, locale),
+          foreground: siteImage(tile.foreground, locale),
           href: tile.href,
           size: tile.size,
           motion: tile.motion,
           lighting: tile.lighting,
+          overlay: tile.overlay,
+          textPlacement: tile.textPlacement,
+          aspect: tile.aspect,
         })),
       })),
       seo: {},

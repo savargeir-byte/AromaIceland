@@ -1,3 +1,4 @@
+import { unstable_rethrow } from 'next/navigation';
 import { createClient } from 'next-sanity';
 import { defineEnableDraftMode } from 'next-sanity/draft-mode';
 import { serverEnv } from '@/lib/env';
@@ -19,6 +20,9 @@ export async function GET(request: Request) {
   try {
     return await enable(request);
   } catch (error) {
+    // A valid secret ends in Next.js' redirect to the previewed page, which is
+    // thrown as an internal error: let it through (it is not a failure).
+    unstable_rethrow(error);
     // Sanity unreachable or the read token rejected: never fail open, never leak details.
     console.error('[draft-mode] could not validate the preview secret', error instanceof Error ? error.message : error);
     return new Response('Draft preview is temporarily unavailable.', { status: 503, headers: { 'Cache-Control': 'no-store' } });

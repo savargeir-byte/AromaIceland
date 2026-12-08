@@ -1,0 +1,155 @@
+{
+  "base": "http://localhost:3419",
+  "ranAt": "2026-12-08T19:05:22.500Z",
+  "passed": 18,
+  "failed": 0,
+  "blocked": 6,
+  "checks": [
+    {
+      "id": "C01",
+      "name": "Homepage document exists in Sanity production",
+      "pass": true,
+      "detail": "rev 6fFnzlc3GHd9DFCWY0oDI4"
+    },
+    {
+      "id": "C02",
+      "name": "Homepage has upper tiles with images in Sanity",
+      "pass": true,
+      "detail": "6 tiles"
+    },
+    {
+      "id": "C03",
+      "name": "Website renders the Sanity tiles in the published order",
+      "pass": true,
+      "detail": "Kynlífstæki before Sleipiefni"
+    },
+    {
+      "id": "C04",
+      "name": "Website image URL comes from the Sanity CDN",
+      "pass": true
+    },
+    {
+      "id": "C05",
+      "name": "Temporary homepage draft created (tiles reordered, preset, focal point and image changed)",
+      "pass": true
+    },
+    {
+      "id": "C06",
+      "name": "Anonymous API cannot read the draft",
+      "pass": true,
+      "detail": "drafts visible anonymously: 0"
+    },
+    {
+      "id": "C07",
+      "name": "Public website still shows the published order",
+      "pass": true
+    },
+    {
+      "id": "C08",
+      "name": "Valid preview secret enables draft mode",
+      "pass": false,
+      "blocked": true,
+      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
+    },
+    {
+      "id": "C10",
+      "name": "Draft preview shows the reordered tiles",
+      "pass": false,
+      "blocked": true,
+      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
+    },
+    {
+      "id": "C11",
+      "name": "Draft preview shows the replaced tile image",
+      "pass": false,
+      "blocked": true,
+      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
+    },
+    {
+      "id": "C12",
+      "name": "Preview is never indexed or cached",
+      "pass": false,
+      "blocked": true,
+      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
+    },
+    {
+      "id": "C13",
+      "name": "English draft preview renders",
+      "pass": false,
+      "blocked": true,
+      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
+    },
+    {
+      "id": "C14",
+      "name": "Preview exit works",
+      "pass": false,
+      "blocked": true,
+      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
+    },
+    {
+      "id": "C09",
+      "name": "Forged preview secret is refused",
+      "pass": true,
+      "detail": "HTTP 503"
+    },
+    {
+      "id": "C15",
+      "name": "Draft discarded; published homepage unchanged",
+      "pass": true,
+      "detail": "rev 6fFnzlc3GHd9DFCWY0oDI4"
+    },
+    {
+      "id": "C16",
+      "name": "Signed webhook revalidates only the homepage tag",
+      "pass": true,
+      "detail": "[\"homePage\"]"
+    },
+    {
+      "id": "C17",
+      "name": "Forged webhook signature is refused",
+      "pass": true,
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "C18",
+      "name": "Draft change does not trigger revalidation",
+      "pass": true
+    },
+    {
+      "id": "C19",
+      "name": "Editor (non-administrator) cannot approve",
+      "pass": true,
+      "detail": "HTTP 403"
+    },
+    {
+      "id": "C20",
+      "name": "Unapproved product is not on the website (4-in-1-vibrator)",
+      "pass": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "id": "C20",
+      "name": "Unapproved product is not on the website (anal-metallic-beads)",
+      "pass": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "id": "C20",
+      "name": "Unapproved product is not on the website (anal-plug)",
+      "pass": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "id": "C21",
+      "name": "No excluded (tier R/U) product exists in the dataset",
+      "pass": true,
+      "detail": "0"
+    },
+    {
+      "id": "C22",
+      "name": "Excluded product URL is not served",
+      "pass": true,
+      "detail": "HTTP 404"
+    }
+  ]
+}

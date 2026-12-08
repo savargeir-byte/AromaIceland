@@ -93,7 +93,7 @@ PLAYWRIGHT_CHANNEL=msedge npx playwright test   # or install Playwright's Chromi
 | Item | Likely plan | What to check |
 | --- | --- | --- |
 | Vercel hosting | **Pro** (one seat). Hobby is for non-commercial use only | Monthly price per seat, included bandwidth / function / image-optimisation quotas, Spend Management |
-| Sanity CMS | **Free** may be enough for one shop: few editors, hundreds of documents | Private datasets included? Number of users, API request quota, history retention. Upgrade only if limits are hit |
+| Sanity CMS | **Free** (owner decision 2026-12-08, D47; public dataset) | Number of users, API request quota, history retention. Upgrade only if limits are hit |
 | Domain | `.is` at ISNIC, or the current registrar | Yearly renewal fee, auto-renew enabled, owner's contact details |
 | Email on the domain | Unchanged (existing provider) | Not affected if MX records are preserved |
 | Analytics | None by default | Plausible is a paid subscription if enabled later |

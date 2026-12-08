@@ -1,69 +1,79 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------
-   Aroma Iceland V2 – DEEP PURPLE CINEMATIC
-   Purple is LIGHT in this identity: it glows from behind objects, washes
-   across sections and rims edges. Text stays near-white for contrast.
+   Aroma Iceland V3 – MIDNIGHT STEEL
+   Premium, masculine, discreet. Blue-steel light on near-black: it rims
+   edges, glows behind photographs and separates sections. Text stays
+   near-white on deep navy for maximum contrast.
 
-   Contrast (WCAG): fg #F5F3FF ≥ 17:1, fg-muted ≥ 7:1, fg-subtle ≥ 5:1 on
-   ink-900/800/700. accent #9333EA is for fills, borders and glows only;
-   accent-soft #C084FC is the text accent (7.5:1 on ink-900).
+   Contrast (WCAG 2.2, on ink-900 #06080D / ink-800 #0E141B / ink-700 #131A22):
+     fg        #F3F7FB  ≥ 17:1
+     fg-soft   #D3DBE5  ≥ 12:1   body copy over photographs
+     fg-muted  #AAB4C3  ≥ 8.3:1  secondary text
+     fg-subtle #94A0B2  ≥ 6.1:1  tertiary text, captions
+     accent-soft #60A5FA ≥ 6.9:1 text accent, links, focus rings
+   accent #3B82F6 is for fills, borders and glows only; white text sits on
+   accent-strong #1D4ED8 (6.7:1) or the primary gradient.
    ------------------------------------------------------------------ */
 @theme {
-  /* Colour */
-  --color-ink-950: #040209;
-  --color-ink-900: #08060f; /* main background */
-  --color-ink-800: #160b26; /* secondary background */
-  --color-ink-700: #1e1132; /* cards */
-  --color-ink-600: #2a1844;
-  --color-ink-500: #3b2659;
-  --color-line: rgb(216 196 255 / 0.1);
-  --color-line-strong: rgb(216 196 255 / 0.18);
+  /* Colour – surfaces */
+  --color-ink-950: #04060a;
+  --color-ink-900: #06080d; /* main background */
+  --color-ink-800: #0e141b; /* secondary background */
+  --color-ink-700: #131a22; /* cards */
+  --color-ink-600: #1a2430;
+  --color-ink-500: #243142;
+  --color-line: rgb(140 170 200 / 0.16);
+  --color-line-strong: rgb(140 170 200 / 0.28);
 
-  --color-accent: #9333ea; /* fills, borders, glows (not small text) */
-  --color-accent-soft: #c084fc; /* text accent, atmospheric light */
-  --color-accent-pale: #e9d5ff; /* italic display accents */
-  --color-accent-deep: #581c87; /* deep purple */
-  --color-accent-glow: rgb(147 51 234 / 0.38);
+  /* Colour – steel blues */
+  --color-steel: #1f3a5f; /* steel blue: deep fills, washes */
+  --color-midnight: #10263f; /* midnight blue: section tints */
+  --color-accent: #3b82f6; /* fills, borders, glows (not small text) */
+  --color-accent-strong: #1d4ed8; /* fills under small white text */
+  --color-accent-soft: #60a5fa; /* accent steel: text accent, focus */
+  --color-accent-pale: #cfe1f7; /* display accent (solid fallback of the steel gradient) */
+  --color-accent-glow: rgb(96 165 250 / 0.22);
 
-  --color-fg: #f5f3ff; /* main text */
-  --color-fg-muted: #b3a9c9; /* secondary text – ≥ 7:1 on ink-900/800 */
-  --color-fg-subtle: #968bab; /* tertiary – ≥ 5.4:1 on ink-900, ≥ 5:1 on ink-700 */
+  /* Colour – text */
+  --color-fg: #f3f7fb;
+  --color-fg-soft: #d3dbe5;
+  --color-fg-muted: #aab4c3;
+  --color-fg-subtle: #94a0b2;
 
-  --color-plate: #efeaf6; /* light presentation plate behind product photographs */
+  --color-plate: #eef2f7; /* cool light plate behind product photographs */
 
   --color-success: #86efac;
   --color-warning: #fcd34d;
   --color-danger: #fca5a5;
 
-  /* Typography */
+  /* Typography: one family, set bold and tight for headlines. */
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* System serif stack: Iowan/Palatino on Apple, Palatino Linotype on Windows, Noto Serif on Android. */
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, 'Book Antiqua', 'URW Palladio L', 'Noto Serif', ui-serif, Georgia, serif;
+  --font-display: var(--font-geist), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --text-display-2xl: clamp(3rem, 1.4rem + 6.2vw, 7.25rem);
-  --text-display-2xl--line-height: 0.98;
-  --text-display-2xl--letter-spacing: -0.025em;
-  --text-display-xl: clamp(2.6rem, 1.5rem + 4.4vw, 5.5rem);
-  --text-display-xl--line-height: 1.02;
-  --text-display-xl--letter-spacing: -0.02em;
-  --text-display-lg: clamp(2.15rem, 1.45rem + 2.7vw, 3.75rem);
-  --text-display-lg--line-height: 1.06;
-  --text-display-lg--letter-spacing: -0.015em;
-  --text-display-md: clamp(1.7rem, 1.3rem + 1.6vw, 2.6rem);
-  --text-display-md--line-height: 1.12;
-  --text-display-md--letter-spacing: -0.01em;
+  --text-display-2xl: clamp(2.75rem, 1.35rem + 5.4vw, 6.25rem);
+  --text-display-2xl--line-height: 0.96;
+  --text-display-2xl--letter-spacing: -0.045em;
+  --text-display-xl: clamp(2.4rem, 1.4rem + 3.9vw, 4.75rem);
+  --text-display-xl--line-height: 1;
+  --text-display-xl--letter-spacing: -0.04em;
+  --text-display-lg: clamp(2rem, 1.35rem + 2.4vw, 3.4rem);
+  --text-display-lg--line-height: 1.04;
+  --text-display-lg--letter-spacing: -0.035em;
+  --text-display-md: clamp(1.6rem, 1.25rem + 1.3vw, 2.35rem);
+  --text-display-md--line-height: 1.1;
+  --text-display-md--letter-spacing: -0.025em;
   --text-eyebrow: 0.72rem;
   --text-eyebrow--line-height: 1.2;
-  --text-eyebrow--letter-spacing: 0.26em;
+  --text-eyebrow--letter-spacing: 0.24em;
 
   /* Breakpoints (Tailwind defaults + xs and 3xl) */
   --breakpoint-xs: 24rem;
   --breakpoint-3xl: 112rem;
 
-  /* Radius */
-  --radius-card: 1.5rem;
-  --radius-tile: 1.75rem;
+  /* Radius: slightly tighter than V2 – engineered, not soft. */
+  --radius-card: 1.25rem;
+  --radius-tile: 1.5rem;
   --radius-pill: 999px;
 
   /* Motion */
@@ -87,17 +97,17 @@
 @property --l1 {
   syntax: '<color>';
   inherits: true;
-  initial-value: rgb(147 51 234 / 0.55);
+  initial-value: rgb(59 130 246 / 0.42);
 }
 @property --l2 {
   syntax: '<color>';
   inherits: true;
-  initial-value: rgb(192 132 252 / 0.3);
+  initial-value: rgb(170 196 226 / 0.2);
 }
 @property --l3 {
   syntax: '<color>';
   inherits: true;
-  initial-value: rgb(88 28 135 / 0.6);
+  initial-value: rgb(31 58 95 / 0.72);
 }
 
 /* ------------------------------------------------------------------
@@ -106,7 +116,7 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --header-h: 4.5rem;
+    --header-h: 4rem;
     /* Fine film grain (static, rasterised once). */
     --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   }
@@ -127,19 +137,26 @@
     font-size: 1rem;
     line-height: 1.65;
     overflow-x: clip;
-    /* Ambient purple light on every page (static, fixed). */
+    /* Ambient steel light on every page (static, fixed). */
     background:
-      radial-gradient(60rem 40rem at 100% -10%, rgb(88 28 135 / 0.22), transparent 70%),
-      radial-gradient(50rem 40rem at -10% 60%, rgb(88 28 135 / 0.12), transparent 70%),
+      radial-gradient(60rem 40rem at 100% -10%, rgb(31 58 95 / 0.32), transparent 70%),
+      radial-gradient(50rem 40rem at -10% 60%, rgb(16 38 63 / 0.38), transparent 70%),
       var(--color-ink-900);
     background-attachment: fixed;
   }
 
+  /* Headlines: bold, tight, editorial. Utilities (font-normal, tracking-*) still win. */
+  .font-display {
+    font-weight: 600;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+
   ::selection {
-    background: rgb(147 51 234 / 0.55);
+    background: rgb(59 130 246 / 0.55);
     color: #fff;
   }
 
+  /* Strong, consistent focus ring (2px steel + soft halo). */
   :focus-visible {
     outline: 2px solid var(--color-accent-soft);
     outline-offset: 3px;
@@ -158,8 +175,8 @@
 
   /* Native <dialog> backdrop */
   dialog::backdrop {
-    background: rgb(4 2 9 / 0.78);
-    backdrop-filter: blur(6px);
+    background: rgb(4 6 10 / 0.8);
+    backdrop-filter: blur(8px);
   }
 
   summary {
@@ -200,20 +217,27 @@
     line-height: var(--text-eyebrow--line-height);
     letter-spacing: var(--text-eyebrow--letter-spacing);
     text-transform: uppercase;
-    font-weight: 500;
+    font-weight: 600;
     color: var(--color-accent-soft);
   }
   .eyebrow-rule::before {
     content: '';
     width: 2rem;
-    height: 1px;
-    background: linear-gradient(90deg, var(--color-accent-soft), transparent);
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-accent), transparent);
   }
 
-  /* Italic display accent used inside serif headlines. */
+  /* Accent word(s) inside headlines: brushed-steel gradient. `color` keeps a solid,
+     high-contrast fallback (and is what contrast checkers read). */
   .display-accent {
-    font-style: italic;
     color: var(--color-accent-pale);
+    background: linear-gradient(100deg, #f3f7fb 0%, #b9d3f3 40%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    /* Keeps descenders inside the painted box. */
+    padding-bottom: 0.06em;
   }
 
   .prose-aroma {
@@ -223,8 +247,10 @@
   }
   .prose-aroma h2 {
     font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.025em;
     font-size: var(--text-display-md);
-    line-height: 1.2;
+    line-height: 1.15;
     color: var(--color-fg);
     margin-top: 3rem;
     margin-bottom: 1rem;
@@ -252,8 +278,9 @@
     position: absolute;
     left: 0.15rem;
     top: 0.72em;
-    width: 0.45rem;
-    height: 1px;
+    width: 0.5rem;
+    height: 2px;
+    border-radius: 2px;
     background: var(--color-accent-soft);
   }
 
@@ -261,67 +288,162 @@
     border-color: var(--color-line);
   }
 
+  /* Raised steel surface with a lit top edge. */
   .card-surface {
     background:
-      linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 60%),
+      linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0) 55%),
       var(--color-ink-800);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 30px 60px -40px rgb(0 0 0 / 0.9);
   }
 
-  .glow-purple {
+  .glow-steel {
     background:
-      radial-gradient(60% 70% at 15% 0%, rgb(147 51 234 / 0.22), transparent 70%),
-      radial-gradient(40% 60% at 90% 10%, rgb(192 132 252 / 0.1), transparent 70%);
+      radial-gradient(60% 70% at 15% 0%, rgb(59 130 246 / 0.16), transparent 70%),
+      radial-gradient(40% 60% at 90% 10%, rgb(148 180 214 / 0.08), transparent 70%);
   }
 
   .grain {
     background-image: var(--grain);
     background-size: 160px 160px;
-    opacity: 0.06;
+    opacity: 0.05;
     mix-blend-mode: overlay;
   }
 
   /* Gradient hairline used as section dividers. */
   .rule-glow {
     height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(192 132 252 / 0.45), transparent);
+    background: linear-gradient(90deg, transparent, rgb(96 165 250 / 0.5) 30%, rgb(203 220 240 / 0.35) 50%, rgb(96 165 250 / 0.5) 70%, transparent);
   }
 
-  /* Lighting presets: shared by hero scenes, bento tiles and sections. */
-  [data-lighting='amethyst'] {
-    --l1: rgb(147 51 234 / 0.55);
-    --l2: rgb(192 132 252 / 0.32);
-    --l3: rgb(88 28 135 / 0.65);
+  /* ---------------- Buttons ----------------
+     Primary: lit cobalt with an inset top highlight, a soft glow and a sheen
+     that sweeps across on hover/focus. Secondary: brushed-steel glass. */
+  .btn-primary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: #fff;
+    background: linear-gradient(180deg, #2f6fea 0%, #2159e0 50%, #1d4ed8 100%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 -1px 0 rgb(0 0 0 / 0.25),
+      0 0 0 1px rgb(96 165 250 / 0.35),
+      0 12px 32px -12px rgb(59 130 246 / 0.75);
   }
-  [data-lighting='nebula'] {
-    --l1: rgb(168 85 247 / 0.5);
-    --l2: rgb(236 72 153 / 0.2);
-    --l3: rgb(59 7 100 / 0.7);
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.28) 48%, transparent 64%);
+    transform: translateX(-110%);
+    transition: transform 0.9s var(--ease-premium);
   }
-  [data-lighting='dusk'] {
-    --l1: rgb(126 34 206 / 0.5);
-    --l2: rgb(251 191 236 / 0.16);
-    --l3: rgb(76 29 149 / 0.6);
+  .btn-primary:is(:hover, :focus-visible) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.32),
+      inset 0 -1px 0 rgb(0 0 0 / 0.25),
+      0 0 0 1px rgb(147 197 253 / 0.6),
+      0 18px 44px -12px rgb(59 130 246 / 0.9);
+    transform: translateY(-1px);
+  }
+  .btn-primary:is(:hover, :focus-visible)::after {
+    transform: translateX(110%);
+  }
+  .btn-secondary {
+    color: var(--color-fg);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+    border: 1px solid var(--color-line-strong);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+    backdrop-filter: blur(10px);
+  }
+  .btn-secondary:is(:hover, :focus-visible) {
+    border-color: rgb(96 165 250 / 0.55);
+    background: linear-gradient(180deg, rgb(96 165 250 / 0.14), rgb(96 165 250 / 0.04));
+    transform: translateY(-1px);
+  }
+
+  /* Form controls */
+  .field {
+    height: 2.75rem;
+    width: 100%;
+    border-radius: 0.75rem;
+    border: 1px solid var(--color-line-strong);
+    background: var(--color-ink-900);
+    padding-inline: 0.875rem;
+    color: var(--color-fg);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.4);
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  .field:hover {
+    border-color: rgb(140 170 200 / 0.45);
+  }
+  .field:focus-visible {
+    outline: none;
+    border-color: var(--color-accent-soft);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.4),
+      0 0 0 3px rgb(96 165 250 / 0.3);
+  }
+
+  /* Section separation: a lit hairline on top + a midnight wash. */
+  .section-raised {
+    background:
+      linear-gradient(180deg, rgb(16 38 63 / 0.35), rgb(14 20 27 / 0.25) 40%, transparent),
+      var(--color-ink-800);
+    box-shadow: inset 0 1px 0 rgb(140 170 200 / 0.1);
+  }
+
+  /* Lighting presets: shared by hero scenes, bento tiles and sections.
+     Legacy V2 names are aliased so stored content never renders unlit. */
+  :is([data-lighting='steel'], [data-lighting='amethyst']) {
+    --l1: rgb(59 130 246 / 0.42);
+    --l2: rgb(170 196 226 / 0.2);
+    --l3: rgb(31 58 95 / 0.72);
   }
   [data-lighting='midnight'] {
-    --l1: rgb(91 33 182 / 0.45);
-    --l2: rgb(129 140 248 / 0.18);
-    --l3: rgb(30 10 60 / 0.75);
+    --l1: rgb(37 78 140 / 0.48);
+    --l2: rgb(96 165 250 / 0.14);
+    --l3: rgb(16 38 63 / 0.82);
+  }
+  :is([data-lighting='graphite'], [data-lighting='dusk']) {
+    --l1: rgb(100 116 139 / 0.36);
+    --l2: rgb(214 222 232 / 0.14);
+    --l3: rgb(30 41 59 / 0.72);
+  }
+  :is([data-lighting='cobalt'], [data-lighting='nebula']) {
+    --l1: rgb(37 99 235 / 0.55);
+    --l2: rgb(129 146 248 / 0.16);
+    --l3: rgb(23 37 84 / 0.78);
+  }
+
+  /* Engraved steel wordmark in the footer. */
+  .footer-wordmark {
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(140 170 200 / 0.3);
+    background: linear-gradient(180deg, rgb(96 165 250 / 0.16), transparent 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
   }
 
   /* ---------------- Product photograph plate ---------------- */
   .photo-plate {
     position: relative;
     overflow: hidden;
-    background: radial-gradient(120% 90% at 50% 15%, #fbf9ff, var(--color-plate) 60%, #ddd4ea);
+    background: radial-gradient(120% 90% at 50% 15%, #fbfcfe, var(--color-plate) 58%, #d6dee8);
   }
   .photo-plate::after {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: radial-gradient(130% 100% at 50% 40%, transparent 60%, rgb(22 11 38 / 0.16));
+    background: radial-gradient(130% 100% at 50% 40%, transparent 62%, rgb(14 20 27 / 0.16));
   }
 
   /* ---------------- Cinematic hero ---------------- */
@@ -331,7 +453,7 @@
     isolation: isolate;
     overflow: hidden;
     background: var(--color-ink-950);
-    min-height: min(60rem, 100svh);
+    min-height: min(54rem, 100svh);
   }
   .hero[data-speed='slow'] {
     --hero-speed: 1.6;
@@ -344,14 +466,33 @@
     position: absolute;
     inset: 0;
     opacity: 0;
-    transform: scale(1.05);
-    transition:
-      opacity 1.8s var(--ease-cinema),
-      transform 3.2s var(--ease-premium);
+    transition: opacity 2.2s var(--ease-cinema);
   }
   .hero-scene[data-active] {
     opacity: 1;
-    transform: none;
+  }
+
+  /* Full-bleed photograph: a slow push-in on the active scene, and a small
+     counter-move to the pointer (desktop). Two wrappers keep the transforms apart. */
+  .hero-photo {
+    position: absolute;
+    inset: 0;
+    transform: scale(1.04);
+    transition: transform 3.6s var(--ease-premium);
+  }
+  .hero-scene[data-active] .hero-photo {
+    animation: hero-push calc(26s * var(--hero-speed)) ease-in-out infinite alternate;
+  }
+  .hero-photo img {
+    position: absolute;
+    inset: -2%;
+    width: 104%;
+    height: 104%;
+    max-width: none;
+    object-fit: cover;
+    object-position: var(--pos-m, 50% 50%);
+    transform: translate3d(calc(var(--px, 0) * -12px), calc(var(--py, 0) * -8px), 0);
+    transition: transform 1.4s var(--ease-premium);
   }
 
   .hero-atmos {
@@ -359,10 +500,11 @@
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    mix-blend-mode: screen;
     transition:
-      --l1 2s var(--ease-cinema),
-      --l2 2s var(--ease-cinema),
-      --l3 2s var(--ease-cinema);
+      --l1 2.2s var(--ease-cinema),
+      --l2 2.2s var(--ease-cinema),
+      --l3 2.2s var(--ease-cinema);
   }
   .hero-light {
     position: absolute;
@@ -372,10 +514,10 @@
   .hero-light--a {
     width: 70vmax;
     height: 70vmax;
-    right: -18vmax;
-    top: -28vmax;
+    right: -20vmax;
+    top: -30vmax;
     background: radial-gradient(closest-side, var(--l1), transparent);
-    animation: light-drift-a calc(22s * var(--hero-speed)) ease-in-out infinite alternate;
+    animation: light-drift-a calc(24s * var(--hero-speed)) ease-in-out infinite alternate;
   }
   .hero-light--b {
     width: 55vmax;
@@ -383,40 +525,35 @@
     left: -20vmax;
     bottom: -30vmax;
     background: radial-gradient(closest-side, var(--l3), transparent);
-    animation: light-drift-b calc(28s * var(--hero-speed)) ease-in-out infinite alternate;
+    animation: light-drift-b calc(30s * var(--hero-speed)) ease-in-out infinite alternate;
   }
   .hero-light--c {
-    width: 38vmax;
-    height: 38vmax;
-    right: 12%;
-    top: 30%;
+    width: 36vmax;
+    height: 36vmax;
+    right: 14%;
+    top: 26%;
     background: radial-gradient(closest-side, var(--l2), transparent);
     animation: light-pulse calc(14s * var(--hero-speed)) ease-in-out infinite alternate;
   }
-  .hero-smoke {
+  /* Cold mist drifting across the frame. */
+  .hero-mist {
     position: absolute;
     width: 75vmax;
-    height: 32vmax;
+    height: 30vmax;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(216 180 254 / 0.11), rgb(147 51 234 / 0.05) 55%, transparent);
+    background: radial-gradient(closest-side, rgb(186 210 238 / 0.08), rgb(59 130 246 / 0.04) 55%, transparent);
     will-change: transform;
   }
-  .hero-smoke--1 {
+  .hero-mist--1 {
     left: 20%;
-    top: 58%;
-    animation: smoke-a calc(38s * var(--hero-speed)) ease-in-out infinite alternate;
+    top: 60%;
+    animation: mist-a calc(40s * var(--hero-speed)) ease-in-out infinite alternate;
   }
-  .hero-smoke--2 {
+  .hero-mist--2 {
     left: 40%;
-    top: 10%;
+    top: 8%;
     transform: rotate(-18deg);
-    animation: smoke-b calc(46s * var(--hero-speed)) ease-in-out infinite alternate;
-  }
-  .hero-smoke--3 {
-    left: -10%;
-    top: 30%;
-    width: 60vmax;
-    animation: smoke-c calc(52s * var(--hero-speed)) ease-in-out infinite alternate;
+    animation: mist-b calc(48s * var(--hero-speed)) ease-in-out infinite alternate;
   }
 
   .hero-layers {
@@ -432,21 +569,26 @@
     left: calc(var(--x) - var(--w) / 2);
     top: calc(var(--y) - var(--w) * 0.62);
     transform: translate3d(calc(var(--px, 0) * var(--f)), calc(var(--py, 0) * var(--f)), 0);
-    transition: transform 1.1s var(--ease-premium);
+    transition: transform 1.2s var(--ease-premium);
   }
   .hero-layer[data-depth='back'] {
     --f: -8px;
     z-index: 1;
-    opacity: 0.8;
+    opacity: 0.7;
   }
   .hero-layer[data-depth='mid'] {
-    --f: 16px;
+    --f: 18px;
     z-index: 2;
   }
   .hero-layer[data-depth='front'] {
-    --f: 32px;
+    --f: 34px;
     z-index: 3;
-    filter: drop-shadow(0 30px 40px rgb(4 2 9 / 0.55));
+  }
+  .hero-layer img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 40px 50px rgb(0 0 0 / 0.6)) drop-shadow(0 0 40px rgb(59 130 246 / 0.18));
   }
   .hero-layer[data-size='sm'] {
     --w: clamp(6rem, 10vw, 11rem);
@@ -455,30 +597,30 @@
     --w: clamp(9rem, 17vw, 18rem);
   }
   .hero-layer[data-size='lg'] {
-    --w: clamp(14rem, 27vw, 30rem);
+    --w: clamp(13rem, 25vw, 27rem);
   }
   .hero-layer[data-slot='top-left'] {
-    --x: 46%;
-    --y: 16%;
+    --x: 50%;
+    --y: 18%;
   }
   .hero-layer[data-slot='top-right'] {
     --x: 88%;
-    --y: 16%;
+    --y: 18%;
   }
   .hero-layer[data-slot='center-right'] {
-    --x: 70%;
-    --y: 34%;
+    --x: 72%;
+    --y: 36%;
   }
   .hero-layer[data-slot='bottom-left'] {
-    --x: 52%;
+    --x: 54%;
     --y: 68%;
   }
   .hero-layer[data-slot='bottom-right'] {
     --x: 87%;
-    --y: 66%;
+    --y: 64%;
   }
   .hero-layer[data-slot='far-right'] {
-    --x: 74%;
+    --x: 76%;
     --y: 30%;
   }
   .hero-float {
@@ -493,7 +635,7 @@
   }
   .hero-layer[data-depth='back'] .hero-float {
     animation-name: float-spin;
-    --dur: 60s;
+    --dur: 70s;
   }
 
   .hero-copy-stack {
@@ -506,33 +648,33 @@
     opacity: 0;
     visibility: hidden;
     transition:
-      opacity 1s var(--ease-cinema),
-      visibility 0s linear 1s;
+      opacity 0.9s var(--ease-cinema),
+      visibility 0s linear 0.9s;
   }
   .hero-copy[data-active] {
     opacity: 1;
     visibility: visible;
     transition:
-      opacity 1.2s var(--ease-cinema) 0.35s,
+      opacity 1.2s var(--ease-cinema) 0.4s,
       visibility 0s;
   }
   .hero-word-mask {
     display: inline-block;
     overflow: hidden;
     vertical-align: bottom;
-    padding-block: 0.04em 0.12em;
-    margin-block: -0.04em -0.12em;
+    padding-block: 0.06em 0.14em;
+    margin-block: -0.06em -0.14em;
   }
   .hero-word {
     display: inline-block;
   }
   .hero-copy[data-active] .hero-word {
-    animation: word-rise 1s var(--ease-premium) both;
-    animation-delay: calc(var(--i) * 75ms + 120ms);
+    animation: word-rise 1.15s var(--ease-premium) both;
+    animation-delay: calc(var(--i) * 70ms + 150ms);
   }
   .hero-copy[data-active] .hero-rise {
     animation: fade-up 1s var(--ease-premium) both;
-    animation-delay: calc(var(--i, 0) * 110ms + 450ms);
+    animation-delay: calc(var(--i, 0) * 120ms + 520ms);
   }
   .hero[data-playing='false'] *,
   .hero[data-playing='false'] *::before,
@@ -547,37 +689,71 @@
     animation: progress var(--scene-duration, 9s) linear both;
   }
 
-  /* Phones: a separate composition – art above, copy below, two layers max. */
+  /* Phones: a separate composition – portrait photograph, copy anchored low,
+     at most two floating objects in the upper half. */
   @media (max-width: 47.99rem) {
     .hero {
-      min-height: max(40rem, 100svh);
+      min-height: max(38rem, 100svh);
     }
     .hero-layer[data-mobile='hidden'] {
       display: none;
     }
     .hero-layer[data-mobile='primary'] {
-      --w: min(70vw, 22rem);
-      --x: 62%;
-      --y: 30%;
+      --w: min(46vw, 15rem);
+      --x: 70%;
+      --y: 26%;
     }
     .hero-layer[data-mobile='secondary'] {
-      --w: min(30vw, 9rem);
-      --x: 20%;
-      --y: 20%;
+      --w: min(22vw, 6.5rem);
+      --x: 22%;
+      --y: 22%;
     }
-    /* A background layer (halo, smoke…) sits behind the main object instead. */
     .hero-layer[data-mobile='backdrop'] {
-      --w: min(96vw, 30rem);
-      --x: 60%;
-      --y: 28%;
+      --w: min(90vw, 26rem);
+      --x: 62%;
+      --y: 26%;
     }
     .hero-light--c {
       right: -10%;
-      top: 8%;
+      top: 6%;
+    }
+    .hero-photo img {
+      transform: none;
+    }
+  }
+  @media (min-width: 48rem) {
+    .hero-photo img {
+      object-position: var(--pos-d, 50% 50%);
     }
   }
 
-  /* ---------------- Bento tiles ---------------- */
+  /* Portrait photographs (e.g. the owner's original 1199×1312 artwork) on wide
+     screens: a blurred, darkened copy fills the frame and the sharp photograph
+     sits on the right, feathered into the copy side, instead of being upscaled
+     and cropped to a thin band. Phones show the photograph as a normal cover. */
+  .hero-photo-blur {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .hero-photo[data-fit='portrait'] .hero-photo-blur {
+      display: block;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      filter: blur(32px) saturate(1.15) brightness(0.5);
+      transform: none;
+    }
+    .hero-photo[data-fit='portrait'] .hero-photo-main {
+      inset: 0 0 0 auto;
+      width: min(62%, 64rem);
+      height: 100%;
+      object-position: var(--pos-d, 50% 30%);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 34%);
+      mask-image: linear-gradient(to right, transparent, #000 34%);
+    }
+  }
+
+  /* ---------------- Bento tiles (V3, image-led) ---------------- */
   .bento-grid {
     display: grid;
     gap: clamp(0.75rem, 1.4vw, 1.25rem);
@@ -585,54 +761,74 @@
     align-items: start;
   }
   .bento-tile {
+    --tile-ar: 1 / 1.12;
     position: relative;
     min-width: 0;
-    perspective: 1200px;
+    perspective: 1400px;
   }
-  .bento-tile[data-size='feature'],
-  .bento-tile[data-size='wide'] {
+  .bento-tile:is([data-size='feature'], [data-size='wide'], [data-full]) {
     grid-column: span 2;
   }
-  /* Phones: a half-width tile that would sit alone on its row takes the full row. */
-  .bento-tile:is([data-size='wide'], [data-size='feature']) + .bento-tile:is([data-size='square'], [data-size='tall']):is(:last-child, :has(+ .bento-tile:is([data-size='wide'], [data-size='feature']))) {
-    grid-column: span 2;
+  /* Phone/tablet proportions (desktop uses the grid rows instead). */
+  .bento-tile[data-size='feature'] {
+    --tile-ar: 4 / 5;
   }
-  .bento-tile:is([data-size='wide'], [data-size='feature']) + .bento-tile:is([data-size='square'], [data-size='tall']):is(:last-child, :has(+ .bento-tile:is([data-size='wide'], [data-size='feature']))) .bento-card {
-    aspect-ratio: 16 / 10;
+  .bento-tile[data-size='tall'] {
+    --tile-ar: 3 / 4.3;
   }
+  .bento-tile[data-size='wide'],
+  .bento-tile[data-full] {
+    --tile-ar: 5 / 4;
+  }
+  .bento-tile[data-aspect='landscape'] {
+    --tile-ar: 16 / 10;
+  }
+  .bento-tile[data-aspect='portrait'] {
+    --tile-ar: 4 / 5;
+  }
+  .bento-tile[data-aspect='square'] {
+    --tile-ar: 1 / 1;
+  }
+  @media (min-width: 40rem) {
+    .bento-tile[data-size='feature'],
+    .bento-tile[data-size='wide'],
+    .bento-tile[data-full] {
+      --tile-ar: 16 / 10;
+    }
+    .bento-tile[data-aspect='portrait'][data-size='feature'] {
+      --tile-ar: 4 / 3.6;
+    }
+  }
+
   .bento-card {
     --rx: 0deg;
     --ry: 0deg;
+    --lift: 0px;
     position: relative;
+    isolation: isolate;
     display: flex;
-    overflow: hidden;
+    flex-direction: column;
+    aspect-ratio: var(--tile-ar);
+    overflow: clip;
     border-radius: var(--radius-tile);
     border: 1px solid var(--color-line);
     background: var(--color-ink-800);
-    transform: rotateX(var(--rx)) rotateY(var(--ry));
-    transform-style: preserve-3d;
+    color: var(--color-fg);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 24px 60px -40px rgb(0 0 0 / 0.95);
+    transform: translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
     transition:
       transform 0.6s var(--ease-premium),
       border-color 0.5s,
       box-shadow 0.6s var(--ease-premium);
   }
-  .bento-tile[data-size='feature'] .bento-card {
-    aspect-ratio: 4 / 5;
-  }
-  .bento-tile[data-size='tall'] .bento-card {
-    aspect-ratio: 3 / 4.4;
-  }
-  .bento-tile[data-size='square'] .bento-card {
-    aspect-ratio: 1 / 1.15;
-  }
-  .bento-tile[data-size='wide'] .bento-card {
-    aspect-ratio: 16 / 10;
-  }
   @media (min-width: 64rem) {
     .bento-grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      grid-auto-rows: clamp(12rem, 17vw, 17.5rem);
+      grid-auto-rows: clamp(12.5rem, 17.5vw, 18rem);
       grid-auto-flow: row dense;
+      align-items: stretch;
     }
     .bento-tile[data-size='feature'] {
       grid-column: span 4;
@@ -648,79 +844,242 @@
     .bento-tile[data-size='wide'] {
       grid-column: span 4;
     }
-    .bento-grid {
-      align-items: stretch;
-    }
     .bento-tile .bento-card {
       height: 100%;
-      aspect-ratio: auto !important;
+      aspect-ratio: auto;
     }
   }
-  .bento-card:hover,
-  .bento-card:focus-visible {
-    border-color: rgb(192 132 252 / 0.45);
-    box-shadow:
-      0 30px 80px -40px var(--l1),
-      0 0 0 1px rgb(192 132 252 / 0.12);
+
+  /* Lit edge: a 1px gradient border that brightens on hover/focus. */
+  .bento-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(145deg, rgb(255 255 255 / 0.34), rgb(255 255 255 / 0.04) 28%, transparent 55%, rgb(96 165 250 / 0.3));
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.55;
+    transition: opacity 0.5s;
   }
-  .bento-card:focus-visible {
-    outline: 2px solid var(--color-accent-soft);
-    outline-offset: 4px;
-    border-radius: var(--radius-tile);
+  /* Sheen that sweeps across on hover/focus. */
+  .bento-card::after {
+    content: '';
+    position: absolute;
+    inset: -40%;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 42%, rgb(255 255 255 / 0.08) 50%, transparent 58%);
+    transform: translateX(-55%);
+    transition: transform 1.4s var(--ease-premium);
   }
+
+  .bento-media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bento-motion {
+    position: absolute;
+    inset: 0;
+  }
+  .bento-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: var(--pos-m, 50% 50%);
+    transform: scale(1.04) translate3d(calc(var(--tx, 0) * -6px), calc(var(--ty, 0) * -6px), 0);
+    filter: saturate(0.92) brightness(0.9);
+    transition:
+      transform 1.6s var(--ease-premium),
+      filter 0.8s;
+  }
+  @media (min-width: 48rem) {
+    .bento-media img {
+      object-position: var(--pos-d, 50% 50%);
+    }
+  }
+  .bento-tile[data-motion='drift'] .bento-motion {
+    animation: tile-drift 26s ease-in-out infinite alternate;
+  }
+  .bento-tile[data-motion='zoom'] .bento-motion {
+    animation: tile-breathe 20s ease-in-out infinite alternate;
+  }
+  /* Ambient motion only runs while the section is on screen (set by BentoTilt). */
+  [data-bento]:not([data-inview]) :is(.bento-motion, .bento-fg-float) {
+    animation-play-state: paused;
+  }
+
+  /* Generated motif (only when a tile has no image). */
   .bento-art {
     position: absolute;
     inset: -6%;
     transition: transform 1.6s var(--ease-premium);
   }
-  .bento-tile[data-motion='drift'] .bento-art {
-    animation: tile-drift 24s ease-in-out infinite alternate;
+
+  /* Optional foreground object floating above the photograph. */
+  .bento-fg {
+    --fg-w: 40%;
+    position: absolute;
+    z-index: 2;
+    width: var(--fg-w);
+    right: 6%;
+    top: 7%;
+    pointer-events: none;
+    transform: translate3d(calc(var(--tx, 0) * 14px), calc(var(--ty, 0) * 12px), 0);
+    transition: transform 1.2s var(--ease-premium);
   }
-  .bento-tile[data-motion='zoom'] .bento-art {
-    animation: tile-breathe 18s ease-in-out infinite alternate;
+  .bento-fg img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 28px 36px rgb(0 0 0 / 0.6)) drop-shadow(0 0 30px rgb(59 130 246 / 0.15));
+    transition: transform 1.2s var(--ease-premium);
   }
-  .bento-card:hover .bento-art,
-  .bento-card:focus-visible .bento-art {
-    transform: scale(1.06) translateY(-1%);
+  .bento-fg-float {
+    animation: float-calm 9s ease-in-out infinite alternate;
   }
+  .bento-tile[data-size='feature'] .bento-fg {
+    --fg-w: 30%;
+  }
+  .bento-tile[data-size='wide'] .bento-fg {
+    --fg-w: 22%;
+  }
+  .bento-tile[data-size='tall'] .bento-fg {
+    --fg-w: 56%;
+    right: auto;
+    left: 22%;
+  }
+  .bento-tile[data-size='square'] .bento-fg {
+    --fg-w: 40%;
+    right: 15%;
+    top: 10%;
+  }
+  .bento-tile[data-place='top-left'] .bento-fg {
+    top: auto;
+    bottom: 7%;
+  }
+  .bento-tile[data-place='center'] .bento-fg {
+    top: auto;
+    bottom: 5%;
+    right: 5%;
+    --fg-w: 24%;
+  }
+
   .bento-light {
     position: absolute;
     inset: 0;
+    z-index: 1;
     pointer-events: none;
+    mix-blend-mode: screen;
     background:
-      radial-gradient(70% 60% at var(--mx, 70%) var(--my, 20%), var(--l2), transparent 70%),
-      radial-gradient(90% 70% at 10% 110%, var(--l3), transparent 70%);
-    opacity: 0.9;
+      radial-gradient(65% 55% at var(--mx, 78%) var(--my, 12%), var(--l2), transparent 70%),
+      radial-gradient(85% 65% at 0% 105%, var(--l1), transparent 70%);
+    opacity: 0.6;
     transition: opacity 0.6s;
   }
-  .bento-light::after {
-    content: '';
-    position: absolute;
-    inset: -50%;
-    background: linear-gradient(115deg, transparent 40%, rgb(255 255 255 / 0.09) 50%, transparent 60%);
-    transform: translateX(-60%);
-    transition: transform 1.4s var(--ease-premium);
-  }
-  .bento-card:hover .bento-light::after,
-  .bento-card:focus-visible .bento-light::after {
-    transform: translateX(60%);
-  }
+
+  /* Legibility overlay: strength from `overlay`, direction from `textPlacement`. */
   .bento-scrim {
+    --s: 0.82;
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, rgb(4 2 9 / 0.92), rgb(4 2 9 / 0.35) 45%, transparent 75%);
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(to top, rgb(6 8 13 / var(--s)) 0%, rgb(6 8 13 / calc(var(--s) * 0.6)) 34%, rgb(6 8 13 / 0) 68%),
+      linear-gradient(to bottom, rgb(6 8 13 / 0.35), transparent 30%);
   }
+  .bento-tile[data-overlay='soft'] .bento-scrim {
+    --s: 0.66;
+  }
+  .bento-tile[data-overlay='strong'] .bento-scrim {
+    --s: 0.94;
+  }
+  .bento-tile[data-place='top-left'] .bento-scrim {
+    background:
+      linear-gradient(to bottom, rgb(6 8 13 / var(--s)) 0%, rgb(6 8 13 / calc(var(--s) * 0.6)) 34%, rgb(6 8 13 / 0) 68%),
+      linear-gradient(to top, rgb(6 8 13 / 0.3), transparent 30%);
+  }
+  .bento-tile[data-place='center'] .bento-scrim {
+    background:
+      radial-gradient(75% 60% at 50% 50%, rgb(6 8 13 / calc(var(--s) * 0.85)), rgb(6 8 13 / calc(var(--s) * 0.4)) 75%),
+      rgb(6 8 13 / calc(var(--s) * 0.2));
+  }
+
   .bento-text {
     position: relative;
-    margin-top: auto;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-start;
+    gap: 0.6rem;
     width: 100%;
-    padding: clamp(1.25rem, 2.2vw, 2rem);
-    transform: translateZ(40px);
+    padding: clamp(1.1rem, 2.2vw, 2rem);
+    text-align: left;
+  }
+  .bento-tile[data-place='bottom-center'] .bento-text {
+    align-items: center;
+    text-align: center;
+  }
+  .bento-tile[data-place='top-left'] .bento-text {
+    justify-content: flex-start;
+    padding-right: 4.25rem;
+  }
+  .bento-tile[data-place='center'] .bento-text {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .bento-title {
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+    color: var(--color-fg);
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.55);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .bento-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(6 8 13 / 0.55);
+    padding: 0.4rem 0.75rem;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--color-fg);
+    backdrop-filter: blur(8px);
+  }
+  .bento-chip::before {
+    content: '';
+    width: 0.35rem;
+    height: 0.35rem;
+    border-radius: 50%;
+    background: var(--color-accent-soft);
+    box-shadow: 0 0 10px var(--color-accent-soft);
   }
   .bento-desc {
     display: grid;
     grid-template-rows: 0fr;
-    opacity: 0.85;
+    opacity: 0;
     transition:
       grid-template-rows 0.6s var(--ease-premium),
       opacity 0.6s;
@@ -728,48 +1087,320 @@
   .bento-desc > * {
     overflow: hidden;
   }
-  .bento-tile[data-size='feature'] .bento-desc,
-  .bento-tile[data-size='wide'] .bento-desc,
-  .bento-card:hover .bento-desc,
-  .bento-card:focus-visible .bento-desc {
+  .bento-tile:is([data-size='feature'], [data-size='wide']) .bento-desc,
+  .bento-card:is(:hover, :focus-visible) .bento-desc {
     grid-template-rows: 1fr;
     opacity: 1;
   }
   @media (hover: none) {
     .bento-desc {
       grid-template-rows: 1fr;
+      opacity: 1;
     }
   }
   .bento-arrow {
-    transition: transform 0.5s var(--ease-premium), background-color 0.5s, color 0.5s;
+    position: absolute;
+    z-index: 3;
+    top: clamp(0.85rem, 1.6vw, 1.35rem);
+    right: clamp(0.85rem, 1.6vw, 1.35rem);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: rgb(6 8 13 / 0.5);
+    color: var(--color-fg);
+    backdrop-filter: blur(8px);
+    transition:
+      transform 0.5s var(--ease-premium),
+      background-color 0.5s,
+      color 0.5s,
+      border-color 0.5s,
+      box-shadow 0.5s;
   }
-  /* Phones/tablets: half-width tiles are narrow. Put the arrow above the text so
-     long Icelandic words keep the full width, and let the tile grow with its text
-     (overflow: clip keeps the aspect ratio a minimum instead of a fixed height). */
-  @media (max-width: 63.99rem) {
-    .bento-card {
-      overflow: clip;
-    }
-    .bento-tile:is([data-size='tall'], [data-size='square']) .bento-text {
-      flex-direction: column-reverse;
-      align-items: stretch !important; /* beats the items-end utility */
-      justify-content: flex-start;
-      gap: 0.75rem;
-    }
-    .bento-tile:is([data-size='tall'], [data-size='square']) .bento-arrow {
-      align-self: flex-end;
-    }
-    .bento-tile:is([data-size='tall'], [data-size='square']) h3 {
-      font-size: clamp(1.2rem, 0.9rem + 1.6vw, 1.6rem);
-      overflow-wrap: break-word;
-      hyphens: auto;
-    }
+
+  /* Hover and keyboard focus share one state. */
+  .bento-card:is(:hover, :focus-visible) {
+    --lift: -6px;
+    border-color: rgb(96 165 250 / 0.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 1px rgb(96 165 250 / 0.2),
+      0 44px 90px -40px var(--l1),
+      0 30px 60px -40px rgb(0 0 0 / 0.95);
   }
-  .bento-card:hover .bento-arrow,
-  .bento-card:focus-visible .bento-arrow {
+  .bento-card:is(:hover, :focus-visible)::before {
+    opacity: 1;
+  }
+  .bento-card:is(:hover, :focus-visible)::after {
+    transform: translateX(55%);
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-media img {
+    transform: scale(1.1) translate3d(calc(var(--tx, 0) * -12px), calc(var(--ty, 0) * -10px - 1%), 0);
+    filter: saturate(1) brightness(1);
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-art {
+    transform: scale(1.06) translateY(-1%);
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-fg img {
+    transform: translateY(-6px) scale(1.04);
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-light {
+    opacity: 0.9;
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-arrow {
     transform: rotate(-45deg);
     background-color: var(--color-fg);
+    border-color: var(--color-fg);
     color: var(--color-ink-900);
+    box-shadow: 0 0 24px rgb(96 165 250 / 0.45);
+  }
+  .bento-card:focus-visible {
+    outline: 2px solid var(--color-accent-soft);
+    outline-offset: 4px;
+    border-radius: var(--radius-tile);
+  }
+
+  /* Narrow half-width tiles on phones: smaller type, smaller arrow. */
+  @media (max-width: 39.99rem) {
+    .bento-tile:not([data-full], [data-size='feature'], [data-size='wide']) .bento-text {
+      padding: 0.9rem;
+    }
+    .bento-tile:not([data-full], [data-size='feature'], [data-size='wide']) .bento-arrow {
+      width: 2.25rem;
+      height: 2.25rem;
+      top: 0.6rem;
+      right: 0.6rem;
+    }
+    .bento-tile:not([data-full], [data-size='feature'], [data-size='wide']) .bento-fg {
+      --fg-w: 52%;
+    }
+  }
+
+  /* ---------------- Content-page visuals (PageHeader hero, PageSections) ---------------- */
+
+  /* <ArtDirectedImage>: fills its positioned parent; hotspot via --pos-d / --pos-m. */
+  .art-directed {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .art-directed img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: var(--pos-m, 50% 50%);
+    background-size: cover;
+  }
+  @media (min-width: 48rem) {
+    .art-directed img {
+      object-position: var(--pos-d, 50% 50%);
+    }
+  }
+
+  /* Page hero photograph. Phones: a band under the transparent site header,
+     fading into the page. Wide screens: the right ~60% of the header, feathered
+     on its left and bottom edges so the title always sits on dark ground. */
+  .page-hero-media {
+    position: relative;
+    z-index: -1;
+    margin-top: calc(-1 * var(--header-h));
+    aspect-ratio: 4 / 3.4;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  }
+  .page-hero-zoom {
+    position: absolute;
+    inset: 0;
+    animation: page-hero-in 2.4s var(--ease-premium) both;
+  }
+  .page-hero-zoom img {
+    filter: saturate(0.95) brightness(0.86);
+  }
+  /* Slowly moving steel-blue light over the photo. */
+  .page-hero-light {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(40% 50% at 30% 30%, rgb(59 130 246 / 0.28), transparent 70%),
+      radial-gradient(35% 45% at 75% 70%, rgb(147 197 253 / 0.14), transparent 70%);
+    mix-blend-mode: soft-light;
+    animation: light-drift-a 18s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .page-hero-body {
+    margin-top: -3.5rem;
+  }
+  @media (min-width: 48rem) {
+    .page-hero {
+      min-height: clamp(30rem, 46vw, 40rem);
+      display: flex;
+      flex-direction: column;
+    }
+    .page-hero-media {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: min(62%, 68rem);
+      margin: 0;
+      aspect-ratio: auto;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 22%);
+      mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 22%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .page-hero-body {
+      margin-top: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-hero-text {
+      max-width: min(46rem, 54%);
+      margin-top: auto;
+      text-shadow: 0 2px 30px rgb(6 8 13 / 0.6);
+    }
+  }
+  /* Scroll-linked drift where supported (CSS scroll timelines); static elsewhere. */
+  @supports (animation-timeline: scroll()) {
+    .page-hero-media {
+      animation: page-hero-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .photo-drift {
+      animation: photo-drift linear both;
+      animation-timeline: view();
+    }
+    .image-band-media {
+      animation: band-parallax linear both;
+      animation-timeline: view();
+    }
+  }
+
+  /* Media and cards that tilt toward the pointer (driven by <BentoTilt card=".tilt-card">). */
+  .tilt-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+    isolation: isolate;
+    transform: perspective(1200px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+      transform 0.6s var(--ease-premium),
+      border-color 0.5s,
+      box-shadow 0.6s var(--ease-premium);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 24px 60px -40px rgb(0 0 0 / 0.95);
+  }
+  .tilt-card img {
+    transition:
+      transform 1.6s var(--ease-premium),
+      filter 0.8s;
+  }
+  .tilt-light {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 0%), rgb(96 165 250 / 0.16), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .tilt-card:hover {
+    --lift: -6px;
+    border-color: rgb(96 165 250 / 0.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 1px rgb(96 165 250 / 0.18),
+      0 44px 90px -40px rgb(59 130 246 / 0.45),
+      0 30px 60px -40px rgb(0 0 0 / 0.95);
+  }
+  .tilt-card:hover .tilt-light {
+    opacity: 1;
+  }
+  .tilt-card:hover .art-directed img,
+  .tilt-card:hover > .photo-drift img {
+    transform: scale(1.05);
+  }
+  .info-card-icon {
+    transition:
+      box-shadow 0.5s,
+      color 0.5s,
+      border-color 0.5s;
+  }
+  .info-card:hover .info-card-icon {
+    color: var(--color-fg);
+    border-color: rgb(96 165 250 / 0.6);
+    box-shadow: 0 0 28px -4px rgb(59 130 246 / 0.7);
+  }
+
+  /* Slowly sweeping steel-blue light behind raised sections and bands. */
+  .steel-sweep {
+    pointer-events: none;
+    background:
+      radial-gradient(45% 60% at 20% 0%, rgb(59 130 246 / 0.16), transparent 70%),
+      radial-gradient(40% 55% at 85% 100%, rgb(31 58 95 / 0.55), transparent 70%);
+    animation: light-drift-b 22s ease-in-out infinite alternate;
+  }
+
+  /* Delivery route. */
+  .route-dash {
+    animation: route-flow 2.4s linear infinite;
+  }
+
+  /* Edge-to-edge photograph band. */
+  .image-band-media {
+    inset: -8% 0;
+  }
+  .image-band-scrim {
+    background:
+      linear-gradient(to top, rgb(6 8 13 / 0.92), rgb(6 8 13 / 0.35) 45%, rgb(6 8 13 / 0.15) 70%, rgb(6 8 13 / 0.55)),
+      linear-gradient(to right, rgb(6 8 13 / 0.6), transparent 60%);
+  }
+
+  /* Converted GIF over its poster: fades in once playing. */
+  .loop-video {
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  .loop-video[data-active] {
+    opacity: 1;
+  }
+
+  /* Asymmetric gallery: the first image leads. */
+  .page-gallery {
+    display: grid;
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(11rem, 42vw, 16rem);
+  }
+  .page-gallery > :first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .page-gallery > * {
+    min-height: 0;
+  }
+  @media (min-width: 48rem) {
+    .page-gallery {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: clamp(12rem, 19vw, 19rem);
+    }
+    .page-gallery > * {
+      grid-column: span 2;
+    }
+    .page-gallery > :first-child {
+      grid-column: span 4;
+      grid-row: span 2;
+    }
+    .page-gallery[data-count='2'] > * {
+      grid-column: span 3;
+      grid-row: span 2;
+    }
   }
 
   /* ---------------- Scroll reveal ----------------
@@ -778,7 +1409,7 @@
      once they scroll into view. Only the "in" step is animated. */
   [data-reveal='pending'] {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(32px);
   }
   [data-reveal='in'] {
     transition:
@@ -798,9 +1429,10 @@
     scroll-snap-type: x mandatory;
     scroll-padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
     padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
+    padding-top: 0.5rem;
     padding-bottom: 1.5rem;
     scrollbar-width: thin;
-    scrollbar-color: rgb(192 132 252 / 0.35) transparent;
+    scrollbar-color: rgb(96 165 250 / 0.4) transparent;
   }
   .rail > * {
     scroll-snap-align: start;
@@ -827,7 +1459,7 @@
     animation: float-a 12s ease-in-out infinite alternate;
   }
   .ambient-spin {
-    animation: float-spin 80s linear infinite;
+    animation: float-spin 90s linear infinite;
   }
 }
 
@@ -846,6 +1478,50 @@
 /* ------------------------------------------------------------------
    Keyframes (transform / opacity only)
    ------------------------------------------------------------------ */
+@keyframes page-hero-in {
+  from {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes page-hero-parallax {
+  to {
+    transform: translate3d(0, 12%, 0);
+  }
+}
+@keyframes photo-drift {
+  from {
+    transform: scale(1.12) translate3d(0, -3%, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(0, 3%, 0);
+  }
+}
+@keyframes band-parallax {
+  from {
+    transform: translate3d(0, -6%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(0, 6%, 0) scale(1.1);
+  }
+}
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+@keyframes hero-push {
+  from {
+    transform: scale(1.04);
+  }
+  to {
+    transform: scale(1.1) translate3d(-1%, -0.6%, 0);
+  }
+}
 @keyframes light-drift-a {
   from {
     transform: translate3d(0, 0, 0) scale(1);
@@ -864,7 +1540,7 @@
 }
 @keyframes light-pulse {
   from {
-    opacity: 0.55;
+    opacity: 0.5;
     transform: scale(0.9);
   }
   to {
@@ -872,7 +1548,7 @@
     transform: scale(1.12);
   }
 }
-@keyframes smoke-a {
+@keyframes mist-a {
   from {
     transform: translate3d(-6vw, 0, 0) rotate(-6deg) scale(1);
   }
@@ -880,7 +1556,7 @@
     transform: translate3d(8vw, -4vh, 0) rotate(8deg) scale(1.25);
   }
 }
-@keyframes smoke-b {
+@keyframes mist-b {
   from {
     transform: translate3d(0, 0, 0) rotate(-18deg) scale(1.1);
   }
@@ -888,20 +1564,12 @@
     transform: translate3d(-10vw, 6vh, 0) rotate(-4deg) scale(0.9);
   }
 }
-@keyframes smoke-c {
-  from {
-    transform: translate3d(0, 4vh, 0) rotate(10deg);
-  }
-  to {
-    transform: translate3d(12vw, -6vh, 0) rotate(-6deg) scale(1.2);
-  }
-}
 @keyframes float-a {
   from {
-    transform: translate3d(0, -1.6%, 0) rotate(-1.2deg);
+    transform: translate3d(0, -1.6%, 0) rotate(-1deg);
   }
   to {
-    transform: translate3d(0, 2.4%, 0) rotate(1.6deg);
+    transform: translate3d(0, 2.2%, 0) rotate(1.4deg);
   }
 }
 @keyframes float-drift {
@@ -914,10 +1582,10 @@
 }
 @keyframes float-calm {
   from {
-    transform: translate3d(0, -0.8%, 0);
+    transform: translate3d(0, -1.2%, 0);
   }
   to {
-    transform: translate3d(0, 1%, 0);
+    transform: translate3d(0, 1.4%, 0);
   }
 }
 @keyframes float-spin {
@@ -930,9 +1598,11 @@
 }
 @keyframes word-rise {
   from {
+    opacity: 0;
     transform: translateY(105%);
   }
   to {
+    opacity: 1;
     transform: none;
   }
 }
@@ -946,10 +1616,10 @@
 }
 @keyframes tile-drift {
   from {
-    transform: translate3d(-2%, 1%, 0) scale(1.02);
+    transform: translate3d(-1.5%, 1%, 0) scale(1.02);
   }
   to {
-    transform: translate3d(2%, -2%, 0) scale(1.07);
+    transform: translate3d(1.5%, -1.5%, 0) scale(1.06);
   }
 }
 @keyframes tile-breathe {
@@ -957,12 +1627,20 @@
     transform: scale(1);
   }
   to {
-    transform: scale(1.06);
+    transform: scale(1.05);
   }
 }
 @keyframes drawer-in {
   from {
     transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes drawer-in-left {
+  from {
+    transform: translateX(-100%);
   }
   to {
     transform: none;
@@ -979,7 +1657,8 @@
   }
 }
 
-/* Respect reduced motion everywhere: no floating, no drift, no crossfades. */
+/* Respect reduced motion everywhere: no floating, no drift, no crossfades,
+   no hover lifts or tilts – a fully static, still-lit layout. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -993,14 +1672,44 @@
   }
   .hero-float,
   .hero-light,
-  .hero-smoke,
+  .hero-mist,
+  .hero-photo,
+  .hero-scene[data-active] .hero-photo,
+  .bento-motion,
+  .bento-fg-float,
   .bento-art,
   .ambient-float,
-  .ambient-spin {
+  .ambient-spin,
+  .page-hero-zoom,
+  .page-hero-media,
+  .page-hero-light,
+  .photo-drift,
+  .image-band-media,
+  .steel-sweep,
+  .route-dash {
     animation: none !important;
   }
-  .hero-layer {
+  .route-dot,
+  .loop-video {
+    display: none;
+  }
+  .tilt-card,
+  .tilt-card img {
     transform: none !important;
+  }
+  .hero-layer,
+  .hero-photo img,
+  .bento-card,
+  .bento-card .bento-media img,
+  .bento-card .bento-fg,
+  .bento-card .bento-fg img,
+  .btn-primary,
+  .btn-secondary {
+    transform: none !important;
+  }
+  .bento-card::after,
+  .btn-primary::after {
+    display: none;
   }
   .hero-pause {
     display: none !important;

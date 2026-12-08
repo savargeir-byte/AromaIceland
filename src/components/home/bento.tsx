@@ -1,93 +1,140 @@
+import type { CSSProperties } from 'react';
+import Image, { getImageProps } from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import type { BentoTile, HomeSection } from '@/lib/content/types';
-import { ContentImage } from '@/components/ui/content-image';
+import type { BentoTile, HomeSection, ImageAsset } from '@/lib/content/types';
 import { HeroArtwork, ArtBackdrop } from '@/components/art/hero-art';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
+import { cn } from '@/lib/cn';
 import { BentoTilt } from './bento-tilt';
 
 const ART_SIZES: Record<BentoTile['size'], string> = {
-  feature: 'w-[78%] md:w-[62%]',
-  tall: 'w-[92%]',
-  square: 'w-[70%]',
-  wide: 'w-[46%] md:w-[38%]',
+  feature: 'w-[70%] md:w-[52%]',
+  tall: 'w-[86%]',
+  square: 'w-[62%]',
+  wide: 'w-[44%] md:w-[34%]',
 };
 
-const IMAGE_SIZES: Record<BentoTile['size'], string> = {
-  feature: '(min-width: 1024px) 60vw, 100vw',
-  tall: '(min-width: 1024px) 30vw, 50vw',
-  square: '(min-width: 1024px) 30vw, 50vw',
-  wide: '(min-width: 1024px) 60vw, 100vw',
-};
+/** Rendered widths: desktop grid (6 columns inside a 90rem container), tablet and phone. */
+function imageSizes(tile: BentoTile, fullOnPhone: boolean): string {
+  const wide = tile.size === 'feature' || tile.size === 'wide';
+  const desktop = wide ? '(min-width: 1440px) 880px, (min-width: 1024px) 62vw' : '(min-width: 1440px) 440px, (min-width: 1024px) 31vw';
+  return `${desktop}, ${wide || fullOnPhone ? '100vw' : '50vw'}`;
+}
 
-function TileVisual({ tile, uid }: { tile: BentoTile; uid: string }) {
-  if (tile.image?.url) {
-    return (
-      <div className="bento-art">
-        <ContentImage image={tile.image} decorative sizes={IMAGE_SIZES[tile.size]} />
-      </div>
-    );
-  }
+/** Phones (< 768px) get the portrait crop when there is one. */
+const MOBILE_QUERY = '(max-width: 767px)';
+
+const position = (img: ImageAsset) => (img.hotspot ? `${img.hotspot.x * 100}% ${img.hotspot.y * 100}%` : undefined);
+
+/**
+ * Art-directed background photograph. A <picture> lets the browser pick and
+ * download exactly ONE source (portrait crop on phones, landscape from 768px);
+ * both are optimised by next/image. Decorative: the tile's HTML title names
+ * the link, so the image carries alt="".
+ */
+function TilePicture({ tile, sizes }: { tile: BentoTile; sizes: string }) {
+  const desktop = tile.image!;
+  const mobile = tile.mobileImage?.url ? tile.mobileImage : undefined;
+  const common = { alt: '', sizes, quality: 75, loading: 'lazy' as const };
+  const { props: d } = getImageProps({ ...common, src: desktop.url!, width: desktop.width ?? 1600, height: desktop.height ?? 1000 });
+  const m = mobile ? getImageProps({ ...common, src: mobile.url!, width: mobile.width ?? 900, height: mobile.height ?? 1125 }).props : undefined;
+  const style = {
+    '--pos-d': position(desktop) ?? '50% 50%',
+    '--pos-m': (mobile && position(mobile)) ?? position(desktop) ?? '50% 50%',
+  } as CSSProperties;
   return (
-    <div className="bento-art flex items-center justify-center">
-      <div className={`${ART_SIZES[tile.size]} ${tile.size === 'wide' ? 'ml-auto mr-[6%]' : '-mt-[12%]'}`}>
-        <HeroArtwork motif={tile.art ?? 'orb'} uid={uid} />
+    <picture style={style}>
+      {m ? <source media={MOBILE_QUERY} srcSet={m.srcSet} sizes={sizes} width={m.width} height={m.height} /> : null}
+      {/* eslint-disable-next-line jsx-a11y/alt-text -- decorative, alt="" from getImageProps */}
+      <img {...d} data-testid="bento-image" />
+    </picture>
+  );
+}
+
+/** Transparent cut-out floating above the photograph (decorative). */
+function TileForeground({ image }: { image: ImageAsset }) {
+  return (
+    <div aria-hidden className="bento-fg">
+      <div className="bento-fg-float">
+        <Image src={image.url!} alt="" width={image.width ?? 800} height={image.height ?? 800} sizes="(min-width: 1024px) 18rem, 40vw" />
       </div>
     </div>
   );
 }
 
-function TileInner({ tile, uid }: { tile: BentoTile; uid: string }) {
+function TileInner({ tile, uid, fullOnPhone }: { tile: BentoTile; uid: string; fullOnPhone: boolean }) {
   const big = tile.size === 'feature';
+  const hasImage = Boolean(tile.image?.url);
   return (
     <>
-      <ArtBackdrop />
-      <TileVisual tile={tile} uid={uid} />
-      <div className="bento-light" />
-      <div className="bento-scrim" />
-      <div className="bento-text flex items-end justify-between gap-4">
-        <div className="min-w-0">
-          {tile.eyebrow ? <p className="eyebrow mb-3 text-[0.68rem]">{tile.eyebrow}</p> : null}
-          <h3 className={big ? 'font-display text-display-lg text-fg' : 'font-display text-[clamp(1.45rem,1.1rem+1vw,2rem)] leading-tight text-fg'}>
-            {tile.title}
-          </h3>
-          {tile.description ? (
-            <div className="bento-desc">
-              <div>
-                <p className="max-w-md pt-3 text-sm leading-relaxed text-fg-muted md:text-[0.95rem]">{tile.description}</p>
+      <div aria-hidden className="bento-media">
+        {hasImage ? (
+          <div className="bento-motion">
+            <TilePicture tile={tile} sizes={imageSizes(tile, fullOnPhone)} />
+          </div>
+        ) : (
+          <>
+            <ArtBackdrop />
+            <div className="bento-art flex items-center justify-center">
+              <div className={cn(ART_SIZES[tile.size], tile.size === 'wide' ? 'ml-auto mr-[6%]' : '-mt-[12%]')}>
+                <HeroArtwork motif={tile.art ?? 'orb'} uid={uid} />
               </div>
             </div>
-          ) : null}
-        </div>
-        {tile.href ? (
-          <span aria-hidden className="bento-arrow inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-white/20 bg-ink-900/40 text-fg backdrop-blur-sm">
-            <ArrowUpRight className="size-4" />
-          </span>
+          </>
+        )}
+      </div>
+      {tile.foreground?.url ? <TileForeground image={tile.foreground} /> : null}
+      <div aria-hidden className="bento-light" />
+      <div aria-hidden className="bento-scrim" />
+      <div className="bento-text">
+        {tile.eyebrow ? <p className="bento-chip">{tile.eyebrow}</p> : null}
+        <h3 className={cn('bento-title', big ? 'text-display-lg' : 'text-[clamp(1.3rem,0.95rem+1.1vw,2rem)]')}>{tile.title}</h3>
+        {tile.description ? (
+          <div className="bento-desc">
+            <div>
+              <p className={cn('text-sm leading-relaxed text-fg-soft md:text-[0.95rem]', tile.textPlacement.endsWith('center') ? 'mx-auto max-w-sm' : 'max-w-md')}>
+                {tile.description}
+              </p>
+            </div>
+          </div>
         ) : null}
       </div>
+      {tile.href ? (
+        <span aria-hidden className="bento-arrow">
+          <ArrowUpRight className="size-4" />
+        </span>
+      ) : null}
     </>
   );
 }
 
+const isWide = (t: BentoTile | undefined) => t?.size === 'feature' || t?.size === 'wide';
+
 /**
- * Animated bento tiles (P03): an asymmetric editorial grid built from size
- * presets. Each tile is ONE link (keyboard reachable, visible focus), with
- * slow image drift/zoom, a lighting overlay, 3D tilt on fine pointers and a
- * scroll reveal. Everything degrades to a static grid without JS or with
- * reduced motion.
+ * Image-led bento tiles (V3): an asymmetric editorial grid built from size
+ * presets. Each tile is ONE link (keyboard reachable, focus = hover state) with
+ * an art-directed photograph, an optional floating foreground object, a
+ * lighting wash per preset, a legibility overlay and HTML text placed by the
+ * editor. Motion: slow image drift/zoom while on screen, a lift + zoom on
+ * hover/focus, a subtle 3D tilt on fine pointers and a scroll reveal – all of
+ * it off for reduced motion and without JavaScript.
  */
 export function BentoSection({ section, id }: { section: HomeSection; id: string }) {
   const tiles = section.tiles ?? [];
   if (tiles.length === 0) return null;
   return (
-    <section aria-labelledby={`${id}-title`} data-section={id} data-bento className="relative isolate py-20 md:py-32" data-lighting={section.lighting ?? 'amethyst'}>
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_60%_at_80%_0%,var(--l3),transparent_70%)] opacity-60" />
+    <section aria-labelledby={`${id}-title`} data-section={id} data-bento className="relative isolate py-20 md:py-28" data-lighting={section.lighting ?? 'steel'}>
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_60%_at_80%_0%,var(--l3),transparent_70%)] opacity-70" />
       <div className="container-page">
         <SectionHeading id={`${id}-title`} eyebrow={section.eyebrow} title={section.title} intro={section.intro} />
-        <ul className="bento-grid mt-12 md:mt-16" data-testid="bento-grid">
+        <ul className="bento-grid mt-10 md:mt-14" data-testid="bento-grid">
           {tiles.map((tile, i) => {
             const uid = `${id}-${tile.key}`;
+            // On the 2-column phone grid a half-width tile that would sit alone on its row takes the full row.
+            const half = !isWide(tile);
+            const fullOnPhone = half && isWide(tiles[i - 1]) && (i === tiles.length - 1 || isWide(tiles[i + 1]));
             return (
               <Reveal
                 as="li"
@@ -97,14 +144,19 @@ export function BentoSection({ section, id }: { section: HomeSection; id: string
                 data-size={tile.size}
                 data-motion={tile.motion}
                 data-lighting={tile.lighting}
+                data-overlay={tile.overlay}
+                data-place={tile.textPlacement}
+                data-aspect={tile.aspect}
+                data-full={fullOnPhone ? '' : undefined}
+                data-has-image={tile.image?.url ? '' : undefined}
               >
                 {tile.href ? (
                   <Link href={tile.href} className="bento-card" data-testid="bento-tile">
-                    <TileInner tile={tile} uid={uid} />
+                    <TileInner tile={tile} uid={uid} fullOnPhone={fullOnPhone} />
                   </Link>
                 ) : (
                   <div className="bento-card" data-testid="bento-tile">
-                    <TileInner tile={tile} uid={uid} />
+                    <TileInner tile={tile} uid={uid} fullOnPhone={fullOnPhone} />
                   </div>
                 )}
               </Reveal>

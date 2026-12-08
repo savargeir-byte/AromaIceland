@@ -101,7 +101,11 @@ export type LayerDepth = 'back' | 'mid' | 'front';
 export type LayerSize = 'sm' | 'md' | 'lg';
 
 /** Purple lighting presets for the hero and sections. */
-export type LightingPreset = 'amethyst' | 'nebula' | 'dusk' | 'midnight';
+/**
+ * Midnight Steel lighting moods (V3). Legacy V2 values (amethyst, nebula, dusk)
+ * are mapped by normalizeLighting() in src/lib/content/presets.ts.
+ */
+export type LightingPreset = 'steel' | 'midnight' | 'graphite' | 'cobalt';
 
 export type MotionPreset = 'float' | 'drift' | 'calm';
 export type MotionSpeed = 'slow' | 'normal' | 'lively';
@@ -158,17 +162,37 @@ export interface Hero {
 export type BentoTileSize = 'feature' | 'wide' | 'tall' | 'square';
 export type TileMotion = 'drift' | 'zoom' | 'still';
 
+/** How dark the legibility overlay over a tile image is. */
+export type OverlayStrength = 'soft' | 'medium' | 'strong';
+/** Where the tile's HTML text sits over the image. */
+export type TextPlacement = 'bottom-left' | 'bottom-center' | 'top-left' | 'center';
+/** Aspect override; 'auto' follows the tile size in the grid. */
+export type TileAspect = 'auto' | 'landscape' | 'portrait' | 'square';
+
+/**
+ * A bento tile. Text is always real HTML over the image, never baked into it.
+ * Hidden tiles are filtered out by the providers, so components never see them.
+ */
 export interface BentoTile {
   key: string;
   eyebrow?: string;
   title: string;
   description?: string;
+  /** Background photograph/artwork (desktop; also phones unless mobileImage is set). */
   image?: ImageAsset;
+  /** Optional portrait crop for phones. */
+  mobileImage?: ImageAsset;
+  /** Optional foreground element (transparent PNG/WebP) floating above the background. */
+  foreground?: ImageAsset;
+  /** Generated vector motif, used only when there is no image. */
   art?: HeroArt;
   href?: InternalHref;
   size: BentoTileSize;
   motion: TileMotion;
   lighting: LightingPreset;
+  overlay: OverlayStrength;
+  textPlacement: TextPlacement;
+  aspect: TileAspect;
 }
 
 export type HomeSectionType =
@@ -181,7 +205,8 @@ export type HomeSectionType =
   | 'about'
   | 'faq'
   | 'contact'
-  | 'bento';
+  | 'bento'
+  | 'imageBand';
 
 /**
  * Layout presets. Each section type supports a subset (see SECTION_LAYOUTS in
@@ -204,8 +229,10 @@ export interface HomeSection {
   limit?: number;
   layout?: SectionLayout;
   lighting?: LightingPreset;
-  /** Section imagery (about / delivery / contact). Generated art when absent. */
+  /** Section imagery (about / delivery / contact / imageBand). Generated art when absent. */
   image?: ImageAsset;
+  /** Optional portrait crop for phones. */
+  mobileImage?: ImageAsset;
   art?: HeroArt;
   /** Tiles for `bento` sections. */
   tiles?: BentoTile[];
@@ -226,6 +253,9 @@ export interface Category {
   title: string;
   description: string;
   image: ImageAsset;
+  /** Editorial photograph for the category page header (V3). */
+  heroImage?: ImageAsset;
+  heroMobileImage?: ImageAsset;
   featured: boolean;
   order: number;
   seo: Seo;
@@ -270,11 +300,73 @@ export type PageKey =
   | 'privacy'
   | 'cookies';
 
+/* ------------------------------------------------------------------
+   V3 – page imagery. Every general page can carry a hero photograph and an
+   ordered list of visual sections. Hidden sections are filtered out by the
+   providers. All options are closed presets.
+   ------------------------------------------------------------------ */
+
+export interface PageHero {
+  image: ImageAsset;
+  /** Optional portrait crop for phones. */
+  mobileImage?: ImageAsset;
+}
+
+/** Icon presets for info cards (rendered from lucide, never uploaded). */
+export type InfoCardIcon = 'clock' | 'moon' | 'store' | 'locker' | 'truck' | 'shield' | 'package' | 'mail' | 'chat' | 'map';
+
+export interface InfoCard {
+  key: string;
+  icon: InfoCardIcon;
+  title: string;
+  text: string;
+  /** Fee or time as written by the owner, e.g. "2.500 kr." Never computed. */
+  highlight?: string;
+  image?: ImageAsset;
+}
+
+/** Short looping animation (MP4) with a still poster. Reduced-motion users only see the poster. */
+export interface AnimatedMedia {
+  src: string;
+  poster: ImageAsset;
+  width?: number;
+  height?: number;
+}
+
+export type PageSectionType = 'imageFeature' | 'infoCards' | 'imageBand' | 'animatedMedia' | 'gallery';
+
+export interface PageSection {
+  key: string;
+  type: PageSectionType;
+  eyebrow?: string;
+  title?: string;
+  /** Paragraphs. */
+  body?: string[];
+  image?: ImageAsset;
+  mobileImage?: ImageAsset;
+  /** imageFeature / animatedMedia: which side the media sits on (desktop). */
+  mediaSide?: 'left' | 'right';
+  cta?: Cta;
+  /** infoCards: the cards, in order. */
+  cards?: InfoCard[];
+  /** infoCards: a note under the cards (e.g. "fees awaiting owner confirmation"). */
+  note?: string;
+  /** infoCards: decorative animated route illustration. */
+  decoration?: 'none' | 'route';
+  /** animatedMedia: the animation. */
+  media?: AnimatedMedia;
+  /** gallery: images in order. */
+  images?: ImageAsset[];
+}
+
 export interface Page {
   key: PageKey;
   title: string;
   intro: string;
   body: PortableBlock[];
+  hero?: PageHero;
+  /** Visual sections rendered after the header, before the body. Hidden ones are filtered out. */
+  sections: PageSection[];
   /** Legal and policy pages stay 'draft' until the owner approves them. */
   status: 'draft' | 'approved';
   isLegal: boolean;

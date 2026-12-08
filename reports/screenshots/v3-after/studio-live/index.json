@@ -1,0 +1,110 @@
+{
+  "base": "http://localhost:3419",
+  "set": "v3",
+  "takenAt": "2026-12-08T17:34:31.287Z",
+  "results": [
+    {
+      "name": "v3-dashboard-desktop",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-live/v3-dashboard-desktop.jpg"
+    },
+    {
+      "name": "v3-dashboard-mobile",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-live/v3-dashboard-mobile.jpg"
+    },
+    {
+      "name": "v3-home-images-desktop",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Access to fetch at 'https://iwtlvc0i.api.sanity.io/v2025-02-19/data/ping/production' from origin 'http://localhost:3419' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "file": "reports/screenshots/v3-after/studio-live/v3-home-images-desktop.jpg"
+    },
+    {
+      "name": "v3-home-images-mobile",
+      "url": "/studio/efni/forsiduflisar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Access to fetch at 'https://iwtlvc0i.api.sanity.io/v2025-02-19/data/ping/production' from origin 'http://localhost:3419' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "file": "reports/screenshots/v3-after/studio-live/v3-home-images-mobile.jpg"
+    },
+    {
+      "name": "v3-homepage-editor-desktop",
+      "url": "/studio/efni/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Access to fetch at 'https://iwtlvc0i.api.sanity.io/v2025-02-19/data/ping/production' from origin 'http://localhost:3419' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "file": "reports/screenshots/v3-after/studio-live/v3-homepage-editor-desktop.jpg"
+    },
+    {
+      "name": "v3-homepage-sections-desktop",
+      "url": "/studio/efni/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Access to fetch at 'https://iwtlvc0i.api.sanity.io/v2025-02-19/data/ping/production' from origin 'http://localhost:3419' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "file": "reports/screenshots/v3-after/studio-live/v3-homepage-sections-desktop.jpg"
+    },
+    {
+      "name": "v3-homepage-sections-mobile",
+      "url": "/studio/efni/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Access to fetch at 'https://iwtlvc0i.api.sanity.io/v2025-02-19/data/ping/production' from origin 'http://localhost:3419' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource.",
+        "Failed to load resource: net::ERR_FAILED"
+      ],
+      "file": "reports/screenshots/v3-after/studio-live/v3-homepage-sections-mobile.jpg"
+    },
+    {
+      "name": "v3-media-desktop",
+      "url": "/studio/myndasafn",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-live/v3-media-desktop.jpg"
+    },
+    {
+      "name": "v3-media-mobile",
+      "url": "/studio/myndasafn",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-live/v3-media-mobile.jpg"
+    },
+    {
+      "name": "v3-content-desktop",
+      "url": "/studio/efni",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-live/v3-content-desktop.jpg"
+    },
+    {
+      "name": "v3-catalog-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v3-after/studio-live/v3-catalog-desktop.jpg"
+    }
+  ]
+}

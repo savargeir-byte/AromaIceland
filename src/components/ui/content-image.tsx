@@ -29,7 +29,7 @@ export function ContentImage({
         alt={decorative ? '' : image.alt}
         fill
         sizes={sizes}
-        priority={priority}
+        preload={priority}
         placeholder={image.lqip ? 'blur' : 'empty'}
         blurDataURL={image.lqip}
         className={cn('object-cover', className)}
@@ -37,7 +37,7 @@ export function ContentImage({
       />
     );
   }
-  const art = image.art ?? { seed: 1, hue: 270, motif: 'aurora' as const };
+  const art = image.art ?? { seed: 1, hue: 214, motif: 'aurora' as const };
   return (
     <div className={cn('absolute inset-0', className)}>
       <Art seed={art.seed} hue={art.hue} motif={art.motif} title={image.alt} decorative={decorative} />

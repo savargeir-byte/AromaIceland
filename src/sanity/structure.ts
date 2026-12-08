@@ -1,4 +1,5 @@
 import { BellIcon } from '@sanity/icons/Bell';
+import { BlockElementIcon } from '@sanity/icons/BlockElement';
 import { CogIcon } from '@sanity/icons/Cog';
 import { DocumentsIcon } from '@sanity/icons/Documents';
 import { EnvelopeIcon } from '@sanity/icons/Envelope';
@@ -18,10 +19,11 @@ import type { StructureBuilder, StructureResolver } from 'sanity/structure';
 import { ApproveAction, RevokeApprovalAction } from './actions/approval-actions';
 import { SafeDuplicateAction } from './actions/safe-duplicate-action';
 import { SINGLETONS, SINGLETON_TYPES, type SingletonType } from './schemaTypes/constants';
+import { HomeImagesPane } from './tools/home/HomeImagesPane';
 
 /**
  * "Efni" (content) structure – the owner's everyday editing list, in Icelandic:
- *   Forsíða, Síður, Flokkar, Valmynd, Síðufótur, Tilkynningar, Algengar
+ *   Forsíða, Forsíðuflísar og myndir, Síður, Flokkar, Valmynd, Síðufótur, Tilkynningar, Algengar
  *   spurningar, Tengiliðaupplýsingar, Afhending, Stillingar
  *   Ítarlegt: lagalegar síður (drög), vörulistar eftir stöðu, myndgögn.
  * Products are managed in the "Vörur" tool; editing still opens here.
@@ -43,6 +45,7 @@ export const PAGE_TEMPLATE_LEGAL = 'page-legal';
 
 /** Structure item ids – also used by the dashboard's quick actions (`/studio/efni/<id>`). */
 export const STRUCTURE_IDS = {
+  homeImages: 'forsiduflisar',
   pages: 'sidur',
   categories: 'flokkar',
   announcements: 'tilkynningar',
@@ -55,6 +58,11 @@ export const structure: StructureResolver = (S) =>
     .title('Efni')
     .items([
       singletonItem(S, 'homePage', HomeIcon),
+      S.listItem()
+        .id(STRUCTURE_IDS.homeImages)
+        .title('Forsíðuflísar og myndir')
+        .icon(BlockElementIcon)
+        .child(S.component(HomeImagesPane).id(STRUCTURE_IDS.homeImages).title('Forsíðuflísar og myndir')),
       S.listItem()
         .id(STRUCTURE_IDS.pages)
         .title('Síður')

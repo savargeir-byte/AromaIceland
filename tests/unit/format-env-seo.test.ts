@@ -28,14 +28,13 @@ describe('environment validation', () => {
     expect(() => parsePublicEnv({ NEXT_PUBLIC_SITE_ENV: 'staging' })).toThrow();
     expect(() => parseServerEnv({ CONTENT_SOURCE: 'wix' })).toThrow();
   });
-  it('requires a private dataset token + secrets for production Sanity', () => {
+  it('requires the signing and webhook secrets for production Sanity (published reads are tokenless)', () => {
     const pub = parsePublicEnv({ NEXT_PUBLIC_SITE_ENV: 'production', NEXT_PUBLIC_SANITY_PROJECT_ID: 'abc123' });
-    expect(productionContentProblems(parseServerEnv({ CONTENT_SOURCE: 'sanity' }), pub)).toHaveLength(3);
+    expect(productionContentProblems(parseServerEnv({ CONTENT_SOURCE: 'sanity' }), pub)).toHaveLength(2);
     expect(
       productionContentProblems(
         parseServerEnv({
           CONTENT_SOURCE: 'sanity',
-          SANITY_API_READ_TOKEN: 'sk-read',
           APPROVAL_SIGNING_SECRET: 'x'.repeat(32),
           SANITY_REVALIDATE_SECRET: 'y'.repeat(16),
         }),

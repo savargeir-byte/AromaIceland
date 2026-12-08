@@ -31,7 +31,7 @@ export function BagView({ products }: { products: BagProduct[] }) {
 
   if (valid.length === 0) {
     return (
-      <div className="card-surface glow-purple flex flex-col items-center px-6 py-24 text-center" data-testid="bag-empty">
+      <div className="card-surface glow-steel flex flex-col items-center px-6 py-24 text-center" data-testid="bag-empty">
         <ShoppingBag aria-hidden className="size-10 text-accent-soft/80" strokeWidth={1.25} />
         <h2 className="mt-6 font-display text-display-md text-fg">{t('empty')}</h2>
         <p className="mt-3 max-w-sm text-fg-muted">{t('emptyHint')}</p>

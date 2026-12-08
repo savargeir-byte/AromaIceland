@@ -345,7 +345,9 @@ describe('provider V2 homepage mapping', () => {
   });
 
   it('pickPreset only accepts values from the closed list', () => {
-    expect(pickPreset(LIGHTING_PRESETS, 'nebula')).toBe('nebula');
+    expect(pickPreset(LIGHTING_PRESETS, 'cobalt')).toBe('cobalt');
+    // Legacy V2 values are not in the closed list; normalizeLighting() maps them.
+    expect(pickPreset(LIGHTING_PRESETS, 'nebula')).toBeUndefined();
     expect(pickPreset(LIGHTING_PRESETS, 'neon-green')).toBeUndefined();
     expect(pickPreset(LIGHTING_PRESETS, null)).toBeUndefined();
   });
@@ -386,7 +388,7 @@ describe('provider V2 homepage mapping', () => {
       layers: [{ _key: 'a', art: 'flacon' }, { _key: 'b' }],
       image: img(),
     })!;
-    expect(scene.lighting).toBe('amethyst');
+    expect(scene.lighting).toBe('steel');
     expect(scene.layers.map((l) => l.key)).toEqual(['a']);
     expect(scene.image).toBeDefined();
     expect(scene).not.toHaveProperty('primaryCta');
@@ -405,12 +407,12 @@ describe('provider V2 homepage mapping', () => {
 
   it('mapBentoTile requires a title, defaults presets and resolves links', () => {
     expect(mapBentoTile({ _key: 't0', title: '' })).toBeNull();
-    expect(mapBentoTile({ _key: 't1', title: 'Kerti', size: 'giant', motion: 'spin', art: 'silk', link: { kind: 'category', categorySlug: 'kerti' } })).toEqual({
+    expect(mapBentoTile({ _key: 't1', title: 'Kerti', size: 'giant', motion: 'spin', art: 'silk', link: { kind: 'category', categorySlug: 'kerti' } })).toMatchObject({
       key: 't1',
       title: 'Kerti',
       size: 'square',
       motion: 'zoom',
-      lighting: 'amethyst',
+      lighting: 'steel',
       art: 'silk',
       href: { pathname: '/categories/[slug]', params: { slug: 'kerti' } },
     });
@@ -423,7 +425,8 @@ describe('provider V2 homepage mapping', () => {
     expect(bento.tiles!.map((t) => t.size)).toEqual(['feature']);
     const products = mapHomeSection({ _key: 'p', type: 'featuredProducts', title: 'Vörur', layout: 'split', lighting: 'dusk', art: 'nope' })!;
     expect(products.layout).toBe(SECTION_LAYOUTS.featuredProducts[0]);
-    expect(products.lighting).toBe('dusk');
+    // Legacy V2 lighting is mapped to its Midnight Steel counterpart.
+    expect(products.lighting).toBe('graphite');
     expect(products).not.toHaveProperty('art');
     expect(resolveSectionLayout('featuredCategories', 'rail')).toBe('rail');
   });
