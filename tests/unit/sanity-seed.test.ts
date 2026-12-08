@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildSeedDocuments, LOCAL_ASSET_PREFIX, PRODUCT_REVIEW_NOTE, toCliImportDocuments, type SanityDoc as SeedDoc } from '../../scripts/sanity/build-seed';
+import { siteHero, siteHomeSections } from '@/data/site/content';
 import { schemaTypes } from '@/sanity/schemaTypes';
 import { SINGLETON_TYPES } from '@/sanity/schemaTypes/constants';
 
@@ -155,6 +156,43 @@ describe('sanity seed (dry run)', () => {
     const home = ofType('homePage')[0] as SeedDoc & { hero: { scenes: unknown[] }; sections: { type: string; tiles?: unknown[] }[] };
     expect(home.hero.scenes.length).toBeGreaterThan(0);
     expect(home.sections.find((s) => s.type === 'bento')?.tiles?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('maps the V3 homepage: Midnight Steel lighting, tile look fields, visibility and editorial images', () => {
+    type Img = { asset: { _ref: string }; alt: { is: string; en: string } };
+    type Tile = { visible: boolean; lighting: string; overlay: string; textPlacement: string; aspect: string; image?: Img; mobileImage?: Img; foreground?: Img };
+    const home = ofType('homePage')[0] as SeedDoc & {
+      hero: { scenes: { lighting: string; image?: Img; mobileImage?: Img; layers: { image?: Img; art?: string }[] }[] };
+      sections: { type: string; lighting?: string; tiles?: Tile[] }[];
+    };
+    const lightings = [...home.hero.scenes.map((s) => s.lighting), ...home.sections.flatMap((s) => [s.lighting, ...(s.tiles ?? []).map((t) => t.lighting)])];
+    for (const l of lightings.filter(Boolean)) expect(['steel', 'midnight', 'graphite', 'cobalt']).toContain(l);
+    expect(JSON.stringify(home)).not.toMatch(/amethyst|nebula|"dusk"/);
+
+    const tiles = home.sections.find((s) => s.type === 'bento')!.tiles!;
+    for (const t of tiles) {
+      expect(typeof t.visible).toBe('boolean');
+      expect(['soft', 'medium', 'strong']).toContain(t.overlay);
+      expect(['bottom-left', 'bottom-center', 'top-left', 'center']).toContain(t.textPlacement);
+      expect(['auto', 'landscape', 'portrait', 'square']).toContain(t.aspect);
+    }
+
+    // Every homepage image is a local editorial placeholder that carries its alt text in both languages.
+    const images: Img[] = [
+      ...home.hero.scenes.flatMap((s) => [s.image, s.mobileImage, ...s.layers.map((l) => l.image)]),
+      ...tiles.flatMap((t) => [t.image, t.mobileImage, t.foreground]),
+    ].filter((i): i is Img => Boolean(i));
+    for (const img of images) {
+      expect(img.asset._ref.startsWith(`${LOCAL_ASSET_PREFIX}/media/editorial/`)).toBe(true);
+      expect(img.asset._ref).toMatch(/\/media\/editorial\/[a-z0-9-]+\.webp$/);
+      expect(img.alt.is.trim()).not.toBe('');
+      expect(img.alt.en.trim()).not.toBe('');
+      const asset = assets.find((a) => a.ref === img.asset._ref)!;
+      expect(asset.alt.is).toBe(img.alt.is);
+    }
+    // Once the local content carries editorial imagery, the seed must carry it too.
+    const localImageCount = JSON.stringify([siteHero, siteHomeSections]).match(/\/media\/editorial\//g)?.length ?? 0;
+    expect(images.length).toBe(localImageCount);
   });
 
   it('lists every image as an asset whose file exists under public/', () => {

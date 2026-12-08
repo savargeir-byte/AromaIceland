@@ -17,13 +17,18 @@ import type {
   InternalHref,
   LayerDepth,
   LayerSize,
-  LightingPreset,
   MotionPreset,
   MotionSpeed,
   PageKey,
   SectionLayout,
   TileMotion,
 } from '../../lib/content/types';
+import {
+  LIGHTING_PRESETS as LIGHTING_VALUES,
+  OVERLAY_STRENGTHS as OVERLAY_VALUES,
+  TEXT_PLACEMENTS as TEXT_PLACEMENT_VALUES,
+  TILE_ASPECTS as TILE_ASPECT_VALUES,
+} from '../../lib/content/presets';
 
 /** API version used by Studio-side validation queries. */
 export const STUDIO_API_VERSION = '2025-10-01';
@@ -84,13 +89,45 @@ export const LAYER_SIZES = [
 ] as const satisfies readonly { value: LayerSize; title: string }[];
 const layerSizeExhaustive: Exhaustive<LayerSize, (typeof LAYER_SIZES)[number]['value']> = true;
 
-export const LIGHTING_PRESETS = [
-  { value: 'amethyst', title: 'Ametyst – djúpfjólublátt' },
-  { value: 'nebula', title: 'Stjörnuþoka – bleikfjólublátt' },
-  { value: 'dusk', title: 'Ljósaskipti – hlýtt fjólublátt' },
-  { value: 'midnight', title: 'Miðnætti – dökkt og dempað' },
-] as const satisfies readonly { value: LightingPreset; title: string }[];
-const lightingExhaustive: Exhaustive<LightingPreset, (typeof LIGHTING_PRESETS)[number]['value']> = true;
+/** Closed option list built from a value list in src/lib/content/presets.ts; `Record` keeps it exhaustive. */
+function optionList<T extends string>(values: readonly T[], titles: Record<T, string>): readonly { value: T; title: string }[] {
+  return values.map((value) => ({ value, title: titles[value] }));
+}
+
+/**
+ * Midnight Steel lighting moods (V3). The order is the order in the Studio; the
+ * FIRST entry is the default. Legacy V2 values (amethyst, nebula, dusk) are
+ * mapped by normalizeLighting() in presets.ts.
+ */
+export const LIGHTING_PRESETS = optionList(LIGHTING_VALUES, {
+  steel: 'Stál – kalt, stálblátt ljós',
+  midnight: 'Miðnætti – djúpblátt og dempað',
+  graphite: 'Grafít – hlutlaust, dökkgrátt',
+  cobalt: 'Kóbalt – skærblár ljómi',
+});
+
+/** How dark the overlay over a tile image is (keeps the text readable). */
+export const OVERLAY_OPTIONS = optionList(OVERLAY_VALUES, {
+  soft: 'Létt',
+  medium: 'Miðlungs',
+  strong: 'Sterk',
+});
+
+/** Where the tile text sits on the image. */
+export const TEXT_PLACEMENT_OPTIONS = optionList(TEXT_PLACEMENT_VALUES, {
+  'bottom-left': 'Neðst til vinstri',
+  'bottom-center': 'Neðst fyrir miðju',
+  'top-left': 'Efst til vinstri',
+  center: 'Í miðju',
+});
+
+/** Shape of the tile. "Sjálfvirkt" follows the tile size in the grid. */
+export const TILE_ASPECT_OPTIONS = optionList(TILE_ASPECT_VALUES, {
+  auto: 'Sjálfvirkt (eftir stærð reits)',
+  landscape: 'Liggjandi',
+  portrait: 'Standandi',
+  square: 'Ferningur',
+});
 
 export const MOTION_PRESETS = [
   { value: 'float', title: 'Svífa – myndir svífa mjúklega' },
@@ -225,7 +262,6 @@ export const __exhaustive = [
   heroSlotExhaustive,
   layerDepthExhaustive,
   layerSizeExhaustive,
-  lightingExhaustive,
   motionPresetExhaustive,
   motionSpeedExhaustive,
   tileSizeExhaustive,

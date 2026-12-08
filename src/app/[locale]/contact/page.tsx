@@ -13,7 +13,7 @@ const page = contentPage('contact', '/contact', async ({ locale }) => {
   const { contact } = await (await getContent()).getSiteSettings(locale);
   if (!contact.verified) {
     return (
-      <div className="card-surface glow-purple p-8" data-testid="contact-unverified">
+      <div className="card-surface glow-steel p-8" data-testid="contact-unverified">
         <Mail aria-hidden className="size-6 text-accent-soft" strokeWidth={1.4} />
         <p className="mt-4 text-fg-muted">{t('unverified')}</p>
       </div>

@@ -26,9 +26,12 @@ import type {
   LayerSize,
   LightingPreset,
   Localized,
+  OverlayStrength,
   PageKey,
   PortableBlock,
   SectionLayout,
+  TextPlacement,
+  TileAspect,
   TileMotion,
 } from '@/lib/content/types';
 
@@ -110,9 +113,18 @@ export const siteNavigation = {
   footerNote: Localized;
 };
 
+/**
+ * Local image reference (root-relative, optimised by next/image like the catalog).
+ * Editorial imagery in public/media/editorial/ is ORIGINAL generated artwork
+ * (no catalog photographs, no people, nothing explicit); alt text and hotspots
+ * come from public/media/editorial/manifest.json.
+ */
+export type LImage = { src: string; alt: Localized; width: number; height: number; hotspot?: { x: number; y: number } };
+
 type LLayer = {
   key: string;
-  art: HeroArt;
+  art?: HeroArt;
+  image?: LImage;
   slot: HeroLayerSlot;
   depth: LayerDepth;
   size: LayerSize;
@@ -126,12 +138,42 @@ export type LocalHeroScene = {
   description: Localized;
   primaryCta?: LCta;
   secondaryCta?: LCta;
+  image?: LImage;
+  mobileImage?: LImage;
   layers: LLayer[];
   lighting: LightingPreset;
 };
 
+const ed = (name: string, width: number, height: number, alt: Localized, hotspot?: { x: number; y: number }): LImage => ({
+  src: `/media/_v3tmp/${name}.webp`, // TEMP-QA
+  alt,
+  width,
+  height,
+  ...(hotspot ? { hotspot } : {}),
+});
+
+/** Original editorial imagery (V3 Midnight Steel). Alt text and hotspots: public/media/editorial/manifest.json. */
+export const editorial = {
+  heroSteel1: ed('hero-steel-1', 2400, 1350, { is: 'Stálblá kyrralífsmynd í dimmu ljósi', en: 'Steel-blue still life in low light' }),
+  heroSteel1Mobile: ed('hero-steel-1-mobile', 1080, 1440, { is: 'Stálblá kyrralífsmynd í dimmu ljósi', en: 'Steel-blue still life in low light' }),
+  heroSteel2: ed('hero-steel-2', 2400, 1350, { is: 'Dökkblá umgjörð með köldu ljósi', en: 'Dark blue setting with cold light' }),
+  heroSteel2Mobile: ed('hero-steel-2-mobile', 1080, 1440, { is: 'Dökkblá umgjörð með köldu ljósi', en: 'Dark blue setting with cold light' }),
+  tileToys: ed('tile-toys', 1600, 1000, { is: 'Abstrakt form úr burstuðu stáli', en: 'Abstract brushed-steel forms' }),
+  tileToysMobile: ed('tile-toys-mobile', 900, 1125, { is: 'Abstrakt form úr burstuðu stáli', en: 'Abstract brushed-steel forms' }),
+  tileLubes: ed('tile-lubes', 1000, 1400, { is: 'Glerflaska í bláu ljósi', en: 'Glass bottle in blue light' }),
+  tileLubesMobile: ed('tile-lubes-mobile', 900, 1125, { is: 'Glerflaska í bláu ljósi', en: 'Glass bottle in blue light' }),
+  tileAll: ed('tile-all', 1200, 1200, { is: 'Kyrralíf í stálbláum tónum', en: 'Still life in steel-blue tones' }),
+  tileDelivery: ed('tile-delivery', 1800, 900, { is: 'Látlaus dökkur pakki', en: 'Discreet dark parcel' }),
+  tileDeliveryMobile: ed('tile-delivery-mobile', 900, 1125, { is: 'Látlaus dökkur pakki', en: 'Discreet dark parcel' }),
+  tileFaq: ed('tile-faq', 1200, 1200, { is: 'Mjúkt blátt ljós á dökkum fleti', en: 'Soft blue light on a dark surface' }),
+  tileAbout: ed('tile-about', 1600, 1000, { is: 'Kyrrlátt rými í miðnæturbláu', en: 'Quiet space in midnight blue' }),
+  tileAboutMobile: ed('tile-about-mobile', 900, 1125, { is: 'Kyrrlátt rými í miðnæturbláu', en: 'Quiet space in midnight blue' }),
+  fgSteelOrb: ed('fg-steel-orb', 800, 800, { is: 'Kúla úr burstuðu stáli', en: 'Brushed-steel sphere' }),
+  fgGlassFlacon: ed('fg-glass-flacon', 600, 900, { is: 'Glerflaska', en: 'Glass flacon' }),
+} satisfies Record<string, LImage>;
+
 /**
- * Cinematic hero. Imagery is GENERATED, neutral artwork (no catalog photographs
+ * Cinematic hero. Imagery is ORIGINAL generated artwork (no catalog photographs
  * in promotional compositions). Copy is verified source copy only.
  */
 export const siteHero: { scenes: LocalHeroScene[]; motion: HeroMotion } = {
@@ -147,12 +189,12 @@ export const siteHero: { scenes: LocalHeroScene[]; motion: HeroMotion } = {
       },
       primaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'primary' },
       secondaryCta: { label: { is: 'Afhending', en: 'Delivery Information' }, href: { pathname: '/delivery' }, variant: 'secondary' },
-      lighting: 'amethyst',
+      image: editorial.heroSteel1,
+      mobileImage: editorial.heroSteel1Mobile,
+      lighting: 'steel',
       layers: [
-        { key: 'halo', art: 'halo', slot: 'far-right', depth: 'back', size: 'lg' },
-        { key: 'flacon', art: 'flacon', slot: 'center-right', depth: 'mid', size: 'lg' },
-        { key: 'orb', art: 'orb', slot: 'top-right', depth: 'front', size: 'sm', hideOnMobile: true },
-        { key: 'silk', art: 'silk', slot: 'bottom-right', depth: 'front', size: 'md', hideOnMobile: true },
+        { key: 'flacon', image: editorial.fgGlassFlacon, slot: 'center-right', depth: 'mid', size: 'md' },
+        { key: 'orb', image: editorial.fgSteelOrb, slot: 'top-right', depth: 'front', size: 'sm', hideOnMobile: true },
       ],
     },
     {
@@ -166,13 +208,10 @@ export const siteHero: { scenes: LocalHeroScene[]; motion: HeroMotion } = {
       },
       primaryCta: { label: { is: 'Um afhendingu', en: 'About delivery' }, href: { pathname: '/delivery' }, variant: 'primary' },
       secondaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'secondary' },
-      lighting: 'nebula',
-      layers: [
-        { key: 'smoke', art: 'smoke', slot: 'far-right', depth: 'back', size: 'lg' },
-        { key: 'prism', art: 'prism', slot: 'center-right', depth: 'mid', size: 'md' },
-        { key: 'petals', art: 'petals', slot: 'top-left', depth: 'front', size: 'sm', hideOnMobile: true },
-        { key: 'orb', art: 'orb', slot: 'bottom-right', depth: 'front', size: 'sm', hideOnMobile: true },
-      ],
+      image: editorial.heroSteel2,
+      mobileImage: editorial.heroSteel2Mobile,
+      lighting: 'cobalt',
+      layers: [{ key: 'orb', image: editorial.fgSteelOrb, slot: 'center-right', depth: 'mid', size: 'md' }],
     },
   ],
   motion: { enabled: true, preset: 'float', speed: 'normal', sceneDuration: 9 },
@@ -184,10 +223,16 @@ type LTile = {
   title: Localized;
   description?: Localized;
   art: HeroArt;
+  image?: LImage;
+  mobileImage?: LImage;
+  foreground?: LImage;
   href?: Cta['href'];
   size: BentoTileSize;
   motion: TileMotion;
   lighting: LightingPreset;
+  overlay: OverlayStrength;
+  textPlacement: TextPlacement;
+  aspect: TileAspect;
 };
 export const siteHomeSections: {
   key: string;
@@ -212,18 +257,23 @@ export const siteHomeSections: {
     // Tile copy reuses verified category descriptions and delivery/about source copy.
     title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
     layout: 'bento',
-    lighting: 'amethyst',
+    lighting: 'steel',
     tiles: [
       {
         key: 'toys',
         eyebrow: { is: 'Flokkur', en: 'Category' },
         title: { is: 'Kynlífstæki', en: 'Sex toys' },
         description: { is: 'Kynlífstæki fyrir fullorðna.', en: 'Sex toys for adults.' },
-        art: 'silk',
+        art: 'orb',
+        image: editorial.tileToys,
+        mobileImage: editorial.tileToysMobile,
         href: { pathname: '/categories/[slug]', params: { slug: 'kynlifstaeki' } },
         size: 'feature',
         motion: 'drift',
-        lighting: 'amethyst',
+        lighting: 'steel',
+        overlay: 'medium',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
       {
         key: 'lubes',
@@ -231,20 +281,30 @@ export const siteHomeSections: {
         title: { is: 'Sleipiefni', en: 'Lubes' },
         description: { is: 'Sleipiefni fyrir fullorðna.', en: 'Lubricants for adults.' },
         art: 'flacon',
+        image: editorial.tileLubes,
+        mobileImage: editorial.tileLubesMobile,
         href: { pathname: '/categories/[slug]', params: { slug: 'sleipiefni' } },
         size: 'tall',
         motion: 'zoom',
-        lighting: 'nebula',
+        lighting: 'cobalt',
+        overlay: 'medium',
+        textPlacement: 'bottom-left',
+        aspect: 'portrait',
       },
       {
         key: 'all',
         eyebrow: { is: 'Verslun', en: 'Shop' },
         title: { is: 'Allar vörur', en: 'All products' },
         art: 'orb',
+        image: editorial.tileAll,
+        foreground: editorial.fgSteelOrb,
         href: { pathname: '/products' },
         size: 'square',
         motion: 'zoom',
-        lighting: 'dusk',
+        lighting: 'graphite',
+        overlay: 'medium',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
       {
         key: 'delivery',
@@ -255,20 +315,29 @@ export const siteHomeSections: {
           en: 'Same day delivery within the Reykjavík capital area. Free for pick-up.',
         },
         art: 'smoke',
+        image: editorial.tileDelivery,
+        mobileImage: editorial.tileDeliveryMobile,
         href: { pathname: '/delivery' },
         size: 'wide',
         motion: 'drift',
         lighting: 'midnight',
+        overlay: 'strong',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
       {
         key: 'faq',
         eyebrow: { is: 'Spurt og svarað', en: 'Questions' },
         title: { is: 'Algengar spurningar', en: 'Frequently asked questions' },
         art: 'prism',
+        image: editorial.tileFaq,
         href: { pathname: '/faq' },
         size: 'square',
         motion: 'zoom',
-        lighting: 'amethyst',
+        lighting: 'steel',
+        overlay: 'medium',
+        textPlacement: 'top-left',
+        aspect: 'auto',
       },
       {
         key: 'about',
@@ -279,11 +348,16 @@ export const siteHomeSections: {
           is: 'Njóttu framúrskarandi verslunarupplifunar og hafðu samband við þjónustuverið okkar með spurningar eða athugasemdir.',
           en: 'Enjoy our exceptional shopping experience and contact our customer service with questions or comments.',
         },
-        art: 'petals',
+        art: 'halo',
+        image: editorial.tileAbout,
+        mobileImage: editorial.tileAboutMobile,
         href: { pathname: '/about' },
         size: 'wide',
         motion: 'drift',
-        lighting: 'dusk',
+        lighting: 'graphite',
+        overlay: 'strong',
+        textPlacement: 'bottom-left',
+        aspect: 'auto',
       },
     ],
   },
@@ -306,12 +380,15 @@ export const siteHomeSections: {
     cta: { label: { is: 'Allar vörur', en: 'All products' }, href: { pathname: '/products' } },
     limit: 6,
     layout: 'rail',
-    lighting: 'nebula',
+    lighting: 'cobalt',
   },
   {
     key: 'announcement',
     type: 'announcements',
-    visible: true,
+    // V3: hidden on the homepage. The only announcement is the dev-only "new website
+    // under construction" notice; the footer note and the bag/checkout notices still
+    // state that ordering is not available yet.
+    visible: false,
     title: { is: 'Tilkynningar', en: 'Announcements' },
   },
   {
@@ -342,7 +419,7 @@ export const siteHomeSections: {
     },
     cta: { label: { is: 'Lesa meira', en: 'Read more' }, href: { pathname: '/about' } },
     layout: 'split',
-    lighting: 'dusk',
+    lighting: 'graphite',
     art: 'flacon',
   },
   {
@@ -395,7 +472,7 @@ export const siteHomeSections: {
     },
     cta: { label: { is: 'Hafa samband', en: 'Contact Us' }, href: { pathname: '/contact' } },
     layout: 'centered',
-    lighting: 'amethyst',
+    lighting: 'steel',
     art: 'halo',
   },
 ];

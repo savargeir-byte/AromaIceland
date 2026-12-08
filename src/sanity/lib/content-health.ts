@@ -8,6 +8,8 @@
  * so "needs review" is an honest ESTIMATE and is labelled as such in the UI.
  */
 
+import { summarizeHomeMedia } from './home-media';
+
 export type SanityDoc = {
   _id: string;
   _type: string;
@@ -443,6 +445,21 @@ export interface AttentionItem {
 }
 
 export interface DashboardStats {
+  categories: number;
+  /** General (non-legal) pages. */
+  pages: number;
+  /** Publication state of a singleton, or null when it does not exist yet. */
+  homePage: PublicationState | null;
+  siteSettings: PublicationState | null;
+  /** Hero scenes and upper tiles of the homepage (draft if any, else published). */
+  home: {
+    scenes: number;
+    scenesWithoutImage: number;
+    firstSceneKey?: string;
+    tiles: number;
+    hiddenTiles: number;
+    tilesWithoutImage: number;
+  };
   productsLive: number;
   productsTotal: number;
   publishedDocs: number;
@@ -458,6 +475,9 @@ export interface DashboardStats {
 
 export function computeDashboard(rows: SanityDoc[]): DashboardStats {
   const entries = groupDocuments(rows);
+  const homeEntry = entries.find((e) => e.type === 'homePage');
+  const settingsEntry = entries.find((e) => e.type === 'siteSettings');
+  const homeMedia = summarizeHomeMedia(homeEntry ? latest(homeEntry) : undefined);
   const products = entries.filter((e) => e.type === 'product');
   const attention: AttentionItem[] = [];
   let missingImages = 0;
@@ -490,6 +510,15 @@ export function computeDashboard(rows: SanityDoc[]): DashboardStats {
       attention.push({ id: e.id, type: e.type, title, reason: 'Þarf yfirferð / samþykki', tone: 'primary' });
     }
   }
+  if (homeEntry) {
+    if (homeMedia.scenesWithoutImage) {
+      attention.push({ id: homeEntry.id, type: 'homePage', title: 'Forsíðumynd', reason: 'Vantar forsíðumynd', tone: 'caution' });
+    }
+    if (homeMedia.tilesWithoutImage) {
+      const n = homeMedia.tilesWithoutImage;
+      attention.push({ id: homeEntry.id, type: 'homePage', title: 'Forsíðuflísar', reason: `${n} ${n === 1 ? 'flís' : 'flísar'} án myndar`, tone: 'caution' });
+    }
+  }
 
   const byUpdated = [...entries].sort((a, b) => updatedAt(b).localeCompare(updatedAt(a)));
   const publishedSorted = entries
@@ -498,6 +527,18 @@ export function computeDashboard(rows: SanityDoc[]): DashboardStats {
 
   const rank = { critical: 0, caution: 1, primary: 2 } as const;
   return {
+    categories: entries.filter((e) => e.type === 'category').length,
+    pages: entries.filter((e) => e.type === 'page' && (latest(e) as { isLegal?: boolean }).isLegal !== true).length,
+    homePage: homeEntry ? publicationState(homeEntry) : null,
+    siteSettings: settingsEntry ? publicationState(settingsEntry) : null,
+    home: {
+      scenes: homeMedia.scenes.length,
+      scenesWithoutImage: homeMedia.scenesWithoutImage,
+      ...(homeMedia.scenes[0]?.key ? { firstSceneKey: homeMedia.scenes[0].key } : {}),
+      tiles: homeMedia.tileCount,
+      hiddenTiles: homeMedia.hiddenTiles,
+      tilesWithoutImage: homeMedia.tilesWithoutImage,
+    },
     productsLive: products.filter(isLiveProduct).length,
     productsTotal: products.length,
     publishedDocs: entries.filter((e) => e.published).length,

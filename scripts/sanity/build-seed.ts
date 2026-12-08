@@ -25,8 +25,14 @@
  *    development build) and demonstration records are NOT seeded.
  *
  * Image fields reference assets by a placeholder `_ref` of the form
- * `image-local:/media/catalog/x.webp`; the importer uploads `assets` and swaps
- * in the real asset ids.
+ * `image-local:/media/catalog/x.webp` (catalog) or
+ * `image-local:/media/editorial/x.webp` (hero, tiles, floating layers); the
+ * importer uploads `assets` and swaps in the real asset ids. Every image
+ * carries its alt text (Icelandic + English) and, when known, its hotspot.
+ *
+ * Homepage V3 (Midnight Steel): lighting values are normalised to the new
+ * presets (legacy amethyst/nebula/dusk are mapped, never stored), and every
+ * tile gets overlay, text placement, aspect and `visible` (default true).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -40,9 +46,12 @@ import {
   sitePages,
   siteSettings,
 } from '@/data/site/content';
+import { normalizeAspect, normalizeLighting, normalizeOverlay, normalizeTextPlacement } from '@/lib/content/presets';
 import type { Cta, Localized, PageKey, PortableBlock } from '@/lib/content/types';
 
 export type SanityDoc = { _id: string; _type: string; [key: string]: unknown };
+/** A root-relative image under public/ with alt text (ApprovedImage, editorial LImage). */
+type LocalImage = Pick<ApprovedImage, 'src' | 'alt'> & { hotspot?: { x: number; y: number } };
 export interface SeedAsset {
   /** Placeholder reference used in documents, e.g. `image-local:/media/catalog/x.webp`. */
   ref: string;
@@ -89,6 +98,9 @@ function clean<T extends Record<string, unknown>>(obj: T): T {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as T;
 }
 
+/** Optional image fields of local hero scenes, layers and tiles (typed loosely so older local data still builds). */
+const withImage = (item: object) => item as { image?: LocalImage; mobileImage?: LocalImage; foreground?: LocalImage };
+
 export const productId = (slug: string) => `product-${slug}`;
 export const categoryId = (slug: string) => `category-${slug}`;
 export const pageId = (key: PageKey) => `page-${key}`;
@@ -101,12 +113,16 @@ export function buildSeedDocuments(): Seed {
 
   const ref = (id: string) => ({ _type: 'reference', _ref: id });
 
-  const image = (img: ApprovedImage | undefined) => {
-    if (!img) return undefined;
+  /** Local image (catalog or editorial) → accessibleImage with a placeholder asset ref, alt text and hotspot. */
+  const image = (img: LocalImage | undefined) => {
+    if (!img?.src) return undefined;
     const localPath = img.src.startsWith('/') ? img.src : `/${img.src}`;
     const assetRef = `${LOCAL_ASSET_PREFIX}${localPath}`;
     if (!assets.has(localPath)) assets.set(localPath, { ref: assetRef, localPath, alt: { is: img.alt.is, en: img.alt.en ?? img.alt.is } });
-    return { _type: 'accessibleImage', asset: ref(assetRef), alt: ls(img.alt) };
+    const hotspot = img.hotspot
+      ? { _type: 'sanity.imageHotspot', x: img.hotspot.x, y: img.hotspot.y, width: 0.6, height: 0.6 }
+      : undefined;
+    return clean({ _type: 'accessibleImage', asset: ref(assetRef), alt: ls(img.alt), hotspot });
   };
 
   const link = (href: Href) => {
@@ -198,9 +214,20 @@ export function buildSeedDocuments(): Seed {
           description: lt(s.description),
           primaryCta: cta(s.primaryCta),
           secondaryCta: cta(s.secondaryCta),
-          lighting: s.lighting,
+          image: image(withImage(s).image),
+          mobileImage: image(withImage(s).mobileImage),
+          lighting: normalizeLighting(s.lighting),
           layers: keyed(s.layers, (l) => l.key).map((l) =>
-            clean({ _type: 'heroLayer', _key: l._key, art: l.art, slot: l.slot, depth: l.depth, size: l.size, hideOnMobile: l.hideOnMobile }),
+            clean({
+              _type: 'heroLayer',
+              _key: l._key,
+              image: image(withImage(l).image),
+              art: l.art,
+              slot: l.slot,
+              depth: l.depth,
+              size: l.size,
+              hideOnMobile: l.hideOnMobile,
+            }),
           ),
         }),
       ),
@@ -219,21 +246,29 @@ export function buildSeedDocuments(): Seed {
         cta: cta(s.cta),
         limit: s.limit,
         layout: s.layout,
-        lighting: s.lighting,
+        lighting: s.lighting ? normalizeLighting(s.lighting) : undefined,
         art: s.art,
         tiles: s.tiles
           ? keyed(s.tiles, (t) => t.key).map((t) =>
               clean({
                 _type: 'bentoTile',
                 _key: t._key,
+                // Hidden tiles stay in Sanity (owner can show them again); the website filters them out.
+                visible: (t as { visible?: boolean }).visible !== false,
                 eyebrow: ls(t.eyebrow),
                 title: ls(t.title),
                 description: lt(t.description),
+                image: image(withImage(t).image),
+                mobileImage: image(withImage(t).mobileImage),
+                foreground: image(withImage(t).foreground),
                 art: t.art,
                 link: t.href ? link(t.href) : undefined,
                 size: t.size,
+                aspect: normalizeAspect((t as { aspect?: unknown }).aspect),
+                textPlacement: normalizeTextPlacement((t as { textPlacement?: unknown }).textPlacement),
+                overlay: normalizeOverlay((t as { overlay?: unknown }).overlay),
                 motion: t.motion,
-                lighting: t.lighting,
+                lighting: normalizeLighting(t.lighting),
               }),
             )
           : undefined,

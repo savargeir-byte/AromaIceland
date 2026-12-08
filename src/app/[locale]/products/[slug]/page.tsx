@@ -84,37 +84,47 @@ export default async function ProductPage({ params }: SlugParams) {
           ]}
         />
       </div>
-      <article className="container-page relative isolate grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20 lg:py-16" data-lighting="amethyst">
-        <div aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(147_51_234/0.25),transparent)]" />
+      <article className="container-page relative isolate grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-14 xl:gap-20" data-lighting="steel">
+        <div aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(59_130_246/0.18),transparent)]" />
         <ProductGallery images={product.images} />
-        <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-4">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-2">
           <div className="flex flex-wrap gap-2">
             {product.isDemo ? <Badge tone="demo">{t('common.demoBadge')}</Badge> : null}
             {product.isNew ? <Badge tone="accent">{t('product.new')}</Badge> : null}
             {product.salePrice !== undefined && product.salePrice < product.price ? <Badge tone="sale">{t('product.sale')}</Badge> : null}
           </div>
           <h1 className="mt-5 font-display text-display-lg text-fg">{product.title}</h1>
-          <p className="mt-4 text-lg text-fg-muted">{product.shortDescription}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2">
-            <Price price={product.price} salePrice={product.salePrice} size="lg" />
-            <p className={cn('inline-flex items-center gap-2 text-sm', availabilityTone[product.availability])} data-testid="availability">
-              <span aria-hidden className="size-1.5 rounded-full bg-current" />
-              {t(`product.availability.${product.availability}`)}
-            </p>
-          </div>
-          {product.isDemo ? (
-            <p role="note" className="mt-6 flex gap-3 rounded-2xl border border-line bg-white/[0.02] p-4 text-sm text-fg-muted" data-testid="demo-notice">
-              <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-soft" />
-              {t('product.demoNotice')}
-            </p>
-          ) : null}
-          <div className="mt-8">
-            <AddToBag slug={product.slug} title={product.title} availability={product.availability} />
+          <p className="mt-4 text-lg leading-relaxed text-fg-muted">{product.shortDescription}</p>
+
+          {/* Buy box: price and availability, then the single primary action. */}
+          <div className="card-surface mt-8 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+              <Price price={product.price} salePrice={product.salePrice} size="lg" />
+              <p
+                className={cn(
+                  'inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.03] px-3 py-1.5 text-sm font-medium',
+                  availabilityTone[product.availability],
+                )}
+                data-testid="availability"
+              >
+                <span aria-hidden className="size-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" />
+                {t(`product.availability.${product.availability}`)}
+              </p>
+            </div>
+            {product.isDemo ? (
+              <p role="note" className="mt-5 flex gap-3 rounded-2xl border border-line bg-white/[0.02] p-4 text-sm text-fg-muted" data-testid="demo-notice">
+                <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-soft" />
+                {t('product.demoNotice')}
+              </p>
+            ) : null}
+            <div className="mt-5 border-t border-line pt-5">
+              <AddToBag slug={product.slug} title={product.title} availability={product.availability} />
+            </div>
           </div>
 
-          <div className="mt-12 border-t border-line pt-8">
-            <h2 className="eyebrow mb-4 text-fg-subtle">{t('product.description')}</h2>
-            <div className="space-y-4 text-fg-muted">
+          <div className="mt-10 border-t border-line pt-8">
+            <h2 className="eyebrow mb-4 text-fg-muted">{t('product.description')}</h2>
+            <div className="space-y-4 leading-relaxed text-fg-muted">
               {product.description.map((p, i) => (
                 <p key={i}>{p}</p>
               ))}
@@ -122,11 +132,11 @@ export default async function ProductPage({ params }: SlugParams) {
           </div>
           {product.details?.length ? (
             <div className="mt-8 border-t border-line pt-8">
-              <h2 className="eyebrow mb-4 text-fg-subtle">{t('product.details')}</h2>
+              <h2 className="eyebrow mb-4 text-fg-muted">{t('product.details')}</h2>
               <dl className="divide-y divide-line text-sm">
                 {product.details.map((d) => (
                   <div key={d.label} className="flex justify-between gap-6 py-3">
-                    <dt className="text-fg-subtle">{d.label}</dt>
+                    <dt className="text-fg-muted">{d.label}</dt>
                     <dd className="text-right text-fg">{d.value}</dd>
                   </div>
                 ))}
@@ -135,12 +145,12 @@ export default async function ProductPage({ params }: SlugParams) {
           ) : null}
           {productCats.length ? (
             <div className="mt-8 flex flex-wrap items-center gap-2 text-sm">
-              <span className="text-fg-subtle">{t('product.categories')}:</span>
+              <span className="text-fg-muted">{t('product.categories')}:</span>
               {productCats.map((c) => (
                 <Link
                   key={c.slug}
                   href={{ pathname: '/categories/[slug]', params: { slug: c.slug } }}
-                  className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-fg-muted transition-colors hover:border-accent-soft/50 hover:text-fg"
+                  className="inline-flex min-h-10 items-center rounded-full border border-line-strong bg-white/[0.03] px-4 font-medium text-fg-soft transition-colors hover:border-accent-soft/60 hover:text-fg"
                 >
                   {c.title}
                 </Link>
@@ -151,15 +161,18 @@ export default async function ProductPage({ params }: SlugParams) {
       </article>
 
       {related.length ? (
-        <section aria-labelledby="related-title" className="container-page py-16 md:py-24">
-          <SectionHeading id="related-title" title={t('product.related')} />
-          <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
-            {related.map((p) => (
-              <li key={p.id}>
-                <ProductCard product={p} />
-              </li>
-            ))}
-          </ul>
+        <section aria-labelledby="related-title" className="section-raised relative mt-6 py-16 md:py-24">
+          <div aria-hidden className="rule-glow absolute inset-x-0 top-0 opacity-70" />
+          <div className="container-page">
+            <SectionHeading id="related-title" title={t('product.related')} />
+            <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+              {related.map((p) => (
+                <li key={p.id}>
+                  <ProductCard product={p} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       ) : null}
 

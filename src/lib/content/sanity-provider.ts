@@ -5,6 +5,7 @@ import { getSanityClient, getSanityPreviewClient } from '@/sanity/client';
 import { isProduction, serverEnv } from '@/lib/env';
 import { verifyApproval, type ApprovableType, type ApprovalRecord } from '@/lib/approval/approval';
 import { toImageAsset, type SanityImageResult } from '@/sanity/image';
+import { normalizeAspect, normalizeLighting, normalizeOverlay, normalizeTextPlacement } from './presets';
 import {
   BENTO_TILE_SIZES,
   HERO_ART_OPTIONS,
@@ -12,7 +13,6 @@ import {
   HOME_SECTION_TYPES,
   LAYER_DEPTHS,
   LAYER_SIZES,
-  LIGHTING_PRESETS,
   MOTION_PRESETS,
   MOTION_SPEEDS,
   resolveSectionLayout,
@@ -199,12 +199,18 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
       "eyebrow": ${loc('eyebrow')},
       "title": ${loc('title')},
       "description": ${loc('description')},
+      visible,
       "image": image${IMAGE_PROJECTION},
+      "mobileImage": mobileImage${IMAGE_PROJECTION},
+      "foreground": foreground${IMAGE_PROJECTION},
       art,
       "link": link${LINK_PROJECTION},
       size,
       motion,
-      lighting
+      lighting,
+      overlay,
+      textPlacement,
+      aspect
     }
   },
   "seo": seo${SEO_PROJECTION}
@@ -367,12 +373,18 @@ export interface RawBentoTile {
   eyebrow?: Maybe<string>;
   title?: Maybe<string>;
   description?: Maybe<string>;
+  visible?: Maybe<boolean>;
   image?: Maybe<SanityImageResult>;
+  mobileImage?: Maybe<SanityImageResult>;
+  foreground?: Maybe<SanityImageResult>;
   art?: Maybe<string>;
   link?: Maybe<RawLink>;
   size?: Maybe<string>;
   motion?: Maybe<string>;
   lighting?: Maybe<string>;
+  overlay?: Maybe<string>;
+  textPlacement?: Maybe<string>;
+  aspect?: Maybe<string>;
 }
 export interface RawHeroLayer {
   _key: string;
@@ -639,8 +651,7 @@ export function mapHomeSection(raw: RawHomeSection): HomeSection | null {
   if (cta) section.cta = cta;
   if (typeof raw.limit === 'number' && raw.limit > 0) section.limit = Math.floor(raw.limit);
   section.layout = resolveSectionLayout(section.type, raw.layout);
-  const lighting = pickPreset(LIGHTING_PRESETS, raw.lighting);
-  if (lighting) section.lighting = lighting;
+  if (typeof raw.lighting === 'string' && raw.lighting) section.lighting = normalizeLighting(raw.lighting);
   const image = toImageAsset(raw.image);
   if (image) section.image = image;
   const art = pickPreset(HERO_ART_OPTIONS, raw.art);
@@ -707,7 +718,7 @@ export function mapHeroScene(raw: RawHeroScene): HeroScene | null {
     headline,
     description: str(raw.description),
     layers: (raw.layers ?? []).map(mapHeroLayer).filter((l): l is HeroLayer => l !== null),
-    lighting: presetOr(LIGHTING_PRESETS, raw.lighting),
+    lighting: normalizeLighting(raw.lighting),
   };
   const eyebrow = optStr(raw.eyebrow);
   const primaryCta = mapCta(raw.primaryCta);
@@ -735,8 +746,12 @@ export function mapHero(raw: Maybe<RawHero>): Hero | null {
   return hero;
 }
 
-/** A tile needs a title; it shows a photograph if set, else the art preset. */
+/**
+ * A tile needs a title and must not be hidden by the editor; it shows a
+ * photograph if set, else the art preset. Text always stays HTML.
+ */
 export function mapBentoTile(raw: RawBentoTile): BentoTile | null {
+  if (raw.visible === false) return null;
   const title = optStr(raw.title);
   if (!title) return null;
   const tile: BentoTile = {
@@ -744,11 +759,18 @@ export function mapBentoTile(raw: RawBentoTile): BentoTile | null {
     title,
     size: presetOr(BENTO_TILE_SIZES, raw.size),
     motion: presetOr(TILE_MOTIONS, raw.motion),
-    lighting: presetOr(LIGHTING_PRESETS, raw.lighting),
+    lighting: normalizeLighting(raw.lighting),
+    overlay: normalizeOverlay(raw.overlay),
+    textPlacement: normalizeTextPlacement(raw.textPlacement),
+    aspect: normalizeAspect(raw.aspect),
   };
   const eyebrow = optStr(raw.eyebrow);
   const description = optStr(raw.description);
   const image = toImageAsset(raw.image);
+  const mobileImage = toImageAsset(raw.mobileImage);
+  const foreground = toImageAsset(raw.foreground);
+  if (mobileImage) tile.mobileImage = mobileImage;
+  if (foreground) tile.foreground = foreground;
   const art = pickPreset(HERO_ART_OPTIONS, raw.art);
   const href = mapInternalHref(raw.link);
   if (eyebrow) tile.eyebrow = eyebrow;

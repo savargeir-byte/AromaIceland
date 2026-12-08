@@ -16,16 +16,16 @@ export function Price({
   const locale = useLocale();
   const t = useTranslations('product');
   const onSale = salePrice !== undefined && salePrice < price;
-  const main = size === 'lg' ? 'text-2xl' : 'text-[0.95rem]';
+  const main = size === 'lg' ? 'text-[2rem] leading-none tracking-[-0.03em]' : 'text-base tracking-[-0.01em]';
   if (!onSale) {
-    return <p className={cn('font-medium tabular-nums text-fg', main, className)}>{formatIsk(price, locale)}</p>;
+    return <p className={cn('font-semibold tabular-nums text-fg', main, className)}>{formatIsk(price, locale)}</p>;
   }
   return (
     <p className={cn('flex flex-wrap items-baseline gap-x-2.5 tabular-nums', className)}>
       <span className="sr-only">{t('salePrice')}:</span>
-      <span className={cn('font-medium text-accent-soft', main)}>{formatIsk(salePrice, locale)}</span>
+      <span className={cn('font-semibold text-accent-soft', main)}>{formatIsk(salePrice, locale)}</span>
       <span className="sr-only">{t('originalPrice')}:</span>
-      <s className="text-sm text-fg-subtle">{formatIsk(price, locale)}</s>
+      <s className={cn('text-fg-subtle', size === 'lg' ? 'text-base' : 'text-sm')}>{formatIsk(price, locale)}</s>
     </p>
   );
 }

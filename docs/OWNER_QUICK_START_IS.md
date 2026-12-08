@@ -27,6 +27,7 @@ Sanity og eru alltaf á ensku:
 | **Restore** | Endurheimta fyrri útgáfu |
 | **Add item** | Bæta við atriði í lista |
 | **Generate** | Búa til vefslóð út frá heiti |
+| **Upload** / **Select** | Sækja mynd úr tölvunni / Velja mynd sem er þegar í Myndasafninu |
 | **Replace** / **Crop** | Skipta um mynd / Skera mynd og velja brennipunkt |
 | **Drafts** (efst til hægri) | Sýnir drögin þín. Láttu það vera eins og það er. |
 
@@ -148,6 +149,8 @@ stjórnandi og skráir hver samþykkti og hvenær.
   tölvu forritara gildir ekki á vefnum og varan hverfur.
 - Aðrir notendur (ritstjórar) sjá ekki samþykkishnappana. Þeir geta undirbúið
   vörur, en aðeins stjórnandi birtir þær.
+- Samþykki ræður aðeins **hvað vefurinn sýnir**. Það gerir birta vöru ekki
+  leynilega (sjá kafla 11: birt efni er opinbert).
 
 ## 5. Myndir (Myndasafn)
 
@@ -172,6 +175,8 @@ stjórnandi og skráir hver samþykkti og hvenær.
 ### Skipta um mynd, skera og raða
 
 1. Opnaðu vöruna (eða síðuna), smelltu á myndina og veldu **Replace** til að skipta um hana.
+   Dragðu nýja mynd úr tölvunni inn í myndareitinn, smelltu á **Upload**, eða smelltu á
+   **Select** til að velja mynd úr Myndasafninu.
 2. Veldu **Crop** til að skera myndina. Dragðu hringinn að mikilvægasta hluta
    myndarinnar. Vefurinn heldur þeim hluta sýnilegum í símum og á vöruspjöldum.
 3. Dragðu myndirnar til í reitnum **Myndir** til að breyta röðinni. Fyrsta myndin
@@ -202,6 +207,41 @@ stjórnandi og skráir hver samþykkti og hvenær.
    - Undir **Útlit** velurðu uppsetningu úr fyrirfram skilgreindum valkostum.
 4. Skoðaðu niðurstöðuna í **Forskoðun** (kafli 10).
 5. Smelltu á **Publish**.
+
+### Myndreitir á forsíðunni
+
+Myndirnar í reitunum og efst á forsíðunni eru frumsamin myndverk, gerð fyrir
+Aroma Iceland (sjá [IMAGE_INVENTORY.md](IMAGE_INVENTORY.md)). Þú mátt skipta um
+hverja þeirra sem er.
+
+Hver reitur hefur titil, texta, tengil og stærð. Auk þess: mynd (og, ef þú vilt,
+sérstaka mynd fyrir síma og forgrunnsmynd), hversu dökk skyggingin yfir myndinni
+er, hvar textinn situr, lögun reitsins og rofa sem sýnir eða felur reitinn.
+Textinn er alltaf venjulegur texti á vefnum, aldrei hluti af myndinni.
+
+**Skipta um mynd í reit**
+
+1. **Efni → Forsíða** → flipinn **Hlutar forsíðu** → opnaðu hlutann með **Myndreitum**.
+2. Smelltu á reitinn og svo á myndina hans.
+3. Veldu **Replace**. Dragðu svo mynd úr tölvunni inn í myndareitinn, smelltu á
+   **Upload**, eða smelltu á **Select** til að velja mynd úr Myndasafninu.
+4. Smelltu á **Crop** ef þú vilt skera myndina, og dragðu hringinn að mikilvægasta
+   hluta hennar.
+5. Fylltu út **Lýsingu myndar (fyrir skjálesara)** á íslensku og ensku.
+6. Smelltu á **Publish**.
+
+**Fela reit**
+
+1. Opnaðu reitinn og slökktu á rofanum sem sýnir reitinn.
+2. Smelltu á **Publish**. Engu er eytt: kveiktu aftur á rofanum til að fá reitinn til baka.
+
+**Breyta röð reita**
+
+1. Dragðu reitinn upp eða niður í listanum **Myndreitir**. Röðin í listanum er röðin á forsíðunni.
+2. Smelltu á **Publish**.
+
+Breytingin sést á vefnum eftir **Publish**: innan nokkurra sekúndna þegar sjálfvirka
+uppfærslan (webhook) hefur verið sett upp (kafli 16).
 
 ## 7. Flokkar, valmynd, síðufótur og tilkynningar
 
@@ -246,13 +286,20 @@ Samþykkt vara þarf nýtt samþykki eftir að þýðingu er bætt við.
 
 Í forskoðun sjást líka vörur sem bíða samþykkis. Á vefnum sjálfum sjást þær ekki.
 
+Forskoðun þarf gildan forskoðunarlykil. Ef hún sýnir villu þarf nýjan lykil (kafli 16).
+
 ## 11. Drög og birting
 
 1. Allt sem þú skrifar vistast sjálfkrafa sem **drög** (merkið **Draft**).
 2. Ekkert breytist á vefnum fyrr en þú smellir á **Publish**.
-3. Vefurinn uppfærist innan nokkurra sekúndna. Endurhlaðið síðuna til að sjá breytinguna.
+3. Þegar sjálfvirka uppfærslan (webhook, kafli 16) hefur verið sett upp uppfærist
+   vefurinn innan nokkurra sekúndna. Endurhlaðið síðuna til að sjá breytinguna.
+   Þangað til sést breytingin ekki fyrr en við næstu útgáfu vefsins hjá forritara.
 4. Rauð skilaboð þýða að eitthvað nauðsynlegt vanti, t.d. íslenskan texta eða
    lýsingu myndar. Lagaðu það og smelltu aftur á **Publish**.
+5. **Birt efni er opinbert.** Allt sem þú birtir er hægt að lesa í gegnum
+   Sanity, líka það sem vefurinn felur (t.d. vara sem bíður samþykkis). Drög eru
+   lokuð. Settu því aldrei trúnaðarupplýsingar í neitt skjal.
 
 ## 12. Mistök? Svona lagarðu þau
 
@@ -281,10 +328,12 @@ Samþykkt vara þarf nýtt samþykki eftir að þýðingu er bætt við.
   núgildandi verð á <https://vercel.com/pricing> og <https://www.sanity.io/pricing>,
   og endurnýjunargjald lénsins hjá skráningaraðila.
   - Í Vercel skaltu stilla mánaðarlegt hámark með tölvupóstviðvörun (**Spend Management**).
-  - Sanity-verkefnið er á prufutímabili. Ákveddu hvaða áskrift á að taka við
-    áður en því lýkur.
+  - Sanity er áfram í **ókeypis áskriftinni (Free)**, samkvæmt ákvörðun þinni
+    8. desember 2026. Engin greidd áskrift er nauðsynleg.
 - Breytingar á léni, hýsingu eða greiðsluleiðum eru alltaf þín ákvörðun.
-- **Öryggisafrit:** taktu afrit af efninu mánaðarlega. Sjá [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md).
+- **Öryggisafrit:** Sanity Free geymir útgáfusögu hvers skjals en tekur engin
+  önnur sjálfvirk afrit. Taktu afrit af efninu mánaðarlega og alltaf fyrir stórar
+  breytingar. Sjá [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md).
 
 ## 15. Gott að vita
 
@@ -295,3 +344,39 @@ Samþykkt vara þarf nýtt samþykki eftir að þýðingu er bætt við.
   eru aðeins til einu sinni. Ekki er hægt að eyða þeim eða afrita þau.
 - **Vefurinn tekur ekki við pöntunum eða greiðslum.** „Innkaupapokinn“ er aðeins
   minnislisti í vafra gestsins.
+
+## 16. Einu sinni: stillingar sem aðeins stjórnandi getur gert
+
+Þetta gerirðu einu sinni á <https://www.sanity.io/manage> → **AromaIceland**,
+helst með forritara. Nákvæm gildi eru í [SANITY_GUIDE.md](SANITY_GUIDE.md).
+
+1. **Lykill fyrir forskoðun.** Lykillinn sem er í Vercel virkar (staðfest 8.12.2026),
+   svo það þarf **ekki** nýjan. Búðu aðeins til nýjan ef hann hættir að virka.
+   Vefurinn sjálfur þarf engan lykil.
+   - **API → Tokens → Add API token**. Nafn: `Vefur forskoðun`. Heimild: **Viewer**.
+   - Afritaðu lykilinn strax (hann sést aðeins einu sinni) og láttu forritarann
+     setja hann í `.env.local` og í Vercel (Production og Preview). Sendu hann
+     aldrei í tölvupósti eða spjalli.
+2. **CORS (svo vefstjórnin opnist á vefslóðinni).** **API → CORS origins → Add
+   CORS origin**: `https://aroma-iceland.vercel.app`, hakaðu við **Allow
+   credentials**. Bættu raunverulega léninu við á sama hátt við opnun. Aldrei `*`.
+3. **Sjálfvirk uppfærsla (webhook).** **API → Webhooks → Create webhook**:
+
+   | Reitur | Gildi |
+   | --- | --- |
+   | Name | `Vercel revalidate` |
+   | URL | `https://aroma-iceland.vercel.app/api/revalidate` (raunverulega lénið við opnun) |
+   | Dataset | `production` |
+   | Trigger on | Create, Update, Delete |
+   | Filter | `!(_id in path("drafts.**"))` |
+   | Projection | `{_type, _id}` |
+   | HTTP method | POST |
+   | API version | `v2025-02-19` |
+   | Drafts | slökkt |
+   | Secret | gildið á `SANITY_REVALIDATE_SECRET` í Vercel (forritarinn setur það inn) |
+
+   Smelltu á **Save**. Eftir það sést hver breyting á vefnum innan nokkurra
+   sekúndna frá **Publish**.
+
+Gagnasafnið `production` er áfram **opið** (ákvörðun 8. desember 2026). Það á
+ekki að gera það lokað (private) og ekki að búa til annað gagnasafn.

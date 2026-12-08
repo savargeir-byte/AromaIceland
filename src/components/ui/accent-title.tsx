@@ -1,8 +1,8 @@
 import { Fragment, type CSSProperties } from 'react';
 
 /**
- * Editorial headline: the last word(s) are set in italic with a pale purple
- * accent. The text content is unchanged (screen readers and tests read the
+ * Editorial headline: the last word(s) carry the brushed-steel accent
+ * gradient. The text content is unchanged (screen readers and tests read the
  * plain headline).
  */
 export function accentSplit(text: string): { lead: string[]; accent: string[] } {

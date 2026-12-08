@@ -61,3 +61,23 @@ Status on 2026-12-07, branch `feat/website-v1` (local, not pushed).
 - `npm run perf` (local lab metrics, not Lighthouse)
 - Security fix: JSON-LD escaping (`ce7a5a6`)
 - Safeguard: demo content is never indexable (`6dc16f1`)
+
+## V3 – Midnight Steel + real Sanity (WIP handoff, 2026-12-08)
+
+Branch `feat/v3-imagery` (not merged, not deployed; V3 needs the owner's review before main).
+
+Done:
+- Contract: `LightingPreset` = steel/midnight/graphite/cobalt (`src/lib/content/presets.ts`, legacy values mapped); `BentoTile` + `mobileImage`, `foreground`, `overlay`, `textPlacement`, `aspect`; hidden tiles filtered in providers.
+- Sanity: published reads are tokenless (D48); no fallback to repo content on deployments (D49); targeted webhook revalidation ignoring drafts (D50, `src/lib/revalidate.ts`); draft-mode redirect bug fixed (D54).
+- Import (`scripts/sanity/import.ts`): public-dataset safe (`assertPublicSafe`), reference check, backup export before write, read-back verification. Dry run: 58 docs, 75 images (before editorial images). **Not yet written to Sanity.**
+- Studio (Midnight Steel theme, readable dashboard with real counts, "Forsíðuflísar og myndir" view, tile hide/show/reorder/replace image): complete, screenshots in `reports/screenshots/v3-after/studio*`.
+- Docs updated for Sanity Free / public dataset (D47–D54), BLOCKERS V1–V7.
+- Verified: Vercel Viewer token valid (preview works on Vercel); CORS ok for vercel.app + localhost:3417; Vercel accepts the webhook secret from `.env.local`. Webhook existence not verifiable with the Editor token (V6).
+- Lighthouse baseline (live V2, mobile home): 97 / 100 / 100 / SEO 69 (noindex preview).
+
+In progress when stopped (resume these):
+1. Imagery: `scripts/imagery/` (procedural renderer: `generate.ts`, `jobs.ts`, `worker.ts`, `scenes/`, `lib/`); final files must land in `public/media/editorial/` with `manifest.json` + `docs/IMAGE_INVENTORY.md`. `public/media/_v3tmp/` holds temporary placeholders used by the front end meanwhile; `_dbg*.ts` are scratch. The unit test `sanity-seed` "every image exists" fails until the editorial files exist.
+2. Public site Midnight Steel restyle (components, hero, bento V3, store pages, header/footer) was mostly done; finish QA, then `tests/e2e/imagery.spec.ts`. `scripts/.v3-shots.tmp.ts` is a scratch QA helper (delete when done).
+3. Then: full tsc/eslint/vitest/e2e, production build, run the import with `--write`, `CONTENT_SOURCE=sanity` locally, `scripts/sanity/cms-acceptance.ts` against a production build, Lighthouse, after-screenshots, `reports/AROMA_ICELAND_V3_ACCEPTANCE.md`.
+
+Owner items: confirm/create the webhook (BLOCKERS V6); local `.env.local` has an old revoked read token – copy the valid Vercel Viewer token into it (or allow local preview with the Editor token).

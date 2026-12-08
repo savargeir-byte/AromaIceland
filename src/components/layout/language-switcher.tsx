@@ -27,7 +27,15 @@ export function LanguageSwitcher({ className, variant = 'compact' }: { className
   ) as Parameters<typeof Link>[0]['href'];
 
   return (
-    <div role="group" aria-label={t('switchLanguage')} className={cn('flex items-center gap-1', className)}>
+    <div
+      role="group"
+      aria-label={t('switchLanguage')}
+      className={cn(
+        'flex items-center gap-0.5 rounded-full border border-line bg-ink-900/50 p-0.5 shadow-[inset_0_1px_2px_rgb(0_0_0/0.4)] backdrop-blur-md',
+        variant === 'full' && 'w-full',
+        className,
+      )}
+    >
       {locales.map((l) => {
         const active = l === locale;
         return (
@@ -39,8 +47,11 @@ export function LanguageSwitcher({ className, variant = 'compact' }: { className
             lang={l}
             aria-current={active ? 'true' : undefined}
             className={cn(
-              'inline-flex h-10 min-w-10 items-center justify-center rounded-full px-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors',
-              active ? 'bg-accent/25 text-fg ring-1 ring-accent-soft/30' : 'text-fg-subtle hover:text-fg',
+              'inline-flex items-center justify-center rounded-full font-semibold uppercase tracking-[0.14em] transition-[background-color,color,box-shadow] duration-300',
+              variant === 'full' ? 'h-11 flex-1 px-4 text-[0.8rem] normal-case tracking-normal' : 'h-9 min-w-10 px-2.5 text-[0.7rem]',
+              active
+                ? 'bg-[linear-gradient(180deg,#2f6fea,#1d4ed8)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_4px_14px_-4px_rgb(59_130_246/0.7)]'
+                : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg',
             )}
           >
             {variant === 'full' ? (

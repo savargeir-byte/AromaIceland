@@ -13,8 +13,11 @@ import { TrolleyIcon } from '@sanity/icons/Trolley';
 import { UsersIcon } from '@sanity/icons/Users';
 import type { ComponentType } from 'react';
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { normalizeLighting } from '../../../lib/content/presets';
 import type { HomeSectionType } from '../../../lib/content/types';
 import { SectionLayoutInput } from '../../components/inputs/SectionLayoutInput';
+import { TileItem } from '../../components/inputs/TileItem';
+import { TilesArrayInput } from '../../components/inputs/TilesArrayInput';
 import {
   BENTO_TILE_SIZES,
   BODY_SECTION_TYPES,
@@ -28,8 +31,11 @@ import {
   LIST_SECTION_TYPES,
   MOTION_PRESETS,
   MOTION_SPEEDS,
+  OVERLAY_OPTIONS,
   SECTION_LAYOUT_OPTIONS,
   SECTION_LAYOUTS,
+  TEXT_PLACEMENT_OPTIONS,
+  TILE_ASPECT_OPTIONS,
   TILE_MOTIONS,
 } from '../constants';
 
@@ -39,7 +45,7 @@ import {
  * CSS, scripts or class names into the website.
  */
 
-const list = <T extends readonly { value: string; title: string }[]>(items: T) =>
+const list = (items: readonly { value: string; title: string }[]) =>
   items.map((i) => ({ value: i.value, title: i.title }));
 const titleOf = (items: readonly { value: string; title: string }[], value: unknown) =>
   items.find((i) => i.value === value)?.title;
@@ -66,7 +72,7 @@ export const heroLayer = defineType({
     defineField({
       name: 'art',
       title: 'Teiknað myndefni',
-      description: 'Notað þegar engin mynd er valin. Hlutlaust, teiknað myndefni í fjólubláum tónum.',
+      description: 'Notað þegar engin mynd er valin. Hlutlaust, teiknað myndefni í stálbláum tónum.',
       type: 'string',
       initialValue: 'orb',
       options: { list: list(HERO_ART_OPTIONS) },
@@ -128,11 +134,28 @@ export const heroScene = defineType({
   type: 'object',
   icon: ImageIcon,
   fieldsets: [
+    { name: 'images', title: 'Bakgrunnsmyndir', description: 'Myndin fyllir allan efsta hluta forsíðunnar. Textinn er alltaf settur yfir myndina – aldrei inn í hana.', options: { collapsible: true, collapsed: false } },
     { name: 'buttons', title: 'Hnappar', options: { collapsible: true, collapsed: false } },
-    { name: 'images', title: 'Bakgrunnsmynd', options: { collapsible: true, collapsed: false } },
     { name: 'look', title: 'Útlit', options: { collapsible: true, collapsed: false } },
   ],
   fields: [
+    defineField({
+      name: 'image',
+      title: 'Forsíðumynd (tölva)',
+      description:
+        'Breið mynd, helst 2400 × 1350 px eða stærri. Dragðu mynd hingað, smelltu á „Upload“ eða veldu úr myndasafninu („Select“). Notaðu „Edit/Crop“ til að velja mikilvægasta svæðið (brennipunkt) og skera til. Án myndar er notaður dökkur stálblár ljósabakgrunnur.',
+      type: 'accessibleImage',
+      options: { hotspot: true },
+      fieldset: 'images',
+    }),
+    defineField({
+      name: 'mobileImage',
+      title: 'Forsíðumynd fyrir síma (valfrjálst)',
+      description: 'Há mynd (standandi), helst 1080 × 1920 px. Ef tómt er tölvumyndin skorin til um brennipunktinn.',
+      type: 'accessibleImage',
+      options: { hotspot: true },
+      fieldset: 'images',
+    }),
     defineField({ name: 'eyebrow', title: 'Smáfyrirsögn (valfrjálst)', description: 'Stutt orð fyrir ofan fyrirsögnina, t.d. „Aroma Iceland“.', type: 'localeString' }),
     defineField({
       name: 'headline',
@@ -151,21 +174,6 @@ export const heroScene = defineType({
     defineField({ name: 'primaryCta', title: 'Aðalhnappur (valfrjálst)', type: 'cta', fieldset: 'buttons' }),
     defineField({ name: 'secondaryCta', title: 'Aukahnappur (valfrjálst)', type: 'cta', fieldset: 'buttons' }),
     defineField({
-      name: 'image',
-      title: 'Bakgrunnsmynd fyrir tölvu (valfrjálst)',
-      description:
-        'Breið mynd (landslag). Stilltu brennipunktinn (hotspot) á mikilvægasta svæðið. Án myndar er notaður fjólublár ljósabakgrunnur.',
-      type: 'accessibleImage',
-      fieldset: 'images',
-    }),
-    defineField({
-      name: 'mobileImage',
-      title: 'Bakgrunnsmynd fyrir síma (valfrjálst)',
-      description: 'Há mynd (portrett). Ef tómt er tölvumyndin skorin til um brennipunktinn.',
-      type: 'accessibleImage',
-      fieldset: 'images',
-    }),
-    defineField({
       name: 'layers',
       title: 'Fljótandi myndlög',
       description: 'Allt að 5 lög sem svífa í mismunandi dýpt. Dragðu til að breyta röð.',
@@ -176,10 +184,10 @@ export const heroScene = defineType({
     defineField({
       name: 'lighting',
       title: 'Lýsing',
-      description: 'Fjólublá ljósastemning senunnar.',
+      description: 'Ljósastemning senunnar: Stál, Miðnætti, Grafít eða Kóbalt.',
       type: 'string',
       fieldset: 'look',
-      initialValue: 'amethyst',
+      initialValue: 'steel',
       options: { list: list(LIGHTING_PRESETS), layout: 'radio' },
       validation: (rule) => rule.required(),
     }),
@@ -188,7 +196,7 @@ export const heroScene = defineType({
     select: { title: 'headline.is', subtitle: 'eyebrow.is', media: 'image', lighting: 'lighting', layers: 'layers' },
     prepare: ({ title, subtitle, media, lighting, layers }: Record<string, unknown>) => ({
       title: (title as string) ?? '(fyrirsögn vantar)',
-      subtitle: [subtitle, titleOf(LIGHTING_PRESETS, lighting), `${(layers as unknown[] | undefined)?.length ?? 0} lög`]
+      subtitle: [subtitle, titleOf(LIGHTING_PRESETS, normalizeLighting(lighting)), `${(layers as unknown[] | undefined)?.length ?? 0} lög`]
         .filter(Boolean)
         .join(' · '),
       media: (media as never) ?? ImageIcon,
@@ -287,35 +295,127 @@ export const hero = defineType({
 /* Bento tiles                                                                 */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * One homepage tile ("forsíðuflís"). Text is always real text on the website,
+ * placed OVER the image – never baked into it. `visible: false` hides the tile
+ * without deleting it (the website filters hidden tiles out).
+ */
 export const bentoTile = defineType({
   name: 'bentoTile',
-  title: 'Myndreitur',
+  title: 'Forsíðuflís',
   type: 'object',
   icon: BlockElementIcon,
+  components: { item: TileItem },
+  fieldsets: [
+    {
+      name: 'images',
+      title: 'Myndir',
+      description:
+        'Dragðu mynd inn á reitinn, smelltu á „Upload“ eða veldu mynd sem er þegar í myndasafninu („Select“). Með „Edit/Crop“ velurðu brennipunkt og skerð til.',
+      options: { collapsible: true, collapsed: false },
+    },
+    { name: 'look', title: 'Útlit', options: { collapsible: true, collapsed: false } },
+  ],
   fields: [
-    defineField({ name: 'eyebrow', title: 'Smáfyrirsögn (valfrjálst)', type: 'localeString' }),
-    defineField({ name: 'title', title: 'Titill', type: 'localeString', validation: (rule) => rule.required().error('Titil vantar.') }),
-    defineField({ name: 'description', title: 'Texti (valfrjálst)', type: 'localeText' }),
+    defineField({
+      name: 'visible',
+      title: 'Sýnileg á forsíðu',
+      description: 'Slökktu á til að fela flísina án þess að eyða henni.',
+      type: 'boolean',
+      initialValue: true,
+    }),
     defineField({
       name: 'image',
-      title: 'Mynd (valfrjálst)',
-      description: 'Samþykkt mynd sem fyllir reitinn. Án myndar er notað teiknað myndefni.',
+      title: 'Mynd',
+      description: 'Myndin sem fyllir flísina. Án myndar er notað teiknað myndefni.',
       type: 'accessibleImage',
+      options: { hotspot: true },
+      fieldset: 'images',
+      validation: (rule) =>
+        rule.custom((value, context) => {
+          const parent = context.parent as { visible?: boolean } | undefined;
+          return !value && parent?.visible !== false ? 'Flísin hefur enga mynd – teiknað myndefni er notað í staðinn.' : true;
+        }).warning(),
+    }),
+    defineField({
+      name: 'mobileImage',
+      title: 'Mynd fyrir síma (valfrjálst)',
+      description: 'Standandi útgáfa fyrir síma. Ef tómt er aðalmyndin skorin til um brennipunktinn.',
+      type: 'accessibleImage',
+      options: { hotspot: true },
+      fieldset: 'images',
+    }),
+    defineField({
+      name: 'foreground',
+      title: 'Forgrunnsmynd (valfrjálst)',
+      description: 'Hlutur sem svífur yfir myndinni, t.d. flaska. Notaðu PNG eða WebP með gegnsæjum bakgrunni.',
+      type: 'accessibleImage',
+      fieldset: 'images',
     }),
     defineField({
       name: 'art',
-      title: 'Teiknað myndefni',
+      title: 'Teiknað myndefni (ef engin mynd)',
       type: 'string',
       initialValue: 'orb',
+      fieldset: 'images',
       options: { list: list(HERO_ART_OPTIONS) },
     }),
-    defineField({ name: 'link', title: 'Tengill (valfrjálst)', description: 'Síða, vara eða flokkur sem reiturinn opnar.', type: 'link' }),
+    defineField({ name: 'eyebrow', title: 'Smáfyrirsögn (valfrjálst)', description: 'Stutt orð fyrir ofan titilinn, t.d. „Flokkur“.', type: 'localeString' }),
+    defineField({
+      name: 'title',
+      title: 'Titill',
+      description: 'Stutt og skýrt, 1–4 orð.',
+      type: 'localeString',
+      validation: (rule) => rule.required().error('Titil vantar.'),
+    }),
+    defineField({ name: 'description', title: 'Texti (valfrjálst)', description: 'Ein stutt setning.', type: 'localeText' }),
+    defineField({ name: 'link', title: 'Tengill (valfrjálst)', description: 'Síða, vara eða flokkur sem flísin opnar.', type: 'link' }),
     defineField({
       name: 'size',
-      title: 'Stærð reits',
+      title: 'Stærð flísar',
       type: 'string',
       initialValue: 'square',
+      fieldset: 'look',
       options: { list: list(BENTO_TILE_SIZES), layout: 'radio' },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'aspect',
+      title: 'Lögun',
+      description: 'Venjulega „Sjálfvirkt“. Veldu aðra lögun aðeins ef myndin nýtur sín betur þannig.',
+      type: 'string',
+      initialValue: 'auto',
+      fieldset: 'look',
+      options: { list: list(TILE_ASPECT_OPTIONS), layout: 'radio', direction: 'horizontal' },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'textPlacement',
+      title: 'Staðsetning texta',
+      description: 'Settu textann þar sem myndin er róleg.',
+      type: 'string',
+      initialValue: 'bottom-left',
+      fieldset: 'look',
+      options: { list: list(TEXT_PLACEMENT_OPTIONS), layout: 'radio', direction: 'horizontal' },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'overlay',
+      title: 'Skygging yfir mynd',
+      description: 'Dekkir myndina svo textinn sé alltaf læsilegur. Veldu „Sterk“ fyrir ljósar eða mjög litríkar myndir.',
+      type: 'string',
+      initialValue: 'medium',
+      fieldset: 'look',
+      options: { list: list(OVERLAY_OPTIONS), layout: 'radio', direction: 'horizontal' },
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'lighting',
+      title: 'Lýsing',
+      type: 'string',
+      initialValue: 'steel',
+      fieldset: 'look',
+      options: { list: list(LIGHTING_PRESETS), layout: 'radio' },
       validation: (rule) => rule.required(),
     }),
     defineField({
@@ -323,23 +423,23 @@ export const bentoTile = defineType({
       title: 'Hreyfing',
       type: 'string',
       initialValue: 'zoom',
+      fieldset: 'look',
       options: { list: list(TILE_MOTIONS), layout: 'radio', direction: 'horizontal' },
-      validation: (rule) => rule.required(),
-    }),
-    defineField({
-      name: 'lighting',
-      title: 'Lýsing',
-      type: 'string',
-      initialValue: 'amethyst',
-      options: { list: list(LIGHTING_PRESETS) },
       validation: (rule) => rule.required(),
     }),
   ],
   preview: {
-    select: { title: 'title.is', size: 'size', media: 'image', art: 'art' },
-    prepare: ({ title, size, media, art }: Record<string, unknown>) => ({
+    select: { title: 'title.is', eyebrow: 'eyebrow.is', size: 'size', media: 'image', art: 'art', visible: 'visible', mobile: 'mobileImage.asset' },
+    prepare: ({ title, eyebrow, size, media, art, visible, mobile }: Record<string, unknown>) => ({
       title: (title as string) ?? '(titil vantar)',
-      subtitle: [titleOf(BENTO_TILE_SIZES, size), media ? 'Mynd' : titleOf(HERO_ART_OPTIONS, art)].filter(Boolean).join(' · '),
+      subtitle: [
+        visible === false ? 'Falin' : null,
+        titleOf(BENTO_TILE_SIZES, size),
+        media ? (mobile ? 'Mynd + símamynd' : 'Mynd') : `Engin mynd (${titleOf(HERO_ART_OPTIONS, art) ?? 'teikning'})`,
+        eyebrow as string | undefined,
+      ]
+        .filter(Boolean)
+        .join(' · '),
       media: (media as never) ?? BlockElementIcon,
     }),
   },
@@ -408,17 +508,27 @@ export const homeSection = defineType({
     }),
     defineField({
       name: 'tiles',
-      title: 'Myndreitir',
-      description: 'Tveir til átta reitir. Dragðu til að breyta röð. Blandaðu saman stærðum fyrir lifandi útlit.',
+      title: 'Forsíðuflísar',
+      description:
+        'Tvær til átta flísar. Dragðu flís (⋮⋮) til að breyta röð, smelltu á hana til að skipta um mynd eða texta og notaðu augað til að fela eða sýna hana.',
       type: 'array',
       of: [defineArrayMember({ type: 'bentoTile' })],
+      components: { input: TilesArrayInput },
       hidden: ({ parent }) => parentType(parent) !== 'bento',
-      validation: (rule) =>
+      validation: (rule) => [
         rule.custom((value: unknown[] | undefined, context) => {
           if (parentType(context.parent) !== 'bento') return true;
           const n = value?.length ?? 0;
-          return n >= 2 && n <= 8 ? true : 'Myndreitahluti þarf tvo til átta reiti.';
+          return n >= 2 && n <= 8 ? true : 'Forsíðuflísar þurfa að vera tvær til átta.';
         }),
+        rule
+          .custom((value: { visible?: boolean }[] | undefined, context) => {
+            if (parentType(context.parent) !== 'bento' || !value?.length) return true;
+            const shown = value.filter((t) => t?.visible !== false).length;
+            return shown >= 2 ? true : 'Færri en tvær flísar eru sýnilegar – hlutinn lítur best út með tveimur eða fleiri.';
+          })
+          .warning(),
+      ],
     }),
     defineField({
       name: 'layout',

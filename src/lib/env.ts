@@ -80,7 +80,6 @@ export function productionContentProblems(server: ServerEnv, pub: PublicEnv): st
   if (pub.NEXT_PUBLIC_SITE_ENV !== 'production' || server.CONTENT_SOURCE !== 'sanity') return [];
   const problems: string[] = [];
   if (!pub.NEXT_PUBLIC_SANITY_PROJECT_ID) problems.push('NEXT_PUBLIC_SANITY_PROJECT_ID is required');
-  if (!server.SANITY_API_READ_TOKEN) problems.push('SANITY_API_READ_TOKEN is required (private dataset)');
   if (server.APPROVAL_SIGNING_SECRET.length < 32) problems.push('APPROVAL_SIGNING_SECRET must be at least 32 characters');
   if (server.SANITY_REVALIDATE_SECRET.length < 16) problems.push('SANITY_REVALIDATE_SECRET must be at least 16 characters');
   return problems;

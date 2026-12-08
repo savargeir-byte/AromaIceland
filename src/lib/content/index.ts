@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { isProduction, isSanityConfigured, productionContentProblems, publicEnv, serverEnv } from '@/lib/env';
+import { isSanityConfigured, productionContentProblems, publicEnv, serverEnv } from '@/lib/env';
 import { localProvider } from './local-provider';
 import type { ContentProvider } from './types';
 
@@ -19,8 +19,11 @@ export function selectProviderName({ contentSource, sanityConfigured }: Provider
 
 /**
  * Wrap a primary provider so that failures fall back to the local provider in
- * development / preview. In production errors are re-thrown: silently serving
- * demonstration content on the live site would be worse than a failed build.
+ * LOCAL development only. On every deployment (preview or production) errors
+ * are re-thrown: silently serving repository fixtures instead of the owner's
+ * Sanity content would be worse than a failed build. After a successful
+ * build, Next.js keeps serving the last-known-good page when a background
+ * revalidation fails, so a short Sanity outage does not take pages down.
  */
 export function withFallback(
   primary: ContentProvider,
@@ -46,6 +49,11 @@ export function withFallback(
   return new Proxy(primary, handler);
 }
 
+/** Local `next dev` on a developer machine only; never on Vercel. */
+export function allowLocalFallback(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.NODE_ENV === 'development' && !env.VERCEL;
+}
+
 export const getContent = cache(async (): Promise<ContentProvider> => {
   const name = selectProviderName({
     contentSource: serverEnv().CONTENT_SOURCE,
@@ -60,7 +68,7 @@ export const getContent = cache(async (): Promise<ContentProvider> => {
 
   const { sanityProvider } = await import('./sanity-provider');
   return withFallback(sanityProvider, localProvider, {
-    allowFallback: !isProduction,
+    allowFallback: allowLocalFallback(),
     onFallback: (method, error) =>
       console.warn(`[content] Sanity ${method} failed, using local demo content`, error),
   });

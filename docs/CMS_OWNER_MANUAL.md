@@ -1,4 +1,4 @@
-# Aroma Iceland – content manual for the shop owner (V2)
+# Aroma Iceland – content manual for the shop owner (V3)
 
 This guide explains how to change the website's text, images and products
 yourself. You do not need any technical knowledge.
@@ -49,6 +49,7 @@ A few buttons come from the Sanity editor itself and are always in English:
 | **Restore** | Bring back an earlier version |
 | **Add item** | Add a row to a list |
 | **Generate** | Create the web address from the name |
+| **Upload** / **Select** | Add an image from your computer / choose one already in the media library |
 | **Replace** / **Crop** | Swap an image / crop it and set its focus point |
 
 Sanity sometimes shows advertising pop-ups, such as "You got a free upgrade!".
@@ -97,14 +98,23 @@ Every text field has two boxes side by side:
 ## 4. Saving and publishing
 
 - The editor saves your changes automatically as a **draft**. Visitors do **not** see drafts.
-- Click **Publish** at the bottom right to make the change live. The website
-  updates within a few seconds. Reload the page to see it.
+- Click **Publish** at the bottom right to make the change live. Once the
+  automatic refresh (the Sanity webhook) is set up, the website updates within
+  a few seconds; reload the page to see it. Until then, the change appears
+  after the developer's next deployment.
+- **Published means public.** Everything you publish can be read by anyone
+  through Sanity's API, even if the website hides it (for example a product
+  awaiting approval). Drafts stay private. Never put confidential information
+  in any document.
 - A red message means something required is missing, for example Icelandic
   text or an image description. Fix it and publish again.
 - **Preview** *(Forskoðun)* shows the site with your drafts before you publish:
   - Switch between desktop and phone at the top.
   - Click a text in the preview to open it in the editor.
   - Visitors never see the preview.
+  - Preview needs a valid preview key (a Sanity **Viewer** token). The current
+    one no longer works, so ask your developer to create a new one
+    ([SANITY_GUIDE.md](SANITY_GUIDE.md) §3) if the preview shows an error.
 
 ## 5. Products
 
@@ -185,6 +195,9 @@ approves them.
 Editors do not see the approval buttons. Changing the status field by hand
 never makes a product visible.
 
+Approval decides only what the **website shows**. It does not make a
+published product secret (see section 4: published means public).
+
 ### Approving one product
 
 1. Open the product. Check text, price, images and image descriptions in both languages.
@@ -254,7 +267,9 @@ never makes a product visible.
 ### Changing, cropping and ordering images
 
 1. Open the product or page and click the image.
-2. Choose **Replace** to swap the image.
+2. Choose **Replace** to swap the image. You can drag a file from your computer
+   onto the image field, click **Upload**, or click **Select** to choose an
+   image already in the media library.
 3. Choose **Crop** to crop the image and drag the circle to its most important
    part. The website keeps that part visible on phones and product cards.
 4. Change the order by dragging images in the **Images** field. The first
@@ -305,9 +320,33 @@ Open **Content → Homepage** *(Efni → Forsíða)*, or **Edit homepage** on th
 - **Layout** *(Útlit)* offers preset layouts and lighting only. The editor
   cannot add code or custom styles to the website, on purpose.
 - Image-grid sections have **Image tiles** *(Myndreitir)*. Each tile has a
-  title, text, a link and a tile size.
+  title, text, a link and a tile size, and also:
+  - an image, and optionally a separate image for phones and a foreground image
+  - how dark the shading over the image is (overlay strength)
+  - where the text sits on the image (text placement) and the tile's shape (aspect)
+  - a switch to show or hide the tile
+
+  The text is always real website text over the image, never part of the image.
+
+The tile and hero images delivered with the site are original artwork made
+for Aroma Iceland (listed in [IMAGE_INVENTORY.md](IMAGE_INVENTORY.md)). You
+can replace any of them.
 
 Check the result in **Preview**, then click **Publish**.
+
+### Changing the homepage tiles
+
+- **Replace a tile image:** open the tile in **Image tiles**, click its image,
+  choose **Replace**, then drag in a file, click **Upload**, or click **Select**
+  to pick one from the media library. Click **Crop** to crop it and drag the
+  circle to the most important part. Fill in the image description.
+- **Hide a tile:** switch off the tile's show/hide switch. Nothing is deleted;
+  switch it on again to bring the tile back.
+- **Reorder tiles:** drag a tile up or down in the **Image tiles** list. The
+  order in the list is the order on the homepage.
+- Check the result in **Preview**, then click **Publish**. The change appears
+  on the website after Publish, within seconds once the automatic refresh
+  (webhook) is set up.
 
 ## 9. Pages, legal texts, menu, footer and more
 
@@ -379,9 +418,10 @@ checking every value.
     <https://www.sanity.io/pricing>, and the domain renewal fee.
   - Set a monthly limit with e-mail alerts in Vercel (**Spend Management**;
     see [DEPLOYMENT_VERCEL.md](DEPLOYMENT_VERCEL.md) §10).
-  - The Sanity project started on a trial. Choose the plan to continue on
-    before the trial ends.
-- **Backups**: export the content once a month
+  - Sanity stays on the **Free** plan (your decision of 8 December 2026). No
+    paid plan is needed.
+- **Backups**: Sanity Free keeps document history but no other automatic
+  backups. Export the content once a month and before big changes
   ([BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md)).
 - Turn on two-step login (2FA) on every account.
 

@@ -101,7 +101,11 @@ export type LayerDepth = 'back' | 'mid' | 'front';
 export type LayerSize = 'sm' | 'md' | 'lg';
 
 /** Purple lighting presets for the hero and sections. */
-export type LightingPreset = 'amethyst' | 'nebula' | 'dusk' | 'midnight';
+/**
+ * Midnight Steel lighting moods (V3). Legacy V2 values (amethyst, nebula, dusk)
+ * are mapped by normalizeLighting() in src/lib/content/presets.ts.
+ */
+export type LightingPreset = 'steel' | 'midnight' | 'graphite' | 'cobalt';
 
 export type MotionPreset = 'float' | 'drift' | 'calm';
 export type MotionSpeed = 'slow' | 'normal' | 'lively';
@@ -158,17 +162,37 @@ export interface Hero {
 export type BentoTileSize = 'feature' | 'wide' | 'tall' | 'square';
 export type TileMotion = 'drift' | 'zoom' | 'still';
 
+/** How dark the legibility overlay over a tile image is. */
+export type OverlayStrength = 'soft' | 'medium' | 'strong';
+/** Where the tile's HTML text sits over the image. */
+export type TextPlacement = 'bottom-left' | 'bottom-center' | 'top-left' | 'center';
+/** Aspect override; 'auto' follows the tile size in the grid. */
+export type TileAspect = 'auto' | 'landscape' | 'portrait' | 'square';
+
+/**
+ * A bento tile. Text is always real HTML over the image, never baked into it.
+ * Hidden tiles are filtered out by the providers, so components never see them.
+ */
 export interface BentoTile {
   key: string;
   eyebrow?: string;
   title: string;
   description?: string;
+  /** Background photograph/artwork (desktop; also phones unless mobileImage is set). */
   image?: ImageAsset;
+  /** Optional portrait crop for phones. */
+  mobileImage?: ImageAsset;
+  /** Optional foreground element (transparent PNG/WebP) floating above the background. */
+  foreground?: ImageAsset;
+  /** Generated vector motif, used only when there is no image. */
   art?: HeroArt;
   href?: InternalHref;
   size: BentoTileSize;
   motion: TileMotion;
   lighting: LightingPreset;
+  overlay: OverlayStrength;
+  textPlacement: TextPlacement;
+  aspect: TileAspect;
 }
 
 export type HomeSectionType =

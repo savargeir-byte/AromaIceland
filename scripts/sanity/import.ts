@@ -8,7 +8,15 @@
  *   SANITY_API_WRITE_TOKEN=… node --use-system-ca --import tsx scripts/sanity/import.ts --write
  *
  * Safety rules (enforced here, not only documented):
- *  - Refuses to write unless the target dataset is PRIVATE (checked via the API).
+ *  - The dataset is PUBLIC by the owner's decision (Sanity Free, DECISIONS D47):
+ *    anonymous API reads see every published document. So only content that
+ *    is already approved for the public website may be imported: the 40
+ *    lawful (tier A) catalog products, never an excluded (tier R/U) record,
+ *    never a demonstration record. `approvalStatus` is NOT relied on for
+ *    secrecy – it only gates what the website displays.
+ *  - Every reference must resolve (to a seed document or an uploaded image).
+ *  - Before writing, the current dataset is exported to reports/backups/.
+ *  - After writing, every seed id is read back and counted.
  *  - Never writes an approval: every product is imported as `pending` with no
  *    `approval` record, and the script aborts if a seed document says otherwise.
  *    Only an administrator can approve, through the server-verified action.
@@ -24,6 +32,8 @@
 import { createReadStream, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createClient, type SanityClient } from 'next-sanity';
+import { approvedProducts } from '../../src/data/catalog/approved';
+import { excludedProducts } from '../migration/aroma/catalog-review';
 import { buildSeedDocuments } from './build-seed';
 
 const args = new Set(process.argv.slice(2));
@@ -70,6 +80,54 @@ export function assertSafeSeed(documents: readonly Doc[]): void {
   if (problems.length) throw new Error(`Unsafe seed:\n- ${problems.join('\n- ')}`);
 }
 
+/**
+ * Public dataset: only content approved for the public website. Aborts on any
+ * product outside the approved tier-A list or on the excluded (R/U) list.
+ */
+export function assertPublicSafe(
+  documents: readonly Doc[],
+  approvedSlugs: ReadonlySet<string> = new Set(approvedProducts.map((p) => p.slug)),
+  excludedSlugs: ReadonlySet<string> = new Set(excludedProducts.map((p) => p.slug)),
+): void {
+  const problems: string[] = [];
+  for (const d of documents) {
+    if (d._type !== 'product') continue;
+    const slug = (d.slug as { current?: string } | undefined)?.current ?? '';
+    if (excludedSlugs.has(slug)) problems.push(`${d._id}: excluded product (tier R/U) must never be imported`);
+    else if (!approvedSlugs.has(slug)) problems.push(`${d._id}: not in the approved public catalog`);
+  }
+  if (problems.length) throw new Error(`Not safe for a public dataset:\n- ${problems.join('\n- ')}`);
+}
+
+/** Every `_ref` must point at a seed document, an existing document or a local image placeholder. */
+export function findDanglingRefs(documents: readonly Doc[], existingIds: ReadonlySet<string> = new Set()): string[] {
+  const ids = new Set(documents.map((d) => d._id));
+  const dangling: string[] = [];
+  const walk = (owner: string, value: unknown): void => {
+    if (Array.isArray(value)) return value.forEach((v) => walk(owner, v));
+    if (!value || typeof value !== 'object') return;
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
+      if (k === '_ref' && typeof v === 'string') {
+        if (!v.startsWith(LOCAL_REF) && !ids.has(v) && !existingIds.has(v)) dangling.push(`${owner} → ${v}`);
+      } else walk(owner, v);
+    }
+  };
+  for (const d of documents) walk(d._id, d);
+  return dangling;
+}
+
+async function exportBackup(): Promise<string> {
+  const res = await fetch(`https://${PROJECT_ID}.api.sanity.io/v2021-06-07/data/export/${DATASET}`, {
+    headers: { Authorization: `Bearer ${TOKEN}` },
+  });
+  if (!res.ok) throw new Error(`Backup export failed (${res.status}); nothing was written.`);
+  const body = await res.text();
+  const file = `reports/backups/${DATASET}-${new Date().toISOString().replace(/[:.]/g, '-')}.ndjson`;
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, body);
+  return file;
+}
+
 async function datasetAcl(): Promise<string | undefined> {
   const res = await fetch(`https://api.sanity.io/v2021-06-07/projects/${PROJECT_ID}/datasets`, {
     headers: { Authorization: `Bearer ${TOKEN}` },
@@ -108,6 +166,9 @@ async function main() {
     assets: { ref: string; localPath: string; alt: { is: string; en: string } }[];
   };
   assertSafeSeed(documents);
+  assertPublicSafe(documents);
+  const dangling = findDanglingRefs(documents);
+  if (dangling.length) throw new Error(`Unresolved references:\n- ${dangling.join('\n- ')}`);
 
   const byType = documents.reduce<Record<string, number>>((acc, d) => ({ ...acc, [d._type]: (acc[d._type] ?? 0) + 1 }), {});
   const uniqueAssets = new Set(assets.map((a) => a.localPath)).size;
@@ -120,11 +181,13 @@ async function main() {
   }
   if (!TOKEN) throw new Error('SANITY_API_WRITE_TOKEN is not set.');
   const acl = await datasetAcl();
-  if (acl !== 'private') {
-    throw new Error(`Dataset "${DATASET}" is "${acl ?? 'unknown'}". Make it PRIVATE before importing (BLOCKERS V1).`);
-  }
+  if (acl !== 'public' && acl !== 'private') throw new Error(`Dataset "${DATASET}" not found or unreadable (${acl ?? 'unknown'}).`);
+  console.log(`Dataset visibility: ${acl} (public-safe checks passed)`);
+  const backup = await exportBackup();
+  console.log(`Backup written: ${backup}`);
 
-  const client = createClient({ projectId: PROJECT_ID, dataset: DATASET, apiVersion: API_VERSION, token: TOKEN, useCdn: false });
+  // perspective "raw" so existing drafts are seen too.
+  const client = createClient({ projectId: PROJECT_ID, dataset: DATASET, apiVersion: API_VERSION, token: TOKEN, useCdn: false, perspective: 'raw' });
   const assetIds = await uploadAssets(client, assets);
   const resolved = documents.map((d) => resolveLocalRefs(d, assetIds));
 
@@ -141,21 +204,29 @@ async function main() {
       } else tx.create(d);
       created++;
     }
-    await tx.commit({ visibility: 'async' });
+    await tx.commit({ visibility: 'sync' });
   }
+
+  // Verify: every seed id now exists as a published document.
+  const present = new Set(await client.fetch<string[]>('*[_id in $ids]._id', { ids: resolved.map((d) => d._id) }));
+  const missing = resolved.map((d) => d._id).filter((id) => !present.has(id));
+  const approvals = await client.fetch<number>('count(*[_type in ["product", "page"] && defined(approval)])');
 
   const summary = {
     importedAt: new Date().toISOString(),
     target: `${PROJECT_ID}/${DATASET}`,
     datasetAcl: acl,
+    backup,
     mode: REPLACE ? 'replace' : 'create-missing',
     documents: { total: resolved.length, written: created, skippedExisting: skipped, byType },
     images: assetIds.size,
     approvalsWritten: 0,
+    verification: { present: present.size, missing, approvalRecordsInDataset: approvals },
   };
   mkdirSync(path.dirname(LOG), { recursive: true });
   writeFileSync(LOG, JSON.stringify(summary, null, 2) + '\n');
   console.log(JSON.stringify(summary, null, 2));
+  if (missing.length) throw new Error(`Verification failed: ${missing.length} documents missing after import.`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {

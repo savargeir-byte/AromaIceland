@@ -10,9 +10,9 @@ import { cn } from '@/lib/cn';
 
 /**
  * Product card. Photographs from the catalog are shot on white, so they sit on
- * a light "gallery plate" inside the dark card instead of being cropped into
- * the dark UI (which made them look washed out). Badges are solid and dark so
- * they stay legible on any photograph.
+ * a cool light "gallery plate" inside a dark steel card (lit top edge, keyline)
+ * instead of being cropped into the dark UI. Badges are solid so they stay
+ * legible on any photograph. Hover and keyboard focus share the same lift.
  */
 export function ProductCard({
   product,
@@ -33,8 +33,11 @@ export function ProductCard({
   return (
     <article
       className={cn(
-        'group relative flex h-full flex-col rounded-[var(--radius-card)] border border-line bg-ink-800/70 p-2.5 transition-[border-color,box-shadow,transform] duration-500 ease-[var(--ease-premium)]',
-        'hover:-translate-y-1 hover:border-accent-soft/35 hover:shadow-[0_30px_60px_-30px_rgb(147_51_234/0.55)] motion-reduce:hover:translate-y-0',
+        'group relative flex h-full flex-col rounded-[var(--radius-card)] border border-line p-2 sm:p-2.5',
+        'bg-[linear-gradient(180deg,rgb(255_255_255/0.04),transparent_40%),var(--color-ink-700)] shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_20px_40px_-30px_rgb(0_0_0/0.9)]',
+        'transition-[border-color,box-shadow,translate] duration-500 ease-[var(--ease-premium)]',
+        'hover:-translate-y-1.5 hover:border-accent-soft/45 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_0_1px_rgb(96_165_250/0.14),0_34px_60px_-30px_rgb(59_130_246/0.5)]',
+        'focus-within:border-accent-soft/45 motion-reduce:hover:translate-y-0',
         className,
       )}
       data-testid="product-card"
@@ -46,12 +49,12 @@ export function ProductCard({
             priority={priority}
             sizes={sizes ?? '(min-width: 1280px) 22rem, (min-width: 768px) 33vw, 50vw'}
             className={cn(
-              'transition-transform duration-[1400ms] ease-[var(--ease-premium)] group-hover:scale-[1.045]',
+              'transition-transform duration-[1400ms] ease-[var(--ease-premium)] group-hover:scale-[1.06]',
               soldOut && 'opacity-60 grayscale-[35%]',
             )}
           />
         ) : null}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] flex flex-wrap gap-1.5 p-3">
+        <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] flex flex-wrap gap-1.5 p-2.5 sm:p-3">
           {isOnSale(product) ? <Badge tone="sale">{t('product.sale')}</Badge> : null}
           {product.isNew ? <Badge tone="solid">{t('product.new')}</Badge> : null}
           {soldOut ? <Badge tone="solid">{t('product.availability.out_of_stock')}</Badge> : null}
@@ -63,14 +66,14 @@ export function ProductCard({
         ) : null}
         <span
           aria-hidden
-          className="absolute bottom-3 right-3 z-[1] inline-flex size-9 translate-y-2 items-center justify-center rounded-full bg-ink-900/85 text-fg opacity-0 transition-[opacity,transform] duration-500 group-hover:translate-y-0 group-hover:opacity-100"
+          className="absolute bottom-3 right-3 z-[1] inline-flex size-9 translate-y-2 items-center justify-center rounded-full bg-accent-strong text-white opacity-0 shadow-[0_6px_20px_-6px_rgb(59_130_246/0.8)] transition-[opacity,translate] duration-500 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
         >
           <ArrowUpRight className="size-4" />
         </span>
       </div>
-      <div className="flex flex-1 flex-col gap-2 px-2 pb-2 pt-4">
+      <div className="flex flex-1 flex-col gap-3 px-1.5 pb-1.5 pt-4 sm:px-2 sm:pb-2">
         <div className="min-w-0">
-          <h3 className={cn('font-medium text-fg', size === 'lg' ? 'font-display text-2xl font-normal' : 'text-[0.95rem] leading-snug')}>
+          <h3 className={cn('font-medium text-fg', size === 'lg' ? 'font-display text-2xl tracking-[-0.03em]' : 'text-[0.95rem] leading-snug')}>
             <Link
               href={{ pathname: '/products/[slug]', params: { slug: product.slug } }}
               className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-soft"
@@ -78,9 +81,9 @@ export function ProductCard({
               {product.title}
             </Link>
           </h3>
-          <p className="mt-1 line-clamp-1 text-sm text-fg-subtle">{product.shortDescription}</p>
+          <p className="mt-1 line-clamp-1 text-sm text-fg-muted">{product.shortDescription}</p>
         </div>
-        <Price price={product.price} salePrice={product.salePrice} className="mt-auto" />
+        <Price price={product.price} salePrice={product.salePrice} className="mt-auto border-t border-line pt-3" />
       </div>
     </article>
   );

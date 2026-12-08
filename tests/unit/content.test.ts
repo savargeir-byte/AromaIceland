@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { selectProviderName, withFallback } from '@/lib/content';
+import { allowLocalFallback, selectProviderName, withFallback } from '@/lib/content';
 import { localProvider } from '@/lib/content/local-provider';
 import type { ContentProvider, PageKey } from '@/lib/content/types';
 import { locales } from '@/i18n/routing';
@@ -25,7 +25,13 @@ describe('content provider selection', () => {
     expect(products.length).toBeGreaterThan(0);
     expect(onFallback).toHaveBeenCalledWith('getProducts', expect.any(Error));
   });
-  it('re-throws in production (never silently serves demo content)', async () => {
+  it('only ever falls back during local development, never on a deployment', () => {
+    expect(allowLocalFallback({ NODE_ENV: 'development' } as NodeJS.ProcessEnv)).toBe(true);
+    expect(allowLocalFallback({ NODE_ENV: 'development', VERCEL: '1' } as NodeJS.ProcessEnv)).toBe(false);
+    expect(allowLocalFallback({ NODE_ENV: 'production' } as NodeJS.ProcessEnv)).toBe(false);
+    expect(allowLocalFallback({ NODE_ENV: 'test' } as NodeJS.ProcessEnv)).toBe(false);
+  });
+  it('re-throws when fallback is not allowed (never silently serves fixtures)', async () => {
     const p = withFallback(failing, localProvider, { allowFallback: false });
     await expect(p.getProducts('is')).rejects.toThrow('network down');
   });

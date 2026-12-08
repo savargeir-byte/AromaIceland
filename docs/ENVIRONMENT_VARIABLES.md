@@ -20,7 +20,7 @@ secret** in them. Every other variable is read only on the server via
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | public | with Sanity | empty | Empty ⇒ `/studio` shows a setup notice and the site uses demo content |
 | `NEXT_PUBLIC_SANITY_DATASET` | public | – | `production` | |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | public | – | `2025-10-01` | Date-pinned Sanity API version |
-| `SANITY_API_READ_TOKEN` | server, secret | **production + Sanity** | empty | Viewer token. Reads the **private** dataset and powers draft preview |
+| `SANITY_API_READ_TOKEN` | server, secret | for draft preview | empty | Viewer token, used **only** for draft preview (Presentation / draft mode). Published content is read without a token (D48), so the build does not need it. The token set in Vercel is valid (verified 2026-12-08); the copy in `.env.local` is outdated (401, `BLOCKERS.md` V2): copy the Vercel value into `.env.local`. Create a new one as below only if the Vercel token stops working |
 | `SANITY_API_WRITE_TOKEN` | server, secret | for approvals | empty | Editor token, used only by `POST /api/approval` after verifying the caller is an administrator |
 | `APPROVAL_SIGNING_SECRET` | server, secret | **production + Sanity** (≥ 32 chars) | empty | HMAC key for approvals. Rotating it revokes all approvals |
 | `SANITY_REVALIDATE_SECRET` | server, secret | **production + Sanity** (≥ 16 chars) | empty | Verifies the Sanity webhook on `/api/revalidate` |
@@ -32,18 +32,27 @@ secret** in them. Every other variable is read only on the server via
 - **Production + `CONTENT_SOURCE=sanity`:** if any of these is missing, the
   build and page rendering throw with a list of problems:
   - project id
-  - read token
   - signing secret (≥ 32 chars)
   - webhook secret (≥ 16 chars)
 
   This is `productionContentProblems()`, unit-tested in
-  `tests/unit/format-env-seo.test.ts`.
-- **Production + Sanity error at runtime:** the error is thrown and never
-  hidden behind demo content.
-- **Development or preview + Sanity error:** falls back to local demo content,
-  with a console warning.
+  `tests/unit/format-env-seo.test.ts`. The read token is not required (D48).
+- **Any Vercel deployment (preview or production) + Sanity error:** there is
+  no fallback to repository content (D49). The build fails; a failed
+  background revalidation keeps serving the last good page.
+- **Local `next dev` only + Sanity error:** falls back to local content, with
+  a console warning (`allowLocalFallback()` in `src/lib/content/index.ts`).
 - **No signing secret outside production:** the Studio approval status is
   trusted, and a warning is logged.
+
+## Creating the Viewer token (`SANITY_API_READ_TOKEN`)
+
+1. sanity.io/manage → **AromaIceland** → **API** → **Tokens** → **Add API token**.
+2. Name `Vefur forskoðun`, permission **Viewer**. Copy the token; it is shown once.
+3. Put it in `.env.local` as `SANITY_API_READ_TOKEN=…` and in Vercel
+   (Production + Preview, *Sensitive*), then redeploy.
+
+Never prefix it with `NEXT_PUBLIC_`, never commit it, never print it.
 
 ## Local example
 

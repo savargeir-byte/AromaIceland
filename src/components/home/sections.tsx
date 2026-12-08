@@ -57,10 +57,10 @@ function SectionLink({ section }: { section: HomeSection }) {
   return (
     <Link
       href={section.cta.href}
-      className="group inline-flex min-h-11 items-center gap-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+      className="group inline-flex min-h-11 items-center gap-3 rounded-full text-sm font-semibold text-fg-soft transition-colors hover:text-fg"
     >
       {section.cta.label}
-      <span className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong transition-[background-color,color,border-color] duration-500 group-hover:border-transparent group-hover:bg-fg group-hover:text-ink-900">
+      <span className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong transition-[background-color,color,border-color,box-shadow] duration-500 group-hover:border-accent-strong group-hover:bg-accent-strong group-hover:text-white group-hover:shadow-[0_0_20px_-4px_rgb(59_130_246/0.8)]">
         <ArrowRight aria-hidden className="size-4" />
       </span>
     </Link>
@@ -84,13 +84,13 @@ function Wrap({
     <section
       aria-labelledby={`${id}-title`}
       data-section={id}
-      data-lighting={section.lighting ?? 'amethyst'}
-      className={cn('relative isolate py-20 md:py-32', tone === 'raised' && 'bg-ink-800/40', className)}
+      data-lighting={section.lighting ?? 'steel'}
+      className={cn('relative isolate py-20 md:py-32', tone === 'raised' && 'section-raised', className)}
     >
       {tone === 'raised' ? (
         <>
           <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_0%,var(--l3),transparent_70%)] opacity-50" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_0%,var(--l3),transparent_70%)] opacity-60" />
         </>
       ) : null}
       {children}
@@ -101,7 +101,7 @@ function Wrap({
 /** Image or generated art inside a lit frame (about / delivery / contact). */
 function ArtPanel({ section, uid, className, art = 'flacon' }: { section: HomeSection; uid: string; className?: string; art?: NonNullable<HomeSection['art']> }) {
   return (
-    <div className={cn('relative overflow-hidden rounded-[var(--radius-tile)] border border-line', className)}>
+    <div className={cn('relative overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(59_130_246/0.4),0_30px_60px_-30px_rgb(0_0_0/0.9)]', className)}>
       <ArtBackdrop />
       {section.image?.url ? (
         <ContentImage image={section.image} sizes="(min-width: 1024px) 45vw, 100vw" />
@@ -206,7 +206,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
           case 'announcements': {
             if (data.announcements.length === 0) return null;
             return (
-              <section key={s.key} aria-label={s.title} data-section={id} className="py-8 md:py-10" data-lighting={s.lighting ?? 'nebula'}>
+              <section key={s.key} aria-label={s.title} data-section={id} className="py-8 md:py-10" data-lighting={s.lighting ?? 'cobalt'}>
                 <div className="container-page space-y-4">
                   {data.announcements.map((a) => (
                     <Reveal
@@ -214,10 +214,10 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                       index={0}
                       className="relative isolate overflow-hidden rounded-[var(--radius-tile)] border border-accent/30 px-6 py-8 md:flex md:items-center md:justify-between md:gap-10 md:px-12 md:py-10"
                     >
-                      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_0%_50%,var(--l1),transparent_70%),linear-gradient(100deg,#1e1132,#08060f_70%)]" />
+                      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_0%_50%,var(--l1),transparent_70%),linear-gradient(100deg,#131a22,#06080d_70%)]" />
                       <div aria-hidden className="grain absolute inset-0 -z-10" />
                       <div className="flex gap-5">
-                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-accent-soft/30 bg-accent/15 text-accent-pale">
+                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-accent-soft/40 bg-accent/15 text-accent-pale">
                           <Megaphone aria-hidden className="size-5" strokeWidth={1.4} />
                         </span>
                         <div>
@@ -254,7 +254,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                     </h2>
                     <div className="mt-8 space-y-5 text-lg leading-relaxed text-fg-muted">
                       {s.body?.map((p, i) => (
-                        <p key={i} className={i === 0 ? 'text-xl text-fg/90' : undefined}>
+                        <p key={i} className={i === 0 ? 'text-xl text-fg-soft' : undefined}>
                           {p}
                         </p>
                       ))}
@@ -288,12 +288,12 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                   />
                   <ol className="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-tile)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
                     {points.map(({ icon: Icon, label }, i) => (
-                      <Reveal as="li" key={label} className="group relative bg-ink-900/90 p-7 md:p-9" index={i}>
-                        <span aria-hidden className="font-display text-5xl italic text-accent-soft/40 transition-colors duration-500 group-hover:text-accent-soft/80">
+                      <Reveal as="li" key={label} className="group relative bg-ink-900/95 p-7 transition-colors duration-500 hover:bg-ink-800 md:p-9" index={i}>
+                        <span aria-hidden className="font-display text-5xl tracking-[-0.04em] text-accent-soft/50 transition-colors duration-500 group-hover:text-accent-soft">
                           {String(i + 1).padStart(2, '0')}
                         </span>
                         <Icon aria-hidden className="mt-8 size-6 text-accent-soft" strokeWidth={1.3} />
-                        <p className="mt-4 text-fg">{label}</p>
+                        <p className="mt-4 text-[1.05rem] font-medium text-fg">{label}</p>
                       </Reveal>
                     ))}
                   </ol>
@@ -308,7 +308,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                 <div className="container-page">
                   <Reveal
                     index={0}
-                    className="relative isolate grid overflow-hidden rounded-[2rem] border border-line md:min-h-[30rem] md:grid-cols-[1.2fr_1fr]"
+                    className="relative isolate grid overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(59_130_246/0.35),0_30px_60px_-30px_rgb(0_0_0/0.9)] md:min-h-[30rem] md:grid-cols-[1.2fr_1fr]"
                   >
                     <ArtBackdrop className="-z-10" />
                     <div aria-hidden className="grain absolute inset-0 -z-10" />

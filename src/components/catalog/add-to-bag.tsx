@@ -19,7 +19,7 @@ export function AddToBag({ slug, title, availability }: { slug: string; title: s
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-stretch gap-3">
-        <div className="inline-flex h-12 items-center rounded-full border border-line-strong" role="group" aria-label={t('quantity')}>
+        <div className="inline-flex h-12 items-center rounded-full border border-line-strong bg-ink-900/60 shadow-[inset_0_1px_2px_rgb(0_0_0/0.4)]" role="group" aria-label={t('quantity')}>
           <button
             type="button"
             className="inline-flex size-12 items-center justify-center rounded-full text-fg-muted hover:text-fg disabled:opacity-40"
@@ -58,7 +58,7 @@ export function AddToBag({ slug, title, availability }: { slug: string; title: s
         </div>
         <Button
           size="lg"
-          className="h-12 flex-1 sm:flex-none sm:min-w-56"
+          className="h-12 flex-1 text-[0.95rem] sm:min-w-56"
           disabled={disabled}
           data-testid="add-to-bag"
           onClick={() => {

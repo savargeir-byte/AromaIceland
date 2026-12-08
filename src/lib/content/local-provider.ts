@@ -8,6 +8,7 @@ import {
   siteNavigation,
   sitePages,
   siteSettings,
+  type LImage,
 } from '@/data/site/content';
 import type {
   Category,
@@ -50,6 +51,10 @@ const image = (img: ApprovedImage, locale: Locale): ImageAsset => ({
   width: img.width,
   height: img.height,
 });
+
+/** Editorial imagery (public/media/editorial) → ImageAsset with alt text for the locale and the hotspot. */
+const siteImage = (img: LImage | undefined, locale: Locale): ImageAsset | undefined =>
+  img ? { url: img.src, alt: t(img.alt, locale), width: img.width, height: img.height, ...(img.hotspot ? { hotspot: img.hotspot } : {}) } : undefined;
 
 export function toProduct(p: DemoProduct, locale: Locale): Product {
   const title = t(p.title, locale);
@@ -125,7 +130,7 @@ function fromApprovedCategory(c: ApprovedCategory, locale: Locale): Category {
     slug: c.slug,
     title,
     description: t(c.description, locale),
-    image: c.image ? image(c.image, locale) : { alt: title, art: { seed: c.order * 31, hue: 270, motif: 'aurora' }, width: 1200, height: 1500 },
+    image: c.image ? image(c.image, locale) : { alt: title, art: { seed: c.order * 31, hue: 214, motif: 'aurora' }, width: 1200, height: 1500 },
     featured: c.featured,
     order: c.order,
     seo: { title, description: t(c.description, locale) },
@@ -199,7 +204,17 @@ export const localProvider: ContentProvider = {
           description: t(s.description, locale),
           primaryCta: cta(s.primaryCta, locale),
           secondaryCta: cta(s.secondaryCta, locale),
-          layers: s.layers.map((l) => ({ ...l })),
+          image: siteImage(s.image, locale),
+          mobileImage: siteImage(s.mobileImage, locale),
+          layers: s.layers.map((l) => ({
+            key: l.key,
+            art: l.art,
+            image: siteImage(l.image, locale),
+            slot: l.slot,
+            depth: l.depth,
+            size: l.size,
+            hideOnMobile: l.hideOnMobile,
+          })),
           lighting: s.lighting,
         })),
         motion: { ...siteHero.motion },
@@ -223,10 +238,16 @@ export const localProvider: ContentProvider = {
           title: t(tile.title, locale),
           description: tile.description && t(tile.description, locale),
           art: tile.art,
+          image: siteImage(tile.image, locale),
+          mobileImage: siteImage(tile.mobileImage, locale),
+          foreground: siteImage(tile.foreground, locale),
           href: tile.href,
           size: tile.size,
           motion: tile.motion,
           lighting: tile.lighting,
+          overlay: tile.overlay,
+          textPlacement: tile.textPlacement,
+          aspect: tile.aspect,
         })),
       })),
       seo: {},

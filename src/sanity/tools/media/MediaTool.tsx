@@ -162,7 +162,7 @@ export function MediaTool() {
         <Grid gridTemplateColumns={[2, 3, 4, 6]} gap={3}>
           {visible.slice(0, limit).map((a) => (
             <Card key={a._id} as="button" onClick={() => setSelected(a)} radius={3} border overflow="hidden" style={{ cursor: 'pointer', textAlign: 'left', padding: 0 }}>
-              <Box style={{ aspectRatio: '1 / 1', background: '#160B26' }}>
+              <Box style={{ aspectRatio: '1 / 1', background: '#06080D' }}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- Studio UI, Sanity CDN thumbnail */}
                 <img src={`${a.url}?w=300&h=300&fit=crop&auto=format`} alt={a.altText || a.originalFilename || 'Mynd'} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
               </Box>
@@ -305,7 +305,7 @@ function AssetDialog({ asset, onClose, onChanged }: { asset: AssetRow; onClose: 
       <Box padding={4}>
         <Grid gridTemplateColumns={[1, 1, 2]} gap={4}>
           <Stack gap={3}>
-            <Card radius={3} overflow="hidden" style={{ background: '#160B26' }}>
+            <Card radius={3} overflow="hidden" style={{ background: '#06080D' }}>
               {/* eslint-disable-next-line @next/next/no-img-element -- Studio UI, Sanity CDN preview */}
               <img src={`${asset.url}?w=900&auto=format`} alt={asset.altText || 'Forskoðun myndar'} style={{ width: '100%', display: 'block' }} />
             </Card>

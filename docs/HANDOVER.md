@@ -19,6 +19,8 @@ holds and pays for the accounts: GitHub, Vercel, Sanity and the domain.
 | Draft preview for editors | Presentation tool, `/api/draft-mode/*` |
 | Content migration validation and the Sanity import | `scripts/migration/`, `scripts/sanity/`, `content-import/` |
 | Automated tests: unit + browser | `tests/unit`, `tests/e2e` |
+| Design direction MIDNIGHT STEEL (`DECISIONS.md` D51); homepage tiles with image, mobile image, foreground, overlay, text placement, aspect and show/hide (D53) | `src/app/globals.css`, `src/components/`, `src/sanity/schemaTypes/` |
+| Original generated tile and hero artwork, replaceable in the Studio (D52) | `docs/IMAGE_INVENTORY.md` |
 | Screenshots and local performance measurements | `reports/` |
 | Documentation | `docs/` (this folder), `README.md`, `ARCHITECTURE.md`, `DECISIONS.md` |
 
@@ -48,7 +50,7 @@ visitor's own browser and clearly labelled as such.
 
 1. `README.md`: install, run, test.
 2. `docs/ENVIRONMENT_VARIABLES.md`
-3. `docs/SANITY_GUIDE.md`: project setup, private dataset, tokens, webhook, approvals.
+3. `docs/SANITY_GUIDE.md`: project setup, the public-dataset decision (D47), tokens, webhook, approvals.
 4. `docs/DEPLOYMENT_VERCEL.md`: import, environments, domain, rollback, cost controls.
 5. `docs/CONTENT_IMPORT_GUIDE.md`: moving content from the Wix site.
 6. `docs/DOMAIN_MIGRATION.md`: DNS, redirects, SEO checklist.
@@ -60,8 +62,9 @@ visitor's own browser and clearly labelled as such.
 
 - [ ] GitHub account; repository transferred, or the owner added as admin.
 - [ ] Vercel **Pro** team owned by the owner (decided; Hobby does not allow commercial use).
-- [ ] Sanity project `iwtlvc0i` with a **private** `production` dataset, and a paid plan chosen
-      before the trial ends.
+- [ ] Sanity project `iwtlvc0i` on **Sanity Free**, with the existing **public** `production`
+      dataset (owner decision 2026-12-08, `DECISIONS.md` D47). No paid plan, no private or second
+      dataset.
 - [ ] Domain registrar and DNS logins confirmed; 2FA on every account.
 
 **Content (owner, see `OWNER_CONTENT_CHECKLIST.md`)**
@@ -79,7 +82,8 @@ visitor's own browser and clearly labelled as such.
 
 **Configuration (developer, with the owner)**
 
-- [ ] Sanity CORS origins (exact origins only, `SANITY_GUIDE.md` §4), tokens (Viewer + Editor), webhook.
+- [ ] Sanity CORS origins (exact origins only, `SANITY_GUIDE.md` §4), tokens (Viewer for preview,
+      Editor for approvals), webhook (`SANITY_GUIDE.md` §6).
 - [ ] Vercel environment variables for Production and Preview, with separate
       secrets.
 - [ ] `CONTENT_SOURCE=sanity`, `NEXT_PUBLIC_SITE_ENV=production` on Production.
@@ -94,12 +98,12 @@ visitor's own browser and clearly labelled as such.
 
 - [ ] Owner rotates every token created during setup.
 - [ ] Developer access removed, or reduced to what was agreed.
-- [ ] First Sanity backup exported and stored by the owner.
+- [ ] First Sanity backup exported and stored by the owner (`BACKUP_AND_RECOVERY.md` §2).
 
-## 5. V2 handover checklist (in this order)
+## 5. V2/V3 handover checklist (in this order)
 
-These steps finish the V2 work: the premium design, the Icelandic Sanity admin and Sanity as the
-content source. Every step that touches accounts, billing, DNS or the live site needs the owner's
+These steps finish the V2/V3 work: the MIDNIGHT STEEL design, the Icelandic Sanity admin and Sanity as
+the content source. Every step that touches accounts, billing, DNS or the live site needs the owner's
 explicit approval.
 
 **Before any real approval**
@@ -115,16 +119,24 @@ explicit approval.
 
 **Sanity**
 
-- [ ] Dataset `production` set to **Private** (`BLOCKERS.md` V1).
-- [ ] Valid Viewer token in Vercel and `.env.local` (`BLOCKERS.md` V2).
-- [ ] CORS: `http://localhost:3417`, `https://aroma-iceland.vercel.app` and the final domain, with
-      credentials. No `*.vercel.app` wildcard.
-- [ ] Content imported (`CONTENT_IMPORT_GUIDE.md` §12). The log shows `approvalsWritten: 0`.
+- [x] Dataset decision: `production` stays **public** on Sanity Free (D47; resolves `BLOCKERS.md`
+      V1). Only public-approved content is imported. Published documents are readable through the API;
+      drafts stay private. Approval only controls what the website shows.
+- [x] Viewer token in Vercel: valid (verified 2026-12-08, `BLOCKERS.md` V2). Needed for draft preview only;
+      the public site reads without a token (D48).
+- [ ] Copy the same Viewer token into `.env.local` (the local copy is an old, revoked token).
+- [ ] CORS: `http://localhost:3417`, `https://aroma-iceland.vercel.app` and later the final domain,
+      with **Allow credentials**. Exact origins, no wildcards (`BLOCKERS.md` V7).
+- [ ] Content imported with `scripts/sanity/import.ts` (`CONTENT_IMPORT_GUIDE.md` §12). A backup
+      `.ndjson` is written to `reports/backups/` first; the log shows `approvalsWritten: 0` and no
+      missing ids.
 - [ ] Owner reviewed and approved the products (bulk approval), legal pages reviewed by a qualified
       person and approved, contact info marked "Staðfest af eiganda".
 - [ ] `CONTENT_SOURCE=sanity` on Production. The site reads only from Sanity, with no demonstration
-      content.
-- [ ] Publish webhook created and tested: publish a change and reload.
+      content. A Sanity failure fails the build; there is no fallback on deployments (D49).
+- [ ] Publish webhook `Vercel revalidate` created exactly as in `SANITY_GUIDE.md` §6 (`BLOCKERS.md`
+      V6) and tested: publish a change, reload, check the Attempts log for `200`. Switch its URL to the
+      real domain at launch.
 - [ ] Presentation preview and click-to-edit tested from the production `/studio`.
 
 **Vercel Pro (`DEPLOYMENT_VERCEL.md` §10)**
@@ -138,13 +150,14 @@ explicit approval.
 
 **Backup and recovery (`BACKUP_AND_RECOVERY.md`)**
 
-- [ ] First `sanity dataset export` taken and stored outside Sanity.
+- [ ] First `npx sanity dataset export production backup.tar.gz` taken and stored outside Sanity.
+      Sanity Free has no automatic backups beyond document history.
 - [ ] Owner knows the monthly 10-minute routine (§6) and the rollback steps (§4).
 
 **Owner training**
 
 - [ ] Owner walked through `OWNER_QUICK_START_IS.md` in the Studio: new product, approval, image
-      upload, homepage change, preview, undo.
+      upload, homepage change (replace a tile image, hide a tile, reorder tiles), preview, undo.
 - [ ] Owner knows the English Studio buttons (glossary at the top of the quick start) and that
       Sanity's promotional pop-ups can be closed with **Got it**.
 
@@ -166,4 +179,5 @@ case a visible "demonstration" banner appears on every page, and search engines 
 index the site.
 
 Production with Sanity is the only indexable configuration. After the switch, Sanity is the single
-source of content (`CONTENT_IMPORT_GUIDE.md` §12). Screenshots of each state are in `reports/screenshots/`.
+source of content (`CONTENT_IMPORT_GUIDE.md` §12). Only local `next dev` still falls back to the
+repository content (with a console warning) when Sanity fails; deployments do not (D49). Screenshots of each state are in `reports/screenshots/`.

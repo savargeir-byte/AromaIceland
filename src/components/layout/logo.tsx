@@ -8,12 +8,15 @@ import { cn } from '@/lib/cn';
  */
 export function Logo({ className, label }: { className?: string; label: string }) {
   return (
-    <Link href="/" className={cn('group inline-flex flex-col leading-none', className)}>
+    <Link href="/" className={cn('group inline-flex flex-col rounded-md leading-none', className)}>
       <span className="sr-only">{label}</span>
-      <span aria-hidden className="font-display text-[1.6rem] font-medium tracking-[0.18em] text-fg transition-colors group-hover:text-white">
+      <span aria-hidden className="text-[1.3rem] font-semibold tracking-[0.3em] text-fg transition-colors group-hover:text-white">
         AROMA
       </span>
-      <span aria-hidden className="mt-0.5 pl-0.5 text-[0.58rem] font-medium tracking-[0.62em] text-accent-soft/90">ICELAND</span>
+      <span aria-hidden className="mt-1 flex items-center gap-1.5 pl-px text-[0.52rem] font-semibold tracking-[0.62em] text-accent-soft">
+        <span className="h-px w-3 bg-accent-soft/70" />
+        ICELAND
+      </span>
     </Link>
   );
 }

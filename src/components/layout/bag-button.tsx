@@ -14,14 +14,14 @@ export function BagButton() {
     <Link
       href="/bag"
       aria-label={t('bagWithCount', { count })}
-      className="relative inline-flex size-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
+      className="relative inline-flex size-11 items-center justify-center rounded-full text-fg-soft transition-colors hover:bg-white/[0.08] hover:text-fg"
     >
       <ShoppingBag aria-hidden className="size-[1.15rem]" strokeWidth={1.6} />
       {count > 0 ? (
         <span
           aria-hidden
           data-testid="bag-count"
-          className="absolute right-0.5 top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-accent-soft px-1 text-[0.65rem] font-semibold leading-[1.1rem] text-ink-900"
+          className="absolute right-0.5 top-0.5 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-accent-strong px-1 text-[0.65rem] font-semibold leading-[1.1rem] text-white ring-2 ring-ink-900"
         >
           {count > 99 ? '99+' : count}
         </span>

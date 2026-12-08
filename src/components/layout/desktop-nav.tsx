@@ -2,20 +2,34 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import { useParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import type { NavItem } from '@/lib/content/types';
 import { cn } from '@/lib/cn';
 
-const linkCls =
-  'relative inline-flex h-10 items-center gap-1 px-3 text-sm text-fg-muted transition-colors hover:text-fg ' +
-  'after:absolute after:inset-x-3 after:bottom-1.5 after:h-px after:origin-left after:scale-x-0 after:bg-accent-soft/70 after:transition-transform after:duration-500 hover:after:scale-x-100';
+/** True when the current route belongs to this menu entry (product pages count as "Shop"). */
+export function isNavActive(item: NavItem, pathname: string): boolean {
+  if (item.children?.length) return item.children.some((c) => c.href.pathname === pathname);
+  const own = item.href.pathname;
+  return pathname === own || (own === '/products' && pathname === '/products/[slug]');
+}
 
-function Dropdown({ item }: { item: NavItem }) {
+const linkCls =
+  'relative inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-[0.9rem] font-medium transition-colors ' +
+  'after:absolute after:inset-x-3.5 after:bottom-1 after:h-[2px] after:origin-left after:rounded-full after:bg-accent-soft after:transition-transform after:duration-500 ' +
+  'hover:text-fg hover:after:scale-x-100';
+
+const state = (active: boolean) =>
+  active ? 'text-fg after:scale-x-100 after:shadow-[0_0_12px_rgb(96_165_250/0.8)]' : 'text-fg-muted after:scale-x-0';
+
+function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLLIElement>(null);
   const id = useId();
   const t = useTranslations('common');
+  const pathname = usePathname();
+  const params = useParams<{ slug?: string }>();
 
   useEffect(() => {
     if (!open) return;
@@ -46,38 +60,38 @@ function Dropdown({ item }: { item: NavItem }) {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
       }}
     >
-      <button
-        type="button"
-        className={linkCls}
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
-      >
+      <button type="button" className={cn(linkCls, state(active || open))} aria-expanded={open} aria-controls={id} onClick={() => setOpen((v) => !v)}>
         {item.label}
         <ChevronDown aria-hidden className={cn('size-3.5 transition-transform duration-300', open && 'rotate-180')} />
       </button>
-      <div
-        id={id}
-        hidden={!open}
-        className="absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-2"
-      >
-        <ul aria-label={t('submenu', { label: item.label })} className="card-surface overflow-hidden p-2 shadow-2xl shadow-black/60">
-          {item.children?.map((c) => (
-            <li key={c.label}>
-              <Link
-                href={c.href}
-                onClick={() => setOpen(false)}
-                className="block rounded-xl px-4 py-2.5 text-sm text-fg-muted transition-colors hover:bg-white/[0.05] hover:text-fg"
-              >
-                {c.label}
-              </Link>
-            </li>
-          ))}
+      <div id={id} hidden={!open} className="absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-2">
+        <ul
+          aria-label={t('submenu', { label: item.label })}
+          className="card-surface overflow-hidden p-1.5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(96_165_250/0.08)] motion-safe:animate-[dialog-in_0.25s_var(--ease-premium)]"
+        >
+          {item.children?.map((c) => {
+            const current = c.href.pathname === pathname && 'params' in c.href && c.href.params.slug === params.slug;
+            return (
+              <li key={c.label}>
+                <Link
+                  href={c.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={current ? 'page' : undefined}
+                  className={cn(
+                    'block rounded-xl px-4 py-2.5 text-sm transition-colors hover:bg-white/[0.06] hover:text-fg',
+                    current ? 'bg-accent/10 text-fg' : 'text-fg-muted',
+                  )}
+                >
+                  {c.label}
+                </Link>
+              </li>
+            );
+          })}
           <li className="mt-1 border-t border-line pt-1">
             <Link
               href={item.href}
               onClick={() => setOpen(false)}
-              className="block rounded-xl px-4 py-2.5 text-sm text-accent-soft transition-colors hover:bg-white/[0.05]"
+              className="block rounded-xl px-4 py-2.5 text-sm font-medium text-accent-soft transition-colors hover:bg-white/[0.06]"
             >
               {t('viewAll')}
             </Link>
@@ -89,20 +103,22 @@ function Dropdown({ item }: { item: NavItem }) {
 }
 
 export function DesktopNav({ items, label }: { items: NavItem[]; label: string }) {
+  const pathname = usePathname();
   return (
     <nav aria-label={label} className="hidden lg:block">
-      <ul className="flex items-center">
-        {items.map((item) =>
-          item.children?.length ? (
-            <Dropdown key={item.label} item={item} />
+      <ul className="flex items-center gap-0.5">
+        {items.map((item) => {
+          const active = isNavActive(item, pathname);
+          return item.children?.length ? (
+            <Dropdown key={item.label} item={item} active={active} />
           ) : (
             <li key={item.label}>
-              <Link href={item.href} className={linkCls}>
+              <Link href={item.href} className={cn(linkCls, state(active))} aria-current={active ? 'page' : undefined}>
                 {item.label}
               </Link>
             </li>
-          ),
-        )}
+          );
+        })}
       </ul>
     </nav>
   );

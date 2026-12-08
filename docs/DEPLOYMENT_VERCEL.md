@@ -17,6 +17,10 @@ with the owner, on the owner's accounts.
 >   `NEXT_PUBLIC_SITE_ENV=preview` and `CONTENT_SOURCE=local`, so it is noindex.
 > - Upgrading the team to Pro, connecting the domain and switching to
 >   `CONTENT_SOURCE=sanity` are **owner decisions**. They have not been done.
+> - Sanity stays on the **Free** plan with the public `production` dataset
+>   (owner decision 2026-12-08, `DECISIONS.md` D47). The publish webhook (§5)
+>   and the CORS origin (§4) need a Sanity administrator and do not exist yet
+>   (`BLOCKERS.md` V6, V7).
 
 ## 0. Before you start
 
@@ -29,9 +33,10 @@ with the owner, on the owner's accounts.
       <https://vercel.com/pricing>. It was not verified for this document.
       One seat is enough; the developer can be invited as a **Member** while
       needed, which may cost an extra seat, or work through GitHub only.
-- [ ] Sanity project created per `docs/SANITY_GUIDE.md` §2 (private dataset),
-      or you are deliberately launching with local demo content (not recommended:
-      demo content is labelled as a demonstration on every page).
+- [ ] Sanity project set up per `docs/SANITY_GUIDE.md` §2 (Sanity Free, public
+      `production` dataset, public-approved content only), or you are deliberately
+      launching with local demo content (not recommended: demo content is
+      labelled as a demonstration on every page).
 
 ### Commit author must be the account owner
 
@@ -79,9 +84,9 @@ reference is in `docs/ENVIRONMENT_VARIABLES.md`.
 | `NEXT_PUBLIC_SITE_ENV` | `production` | `preview` | anything except `production` ⇒ noindex headers + `robots.txt` disallow |
 | `CONTENT_SOURCE` | `sanity` | `sanity` (or `local`) | |
 | `NEXT_PUBLIC_SANITY_PROJECT_ID` | project id | same | |
-| `NEXT_PUBLIC_SANITY_DATASET` | `production` | `production` (or a separate dataset) | |
+| `NEXT_PUBLIC_SANITY_DATASET` | `production` | `production` | The only dataset (D47) |
 | `NEXT_PUBLIC_SANITY_API_VERSION` | `2025-10-01` | same | |
-| `SANITY_API_READ_TOKEN` | Viewer token | Viewer token | **Sensitive**. Required in production |
+| `SANITY_API_READ_TOKEN` | Viewer token | Viewer token | **Sensitive**. Draft preview only; published content is read without a token (D48). Current token invalid (V2): create a new one (`SANITY_GUIDE.md` §3) |
 | `SANITY_API_WRITE_TOKEN` | Editor token | *(leave empty)* | **Sensitive**. Only the approval route uses it |
 | `APPROVAL_SIGNING_SECRET` | 64 hex chars | a **different** value | **Sensitive**. Required in production |
 | `SANITY_REVALIDATE_SECRET` | random | a **different** value | **Sensitive** |
@@ -95,8 +100,11 @@ Rules:
 - Generate secrets with `openssl rand -hex 32`, or in Node with
   `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
 - A production build with `CONTENT_SOURCE=sanity` **stops with an error**
-  (`productionContentProblems()`) if the read token, signing secret or webhook
+  (`productionContentProblems()`) if the project id, signing secret or webhook
   secret is missing. This is deliberate: it prevents an unprotected launch.
+- With `CONTENT_SOURCE=sanity`, no deployment (preview or production) falls back
+  to repository content (D49): a Sanity failure fails the build, and a failed
+  background revalidation keeps serving the last good page.
 - After changing a variable, **redeploy**. `NEXT_PUBLIC_*` values are compiled
   into the build.
 
@@ -124,15 +132,21 @@ short:
    The Wix site keeps serving until then.
 3. HTTPS certificates are issued automatically once DNS resolves.
 4. Set `NEXT_PUBLIC_SITE_URL` to the primary domain and redeploy.
-5. Add the domain to Sanity's CORS origins, with credentials
-   (`docs/SANITY_GUIDE.md` §4).
+5. Add the domain to Sanity's CORS origins, with **Allow credentials**, exact
+   origin, no wildcard (`docs/SANITY_GUIDE.md` §4). `https://aroma-iceland.vercel.app`
+   needs the same now, before the domain switch (`BLOCKERS.md` V7).
 
 ## 5. Sanity webhook → revalidation
 
-Create the webhook from `docs/SANITY_GUIDE.md` §6, with:
+Create the webhook exactly as in `docs/SANITY_GUIDE.md` §6 (`BLOCKERS.md` V6):
+name `Vercel revalidate`, URL `https://aroma-iceland.vercel.app/api/revalidate`
+(switch to `https://<domain>/api/revalidate` at launch), dataset `production`,
+Create/Update/Delete, filter `!(_id in path("drafts.**"))`, projection
+`{_type, _id}`, POST, API version `v2025-02-19`, Drafts off, secret = the
+production `SANITY_REVALIDATE_SECRET`.
 
-- URL: `https://<domain>/api/revalidate`
-- Secret: the production `SANITY_REVALIDATE_SECRET`
+Revalidation is targeted per document type and ignores draft ids (D50). Until
+the webhook exists, published changes appear only after the next deploy.
 
 To test, publish a small change in the Studio, reload the page, and check the
 webhook's **Attempts log** for a `200` response.
@@ -166,9 +180,9 @@ webhook's **Attempts log** for a `200` response.
   restored product needs re-approval unless its content matches the approved
   version exactly.
 - **Code rollback:** `git revert <commit>` on `main`, then push. Vercel redeploys.
-- **Emergency "take everything offline":** setting `CONTENT_SOURCE=local` and
-  redeploying shows demo content. That is rarely what you want. Prefer
-  rolling back.
+- **Do not** set `CONTENT_SOURCE=local` on production to work around a Sanity
+  problem: it shows repository content, not the owner's live content. Roll back
+  instead (`docs/BACKUP_AND_RECOVERY.md` §4).
 
 ## 8. Retention and cost controls
 
@@ -178,9 +192,8 @@ webhook's **Attempts log** for a `200` response.
 - Team → Settings → **Billing → Spend Management** (Pro): set a monthly budget
   with notifications and, if the owner wishes, automatic pausing.
 - The site is fully static (SSG) except four small API routes and the Studio,
-  so function usage should be very low. Images are SVG/demo or served by the
-  Sanity CDN. `next/image` optimisation applies only to Sanity images. Check the
-  **Usage** tab after the first month.
+  so function usage should be very low. Content images are served by the
+  Sanity CDN. Check the **Usage** tab after the first month.
 - Don't enable paid add-ons (Analytics Plus, Speed Insights, Observability Plus)
   without the owner's decision.
 
@@ -221,7 +234,9 @@ webhook's **Attempts log** for a `200` response.
 - **Images:**
   - Catalog images are served from `/public`.
   - Sanity images come from Sanity's CDN (`cdn.sanity.io`) through `next/image`.
-  - The hero and bento artwork is inline SVG, with no image requests.
+  - Tile and hero images are original generated artwork (WebP/AVIF, D52),
+    listed in `docs/IMAGE_INVENTORY.md` and replaceable in the Studio. The
+    built-in art presets used when no image is set are inline SVG.
 - **What to watch in the first month:** Function invocations and Image Optimization usage are the counters worth watching (Vercel → Usage).
 
 ### Transferring the project (if the developer created it)
