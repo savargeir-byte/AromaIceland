@@ -1,0 +1,108 @@
+{
+  "tool": "Playwright + CDP (not Lighthouse)",
+  "base": "http://localhost:3418",
+  "runsPerPage": 3,
+  "measuredAt": "2026-12-08T09:05:51.150Z",
+  "results": {
+    "mobile": {
+      "/is": {
+        "lcp": 2008,
+        "fcp": 2008,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 201,
+        "totalKB": 328
+      },
+      "/en": {
+        "lcp": 1928,
+        "fcp": 1928,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 201,
+        "totalKB": 326
+      },
+      "/is/vorur": {
+        "lcp": 1428,
+        "fcp": 1428,
+        "cls": 0,
+        "tbt": 121,
+        "jsKB": 218,
+        "totalKB": 425
+      },
+      "/is/vorur/swiss-navy-chocolate-bliss-lube": {
+        "lcp": 1232,
+        "fcp": 1232,
+        "cls": 0,
+        "tbt": 99,
+        "jsKB": 218,
+        "totalKB": 372
+      },
+      "/en/categories/sleipiefni": {
+        "lcp": 1356,
+        "fcp": 1356,
+        "cls": 0,
+        "tbt": 91,
+        "jsKB": 218,
+        "totalKB": 405
+      },
+      "/is/skilmalar": {
+        "lcp": 1212,
+        "fcp": 1212,
+        "cls": 0,
+        "tbt": 106,
+        "jsKB": 201,
+        "totalKB": 294
+      }
+    },
+    "desktop": {
+      "/is": {
+        "lcp": 1356,
+        "fcp": 1356,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 201,
+        "totalKB": 340
+      },
+      "/en": {
+        "lcp": 1424,
+        "fcp": 1424,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 201,
+        "totalKB": 338
+      },
+      "/is/vorur": {
+        "lcp": 912,
+        "fcp": 912,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 218,
+        "totalKB": 407
+      },
+      "/is/vorur/swiss-navy-chocolate-bliss-lube": {
+        "lcp": 796,
+        "fcp": 796,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 218,
+        "totalKB": 380
+      },
+      "/en/categories/sleipiefni": {
+        "lcp": 916,
+        "fcp": 868,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 218,
+        "totalKB": 414
+      },
+      "/is/skilmalar": {
+        "lcp": 696,
+        "fcp": 696,
+        "cls": 0,
+        "tbt": 0,
+        "jsKB": 201,
+        "totalKB": 323
+      }
+    }
+  }
+}

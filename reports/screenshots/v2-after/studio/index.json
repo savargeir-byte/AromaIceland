@@ -1,0 +1,103 @@
+{
+  "base": "http://localhost:3417",
+  "set": "default",
+  "takenAt": "2026-12-08T09:08:24.142Z",
+  "results": [
+    {
+      "name": "studio-dashboard-desktop",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-dashboard-desktop.jpg"
+    },
+    {
+      "name": "studio-dashboard-mobile",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-dashboard-mobile.jpg"
+    },
+    {
+      "name": "studio-catalog-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-catalog-desktop.jpg"
+    },
+    {
+      "name": "studio-catalog-mobile",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-catalog-mobile.jpg"
+    },
+    {
+      "name": "studio-media-desktop",
+      "url": "/studio/myndasafn",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-media-desktop.jpg"
+    },
+    {
+      "name": "studio-translations-desktop",
+      "url": "/studio/thydingar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-translations-desktop.jpg"
+    },
+    {
+      "name": "studio-seo-desktop",
+      "url": "/studio/seo",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-seo-desktop.jpg"
+    },
+    {
+      "name": "studio-help-desktop",
+      "url": "/studio/hjalp",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-help-desktop.jpg"
+    },
+    {
+      "name": "studio-content-desktop",
+      "url": "/studio/efni",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-content-desktop.jpg"
+    },
+    {
+      "name": "studio-homepage-editor-desktop",
+      "url": "/studio/efni/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-homepage-editor-desktop.jpg"
+    },
+    {
+      "name": "studio-content-mobile",
+      "url": "/studio/efni",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-content-mobile.jpg"
+    },
+    {
+      "name": "studio-help-mobile",
+      "url": "/studio/hjalp",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/v2-after/studio/studio-help-mobile.jpg"
+    }
+  ]
+}

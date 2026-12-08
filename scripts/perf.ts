@@ -19,7 +19,7 @@ const args = process.argv.slice(2);
 const arg = (n: string, d: string) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1]! : d);
 const BASE = arg('base', 'http://localhost:3418');
 const OUT = arg('out', 'reports/performance.json');
-const PAGES = ['/is', '/is/vorur', '/is/vorur/keramikvasi-hekla', '/en/categories/kerti', '/is/skilmalar'];
+const PAGES = ['/is', '/en', '/is/vorur', '/is/vorur/swiss-navy-chocolate-bliss-lube', '/en/categories/sleipiefni', '/is/skilmalar'];
 const RUNS = 3;
 
 type Metrics = { lcp: number; cls: number; fcp: number; tbt: number; jsKB: number; totalKB: number };
