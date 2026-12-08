@@ -94,12 +94,12 @@ function CatalogBody({
         <div className="sticky top-[calc(var(--header-h)+1.5rem)]">{filters('desk')}</div>
       </aside>
 
-      <div>
+      <div className="min-w-0">
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-ink-800/70 px-4 py-3 shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] sm:px-5">
           <p className="text-sm font-medium text-fg-soft" role="status" aria-live="polite" data-testid="result-count">
             {t('results', { count: result.total })}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex min-w-0 items-center gap-2">
             <button
               type="button"
               onClick={() => dialogRef.current?.showModal()}
@@ -121,7 +121,7 @@ function CatalogBody({
               value={query.sort}
               disabled={!update}
               onChange={(e) => update?.({ sort: e.target.value === 'featured' ? undefined : e.target.value })}
-              className="field h-11 w-auto cursor-pointer rounded-full bg-ink-800 pl-4 pr-9 text-sm font-medium"
+              className="field h-11 w-auto min-w-0 max-w-full cursor-pointer rounded-full bg-ink-800 pl-4 pr-9 text-sm font-medium"
               data-testid="sort-select"
             >
               {SORT_OPTIONS.map((s) => (
