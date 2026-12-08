@@ -47,3 +47,5 @@ reports/migration/
 reports/lighthouse/raw/
 *.ndjson
 *.tar.gz
+tmp-*.log
+tmp-*.err

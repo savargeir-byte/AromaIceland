@@ -18,7 +18,11 @@ const PAGES = [
 test.describe('accessibility (axe-core, WCAG 2.2 A/AA rules + best practices)', () => {
   for (const path of PAGES) {
     test(`no axe violations of any impact: ${path}`, async ({ page }) => {
-      await page.goto(path);
+      await page.goto(path, { waitUntil: 'networkidle' });
+      // Catalog pages swap their static listing for the URL-aware one on hydration.
+      if (/\/(vorur|flokkar)(\/[a-z0-9-]+)?$/.test(path) && !path.includes('/vorur/')) {
+        await expect(page.getByTestId('result-count')).toHaveCount(1);
+      }
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
         .analyze();

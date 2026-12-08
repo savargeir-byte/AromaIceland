@@ -8,6 +8,8 @@ const prices = async (page: import('@playwright/test').Page) =>
 test.describe('catalog', () => {
   test('lists the catalog with pagination', async ({ page }) => {
     await page.goto('/is/vorur');
+    // The static fallback is swapped for the URL-aware listing on hydration; wait for one.
+    await expect(page.getByTestId('result-count')).toHaveCount(1);
     await expect(page.getByTestId('result-count')).toHaveText('40 vörur');
     await expect(page.getByTestId('product-card')).toHaveCount(9);
     await page.getByTestId('pagination').getByRole('link', { name: 'Síða 2' }).click();
@@ -17,6 +19,7 @@ test.describe('catalog', () => {
 
   test('filters by category and sorts by price', async ({ page, isMobile }) => {
     await page.goto('/is/vorur');
+    await expect(page.getByTestId('result-count')).toHaveCount(1);
     if (isMobile) {
       await page.getByTestId('open-filters').click();
       // Filters are URL-driven: the radio reflects the new state once the URL updates.
@@ -43,6 +46,8 @@ test.describe('catalog', () => {
     await page.goto('/is/vorur?min=900000');
     await expect(page.getByTestId('empty-state')).toBeVisible();
     await page.getByTestId('empty-state').getByRole('button', { name: 'Hreinsa síur' }).click();
+    // The static fallback is swapped for the URL-aware listing on hydration; wait for one.
+    await expect(page.getByTestId('result-count')).toHaveCount(1);
     await expect(page.getByTestId('result-count')).toHaveText('40 vörur');
   });
 
@@ -56,6 +61,8 @@ test.describe('catalog', () => {
 
   test('invalid query params fall back safely', async ({ page }) => {
     await page.goto('/is/vorur?sort=%3Cscript%3E&page=-1&category=..%2F..');
+    // The static fallback is swapped for the URL-aware listing on hydration; wait for one.
+    await expect(page.getByTestId('result-count')).toHaveCount(1);
     await expect(page.getByTestId('result-count')).toHaveText('40 vörur');
   });
 });
