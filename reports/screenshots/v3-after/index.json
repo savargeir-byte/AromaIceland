@@ -1,0 +1,188 @@
+{
+  "base": "http://localhost:3418",
+  "takenAt": "2026-12-08T17:05:29.662Z",
+  "results": [
+    {
+      "name": "is-home-desktop",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-home-desktop.jpg"
+    },
+    {
+      "name": "is-home-mobile",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-home-mobile.jpg"
+    },
+    {
+      "name": "is-home-tablet",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-home-tablet.jpg"
+    },
+    {
+      "name": "is-home-wide",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-home-wide.jpg"
+    },
+    {
+      "name": "en-home-desktop",
+      "url": "/en",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/en-home-desktop.jpg"
+    },
+    {
+      "name": "en-home-mobile",
+      "url": "/en",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/en-home-mobile.jpg"
+    },
+    {
+      "name": "is-about-desktop",
+      "url": "/is/um-okkur",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-about-desktop.jpg"
+    },
+    {
+      "name": "en-delivery-desktop",
+      "url": "/en/delivery",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/en-delivery-desktop.jpg"
+    },
+    {
+      "name": "is-delivery-mobile",
+      "url": "/is/afhending",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-delivery-mobile.jpg"
+    },
+    {
+      "name": "is-faq-desktop",
+      "url": "/is/algengar-spurningar",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-faq-desktop.jpg"
+    },
+    {
+      "name": "en-payment-desktop",
+      "url": "/en/payment",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/en-payment-desktop.jpg"
+    },
+    {
+      "name": "en-contact-mobile",
+      "url": "/en/contact",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/en-contact-mobile.jpg"
+    },
+    {
+      "name": "is-catalog-desktop",
+      "url": "/is/vorur",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-catalog-desktop.jpg"
+    },
+    {
+      "name": "is-catalog-mobile",
+      "url": "/is/vorur",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-catalog-mobile.jpg"
+    },
+    {
+      "name": "is-category-desktop",
+      "url": "/is/flokkar/kynlifstaeki",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-category-desktop.jpg"
+    },
+    {
+      "name": "is-product-desktop",
+      "url": "/is/vorur/swiss-navy-chocolate-bliss-lube",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-product-desktop.jpg"
+    },
+    {
+      "name": "is-product-mobile",
+      "url": "/is/vorur/swiss-navy-chocolate-bliss-lube",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-product-mobile.jpg"
+    },
+    {
+      "name": "is-contact-desktop",
+      "url": "/is/hafa-samband",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-contact-desktop.jpg"
+    },
+    {
+      "name": "en-contact-desktop",
+      "url": "/en/contact",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/en-contact-desktop.jpg"
+    },
+    {
+      "name": "is-terms-desktop",
+      "url": "/is/skilmalar",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-terms-desktop.jpg"
+    },
+    {
+      "name": "is-search-desktop",
+      "url": "/is/leit?q=sleipiefni",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-search-desktop.jpg"
+    },
+    {
+      "name": "is-404-desktop",
+      "url": "/is/ekki-til",
+      "status": 404,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-404-desktop.jpg"
+    },
+    {
+      "name": "is-bag-desktop",
+      "url": "/is/innkaupapoki",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-bag-desktop.jpg"
+    },
+    {
+      "name": "is-bag-mobile",
+      "url": "/is/innkaupapoki",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-bag-mobile.jpg"
+    },
+    {
+      "name": "is-mobile-navigation",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/is-mobile-navigation.jpg"
+    },
+    {
+      "name": "studio",
+      "url": "/studio",
+      "status": 200,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v3-after/studio.jpg"
+    }
+  ]
+}

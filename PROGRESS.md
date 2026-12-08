@@ -81,3 +81,21 @@ In progress when stopped (resume these):
 3. Then: full tsc/eslint/vitest/e2e, production build, run the import with `--write`, `CONTENT_SOURCE=sanity` locally, `scripts/sanity/cms-acceptance.ts` against a production build, Lighthouse, after-screenshots, `reports/AROMA_ICELAND_V3_ACCEPTANCE.md`.
 
 Owner items: confirm/create the webhook (BLOCKERS V6); local `.env.local` has an old revoked read token – copy the valid Vercel Viewer token into it (or allow local preview with the Editor token).
+
+### V3 status update (2026-12-08, later)
+
+Completed:
+- Final editorial imagery in `public/media/editorial/` (16 WebP files, plus `manifest.json` and `docs/IMAGE_INVENTORY.md`). `_v3tmp` and the scratch scripts are removed.
+- `/en/products` overflow fixed.
+- tsc, ESLint, Vitest 233/233, Playwright 72/0/12 (1 worker), schema validation, secret scan and build are green.
+- Lighthouse: desktop 98/100/100. The mobile run is not comparable because of machine load.
+- 26 after-screenshots and the motion recordings are captured.
+
+Report: `reports/AROMA_ICELAND_V3_ACCEPTANCE.md`.
+
+Still open:
+- The Sanity import, write mode (BLOCKERS V8).
+- The live CMS acceptance (V9).
+- The webhook and CORS setup (V6, V7).
+
+All of these need the customer's Vercel or Sanity access. The local Vercel CLI is signed in to an account that must not be used.
