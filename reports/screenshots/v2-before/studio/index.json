@@ -1,0 +1,49 @@
+{
+  "base": "http://localhost:3418",
+  "set": "before",
+  "takenAt": "2026-12-08T08:12:58.653Z",
+  "results": [
+    {
+      "name": "studio-landing-desktop",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v2-before/studio/studio-landing-desktop.jpg"
+    },
+    {
+      "name": "studio-structure-desktop",
+      "url": "/studio/structure",
+      "signedIn": true,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v2-before/studio/studio-structure-desktop.jpg"
+    },
+    {
+      "name": "studio-products-desktop",
+      "url": "/studio/structure/products",
+      "signedIn": true,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v2-before/studio/studio-products-desktop.jpg"
+    },
+    {
+      "name": "studio-homepage-desktop",
+      "url": "/studio/structure/homePage",
+      "signedIn": true,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v2-before/studio/studio-homepage-desktop.jpg"
+    },
+    {
+      "name": "studio-media-desktop",
+      "url": "/studio/structure/media",
+      "signedIn": true,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v2-before/studio/studio-media-desktop.jpg"
+    },
+    {
+      "name": "studio-landing-mobile",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "file": "reports/screenshots/v2-before/studio/studio-landing-mobile.jpg"
+    }
+  ]
+}

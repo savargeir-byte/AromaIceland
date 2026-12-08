@@ -1,0 +1,44 @@
+{
+  "generatedAt": "2026-12-08T08:16:45.232Z",
+  "source": {
+    "pages": 22,
+    "products": 112
+  },
+  "review": {
+    "total": 112,
+    "A": 40,
+    "R": 14,
+    "U": 58,
+    "inconsistenciesForOwner": 7
+  },
+  "published": {
+    "products": 40,
+    "categories": 2,
+    "featured": 8,
+    "approvals": [
+      "Site owner (published on instruction, 2026-12-07) @ 2026-12-07"
+    ]
+  },
+  "images": {
+    "registerEntries": 78,
+    "registerByUsage": {
+      "product": 75,
+      "logo": 1,
+      "page": 2
+    },
+    "catalogFilesOnDisk": 75,
+    "referencedByPublishedRecords": 75,
+    "missingOnDisk": 0,
+    "duplicateGroupsInRegister": []
+  },
+  "redirects": {
+    "active": 92,
+    "pendingWithDestination": 84,
+    "noDestination": 152,
+    "chains": 0,
+    "loops": 0,
+    "badDestinations": 0
+  },
+  "errors": [],
+  "warnings": []
+}
