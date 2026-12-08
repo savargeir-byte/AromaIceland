@@ -43,6 +43,12 @@ test.describe('security headers and endpoints', () => {
     expect(forged.headers()['set-cookie'] ?? '').not.toContain('__prerender_bypass');
   });
 
+  test('draft previews are never indexed or cached', async ({ request }) => {
+    const res = await request.get('/is', { headers: { Cookie: '__prerender_bypass=preview-test' } });
+    expect(res.headers()['x-robots-tag']).toContain('noindex');
+    expect(res.headers()['cache-control']).toContain('no-store');
+  });
+
   test('draft-mode disable only redirects to same-site paths', async ({ request }) => {
     const res = await request.get('/api/draft-mode/disable?redirect=https://evil.example', { maxRedirects: 0 });
     expect(res.headers()['location']).toMatch(/^http:\/\/localhost:\d+\/is$/);
