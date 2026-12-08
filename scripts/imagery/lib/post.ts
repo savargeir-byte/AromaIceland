@@ -84,15 +84,14 @@ function boxV(src: Float32Array, dst: Float32Array, w: number, h: number, ch: nu
 export function blur(src: Float32Array, w: number, h: number, ch: number, sigma: number): Float32Array {
   if (sigma < 0.3) return src.slice();
   const boxes = boxesForGauss(sigma, 3);
-  let a = src.slice();
-  let b = new Float32Array(src.length);
+  const a = src.slice();
+  const b = new Float32Array(src.length);
   for (const bs of boxes) {
     const r = (bs - 1) / 2;
     boxH(a, b, w, h, ch, r);
     boxV(b, a, w, h, ch, r);
   }
-  b = a;
-  return b;
+  return a;
 }
 
 // ---------- svg overlays ----------

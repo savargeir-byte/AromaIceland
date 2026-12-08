@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
+
 export interface Job {
   file: string;
   scene: string;
@@ -6,7 +9,6 @@ export interface Job {
   height: number;
   alpha?: boolean;
   webpQuality?: number;
-  avifQuality?: number;
 }
 export const JOBS: Job[] = [
   { file: 'tile-toys', scene: 'toys', variant: 'main', width: 1600, height: 1000 },
@@ -26,4 +28,16 @@ export const JOBS: Job[] = [
   { file: 'fg-steel-orb', scene: 'orb', variant: 'main', width: 800, height: 800, alpha: true },
   { file: 'fg-glass-flacon', scene: 'flacon', variant: 'main', width: 600, height: 900, alpha: true },
 ];
-export const manifestEntry = (j: Job) => ({ file: j.file, width: j.width, height: j.height });
+/** Provenance recorded for every file: original work rendered from code in this repository. */
+export const manifestEntry = (j: Job, file: string) => ({
+  file: `${j.file}.webp`,
+  width: j.width,
+  height: j.height,
+  bytes: statSync(file).size,
+  sha256: createHash('sha256').update(readFileSync(file)).digest('hex'),
+  scene: j.scene,
+  variant: j.variant,
+  source: 'scripts/imagery (procedural render, seeded)',
+  rights: 'Original work created for Aroma Iceland; no third-party photographs, models or textures.',
+  content: 'Non-explicit abstract still life (steel, glass, light).',
+});

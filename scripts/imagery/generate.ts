@@ -4,7 +4,8 @@
  * Every image is rendered from code: signed-distance-field ray marching for
  * the 3D subjects (steel, smoked glass, basalt, parcel), analytic shading for
  * silk, plus SVG light layers (beams, haze, bokeh, aurora) rasterised with
- * sharp, then tone-mapped, graded and encoded to AVIF + WebP.
+ * sharp, then tone-mapped, graded and encoded to WebP (next/image serves AVIF
+ * from it at request time).
  * All randomness is seeded, so reruns produce the same pixels.
  *
  *   npx tsx scripts/imagery/generate.ts                  # everything
@@ -97,14 +98,13 @@ async function main() {
       console.log(`${job.file} preview ${w}x${h} in ${((Date.now() - t0) / 1000).toFixed(1)}s`);
       continue;
     }
-    const webp = path.join(OUT, `${job.file}.webp`), avif = path.join(OUT, `${job.file}.avif`);
+    const webp = path.join(OUT, `${job.file}.webp`);
     await img.clone().webp({ quality: job.webpQuality ?? 80, effort: 6, smartSubsample: true, alphaQuality: 90 }).toFile(webp);
-    await img.clone().avif({ quality: job.avifQuality ?? 55, effort: 6 }).toFile(avif);
     const kb = (p: string) => (fs.statSync(p).size / 1024).toFixed(0);
-    console.log(`${job.file} ${w}x${h}  webp ${kb(webp)} KB  avif ${kb(avif)} KB  (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
+    console.log(`${job.file} ${w}x${h}  webp ${kb(webp)} KB  (${((Date.now() - t0) / 1000).toFixed(1)}s)`);
   }
   if (!preview && !only) {
-    const manifest = JOBS.map(manifestEntry);
+    const manifest = JOBS.map((j) => manifestEntry(j, path.join(OUT, `${j.file}.webp`)));
     fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     console.log(`manifest.json (${manifest.length} entries)`);
   }

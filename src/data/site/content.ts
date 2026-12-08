@@ -145,14 +145,14 @@ export type LocalHeroScene = {
 };
 
 const ed = (name: string, width: number, height: number, alt: Localized, hotspot?: { x: number; y: number }): LImage => ({
-  src: `/media/_v3tmp/${name}.webp`, // TEMP-QA
+  src: `/media/editorial/${name}.webp`,
   alt,
   width,
   height,
   ...(hotspot ? { hotspot } : {}),
 });
 
-/** Original editorial imagery (V3 Midnight Steel). Alt text and hotspots: public/media/editorial/manifest.json. */
+/** Original editorial imagery (V3 Midnight Steel), rendered by scripts/imagery. Provenance: public/media/editorial/manifest.json. */
 export const editorial = {
   heroSteel1: ed('hero-steel-1', 2400, 1350, { is: 'Stálblá kyrralífsmynd í dimmu ljósi', en: 'Steel-blue still life in low light' }),
   heroSteel1Mobile: ed('hero-steel-1-mobile', 1080, 1440, { is: 'Stálblá kyrralífsmynd í dimmu ljósi', en: 'Steel-blue still life in low light' }),
