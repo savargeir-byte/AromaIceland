@@ -1,0 +1,30 @@
+{
+  "importedAt": "2026-12-08T17:28:41.951Z",
+  "target": "iwtlvc0i/production",
+  "datasetAcl": "public",
+  "backup": "reports/backups/production-2026-12-08T17-25-29-215Z.ndjson",
+  "mode": "create-missing",
+  "documents": {
+    "total": 58,
+    "written": 58,
+    "skippedExisting": 0,
+    "byType": {
+      "siteSettings": 1,
+      "navigation": 1,
+      "footer": 1,
+      "contactInfo": 1,
+      "homePage": 1,
+      "category": 2,
+      "product": 40,
+      "page": 8,
+      "faqItem": 3
+    }
+  },
+  "images": 91,
+  "approvalsWritten": 0,
+  "verification": {
+    "present": 58,
+    "missing": [],
+    "approvalRecordsInDataset": 0
+  }
+}

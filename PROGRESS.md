@@ -99,3 +99,10 @@ Still open:
 - The webhook and CORS setup (V6, V7).
 
 All of these need the customer's Vercel or Sanity access. The local Vercel CLI is signed in to an account that must not be used.
+
+### V3 status update (2026-12-08, Sanity)
+
+- Import written to `iwtlvc0i/production`: 58 documents and 91 images, products pending (BLOCKERS V8 resolved).
+- Live CMS acceptance: 18 passed, 0 failed, 6 blocked by the empty local Viewer token (V9).
+- Live Studio screenshots: `reports/screenshots/v3-after/studio-live/`.
+- Next: content completeness and original-imagery restoration (see the acceptance report, §9 once written).

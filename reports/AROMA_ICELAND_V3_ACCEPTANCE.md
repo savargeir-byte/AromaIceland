@@ -5,17 +5,17 @@ to `main`, not deployed to production.
 
 ## Verdict
 
-**The website side of V3 is complete and verified locally. The Sanity side is
-blocked by credentials.**
+**V3 is complete locally and the content is in Sanity production. Draft preview
+is the only CMS check still blocked, by the missing local Viewer token.**
 
 - Done and verified locally:
   - the Midnight Steel design
   - the original editorial imagery
   - the Studio tooling
   - all automated checks
-- Blocked: the Sanity production import and the live CMS acceptance (P5–P7)
-  need write access that this environment does not have (§6). The import is
-  ready and its dry run passes.
+- Done in Sanity: the import into `iwtlvc0i/production` (58 documents, 91
+  images) and the live CMS acceptance, with 18 checks passed, 0 failed and 6
+  blocked (§6).
 
 ## 1. Design (P2)
 
@@ -60,8 +60,10 @@ blocked by credentials.**
 - **Labels:** Icelandic in every custom tool and schema title. The built-in
   Studio chrome stays English (BLOCKERS V5).
 - **CMS:** no other CMS was introduced.
-- **Empty states:** Studio shows empty states on the real dataset until the
-  import has run.
+- **Live Studio after the import:** signed-in screenshots of the real dataset
+  are in `reports/screenshots/v3-after/studio-live/` (11 views, with
+  `index.json`). Every view is signed in and none overflows. Three views log
+  two console errors each, from Studio's own upgrade notice.
 
 ## 4. Automated checks (P8): actual results
 
@@ -128,28 +130,49 @@ Two earlier runs with 4 and 2 workers had 21 and 10 failures.
   - `hero-mobile.webm`
   - `bento-hover-scroll.webm`
 
-## 6. Sanity production (P5–P7): blocked
+## 6. Sanity production (P5–P7)
+
+### Import (P5)
 
 | Fact | Evidence |
 | --- | --- |
-| Dataset state | A tokenless public query on 2026-12-08 returned **0 documents and 0 image assets**. Nothing has been imported |
-| Write credentials here | None. The clone has no `.env.local` |
-| Vercel CLI | Signed in as `iceveflausnir-7180`. Using that account is not allowed, so `vercel env pull` was **not run**, and the Editor token stored in the AromaIceland Vercel project could not be read |
-| Sanity CLI login | A different Sanity account. It lists 4 unrelated projects and **does not have access to `iwtlvc0i`** |
-| Other local copies | A search for other local env files was refused by the session's permission policy |
+| Credential | The temporary Editor-level token the owner placed in `.env.local` (`SANITY_API_WRITE_TOKEN`). Its identity is the robot `Write_WEBMaster` with a custom role. The value was never printed or committed |
+| Backup before writing | `reports/backups/production-2026-12-08T17-25-29-215Z.ndjson` (git-ignored) |
+| Written | 58 documents: siteSettings 1, navigation 1, footer 1, contactInfo 1, homePage 1, category 2, product 40, page 8, faqItem 3 |
+| Images | 91 uploaded, 0 missing |
+| Approvals written | 0. All 40 products are `pending` |
+| Read-back | 0 dangling references, 0 restricted (tier R/U) slugs, 40 pending products |
+| Log | `reports/sanity-import-log.json` (no secrets; scanned) |
 
-**No tokens were created, printed or committed.** P5 (import), P6 (live CORS,
-webhook and preview checks) and P7 (`scripts/sanity/cms-acceptance.ts`) are
-ready to run as soon as access exists. Steps: `BLOCKERS.md` V8 and V9.
+### Live CMS acceptance (P7): 18 passed, 0 failed, 6 blocked
 
-Code-level safeguards were verified by unit tests:
-- products are imported as pending
-- tier R/U records are excluded
-- `assertPublicSafe` is applied
-- `createIfNotExists` means a re-run creates no duplicates
-- a backup is exported before writing
-- revalidation is targeted and drafts are ignored
-- the draft-mode 503 fix (D54)
+`scripts/sanity/cms-acceptance.ts` was run against a local production build
+with `CONTENT_SOURCE=sanity`. Results are in `reports/cms-acceptance.json`.
+
+- **Passed:**
+  - homepage document and tiles in Sanity (C01–C02)
+  - the website renders the Sanity order and Sanity CDN images (C03–C04)
+  - an anonymous reader cannot see drafts, and the public site keeps the
+    published order while a draft exists (C05–C07)
+  - a forged preview secret is refused (C09)
+  - the draft is discarded and the published revision is unchanged (C15)
+  - a signed webhook revalidates only `homePage`, a forged signature returns
+    401, and draft changes trigger nothing (C16–C18)
+  - an Editor cannot approve (403) (C19)
+  - unapproved products return 404 (C20)
+  - no tier R/U product is in the dataset, and their URLs return 404
+    (C21–C22)
+- **Blocked:** C08 and C10–C14 (draft preview). The local
+  `SANITY_API_READ_TOKEN` is empty, so preview cannot be enabled. No new
+  Viewer token was created, as instructed (BLOCKERS V9).
+- **Temporary draft:** the test draft was deleted afterwards. No published
+  customer content was changed.
+
+### Important consequence
+
+With `CONTENT_SOURCE=sanity`, the catalog is **empty** until an administrator
+approves the 40 pending products in Studio. Vercel still uses the local
+provider, which is why the preview keeps showing the catalog.
 
 ## 7. Commits
 
@@ -163,22 +186,16 @@ Commits on `feat/v3-imagery` (see `git log 63f0af1..`):
 
 ## 8. Owner actions to finish V3
 
-1. Open a terminal **signed in to Vercel as the customer account**
-   (`npx vercel login`, then `npx vercel link` to AromaIceland). Then run:
+1. **Revoke the temporary write token** that was pasted into the chat
+   (sanity.io/manage → API → Tokens).
+2. Copy the **existing** Vercel Viewer token into `.env.local` as
+   `SANITY_API_READ_TOKEN`, then re-run the six preview checks:
 
    ```
-   npx vercel env pull .env.local --environment=production
+   node --env-file=.env.local --use-system-ca --import tsx scripts/sanity/cms-acceptance.ts --base http://localhost:3419
    ```
-
-   If the Editor token is marked **Sensitive**, Vercel returns it empty. Then
-   copy it from the place where it was created.
-2. Import, starting with a dry run:
-
-   ```
-   node --use-system-ca --import tsx scripts/sanity/import.ts
-   ```
-
-   Then run the same command with `--write` added.
-3. Run the CMS acceptance script and the webhook and CORS setup
-   (`BLOCKERS.md` V6, V7 and V9).
-4. Review V3 on the preview, then approve the merge to `main`.
+3. Check the webhook and the CORS origins in sanity.io/manage (`BLOCKERS.md`
+   V6, V7).
+4. Approve the 40 pending products in Studio. Then set
+   `CONTENT_SOURCE=sanity` on Vercel.
+5. Review V3 on the preview, then approve the merge to `main`.
