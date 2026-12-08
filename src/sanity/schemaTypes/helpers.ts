@@ -65,18 +65,18 @@ export async function validateUniquePageKey(
     'count(*[_type == "page" && key == $key && !(_id in [$published, $draft]) && !(_id in path("versions.**"))])',
     { key, published, draft },
   );
-  return count === 0 ? true : 'Another page already uses this page key (Önnur síða notar þegar þennan lykil).';
+  return count === 0 ? true : 'Önnur síða notar þegar þennan lykil (another page already uses this page key).';
 }
 
 /** Sale price is optional, but when set it must be a whole number lower than the regular price. */
 export function validateSalePrice(salePrice: unknown, price: unknown): true | string {
   if (salePrice === undefined || salePrice === null) return true;
   if (typeof salePrice !== 'number' || !Number.isInteger(salePrice) || salePrice < 0) {
-    return 'Sale price must be a whole ISK amount (Tilboðsverð þarf að vera heil tala).';
+    return 'Tilboðsverð þarf að vera heil tala í krónum (sale price must be a whole ISK amount).';
   }
-  if (typeof price !== 'number') return 'Set the regular price first (Settu fyrst inn verð).';
+  if (typeof price !== 'number') return 'Settu fyrst inn verð (set the regular price first).';
   if (salePrice >= price) {
-    return 'Sale price must be lower than the regular price (Tilboðsverð þarf að vera lægra en verð).';
+    return 'Tilboðsverð þarf að vera lægra en verðið (sale price must be lower than the regular price).';
   }
   return true;
 }
@@ -95,10 +95,10 @@ export interface LegalApprovalFields {
 export function validateLegalApproval(doc: LegalApprovalFields | undefined): true | string {
   if (!doc?.isLegal || doc.status !== 'approved') return true;
   if (!doc.approvedBy?.trim()) {
-    return 'Approved legal pages must name the owner who approved them (Samþykkt af).';
+    return 'Samþykktar lagasíður þurfa nafn þess sem samþykkti (approved legal pages must name the owner who approved them).';
   }
   if (!doc.approvedAt) {
-    return 'Approved legal pages must record when they were approved (Samþykkt þann).';
+    return 'Samþykktar lagasíður þurfa dagsetningu samþykkis (must record when they were approved).';
   }
   return true;
 }
@@ -106,7 +106,7 @@ export function validateLegalApproval(doc: LegalApprovalFields | undefined): tru
 /** Warn when a page key that is a legal text is not flagged as legal. */
 export function validateLegalKey(key: string | undefined, isLegal: boolean | undefined): true | string {
   if (key && (LEGAL_PAGE_KEYS as readonly string[]).includes(key) && !isLegal) {
-    return 'Terms, privacy and cookie pages should be marked as legal pages so they require owner approval.';
+    return 'Skilmálar, persónuvernd og vafrakökur ættu að vera merktar sem lagasíður svo þær þurfi samþykki eiganda.';
   }
   return true;
 }
@@ -116,7 +116,7 @@ export function validateDateRange(startsAt: unknown, endsAt: unknown): true | st
   if (typeof startsAt !== 'string' || typeof endsAt !== 'string') return true;
   return Date.parse(endsAt) > Date.parse(startsAt)
     ? true
-    : 'End date must be after the start date (Lokadagsetning þarf að vera á eftir upphafsdagsetningu).';
+    : 'Lokadagsetning þarf að vera á eftir upphafsdagsetningu (end date must be after the start date).';
 }
 
 /** Only Studio administrators may approve products or legal pages. */

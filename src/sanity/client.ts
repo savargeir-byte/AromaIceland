@@ -44,6 +44,21 @@ export function getSanityClient(): SanityClient {
   return publishedClient;
 }
 
+/**
+ * Result keys whose text may carry invisible click-to-edit (stega) markers in
+ * draft preview. Everything else (section types, presets, slugs, routes,
+ * numbers, ids) is never encoded, so preview logic keeps working.
+ */
+export const STEGA_TEXT_KEYS: ReadonlySet<string> = new Set([
+  'title', 'headline', 'eyebrow', 'description', 'intro', 'body', 'label', 'text',
+  'question', 'answer', 'shortDescription', 'tagline', 'siteName', 'footerNote', 'note',
+]);
+
+export function stegaAllowed(resultPath: readonly unknown[]): boolean {
+  const last = [...resultPath].reverse().find((p): p is string => typeof p === 'string');
+  return last !== undefined && STEGA_TEXT_KEYS.has(last);
+}
+
 export function getSanityPreviewClient(): SanityClient {
   assertConfigured();
   const token = serverEnv().SANITY_API_READ_TOKEN;
@@ -57,7 +72,12 @@ export function getSanityPreviewClient(): SanityClient {
     useCdn: false,
     token,
     perspective: 'drafts',
-    stega: false,
+    // Click-to-edit in the Presentation tool: text fields only (see STEGA_TEXT_KEYS).
+    stega: {
+      enabled: true,
+      studioUrl: '/studio',
+      filter: (props) => stegaAllowed(props.resultPath) && props.filterDefault(props),
+    },
   });
   return previewClient;
 }

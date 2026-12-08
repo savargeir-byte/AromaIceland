@@ -1,3 +1,9 @@
+import { CogIcon } from '@sanity/icons/Cog';
+import { EnvelopeIcon } from '@sanity/icons/Envelope';
+import { HomeIcon } from '@sanity/icons/Home';
+import { MenuIcon } from '@sanity/icons/Menu';
+import { SplitHorizontalIcon } from '@sanity/icons/SplitHorizontal';
+import { TrolleyIcon } from '@sanity/icons/Trolley';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 /**
@@ -8,19 +14,20 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 
 export const siteSettings = defineType({
   name: 'siteSettings',
-  title: 'Site settings (Stillingar)',
+  title: 'Stillingar',
   type: 'document',
+  icon: CogIcon,
   fields: [
-    defineField({ name: 'siteName', title: 'Site name', type: 'localeString', validation: (rule) => rule.required() }),
-    defineField({ name: 'tagline', title: 'Tagline', type: 'localeString', validation: (rule) => rule.required() }),
+    defineField({ name: 'siteName', title: 'Heiti vefsins', type: 'localeString', validation: (rule) => rule.required().error('Heiti vantar.') }),
+    defineField({ name: 'tagline', title: 'Slagorð', type: 'localeString', validation: (rule) => rule.required().error('Slagorð vantar.') }),
     defineField({
       name: 'description',
-      title: 'Default description',
-      description: 'Used for search engines when a page has no own description.',
+      title: 'Sjálfgefin lýsing',
+      description: 'Notuð fyrir leitarvélar þegar síða hefur enga eigin lýsingu.',
       type: 'localeText',
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error('Lýsingu vantar.'),
     }),
-    defineField({ name: 'seo', title: 'Default SEO', type: 'seo' }),
+    defineField({ name: 'seo', title: 'Sjálfgefið fyrir leitarvélar (SEO)', type: 'seo' }),
   ],
   preview: {
     select: { title: 'siteName.is', subtitle: 'tagline.is' },
@@ -29,75 +36,84 @@ export const siteSettings = defineType({
 
 export const navigation = defineType({
   name: 'navigation',
-  title: 'Navigation (Valmynd)',
+  title: 'Valmynd',
   type: 'document',
+  icon: MenuIcon,
   fields: [
     defineField({
       name: 'main',
-      title: 'Main menu',
-      description: 'Drag to reorder.',
+      title: 'Aðalvalmynd',
+      description: 'Dragðu atriðin til að breyta röðinni efst á vefnum.',
       type: 'array',
       of: [defineArrayMember({ type: 'navItem' })],
-      validation: (rule) => rule.required().min(1),
+      validation: (rule) => rule.required().min(1).error('Valmyndin þarf að minnsta kosti eitt atriði.'),
     }),
   ],
   preview: {
     select: { items: 'main' },
     prepare: ({ items }: { items?: unknown[] }) => ({
-      title: 'Navigation',
-      subtitle: `${items?.length ?? 0} menu items`,
+      title: 'Valmynd',
+      subtitle: `${items?.length ?? 0} atriði`,
     }),
   },
 });
 
 export const footer = defineType({
   name: 'footer',
-  title: 'Footer (Síðufótur)',
+  title: 'Síðufótur',
   type: 'document',
+  icon: SplitHorizontalIcon,
   fields: [
     defineField({
       name: 'columns',
-      title: 'Link columns',
+      title: 'Tenglar í dálkum',
+      description: 'Allt að fjórir dálkar. Dragðu til að breyta röð.',
       type: 'array',
       of: [defineArrayMember({ type: 'footerColumn' })],
-      validation: (rule) => rule.max(4),
+      validation: (rule) => rule.max(4).error('Að hámarki fjórir dálkar.'),
     }),
     defineField({
       name: 'note',
-      title: 'Footer note',
-      description: 'Short text at the bottom of every page, e.g. copyright line.',
+      title: 'Texti neðst á síðu (valfrjálst)',
+      description: 'Stuttur texti neðst á öllum síðum, t.d. höfundarréttarlína. Má vera tómt.',
       type: 'localeText',
-      validation: (rule) => rule.required(),
     }),
   ],
   preview: {
     select: { subtitle: 'note.is' },
-    prepare: ({ subtitle }: { subtitle?: string }) => ({ title: 'Footer', subtitle }),
+    prepare: ({ subtitle }: { subtitle?: string }) => ({ title: 'Síðufótur', subtitle }),
   },
 });
 
 export const homePage = defineType({
   name: 'homePage',
-  title: 'Homepage (Forsíða)',
+  title: 'Forsíða',
   type: 'document',
+  icon: HomeIcon,
+  groups: [
+    { name: 'hero', title: 'Aðalmynd', default: true },
+    { name: 'sections', title: 'Hlutar forsíðu' },
+    { name: 'seo', title: 'SEO' },
+  ],
   fields: [
-    defineField({ name: 'hero', title: 'Hero', type: 'hero', validation: (rule) => rule.required() }),
+    defineField({ name: 'hero', title: 'Aðalmynd (efst á forsíðu)', type: 'hero', group: 'hero', validation: (rule) => rule.required() }),
     defineField({
       name: 'sections',
-      title: 'Sections (Hlutar)',
+      title: 'Hlutar forsíðu',
       description:
-        'The order here is the order on the homepage – drag to reorder. Switch off "Show on homepage" to hide a section.',
+        'Röðin hér er röðin á forsíðunni – dragðu til að breyta. Slökktu á „Sýnilegt á forsíðu“ til að fela hluta. Notaðu „Duplicate“ í valmynd hlutar til að afrita hann.',
       type: 'array',
+      group: 'sections',
       of: [defineArrayMember({ type: 'homeSection' })],
     }),
-    defineField({ name: 'seo', title: 'SEO', type: 'seo' }),
+    defineField({ name: 'seo', title: 'Leitarvélar (SEO)', type: 'seo', group: 'seo' }),
   ],
   preview: {
-    select: { title: 'hero.headline.is', media: 'hero.image' },
+    select: { title: 'hero.scenes.0.headline.is', media: 'hero.scenes.0.image' },
     prepare: ({ title, media }: { title?: string; media?: unknown }) => ({
-      title: 'Homepage',
+      title: 'Forsíða',
       subtitle: title,
-      media: media as never,
+      media: (media as never) ?? HomeIcon,
     }),
   },
 });
@@ -109,48 +125,50 @@ export const homePage = defineType({
  */
 export const contactInfo = defineType({
   name: 'contactInfo',
-  title: 'Contact info (Tengiliðaupplýsingar)',
+  title: 'Tengiliðaupplýsingar',
   type: 'document',
+  icon: EnvelopeIcon,
   fields: [
     defineField({
       name: 'verified',
-      title: 'Verified by owner (Staðfest)',
+      title: 'Staðfest af eiganda',
       description:
-        'Turn on ONLY when every value below has been checked. While off, no contact details are shown on the site.',
+        'Kveiktu AÐEINS þegar öll gildi hér að neðan hafa verið yfirfarin. Á meðan slökkt er birtast engar tengiliðaupplýsingar á vefnum.',
       type: 'boolean',
       initialValue: false,
       validation: (rule) => rule.required(),
     }),
-    defineField({ name: 'companyName', title: 'Company name (Fyrirtæki)', type: 'string' }),
+    defineField({ name: 'companyName', title: 'Fyrirtæki (valfrjálst)', type: 'string' }),
     defineField({
       name: 'registrationId',
-      title: 'Company ID (Kennitala)',
+      title: 'Kennitala (valfrjálst)',
       type: 'string',
       validation: (rule) =>
-        rule.regex(/^\d{6}-?\d{4}$/, { name: 'kennitala' }).error('Use the format 000000-0000.'),
+        rule.regex(/^\d{6}-?\d{4}$/, { name: 'kennitala' }).error('Notaðu sniðið 000000-0000.'),
     }),
-    defineField({ name: 'email', title: 'Email (Netfang)', type: 'email' }),
+    defineField({ name: 'email', title: 'Netfang (valfrjálst)', type: 'email' }),
     defineField({
       name: 'phone',
-      title: 'Phone (Sími)',
+      title: 'Sími (valfrjálst)',
       type: 'string',
-      validation: (rule) => rule.regex(/^\+?[0-9 ()-]{7,20}$/, { name: 'phone' }),
+      validation: (rule) => rule.regex(/^\+?[0-9 ()-]{7,20}$/, { name: 'símanúmer' }).error('Sláðu inn gilt símanúmer, t.d. +354 555 1234.'),
     }),
     defineField({
       name: 'addressLines',
-      title: 'Address lines (Heimilisfang)',
+      title: 'Heimilisfang (valfrjálst)',
+      description: 'Ein lína í hverjum reit.',
       type: 'array',
       of: [defineArrayMember({ type: 'string' })],
     }),
     defineField({
       name: 'openingHours',
-      title: 'Opening hours (Opnunartími)',
+      title: 'Opnunartími (valfrjálst)',
       type: 'array',
       of: [defineArrayMember({ type: 'labelValue' })],
     }),
     defineField({
       name: 'social',
-      title: 'Social media',
+      title: 'Samfélagsmiðlar (valfrjálst)',
       type: 'array',
       of: [defineArrayMember({ type: 'socialLink' })],
     }),
@@ -158,8 +176,8 @@ export const contactInfo = defineType({
   preview: {
     select: { verified: 'verified', email: 'email' },
     prepare: ({ verified, email }: { verified?: boolean; email?: string }) => ({
-      title: 'Contact info',
-      subtitle: `${verified ? 'Verified' : 'NOT verified – hidden on site'}${email ? ` · ${email}` : ''}`,
+      title: 'Tengiliðaupplýsingar',
+      subtitle: `${verified ? 'Staðfest' : 'EKKI staðfest – falið á vefnum'}${email ? ` · ${email}` : ''}`,
     }),
   },
 });
@@ -172,28 +190,30 @@ export const contactInfo = defineType({
  */
 export const deliveryInfo = defineType({
   name: 'deliveryInfo',
-  title: 'Delivery info (Afhending)',
+  title: 'Afhending',
   type: 'document',
+  icon: TrolleyIcon,
   fields: [
     defineField({
       name: 'methods',
-      title: 'Delivery methods',
+      title: 'Afhendingarleiðir',
+      description: 'Til viðmiðunar. Textinn á afhendingarsíðunni er í „Síður → Afhending“.',
       type: 'array',
       of: [
         defineArrayMember({
           type: 'object',
           name: 'deliveryMethod',
-          title: 'Delivery method',
+          title: 'Afhendingarleið',
           fields: [
-            defineField({ name: 'name', title: 'Name', type: 'localeString', validation: (rule) => rule.required() }),
-            defineField({ name: 'description', title: 'Description', type: 'localeText' }),
+            defineField({ name: 'name', title: 'Heiti', type: 'localeString', validation: (rule) => rule.required().error('Heiti vantar.') }),
+            defineField({ name: 'description', title: 'Lýsing (valfrjálst)', type: 'localeText' }),
             defineField({
               name: 'priceIsk',
-              title: 'Price (ISK)',
+              title: 'Verð (kr., valfrjálst)',
               type: 'number',
-              validation: (rule) => rule.integer().min(0),
+              validation: (rule) => rule.integer().min(0).error('Heil tala, 0 eða hærri.'),
             }),
-            defineField({ name: 'estimate', title: 'Delivery time', type: 'localeString' }),
+            defineField({ name: 'estimate', title: 'Afhendingartími (valfrjálst)', type: 'localeString' }),
           ],
           preview: { select: { title: 'name.is', subtitle: 'estimate.is' } },
         }),
@@ -201,17 +221,17 @@ export const deliveryInfo = defineType({
     }),
     defineField({
       name: 'freeShippingThreshold',
-      title: 'Free shipping from (ISK)',
+      title: 'Frí sending frá (kr., valfrjálst)',
       type: 'number',
-      validation: (rule) => rule.integer().min(0),
+      validation: (rule) => rule.integer().min(0).error('Heil tala, 0 eða hærri.'),
     }),
-    defineField({ name: 'notes', title: 'Notes', type: 'localeText' }),
+    defineField({ name: 'notes', title: 'Athugasemdir (valfrjálst)', type: 'localeText' }),
   ],
   preview: {
     select: { methods: 'methods' },
     prepare: ({ methods }: { methods?: unknown[] }) => ({
-      title: 'Delivery info',
-      subtitle: `${methods?.length ?? 0} delivery methods`,
+      title: 'Afhending',
+      subtitle: `${methods?.length ?? 0} afhendingarleiðir`,
     }),
   },
 });

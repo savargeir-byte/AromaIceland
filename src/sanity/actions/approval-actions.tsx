@@ -26,18 +26,18 @@ function useApprovalAction(props: DocumentActionProps, mode: Mode) {
   if (mode === 'revoke' && !hasApproval) return null;
 
   return {
-    label: mode === 'approve' ? (hasApproval ? 'Re-approve (server-verified)' : 'Approve (server-verified)') : 'Revoke approval',
+    label: mode === 'approve' ? (hasApproval ? 'Endursamþykkja' : 'Samþykkja (staðfest á vefþjóni)') : 'Afturkalla samþykki',
     tone: mode === 'approve' ? ('positive' as const) : ('critical' as const),
     disabled: busy || !published || (mode === 'approve' && Boolean(props.draft)),
     title:
       mode === 'approve' && props.draft
-        ? 'Publish the latest changes first – approval always applies to the published version.'
+        ? 'Birtu nýjustu breytingarnar fyrst – samþykki gildir alltaf um birtu útgáfuna.'
         : undefined,
     onHandle: async () => {
       const token = client.config().token;
       if (!token) {
         setMessage(
-          'This Studio session has no API token available, so the server cannot verify your role. Use `npm run approve` (see docs/SANITY_GUIDE.md, section 7a "Approvals").',
+          'Þessi innskráning hefur ekki aðgangslykil svo vefþjónninn getur ekki staðfest hlutverk þitt. Notaðu `npm run approve` (sjá docs/SANITY_GUIDE.md, kafla 7a "Approvals").',
         );
         return;
       }
@@ -49,9 +49,9 @@ function useApprovalAction(props: DocumentActionProps, mode: Mode) {
           body: JSON.stringify({ documentId: props.id, action: mode }),
         });
         const data = (await res.json().catch(() => ({}))) as { error?: string };
-        setMessage(res.ok ? (mode === 'approve' ? 'Approved. The website will update shortly.' : 'Approval revoked.') : `Failed: ${data.error ?? res.status}`);
+        setMessage(res.ok ? (mode === 'approve' ? 'Samþykkt. Vefurinn uppfærist innan skamms.' : 'Samþykki afturkallað.') : `Mistókst: ${data.error ?? res.status}`);
       } catch {
-        setMessage('Network error – approval not changed.');
+        setMessage('Netvilla – samþykki var ekki breytt.');
       } finally {
         setBusy(false);
       }
@@ -59,7 +59,7 @@ function useApprovalAction(props: DocumentActionProps, mode: Mode) {
     dialog: message
       ? {
           type: 'dialog' as const,
-          header: mode === 'approve' ? 'Approval' : 'Revoke approval',
+          header: mode === 'approve' ? 'Samþykki' : 'Afturkalla samþykki',
           content: message,
           onClose: () => {
             setMessage(null);

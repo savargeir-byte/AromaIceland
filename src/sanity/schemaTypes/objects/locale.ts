@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { LocaleSideBySideInput, LocaleStackedInput } from '../../components/inputs/LocaleInput';
 
 /**
  * Localized field types. Every user-facing string in the CMS uses one of these.
@@ -9,20 +10,21 @@ import { defineArrayMember, defineField, defineType } from 'sanity';
 const missingEnglish = (value: unknown) =>
   value === undefined || value === null || (typeof value === 'string' && value.trim() === '') ||
   (Array.isArray(value) && value.length === 0)
-    ? 'English translation missing – Icelandic will be shown on the English site.'
+    ? 'Ensku vantar – íslenski textinn birtist á enska vefnum.'
     : true;
 
 export const localeString = defineType({
   name: 'localeString',
-  title: 'Localized text (short)',
+  title: 'Texti á tveimur tungumálum (stuttur)',
   type: 'object',
   options: { collapsible: false },
+  components: { input: LocaleSideBySideInput },
   fields: [
     defineField({
       name: 'is',
       title: 'Íslenska',
       type: 'string',
-      validation: (rule) => rule.required().error('Icelandic text is required (Íslenskur texti er nauðsynlegur).'),
+      validation: (rule) => rule.required().error('Íslenskur texti er nauðsynlegur.'),
     }),
     defineField({
       name: 'en',
@@ -35,16 +37,17 @@ export const localeString = defineType({
 
 export const localeText = defineType({
   name: 'localeText',
-  title: 'Localized text (long)',
+  title: 'Texti á tveimur tungumálum (langur)',
   type: 'object',
   options: { collapsible: false },
+  components: { input: LocaleSideBySideInput },
   fields: [
     defineField({
       name: 'is',
       title: 'Íslenska',
       type: 'text',
       rows: 4,
-      validation: (rule) => rule.required().error('Icelandic text is required (Íslenskur texti er nauðsynlegur).'),
+      validation: (rule) => rule.required().error('Íslenskur texti er nauðsynlegur.'),
     }),
     defineField({
       name: 'en',
@@ -59,18 +62,18 @@ export const localeText = defineType({
 /** Callout box inside rich text. Rendered as `{ type: 'notice', tone, text }`. */
 export const notice = defineType({
   name: 'notice',
-  title: 'Notice (Athugasemd)',
+  title: 'Athugasemdarkassi',
   type: 'object',
   fields: [
     defineField({
       name: 'tone',
-      title: 'Tone',
+      title: 'Tegund',
       type: 'string',
       initialValue: 'info',
       options: {
         list: [
-          { value: 'info', title: 'Information (Upplýsingar)' },
-          { value: 'warning', title: 'Warning (Viðvörun)' },
+          { value: 'info', title: 'Upplýsingar' },
+          { value: 'warning', title: 'Viðvörun' },
         ],
         layout: 'radio',
         direction: 'horizontal',
@@ -79,7 +82,7 @@ export const notice = defineType({
     }),
     defineField({
       name: 'text',
-      title: 'Text',
+      title: 'Texti',
       type: 'text',
       rows: 3,
       validation: (rule) => rule.required(),
@@ -88,8 +91,8 @@ export const notice = defineType({
   preview: {
     select: { title: 'text', tone: 'tone' },
     prepare: ({ title, tone }: { title?: string; tone?: string }) => ({
-      title: title ?? 'Notice',
-      subtitle: tone === 'warning' ? 'Warning notice' : 'Info notice',
+      title: title ?? 'Athugasemd',
+      subtitle: tone === 'warning' ? 'Viðvörun' : 'Upplýsingar',
     }),
   },
 });
@@ -101,17 +104,17 @@ export const notice = defineType({
  */
 export const blockContent = defineType({
   name: 'blockContent',
-  title: 'Rich text',
+  title: 'Ríkur texti',
   type: 'array',
   of: [
     defineArrayMember({
       type: 'block',
       styles: [
-        { title: 'Paragraph', value: 'normal' },
-        { title: 'Heading 2', value: 'h2' },
-        { title: 'Heading 3', value: 'h3' },
+        { title: 'Málsgrein', value: 'normal' },
+        { title: 'Millifyrirsögn', value: 'h2' },
+        { title: 'Undirfyrirsögn', value: 'h3' },
       ],
-      lists: [{ title: 'Bullet list', value: 'bullet' }],
+      lists: [{ title: 'Punktalisti', value: 'bullet' }],
       marks: { decorators: [], annotations: [] },
     }),
     defineArrayMember({ type: 'notice' }),
@@ -120,14 +123,15 @@ export const blockContent = defineType({
 
 export const localeBlockContent = defineType({
   name: 'localeBlockContent',
-  title: 'Localized rich text',
+  title: 'Ríkur texti á tveimur tungumálum',
   type: 'object',
+  components: { input: LocaleStackedInput },
   fields: [
     defineField({
       name: 'is',
       title: 'Íslenska',
       type: 'blockContent',
-      validation: (rule) => rule.required().error('Icelandic text is required (Íslenskur texti er nauðsynlegur).'),
+      validation: (rule) => rule.required().error('Íslenskur texti er nauðsynlegur.'),
     }),
     defineField({
       name: 'en',

@@ -24,7 +24,9 @@
     "approve": "tsx scripts/approve.ts"
   },
   "dependencies": {
+    "@sanity/icons": "^5.4.0",
     "@sanity/image-url": "^2.2.0",
+    "@sanity/ui": "^4.4.14",
     "@sanity/vision": "^6.27.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.88.0",

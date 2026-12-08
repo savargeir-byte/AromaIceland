@@ -1,3 +1,5 @@
+import { DocumentTextIcon } from '@sanity/icons/DocumentText';
+import { LockIcon } from '@sanity/icons/Lock';
 import { defineField, defineType } from 'sanity';
 import { PAGE_KEYS } from '../constants';
 import {
@@ -9,6 +11,7 @@ import {
 } from '../helpers';
 
 const PAGE_KEY_TITLES: Record<string, string> = Object.fromEntries(PAGE_KEYS.map((k) => [k.value, k.title]));
+const isLegalDoc = (document: unknown) => Boolean((document as LegalApprovalFields | undefined)?.isLegal);
 
 /**
  * General content page (about, contact, faq, delivery, payment) and legal
@@ -20,23 +23,24 @@ const PAGE_KEY_TITLES: Record<string, string> = Object.fromEntries(PAGE_KEYS.map
  */
 export const page = defineType({
   name: 'page',
-  title: 'Page (Síða)',
+  title: 'Síða',
   type: 'document',
+  icon: DocumentTextIcon,
   groups: [
-    { name: 'content', title: 'Content', default: true },
-    { name: 'approval', title: 'Approval' },
+    { name: 'content', title: 'Efni', default: true },
+    { name: 'approval', title: 'Samþykki' },
     { name: 'seo', title: 'SEO' },
   ],
   fields: [
     defineField({
       name: 'key',
-      title: 'Page (Síða)',
-      description: 'Which page on the website this content belongs to. Each page can only be used once.',
+      title: 'Hvaða síða?',
+      description: 'Síðan á vefnum sem þetta efni tilheyrir. Hver síða má aðeins vera til einu sinni.',
       type: 'string',
       group: 'content',
       options: { list: PAGE_KEYS.map((k) => ({ value: k.value, title: k.title })) },
       validation: (rule) => [
-        rule.required(),
+        rule.required().error('Veldu síðu.'),
         rule.custom((value: string | undefined, context) => validateUniquePageKey(value, context)),
         rule
           .custom((value: string | undefined, context) =>
@@ -45,89 +49,88 @@ export const page = defineType({
           .warning(),
       ],
     }),
-    defineField({ name: 'title', title: 'Title', type: 'localeString', group: 'content', validation: (rule) => rule.required() }),
-    defineField({ name: 'intro', title: 'Intro', type: 'localeText', group: 'content', validation: (rule) => rule.required() }),
-    defineField({ name: 'body', title: 'Body', type: 'localeBlockContent', group: 'content', validation: (rule) => rule.required() }),
+    defineField({ name: 'title', title: 'Fyrirsögn', type: 'localeString', group: 'content', validation: (rule) => rule.required().error('Fyrirsögn vantar.') }),
+    defineField({ name: 'intro', title: 'Inngangur', type: 'localeText', group: 'content', validation: (rule) => rule.required().error('Inngang vantar.') }),
+    defineField({ name: 'body', title: 'Meginmál', type: 'localeBlockContent', group: 'content', validation: (rule) => rule.required().error('Meginmál vantar.') }),
     defineField({
       name: 'isLegal',
-      title: 'Legal / policy page',
-      description: 'Legal pages stay drafts on the site until the owner approves them.',
+      title: 'Lagaleg síða (skilmálar, persónuvernd, vafrakökur)',
+      description: 'Lagalegar síður birtast sem drög á vefnum þar til eigandi hefur samþykkt þær.',
       type: 'boolean',
       group: 'approval',
       initialValue: false,
     }),
     defineField({
       name: 'status',
-      title: 'Approval status (Staða)',
-      description: 'Only administrators can approve. Approving requires the name of the approver and the date.',
+      title: 'Staða',
+      description: 'Aðeins stjórnendur geta samþykkt. Samþykki krefst nafns þess sem samþykkir og dagsetningar.',
       type: 'string',
       group: 'approval',
       initialValue: 'draft',
       options: {
         list: [
-          { value: 'draft', title: 'Draft – not approved (Drög)' },
-          { value: 'approved', title: 'Approved by owner (Samþykkt)' },
+          { value: 'draft', title: 'Drög – ekki samþykkt' },
+          { value: 'approved', title: 'Samþykkt af eiganda' },
         ],
         layout: 'radio',
       },
-      hidden: ({ document }) => !(document as LegalApprovalFields | undefined)?.isLegal,
+      hidden: ({ document }) => !isLegalDoc(document),
       readOnly: ({ currentUser }) => !isAdministrator(currentUser),
       validation: (rule) =>
         rule.custom((value: string | undefined, context) => {
           const doc = context.document as LegalApprovalFields | undefined;
-          if (doc?.isLegal && !value) return 'Choose a status for legal pages.';
+          if (doc?.isLegal && !value) return 'Veldu stöðu fyrir lagalegar síður.';
           return validateLegalApproval(doc);
         }),
     }),
     defineField({
       name: 'approvedBy',
-      title: 'Approved by (Samþykkt af)',
-      description: 'Full name of the owner who read and approved this text.',
+      title: 'Samþykkt af',
+      description: 'Fullt nafn eigandans sem las og samþykkti textann.',
       type: 'string',
       group: 'approval',
-      hidden: ({ document }) => !(document as LegalApprovalFields | undefined)?.isLegal,
+      hidden: ({ document }) => !isLegalDoc(document),
       readOnly: ({ currentUser }) => !isAdministrator(currentUser),
       validation: (rule) =>
         rule.custom((value: string | undefined, context) => {
           const doc = context.document as LegalApprovalFields | undefined;
-          return doc?.isLegal && doc.status === 'approved' && !value?.trim()
-            ? 'Required when the page is approved.'
-            : true;
+          return doc?.isLegal && doc.status === 'approved' && !value?.trim() ? 'Nauðsynlegt þegar síðan er samþykkt.' : true;
         }),
     }),
     defineField({
       name: 'approvedAt',
-      title: 'Approved on (Samþykkt þann)',
+      title: 'Samþykkt þann',
       type: 'datetime',
       group: 'approval',
-      hidden: ({ document }) => !(document as LegalApprovalFields | undefined)?.isLegal,
+      hidden: ({ document }) => !isLegalDoc(document),
       readOnly: ({ currentUser }) => !isAdministrator(currentUser),
       validation: (rule) =>
         rule.custom((value: string | undefined, context) => {
           const doc = context.document as LegalApprovalFields | undefined;
-          return doc?.isLegal && doc.status === 'approved' && !value ? 'Required when the page is approved.' : true;
+          return doc?.isLegal && doc.status === 'approved' && !value ? 'Nauðsynlegt þegar síðan er samþykkt.' : true;
         }),
     }),
     defineField({
       name: 'approval',
-      title: 'Server-verified approval (Staðfest samþykki)',
+      title: 'Staðfest samþykki (tæknilegt)',
       description:
-        'Set by the "Approve (server-verified)" action. Any later change to texts, intro, body or SEO invalidates it automatically.',
+        'Skráð af hnappnum „Samþykkja“. Allar breytingar á texta, inngangi, meginmáli eða SEO ógilda samþykkið sjálfkrafa.',
       type: 'approvalRecord',
       group: 'approval',
       readOnly: true,
-      hidden: ({ document }) => !(document as LegalApprovalFields | undefined)?.isLegal,
+      hidden: ({ document, currentUser }) => !isLegalDoc(document) || !isAdministrator(currentUser),
     }),
-    defineField({ name: 'seo', title: 'SEO', type: 'seo', group: 'seo' }),
+    defineField({ name: 'seo', title: 'Leitarvélar (SEO)', type: 'seo', group: 'seo' }),
   ],
-  orderings: [{ title: 'Page', name: 'keyAsc', by: [{ field: 'key', direction: 'asc' }] }],
+  orderings: [{ title: 'Síða', name: 'keyAsc', by: [{ field: 'key', direction: 'asc' }] }],
   preview: {
     select: { title: 'title.is', key: 'key', isLegal: 'isLegal', status: 'status' },
     prepare: ({ title, key, isLegal, status }: { title?: string; key?: string; isLegal?: boolean; status?: string }) => ({
-      title: title ?? '(untitled page)',
-      subtitle: [key ? PAGE_KEY_TITLES[key] ?? key : 'No page key', isLegal ? (status === 'approved' ? 'Legal · approved' : 'Legal · DRAFT') : null]
+      title: title ?? '(síða án fyrirsagnar)',
+      subtitle: [key ? (PAGE_KEY_TITLES[key] ?? key) : 'Síðu vantar', isLegal ? (status === 'approved' ? 'Lagaleg · samþykkt' : 'Lagaleg · DRÖG') : null]
         .filter(Boolean)
         .join(' · '),
+      media: isLegal ? LockIcon : DocumentTextIcon,
     }),
   },
 });

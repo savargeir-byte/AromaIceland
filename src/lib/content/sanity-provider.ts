@@ -5,16 +5,35 @@ import { getSanityClient, getSanityPreviewClient } from '@/sanity/client';
 import { isProduction, serverEnv } from '@/lib/env';
 import { verifyApproval, type ApprovableType, type ApprovalRecord } from '@/lib/approval/approval';
 import { toImageAsset, type SanityImageResult } from '@/sanity/image';
-import { HOME_SECTION_TYPES, STATIC_ROUTE_VALUES, type StaticPathname } from '@/sanity/schemaTypes/constants';
+import {
+  BENTO_TILE_SIZES,
+  HERO_ART_OPTIONS,
+  HERO_LAYER_SLOTS,
+  HOME_SECTION_TYPES,
+  LAYER_DEPTHS,
+  LAYER_SIZES,
+  LIGHTING_PRESETS,
+  MOTION_PRESETS,
+  MOTION_SPEEDS,
+  resolveSectionLayout,
+  STATIC_ROUTE_VALUES,
+  TILE_MOTIONS,
+  type StaticPathname,
+} from '@/sanity/schemaTypes/constants';
 import type {
   Announcement,
   Availability,
+  BentoTile,
   Category,
   ContactInfo,
   ContentProvider,
   Cta,
   FaqItem,
   FooterColumn,
+  Hero,
+  HeroLayer,
+  HeroMotion,
+  HeroScene,
   HomePage,
   HomeSection,
   HomeSectionType,
@@ -48,7 +67,7 @@ export const IMAGE_PROJECTION = `{
 export const LINK_PROJECTION = `{
   kind,
   route,
-  "productSlug": select(product->approvalStatus == "approved" => product->slug.current),
+  "productSlug": select(product->approvalStatus == "approved" && product->archived != true => product->slug.current),
   "categorySlug": category->slug.current
 }`;
 
@@ -63,8 +82,11 @@ export const SEO_PROJECTION = `{
 
 const NAV_CHILD_PROJECTION = `{ "label": ${loc('label')}, "link": link${LINK_PROJECTION} }`;
 
-/** Only products an administrator has approved are ever visible on the site. */
-export const APPROVED_PRODUCT_FILTER = `_type == "product" && approvalStatus == "approved" && defined(slug.current)`;
+/**
+ * Only products an administrator has approved – and that the owner has not
+ * archived ("Í geymslu") – are ever visible on the site.
+ */
+export const APPROVED_PRODUCT_FILTER = `_type == "product" && approvalStatus == "approved" && archived != true && defined(slug.current)`;
 
 /**
  * Raw (unresolved, all-locale) substantive fields + the signed approval record,
@@ -143,13 +165,20 @@ export const NAVIGATION_QUERY = `{
 
 export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
   "hero": hero{
-    "eyebrow": ${loc('eyebrow')},
-    "headline": ${loc('headline')},
-    "description": ${loc('description')},
-    "primaryCta": primaryCta${CTA_PROJECTION},
-    "secondaryCta": secondaryCta${CTA_PROJECTION},
-    "image": image${IMAGE_PROJECTION},
-    "mobileImage": mobileImage${IMAGE_PROJECTION}
+    "scenes": scenes[]{
+      _key,
+      "eyebrow": ${loc('eyebrow')},
+      "headline": ${loc('headline')},
+      "description": ${loc('description')},
+      "primaryCta": primaryCta${CTA_PROJECTION},
+      "secondaryCta": secondaryCta${CTA_PROJECTION},
+      "image": image${IMAGE_PROJECTION},
+      "mobileImage": mobileImage${IMAGE_PROJECTION},
+      "layers": layers[]{ _key, "image": image${IMAGE_PROJECTION}, art, slot, depth, size, hideOnMobile },
+      lighting
+    },
+    "motion": motion{ enabled, preset, speed, sceneDuration },
+    "video": video{ "src": file.asset->url, "poster": poster${IMAGE_PROJECTION} }
   },
   "sections": sections[]{
     _key,
@@ -160,7 +189,23 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
     "intro": ${loc('intro')},
     "body": ${loc('body')},
     "cta": cta${CTA_PROJECTION},
-    limit
+    limit,
+    layout,
+    lighting,
+    "image": image${IMAGE_PROJECTION},
+    art,
+    "tiles": tiles[]{
+      _key,
+      "eyebrow": ${loc('eyebrow')},
+      "title": ${loc('title')},
+      "description": ${loc('description')},
+      "image": image${IMAGE_PROJECTION},
+      art,
+      "link": link${LINK_PROJECTION},
+      size,
+      motion,
+      lighting
+    }
   },
   "seo": seo${SEO_PROJECTION}
 }`;
@@ -311,6 +356,49 @@ export interface RawHomeSection {
   body?: Maybe<string>;
   cta?: Maybe<RawCta>;
   limit?: Maybe<number>;
+  layout?: Maybe<string>;
+  lighting?: Maybe<string>;
+  image?: Maybe<SanityImageResult>;
+  art?: Maybe<string>;
+  tiles?: Maybe<RawBentoTile[]>;
+}
+export interface RawBentoTile {
+  _key: string;
+  eyebrow?: Maybe<string>;
+  title?: Maybe<string>;
+  description?: Maybe<string>;
+  image?: Maybe<SanityImageResult>;
+  art?: Maybe<string>;
+  link?: Maybe<RawLink>;
+  size?: Maybe<string>;
+  motion?: Maybe<string>;
+  lighting?: Maybe<string>;
+}
+export interface RawHeroLayer {
+  _key: string;
+  image?: Maybe<SanityImageResult>;
+  art?: Maybe<string>;
+  slot?: Maybe<string>;
+  depth?: Maybe<string>;
+  size?: Maybe<string>;
+  hideOnMobile?: Maybe<boolean>;
+}
+export interface RawHeroScene {
+  _key: string;
+  eyebrow?: Maybe<string>;
+  headline?: Maybe<string>;
+  description?: Maybe<string>;
+  primaryCta?: Maybe<RawCta>;
+  secondaryCta?: Maybe<RawCta>;
+  image?: Maybe<SanityImageResult>;
+  mobileImage?: Maybe<SanityImageResult>;
+  layers?: Maybe<RawHeroLayer[]>;
+  lighting?: Maybe<string>;
+}
+export interface RawHero {
+  scenes?: Maybe<RawHeroScene[]>;
+  motion?: Maybe<{ enabled?: Maybe<boolean>; preset?: Maybe<string>; speed?: Maybe<string>; sceneDuration?: Maybe<number> }>;
+  video?: Maybe<{ src?: Maybe<string>; poster?: Maybe<SanityImageResult> }>;
 }
 export interface RawAnnouncement {
   _id: string;
@@ -550,7 +638,125 @@ export function mapHomeSection(raw: RawHomeSection): HomeSection | null {
   if (body.length) section.body = body;
   if (cta) section.cta = cta;
   if (typeof raw.limit === 'number' && raw.limit > 0) section.limit = Math.floor(raw.limit);
+  section.layout = resolveSectionLayout(section.type, raw.layout);
+  const lighting = pickPreset(LIGHTING_PRESETS, raw.lighting);
+  if (lighting) section.lighting = lighting;
+  const image = toImageAsset(raw.image);
+  if (image) section.image = image;
+  const art = pickPreset(HERO_ART_OPTIONS, raw.art);
+  if (art) section.art = art;
+  if (section.type === 'bento') {
+    const tiles = (raw.tiles ?? []).map(mapBentoTile).filter((t): t is BentoTile => t !== null);
+    // A bento section without any usable tile renders nothing – drop it.
+    if (tiles.length === 0) return null;
+    section.tiles = tiles;
+  }
   return section;
+}
+
+/* Hero & bento presets: closed lists; anything unknown falls back safely. */
+
+type PresetList<T extends string> = readonly { value: T }[];
+
+/** The value if it is one of the preset list's values, else undefined. */
+export function pickPreset<T extends string>(list: PresetList<T>, value: unknown): T | undefined {
+  return list.some((o) => o.value === value) ? (value as T) : undefined;
+}
+
+/** The value if valid, else the list's first entry (the schema default). */
+const presetOr = <T extends string>(list: PresetList<T>, value: unknown): T => pickPreset(list, value) ?? list[0]!.value;
+
+export const DEFAULT_HERO_MOTION: HeroMotion = { enabled: true, preset: 'float', speed: 'normal', sceneDuration: 9 };
+const SCENE_DURATION_MIN = 5;
+const SCENE_DURATION_MAX = 20;
+
+export function mapHeroMotion(raw: RawHero['motion']): HeroMotion {
+  const d = DEFAULT_HERO_MOTION;
+  const duration = typeof raw?.sceneDuration === 'number' && Number.isFinite(raw.sceneDuration) ? Math.round(raw.sceneDuration) : d.sceneDuration;
+  return {
+    enabled: raw?.enabled !== false,
+    preset: pickPreset(MOTION_PRESETS, raw?.preset) ?? d.preset,
+    speed: pickPreset(MOTION_SPEEDS, raw?.speed) ?? d.speed,
+    sceneDuration: Math.min(SCENE_DURATION_MAX, Math.max(SCENE_DURATION_MIN, duration)),
+  };
+}
+
+/** A layer needs a photograph or a valid art preset; otherwise it is dropped. */
+export function mapHeroLayer(raw: RawHeroLayer): HeroLayer | null {
+  const image = toImageAsset(raw.image);
+  const art = pickPreset(HERO_ART_OPTIONS, raw.art);
+  if (!image && !art) return null;
+  const layer: HeroLayer = {
+    key: raw._key,
+    slot: presetOr(HERO_LAYER_SLOTS, raw.slot),
+    depth: presetOr(LAYER_DEPTHS, raw.depth),
+    size: presetOr(LAYER_SIZES, raw.size),
+  };
+  if (image) layer.image = image;
+  if (art) layer.art = art;
+  if (raw.hideOnMobile === true) layer.hideOnMobile = true;
+  return layer;
+}
+
+/** A scene needs a headline; otherwise it is dropped. */
+export function mapHeroScene(raw: RawHeroScene): HeroScene | null {
+  const headline = optStr(raw.headline);
+  if (!headline) return null;
+  const scene: HeroScene = {
+    key: raw._key,
+    headline,
+    description: str(raw.description),
+    layers: (raw.layers ?? []).map(mapHeroLayer).filter((l): l is HeroLayer => l !== null),
+    lighting: presetOr(LIGHTING_PRESETS, raw.lighting),
+  };
+  const eyebrow = optStr(raw.eyebrow);
+  const primaryCta = mapCta(raw.primaryCta);
+  const secondaryCta = mapCta(raw.secondaryCta);
+  const image = toImageAsset(raw.image);
+  const mobileImage = toImageAsset(raw.mobileImage);
+  if (eyebrow) scene.eyebrow = eyebrow;
+  if (primaryCta) scene.primaryCta = primaryCta;
+  if (secondaryCta) scene.secondaryCta = secondaryCta;
+  if (image) scene.image = image;
+  if (mobileImage) scene.mobileImage = mobileImage;
+  return scene;
+}
+
+/** Null when no scene is usable – the caller treats that as missing content. */
+export function mapHero(raw: Maybe<RawHero>): Hero | null {
+  const scenes = (raw?.scenes ?? []).map(mapHeroScene).filter((s): s is HeroScene => s !== null);
+  if (scenes.length === 0) return null;
+  const hero: Hero = { scenes, motion: mapHeroMotion(raw?.motion) };
+  const src = optStr(raw?.video?.src);
+  if (src) {
+    const poster = toImageAsset(raw?.video?.poster);
+    hero.video = poster ? { src, poster } : { src };
+  }
+  return hero;
+}
+
+/** A tile needs a title; it shows a photograph if set, else the art preset. */
+export function mapBentoTile(raw: RawBentoTile): BentoTile | null {
+  const title = optStr(raw.title);
+  if (!title) return null;
+  const tile: BentoTile = {
+    key: raw._key,
+    title,
+    size: presetOr(BENTO_TILE_SIZES, raw.size),
+    motion: presetOr(TILE_MOTIONS, raw.motion),
+    lighting: presetOr(LIGHTING_PRESETS, raw.lighting),
+  };
+  const eyebrow = optStr(raw.eyebrow);
+  const description = optStr(raw.description);
+  const image = toImageAsset(raw.image);
+  const art = pickPreset(HERO_ART_OPTIONS, raw.art);
+  const href = mapInternalHref(raw.link);
+  if (eyebrow) tile.eyebrow = eyebrow;
+  if (description) tile.description = description;
+  if (image) tile.image = image;
+  if (art) tile.art = art;
+  if (href) tile.href = href;
+  return tile;
 }
 
 /** True when `now` falls inside the announcement's optional window. */
@@ -677,32 +883,16 @@ export const sanityProvider: ContentProvider = {
   async getHomePage(locale: Locale): Promise<HomePage> {
     const data = await sanityFetch<
       Maybe<{
-        hero?: Maybe<{
-          eyebrow?: Maybe<string>;
-          headline?: Maybe<string>;
-          description?: Maybe<string>;
-          primaryCta?: Maybe<RawCta>;
-          secondaryCta?: Maybe<RawCta>;
-          image?: Maybe<SanityImageResult>;
-          mobileImage?: Maybe<SanityImageResult>;
-        }>;
+        hero?: Maybe<RawHero>;
         sections?: Maybe<RawHomeSection[]>;
         seo?: Maybe<RawSeo>;
       }>
     >(HOME_PAGE_QUERY, { locale }, ['homePage', 'product', 'category']);
     if (!data) throw missing('homePage');
-    const h = data.hero;
-    const hero: HomePage['hero'] = { headline: str(h?.headline), description: str(h?.description) };
-    const eyebrow = optStr(h?.eyebrow);
-    const primaryCta = mapCta(h?.primaryCta);
-    const secondaryCta = mapCta(h?.secondaryCta);
-    const image = toImageAsset(h?.image);
-    const mobileImage = toImageAsset(h?.mobileImage);
-    if (eyebrow) hero.eyebrow = eyebrow;
-    if (primaryCta) hero.primaryCta = primaryCta;
-    if (secondaryCta) hero.secondaryCta = secondaryCta;
-    if (image) hero.image = image;
-    if (mobileImage) hero.mobileImage = mobileImage;
+    // No usable scene = no hero = treat like a missing home page (the caller
+    // falls back exactly as it does when the document does not exist).
+    const hero = mapHero(data.hero);
+    if (!hero) throw missing('homePage');
     return {
       hero,
       sections: (data.sections ?? []).map(mapHomeSection).filter((s): s is HomeSection => s !== null),

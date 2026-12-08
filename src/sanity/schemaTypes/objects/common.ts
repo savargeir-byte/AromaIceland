@@ -1,20 +1,21 @@
 import { defineArrayMember, defineField, defineType } from 'sanity';
+import { SeoInput } from '../../components/inputs/SeoInput';
 import { SOCIAL_NETWORKS, STATIC_ROUTES } from '../constants';
 
 /** Image with hotspot/crop and REQUIRED localized alt text. */
 export const accessibleImage = defineType({
   name: 'accessibleImage',
-  title: 'Image',
+  title: 'Mynd',
   type: 'image',
   options: { hotspot: true },
   fields: [
     defineField({
       name: 'alt',
-      title: 'Alt text (Lýsing fyrir skjálesara)',
+      title: 'Lýsing myndar (fyrir skjálesara)',
       description:
-        'Describe what the image shows for people using screen readers, e.g. "Hvítt ilmkerti í glerkrukku". Required.',
+        'Lýstu því sem sést á myndinni fyrir fólk sem notar skjálesara, t.d. „Fjólublá flaska á svörtum grunni“. Nauðsynlegt.',
       type: 'localeString',
-      validation: (rule) => rule.required().error('Alt text is required for accessibility (Lýsing er nauðsynleg).'),
+      validation: (rule) => rule.required().error('Lýsingu myndar vantar (nauðsynleg fyrir aðgengi).'),
     }),
   ],
   preview: {
@@ -24,29 +25,35 @@ export const accessibleImage = defineType({
 
 export const seo = defineType({
   name: 'seo',
-  title: 'SEO',
+  title: 'Leitarvélar (SEO)',
   type: 'object',
-  options: { collapsible: true, collapsed: true },
+  options: { collapsible: true, collapsed: false },
+  components: { input: SeoInput },
   fields: [
     defineField({
       name: 'title',
-      title: 'Search title',
-      description: 'Shown in Google and browser tabs. Leave empty to use the page title. ~60 characters.',
+      title: 'Titill í leitarvél (valfrjálst)',
+      description: 'Birtist í Google og flipa vafrans. Skildu eftir tómt til að nota heiti síðunnar. Mest um 60 stafir.',
       type: 'localeString',
     }),
     defineField({
       name: 'description',
-      title: 'Search description',
-      description: '~155 characters.',
+      title: 'Lýsing í leitarvél (valfrjálst)',
+      description: 'Mest um 155 stafir. Skildu eftir tómt til að nota stuttu lýsinguna.',
       type: 'localeText',
     }),
     defineField({
       name: 'noIndex',
-      title: 'Hide from search engines',
+      title: 'Fela fyrir leitarvélum',
       type: 'boolean',
       initialValue: false,
     }),
-    defineField({ name: 'ogImage', title: 'Social sharing image', type: 'accessibleImage' }),
+    defineField({
+      name: 'ogImage',
+      title: 'Mynd þegar síðu er deilt (valfrjálst)',
+      description: 'Birtist t.d. á Facebook. Best 1200 × 630 px.',
+      type: 'accessibleImage',
+    }),
   ],
 });
 
@@ -56,19 +63,19 @@ export const seo = defineType({
  */
 export const link = defineType({
   name: 'link',
-  title: 'Link',
+  title: 'Tengill',
   type: 'object',
   fields: [
     defineField({
       name: 'kind',
-      title: 'Link to',
+      title: 'Tengist við',
       type: 'string',
       initialValue: 'route',
       options: {
         list: [
-          { value: 'route', title: 'A page on the site' },
-          { value: 'product', title: 'A product' },
-          { value: 'category', title: 'A category' },
+          { value: 'route', title: 'Síðu á vefnum' },
+          { value: 'product', title: 'Vöru' },
+          { value: 'category', title: 'Flokk' },
         ],
         layout: 'radio',
         direction: 'horizontal',
@@ -77,64 +84,65 @@ export const link = defineType({
     }),
     defineField({
       name: 'route',
-      title: 'Page',
+      title: 'Síða',
       type: 'string',
       options: { list: STATIC_ROUTES.map((r) => ({ value: r.value, title: r.title })) },
       hidden: ({ parent }) => (parent as { kind?: string } | undefined)?.kind !== 'route',
       validation: (rule) =>
         rule.custom((value, context) =>
-          (context.parent as { kind?: string } | undefined)?.kind === 'route' && !value ? 'Choose a page' : true,
+          (context.parent as { kind?: string } | undefined)?.kind === 'route' && !value ? 'Veldu síðu.' : true,
         ),
     }),
     defineField({
       name: 'product',
-      title: 'Product',
+      title: 'Vara',
+      description: 'Aðeins samþykktar vörur eru í boði.',
       type: 'reference',
       to: [{ type: 'product' }],
-      options: { filter: 'approvalStatus == "approved"' },
+      options: { filter: 'approvalStatus == "approved" && archived != true' },
       hidden: ({ parent }) => (parent as { kind?: string } | undefined)?.kind !== 'product',
       validation: (rule) =>
         rule.custom((value, context) =>
-          (context.parent as { kind?: string } | undefined)?.kind === 'product' && !value ? 'Choose a product' : true,
+          (context.parent as { kind?: string } | undefined)?.kind === 'product' && !value ? 'Veldu vöru.' : true,
         ),
     }),
     defineField({
       name: 'category',
-      title: 'Category',
+      title: 'Flokkur',
       type: 'reference',
       to: [{ type: 'category' }],
       hidden: ({ parent }) => (parent as { kind?: string } | undefined)?.kind !== 'category',
       validation: (rule) =>
         rule.custom((value, context) =>
-          (context.parent as { kind?: string } | undefined)?.kind === 'category' && !value ? 'Choose a category' : true,
+          (context.parent as { kind?: string } | undefined)?.kind === 'category' && !value ? 'Veldu flokk.' : true,
         ),
     }),
   ],
   preview: {
     select: { kind: 'kind', route: 'route', product: 'product.title.is', category: 'category.title.is' },
     prepare: ({ kind, route, product, category }: Record<string, string | undefined>) => ({
-      title: kind === 'product' ? product : kind === 'category' ? category : route,
-      subtitle: kind,
+      title: kind === 'product' ? product : kind === 'category' ? category : (STATIC_ROUTES.find((r) => r.value === route)?.title ?? route),
+      subtitle: kind === 'product' ? 'Vara' : kind === 'category' ? 'Flokkur' : 'Síða',
     }),
   },
 });
 
 export const cta = defineType({
   name: 'cta',
-  title: 'Button',
+  title: 'Hnappur',
   type: 'object',
   fields: [
-    defineField({ name: 'label', title: 'Label', type: 'localeString', validation: (rule) => rule.required() }),
-    defineField({ name: 'link', title: 'Link', type: 'link', validation: (rule) => rule.required() }),
+    defineField({ name: 'label', title: 'Texti á hnappi', type: 'localeString', validation: (rule) => rule.required().error('Texta vantar.') }),
+    defineField({ name: 'link', title: 'Tengill', type: 'link', validation: (rule) => rule.required().error('Tengil vantar.') }),
     defineField({
       name: 'variant',
-      title: 'Style',
+      title: 'Útlit',
       type: 'string',
       initialValue: 'primary',
       options: {
         list: [
-          { value: 'primary', title: 'Primary' },
-          { value: 'secondary', title: 'Secondary' },
+          { value: 'primary', title: 'Aðal (fylltur)' },
+          { value: 'secondary', title: 'Auka (útlína)' },
         ],
         layout: 'radio',
         direction: 'horizontal',
@@ -147,83 +155,88 @@ export const cta = defineType({
 /** Second-level navigation item (no further nesting). */
 export const navChildItem = defineType({
   name: 'navChildItem',
-  title: 'Menu link',
+  title: 'Tengill í valmynd',
   type: 'object',
   fields: [
-    defineField({ name: 'label', title: 'Label', type: 'localeString', validation: (rule) => rule.required() }),
-    defineField({ name: 'link', title: 'Link', type: 'link', validation: (rule) => rule.required() }),
+    defineField({ name: 'label', title: 'Texti', type: 'localeString', validation: (rule) => rule.required().error('Texta vantar.') }),
+    defineField({ name: 'link', title: 'Tengill', type: 'link', validation: (rule) => rule.required().error('Tengil vantar.') }),
   ],
   preview: { select: { title: 'label.is', subtitle: 'link.kind' } },
 });
 
 export const navItem = defineType({
   name: 'navItem',
-  title: 'Menu item',
+  title: 'Valmyndaratriði',
   type: 'object',
   fields: [
-    defineField({ name: 'label', title: 'Label', type: 'localeString', validation: (rule) => rule.required() }),
-    defineField({ name: 'link', title: 'Link', type: 'link', validation: (rule) => rule.required() }),
+    defineField({ name: 'label', title: 'Texti', type: 'localeString', validation: (rule) => rule.required().error('Texta vantar.') }),
+    defineField({ name: 'link', title: 'Tengill', type: 'link', validation: (rule) => rule.required().error('Tengil vantar.') }),
     defineField({
       name: 'children',
-      title: 'Sub-menu (optional)',
+      title: 'Undirvalmynd (valfrjálst)',
       type: 'array',
       of: [defineArrayMember({ type: 'navChildItem' })],
     }),
   ],
-  preview: { select: { title: 'label.is', subtitle: 'link.kind' } },
+  preview: {
+    select: { title: 'label.is', children: 'children' },
+    prepare: ({ title, children }: { title?: string; children?: unknown[] }) => ({
+      title: title ?? '(texta vantar)',
+      subtitle: children?.length ? `${children.length} undirtenglar` : undefined,
+    }),
+  },
 });
 
 export const footerColumn = defineType({
   name: 'footerColumn',
-  title: 'Footer column',
+  title: 'Dálkur í síðufæti',
   type: 'object',
   fields: [
-    defineField({ name: 'title', title: 'Heading', type: 'localeString', validation: (rule) => rule.required() }),
+    defineField({ name: 'title', title: 'Fyrirsögn', type: 'localeString', validation: (rule) => rule.required().error('Fyrirsögn vantar.') }),
     defineField({
       name: 'links',
-      title: 'Links',
+      title: 'Tenglar',
       type: 'array',
       of: [defineArrayMember({ type: 'navChildItem' })],
-      validation: (rule) => rule.min(1),
+      validation: (rule) => rule.min(1).error('Bættu við að minnsta kosti einum tengli.'),
     }),
   ],
   preview: { select: { title: 'title.is' } },
 });
 
-/** Label/value pair, e.g. product details ("Ilmur" → "Sedrusviður") or opening hours. */
+/** Label/value pair, e.g. product details ("Stærð" → "200 ml") or opening hours. */
 export const labelValue = defineType({
   name: 'labelValue',
-  title: 'Label and value',
+  title: 'Merki og gildi',
   type: 'object',
   fields: [
-    defineField({ name: 'label', title: 'Label', type: 'localeString', validation: (rule) => rule.required() }),
-    defineField({ name: 'value', title: 'Value', type: 'localeString', validation: (rule) => rule.required() }),
+    defineField({ name: 'label', title: 'Merki', type: 'localeString', validation: (rule) => rule.required().error('Merki vantar.') }),
+    defineField({ name: 'value', title: 'Gildi', type: 'localeString', validation: (rule) => rule.required().error('Gildi vantar.') }),
   ],
   preview: { select: { title: 'label.is', subtitle: 'value.is' } },
 });
 
 export const socialLink = defineType({
   name: 'socialLink',
-  title: 'Social link',
+  title: 'Samfélagsmiðill',
   type: 'object',
   fields: [
     defineField({
       name: 'network',
-      title: 'Network',
+      title: 'Miðill',
       type: 'string',
       options: { list: SOCIAL_NETWORKS.map((n) => ({ value: n.value, title: n.title })) },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().error('Veldu miðil.'),
     }),
     defineField({
       name: 'url',
-      title: 'URL',
+      title: 'Vefslóð (https://…)',
       type: 'url',
-      validation: (rule) => rule.required().uri({ scheme: ['https'] }),
+      validation: (rule) => rule.required().uri({ scheme: ['https'] }).error('Sláðu inn vefslóð sem byrjar á https://'),
     }),
   ],
   preview: { select: { title: 'network', subtitle: 'url' } },
 });
-
 
 /**
  * Server-signed approval record. Written ONLY by POST /api/approval after the
@@ -234,15 +247,15 @@ export const socialLink = defineType({
  */
 export const approvalRecord = defineType({
   name: 'approvalRecord',
-  title: 'Server-verified approval',
+  title: 'Staðfest samþykki (tæknilegt)',
   type: 'object',
   readOnly: true,
   options: { collapsible: true, collapsed: true },
   fields: [
-    defineField({ name: 'approvedBy', title: 'Approved by', type: 'string' }),
-    defineField({ name: 'approvedAt', title: 'Approved at', type: 'datetime' }),
-    defineField({ name: 'contentHash', title: 'Content hash (SHA-256)', type: 'string' }),
-    defineField({ name: 'signature', title: 'Signature (HMAC-SHA256)', type: 'string' }),
+    defineField({ name: 'approvedBy', title: 'Samþykkt af', type: 'string' }),
+    defineField({ name: 'approvedAt', title: 'Samþykkt þann', type: 'datetime' }),
+    defineField({ name: 'contentHash', title: 'Fingrafar efnis (SHA-256)', type: 'string' }),
+    defineField({ name: 'signature', title: 'Undirskrift (HMAC-SHA256)', type: 'string' }),
   ],
 });
 

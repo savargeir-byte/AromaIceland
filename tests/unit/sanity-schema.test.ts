@@ -321,7 +321,7 @@ describe('homepage sections', () => {
   it('section `type` options exactly match HomeSectionType', () => {
     const expected: Record<HomeSectionType, true> = {
       featuredCategories: true, featuredProducts: true, newArrivals: true, announcements: true,
-      customerService: true, delivery: true, about: true, faq: true, contact: true,
+      customerService: true, delivery: true, about: true, faq: true, contact: true, bento: true,
     };
     const section = typeDef('homeSection');
     expect(optionValues(field(section, 'type')).sort()).toEqual(Object.keys(expected).sort());
@@ -645,6 +645,8 @@ describe('products, categories, sections, announcements', () => {
       title: 'Spurningar',
       body: ['a', 'b'],
       limit: 4,
+      // an unset layout resolves to the type's default preset
+      layout: 'split',
     });
     expect(mapHomeSection({ _key: 'k2', type: 'carousel', title: 'x' })).toBeNull();
   });
