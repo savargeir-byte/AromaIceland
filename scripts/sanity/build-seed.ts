@@ -10,10 +10,9 @@
  *      npx tsx scripts/sanity/build-seed.ts
  *      → content-import/normalized/sanity-seed.ndjson (gitignored)
  *
- *    That file uses `_sanityAsset` so it can also be imported with the Sanity
- *    CLI by an administrator after review (never run by this script or CI):
- *
- *      npx sanity dataset import content-import/normalized/sanity-seed.ndjson production --missing
+ *    That file is for REVIEW only. Import with `scripts/sanity/import.ts`, which
+ *    checks that the dataset is private and refuses unsafe documents. Do not use
+ *    `sanity dataset import` directly: it performs none of those checks.
  *
  * Safety rules baked in (and unit-tested):
  *  - Every product is `approvalStatus: 'pending'` with NO approval record; it is

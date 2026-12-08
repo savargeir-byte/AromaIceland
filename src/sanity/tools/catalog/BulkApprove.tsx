@@ -7,6 +7,9 @@ import { apiVersion } from '../../env';
 import { runBulkApproval, type BulkResult } from '../../lib/bulk-approval';
 import type { CatalogItem } from '../../lib/content-health';
 
+/** Approvals are signed by the deployment that serves this Studio (its APPROVAL_SIGNING_SECRET). */
+const IS_PRODUCTION_SITE = process.env.NEXT_PUBLIC_SITE_ENV === 'production';
+
 /**
  * Administrators only (the parent renders this only for administrators; the
  * server re-verifies the role on every request regardless).
@@ -104,6 +107,14 @@ export function BulkApproveBar({
                   Birta útgáfan af hverri vöru verður samþykkt og birtist á vefnum. Vefþjónninn staðfestir að þú sért stjórnandi
                   fyrir hverja vöru og undirritar samþykkið.
                 </Text>
+              ) : null}
+              {!running && !finished && !IS_PRODUCTION_SITE ? (
+                <Card padding={3} radius={2} tone="caution">
+                  <Text size={1}>
+                    Þú ert ekki á aðalvefnum. Samþykki sem gefið er hér er undirritað af þessari útgáfu og gildir ekki á aðalvefnum.
+                    Samþykktu vörur í Studio aðalvefsins (sjá docs/SANITY_GUIDE.md §7b).
+                  </Text>
+                </Card>
               ) : null}
               {running || finished ? (
                 <Text size={1} weight="semibold">

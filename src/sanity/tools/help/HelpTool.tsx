@@ -19,7 +19,7 @@ const TOPICS: Topic[] = [
     steps: [
       'Smelltu á „Vörur“ efst.',
       'Skrifaðu hluta af heitinu í leitina eða veldu flokk.',
-      'Smelltu á „Breyta“. Ritillinn opnast með flipunum Almennt, Myndir, Flokkar, Verð og framboð, Þýðingar, SEO og Yfirferð.',
+      'Smelltu á „Breyta“. Ritillinn opnast með flipunum Almennt, Myndir, Flokkar, Verð og framboð, Þýðingar, SEO og Yfirferð og birting.',
       'Breytingar vistast sjálfkrafa sem drög. Smelltu á „Publish“ neðst til hægri til að birta þær.',
     ],
     link: { label: 'Opna vörur', path: '/vorur' },

@@ -318,7 +318,7 @@ function AssetDialog({ asset, onClose, onChanged }: { asset: AssetRow; onClose: 
             <Button as="a" href={asset.url} target="_blank" rel="noopener" icon={LaunchIcon} text="Opna í fullri stærð" mode="ghost" />
           </Stack>
           <Stack gap={4}>
-            <Field label="Lýsing myndar (alt-texti)" hint="Lýstu því sem sést á myndinni fyrir skjálesara.">
+            <Field label="Lýsing í myndasafni" hint="Hjálpar þér að finna myndina hér. Textinn sem skjálesarar lesa á vefnum (á íslensku og ensku) er settur þar sem myndin er notuð, t.d. í vörunni.">
               <TextInput value={altText} onChange={(e) => setAltText(e.currentTarget.value)} />
             </Field>
             {!altText.trim() ? (
@@ -327,7 +327,7 @@ function AssetDialog({ asset, onClose, onChanged }: { asset: AssetRow; onClose: 
                   <Text size={1}>
                     <WarningOutlineIcon />
                   </Text>
-                  <Text size={1}>Myndina vantar lýsingu.</Text>
+                  <Text size={1}>Myndina vantar lýsingu í myndasafni (auðveldar leit).</Text>
                 </Flex>
               </Card>
             ) : null}

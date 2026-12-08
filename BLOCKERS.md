@@ -19,7 +19,7 @@ Last updated: 2026-12-07.
 | # | Item | Status | How to resolve |
 | --- | --- | --- | --- |
 | A1 | ~~Content from the current site~~ | **Resolved in Phase 2.** Public content inventoried and migrated; see `reports/CONTENT_MIGRATION_REPORT.md` | – |
-| A2 | Old URL inventory → redirects | **Mostly resolved.** 8 active redirects; 84 category/product redirects wait in `content-import/inventory/redirects.pending.json` for approval; 152 URLs have no destination. URLs only known to Search Console (not in the sitemap) are unchecked | Owner: export Search Console "Pages" to catch extra URLs; activate pending redirects together with the approved products |
+| A2 | Old URL inventory → redirects | **Mostly resolved.** 92 active redirects (`content-import/redirects.json`, recounted 2026-12-08 by `scripts/migration/reconcile.ts`: no chains, loops or unknown destinations); 84 wait in `content-import/inventory/redirects.pending.json`; 152 URLs have no destination. URLs only known to Search Console (not in the sitemap) are unchecked | Owner: export Search Console "Pages" to catch extra URLs; activate pending redirects together with the approved products |
 | A3 | **Lighthouse performance score** (2026-12-07: a11y 100, best practices 100, SEO 66 due to intentional noindex; performance fails with `NO_NAVSTART` on Edge 158) | Lighthouse is not installed and cannot be downloaded. **No Lighthouse score is reported anywhere.** Local lab metrics from `npm run perf` (Playwright + CDP) are in `reports/performance.json` | `npx lighthouse http://localhost:3418/is --preset=desktop` (and mobile) on a production build, or PageSpeed Insights after deploy |
 | A4 | **`npm audit`** | Run 2026-12-07: 24 transitive findings (9 high, 15 moderate) in the Sanity CLI tooling and ESLint; the only fix offered downgrades Sanity majors | Re-run `npm run audit:deps` after Sanity updates; upgrade when a non-breaking fix exists |
 | A5 | **Playwright's own Chromium** | Download failed (`SELF_SIGNED_CERT_IN_CHAIN`; TLS inspection). TLS checks were **not** disabled. All browser tests ran on the installed **Microsoft Edge 158** (`PLAYWRIGHT_CHANNEL=msedge`) | Optional: `npx playwright install chromium` at home, then run the suite without the channel variable. Firefox/WebKit were not tested |
@@ -30,7 +30,7 @@ Last updated: 2026-12-07.
 | # | Item | What is implemented and tested offline | What must be verified with a real project |
 | --- | --- | --- | --- |
 | B1 | Sanity project (private dataset, tokens, CORS) | Schemas, Studio config, GROQ provider and its mapping (unit tests); Studio setup notice (e2e) | Studio login; queries against real data; private-dataset reads with the Viewer token |
-| B2 | **Server-side approval** | HMAC/hash logic and the HTTP handler (all status codes) are unit-tested. The route refuses unconfigured or unauthenticated calls (e2e) | (a) The Studio action reads the user token via `client.config().token`. **It may be undefined with cookie-based Studio auth**: the action then shows a message and `npm run approve` is the fallback. (b) The role format of `/users/me` (`role` / `roles[].name` = `administrator`). (c) Approve → visible; edit → hidden; re-approve → visible |
+| B2 | **Server-side approval** | HMAC/hash logic and the HTTP handler (all status codes) are unit-tested. The route refuses unconfigured or unauthenticated calls (e2e). **V2 (2026-12-08):** (a) resolved by Studio token login (`auth.loginMethod: 'token'`); (b) verified against the real project: the Editor robot token gets **403**, a forged token **401**. Still open: an ADMINISTRATOR approving a real product (needs content + the owner) | (a) The Studio action reads the user token via `client.config().token`. **It may be undefined with cookie-based Studio auth**: the action then shows a message and `npm run approve` is the fallback. (b) The role format of `/users/me` (`role` / `roles[].name` = `administrator`). (c) Approve → visible; edit → hidden; re-approve → visible |
 | B3 | Draft preview (Presentation tool) | Routes exist; disable only redirects to same-site paths (e2e) | Enable via Presentation, drafts render, banner shows, exit works |
 | B4 | Webhook revalidation | Signature check via `next-sanity/webhook` | Publish → page updates on reload; Attempts log 200 |
 | B5 | Vercel deployment | Offline production build passes; env-guard tested | Import, env vars, preview noindex, production headers/HSTS, domain, rollback (`docs/DEPLOYMENT_VERCEL.md`) |
@@ -68,3 +68,18 @@ Last updated: 2026-12-07.
   Phase 2 is on `feat/real-content-migration` (not merged). `origin` is
   `github.com/sendowebmaster-creator/AromaIceland`; the Phase 2 brief names
   `savargeir-byte/AromaIceland`, so confirm the canonical repository.
+
+## V2 (2026-12-08): new findings
+
+Network on 2026-12-08: npm registry and `api.sanity.io` were reachable. Studio
+checks ran against the real project `iwtlvc0i`, signed in with the project's
+Editor robot token placed in an ephemeral Playwright browser profile. The
+checks only navigate; nothing was written to the dataset.
+
+| # | Item | Status / evidence | How to resolve (owner) |
+| --- | --- | --- | --- |
+| V1 | **Dataset `production` is PUBLIC** (`aclMode: "public"`, from the project API) | Anyone can query published documents without a token. The approval gate still hides unapproved products on the website, but raw documents (drafts excluded) are readable through the API | sanity.io/manage → project AromaIceland → Datasets → `production` → **Private**, or `npx sanity dataset visibility set production private`. Then set a valid Viewer token as `SANITY_API_READ_TOKEN` |
+| V2 | **`SANITY_API_READ_TOKEN` in `.env.local` is rejected (401)** | The write (Editor) token works. `.env.local` also uses `KEY:value` instead of `KEY=value` on lines 10–12, so Next.js ignores those lines | Create a new Viewer token (sanity.io/manage → API → Tokens), put it in `.env.local` as `SANITY_API_READ_TOKEN=…` and in Vercel, then redeploy |
+| V3 | **Dataset is empty** (system documents only) | Studio tools show empty states. Seeding is prepared (`scripts/sanity/build-seed.ts`, dry run) but **not imported**: writing content to the customer's dataset is a production change | Approve the import (see `docs/CONTENT_IMPORT_GUIDE.md`); products import as `pending`, never approved |
+| V4 | **npm audit 2026-12-08: 24 findings (9 high, 15 moderate)** | All are in Sanity CLI and dev tooling (`tar`, `ws`, `js-yaml`, `smol-toml`, `minimatch`, oclif). None ships to browsers or the Next.js runtime. The only "fix" npm offers downgrades `sanity` to 5.x | Accepted risk for tooling. Re-run `npm run audit:deps` after each Sanity update |
+| V5 | Studio interface language | Every custom tool, structure item and schema title is Icelandic. The built-in Studio chrome (Publish, menus) stays English: no Icelandic Studio locale package is installed | Optional: install an Icelandic Studio locale plugin if one is published, and add it to `plugins` |

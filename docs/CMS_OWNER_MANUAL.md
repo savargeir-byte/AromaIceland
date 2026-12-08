@@ -1,181 +1,395 @@
-# Aroma Iceland – content manual for the shop owner
+# Aroma Iceland – content manual for the shop owner (V2)
 
 This guide explains how to change the website's text, images and products
-yourself. You do not need any technical knowledge. Words in *(italics in
-parentheses)* are the Icelandic labels you will see in the editor.
+yourself. You do not need any technical knowledge.
+
+- The editor is in Icelandic. Words in *(italics in parentheses)* are the
+  Icelandic labels you will see on screen.
+- A shorter, step-by-step version in Icelandic, with screenshots, is in
+  [OWNER_QUICK_START_IS.md](OWNER_QUICK_START_IS.md).
+- The same steps, in brief, are inside the editor under **Help** *(Hjálp)*.
 
 ---
 
 ## 1. Opening the editor
 
-1. Go to **your website address + `/studio`**, for example `https://aroma.is/studio`.
-2. Sign in with the account you were invited with.
-3. On the left you see the content menu *(Efni)*:
-   - **Site settings** *(Stillingar)* – shop name, tagline, default search text
-   - **Navigation** *(Valmynd)* – the menu at the top of the site
-   - **Homepage** *(Forsíða)* – the front page
-   - **Footer** *(Síðufótur)* – links and the small text at the bottom
-   - **Pages** *(Síður)* – About, Contact, FAQ, Delivery, Payment
-   - **Legal drafts** *(Skilmálar – drög)* – Terms, Privacy, Cookies
-   - **Products** *(Vörur)* – grouped by approval status
-   - **Categories** *(Flokkar)*, **FAQ** *(Algengar spurningar)*, **Announcements** *(Tilkynningar)*
-   - **Delivery info** *(Afhending)*, **Contact info** *(Tengiliðaupplýsingar)*
-   - **Media** *(Myndir)* – all uploaded images
+1. Go to **your website address + `/studio`**, for example `https://<your domain>/studio`.
+   - Before launch, the address is `https://aroma-iceland.vercel.app/studio`.
+   - Always use the main website address, never a preview link a developer
+     sends you. Approvals made on a preview link are not valid on the website
+     (see section 5).
+2. Sign in with the account you were invited with (Google, GitHub or e-mail).
+3. You always land on the **Overview** *(Yfirlit)*.
 
-## 2. Two languages
+The menu along the top:
 
-Every text field has two boxes:
+| Menu item | What it is for |
+| --- | --- |
+| **Overview** *(Yfirlit)* | Shortcuts to common tasks, status cards and a list of what needs attention |
+| **Products** *(Vörur)* | Search, filter, edit, archive and approve products |
+| **Content** *(Efni)* | Homepage, pages, categories, menu, footer, announcements, FAQ, contact, delivery and settings |
+| **Media library** *(Myndasafn)* | Upload images, record their source and see where each is used |
+| **Translations** *(Þýðingar)* | Everything that is missing English text |
+| **SEO** | Pages and products missing a search-engine title or description |
+| **Preview** *(Forskoðun)* | The website with your unpublished changes |
+| **Help** *(Hjálp)* | Short instructions for common tasks |
 
-- **Íslenska** – required. The site cannot be published without it.
-- **English** – recommended. If you leave it empty, the English website shows
-  the Icelandic text instead, and the editor shows a yellow warning as a reminder.
+Administrators also see **GROQ (developers)** and **Releases**. You do not need them.
 
-## 3. Saving and publishing
+### English words you will still see
 
-- The editor saves your changes automatically as a **draft**. Visitors do
-  **not** see drafts.
-- Click **Publish** *(Birta)* at the bottom right to make the change live.
-  The website updates within a few seconds – reload the page to see it.
-- A red message means something required is missing (for example Icelandic
-  text or image alt text). Fix it and publish again.
-- Made a mistake? Use **Discard changes** before publishing, or open the
-  document's **History** to restore an earlier version.
+A few buttons come from the Sanity editor itself and are always in English:
 
-## 4. Editing the homepage
+| Button | Meaning |
+| --- | --- |
+| **Publish** | Make the change live |
+| **Draft** / **Published** | Unpublished / live version |
+| **Discard changes** | Throw away unpublished changes |
+| **History** (clock icon) | Earlier versions of the document |
+| **Restore** | Bring back an earlier version |
+| **Add item** | Add a row to a list |
+| **Generate** | Create the web address from the name |
+| **Replace** / **Crop** | Swap an image / crop it and set its focus point |
 
-Open **Homepage** *(Forsíða)*.
+Sanity sometimes shows advertising pop-ups, such as "You got a free upgrade!".
+Close them with **Got it**. They cannot be switched off.
 
-**Hero** *(Aðalmynd)* – the large area at the top:
-- Headline, description and up to two buttons.
-- Desktop image and an optional mobile image (tall format for phones).
+## 2. The Overview
 
-**Sections** *(Hlutar)* – the blocks below the hero, for example Featured
-products, New arrivals, About, FAQ.
+- **Shortcuts** *(Flýtileiðir)*:
+  - New product
+  - Edit content
+  - Upload images
+  - Edit homepage
+  - Categories
+  - Menu
+  - Preview the site
+  - Translations
+  - Contact info
+- **Status cards**:
+  - products on the site
+  - awaiting review
+  - published documents
+  - drafts
+  - archived
+  - missing images
+  - missing translations
+  - all products
 
-- **Change the order:** drag a section by its handle (⋮⋮) up or down. The order
-  in the list is the order on the homepage.
-- **Hide a section:** open it and switch off **Show on homepage** *(Sýnilegt)*.
-  It stays saved and can be switched back on any time. Hidden sections are
-  marked "HIDDEN (falið)" in the list.
-- **Add a section:** click **Add item**, choose the section type, and fill in at
-  least the title.
-- **Max items** controls how many products, categories or questions a list shows.
-- **Body text:** separate paragraphs with an empty line.
+  The "awaiting review" number is an estimate. The website server makes the
+  final decision on what is shown.
+- **Needs attention** *(Þarfnast athygli)*, **Recently edited** and **Recently
+  published**. Click a row to open the document.
+- **Open the website** *(Opna vefinn)* opens the live site in a new tab.
 
-Publish when you are done.
+## 3. Two languages
+
+Every text field has two boxes side by side:
+
+- **Icelandic** is required. The document cannot be published without it.
+- **English** is recommended. If it is empty, the English website shows the
+  Icelandic text. A yellow **Missing English translation** *(Vantar enska
+  þýðingu)* badge reminds you.
+
+**Translations** *(Þýðingar)* lists every document with missing English.
+**Open and translate** *(Opna og þýða)* opens it.
+
+## 4. Saving and publishing
+
+- The editor saves your changes automatically as a **draft**. Visitors do **not** see drafts.
+- Click **Publish** at the bottom right to make the change live. The website
+  updates within a few seconds. Reload the page to see it.
+- A red message means something required is missing, for example Icelandic
+  text or an image description. Fix it and publish again.
+- **Preview** *(Forskoðun)* shows the site with your drafts before you publish:
+  - Switch between desktop and phone at the top.
+  - Click a text in the preview to open it in the editor.
+  - Visitors never see the preview.
 
 ## 5. Products
 
-### Adding a product and submitting it for approval
+### Finding and editing a product
 
-1. Go to **Products** → **All products** → **+** (Create).
-2. Fill in:
-   - **Name** *(Heiti)* in Icelandic (and English).
-   - **URL slug** – click **Generate**. It is created from the Icelandic name.
-     Avoid changing it after the product is live (old links would break).
-   - **Short description** for product cards, and the **Full description**.
-   - **Categories** *(Flokkar)* – at least one.
-   - **Price (ISK)** – whole krónur including VAT, e.g. `4990`.
-   - **Sale price** – optional, must be lower than the price.
-   - **Availability** *(Framboð)* – In stock, Low stock, Out of stock or Pre-order.
-   - **Images** *(Myndir)* – at least one; the first image is the main image.
-     Each image needs **alt text** (see section 8).
-   - **Featured** *(Valin vara)* – shows it on the homepage's featured list.
-   - **New** *(Ný vara)* – shows the "New" badge.
-3. Click **Publish**.
+1. Click **Products** *(Vörur)*.
+2. Narrow the list:
+   - Type part of the name, web address or category in the search box.
+   - Choose a category.
+   - Choose a status: *All products · On the website · Awaiting review · With
+     unpublished changes · Rejected · Archived*.
+   - Tick **Missing translation** or **Missing image**.
+   - **Clear filters** *(Hreinsa síur)* shows everything again.
+3. **Table** / **Images** *(Tafla / Myndir)* switches between a list and a picture grid.
+   There are 24 products per page.
+4. Each row shows what is missing (image, translation, review, web address).
+5. Click **Edit** *(Breyta)*. The product opens with these tabs:
+   - **General** *(Almennt)*
+   - **Images** *(Myndir)*
+   - **Categories** *(Flokkar)*
+   - **Price and availability** *(Verð og framboð)*
+   - **Translations** *(Þýðingar)*
+   - **SEO**
+   - **Review and publishing** *(Yfirferð og birting)*
+6. Make your changes and click **Publish**.
 
-The new product starts as **Pending approval** *(Bíður samþykkis)* and is
-**not visible on the website yet**. It appears under **Products → Awaiting approval**.
+### Adding a product
 
-### Approving a product (administrators only)
+1. Click **New product** *(Ný vara)*, on the Overview or in Products.
+2. **General**:
+   - Enter the **Product name** *(Heiti vöru)* and **Short description**
+     *(Stutt lýsing)* in Icelandic, and in English if possible.
+   - Open **Advanced** *(Ítarlegt)* and click **Generate** next to **Web address**
+     *(Vefslóð)*.
+   - Do not change the web address once the product is live. Old links would break.
+3. **Images**: add at least one. The first image is the main image. Each image
+   needs an **Image description (for screen readers)** *(Lýsing myndar (fyrir
+   skjálesara))*.
+4. **Categories**: choose at least one.
+5. **Price and availability**:
+   - **Price (ISK)** *(Verð (kr.))* is in whole krónur including VAT, e.g. `4990`.
+   - **Sale price** *(Tilboðsverð)* is optional and must be lower than the price.
+   - **Availability** *(Framboð)* is one of *In stock · Few left · Sold out · Pre-order*.
+6. Optionally tick **Featured** *(Valin vara)*, for the homepage list, and
+   **New** *(Ný vara)*, for the "New" badge.
+7. Click **Publish**.
 
-1. Open the product from **Awaiting approval**.
-2. Check text, price, images and alt text in both languages.
-3. Make sure the latest changes are **published** (approval always applies to
-   the published version).
-4. Click the arrow next to **Publish** and choose **Approve (server-verified)**.
-   The website checks on its own server that you are an administrator, records
-   who approved it and when, and the product appears within seconds.
-   To reject instead, set **Approval status** to **Rejected** *(Hafnað)* and
-   write the reason in **Review note**.
+A new product is **not visible on the website** until an administrator approves it.
 
-Only people with the Administrator role see the Approve button, and the website
-server double-checks the role – changing the status field by hand is not enough
-to make a product visible.
+### Duplicating a product
 
-**Important – changes need a new approval.** If an approved product's text,
-price, images, categories or SEO fields are changed and published, the product
-is **automatically hidden** from the website until an administrator approves it
-again (**Re-approve (server-verified)**). Changing stock status, featuring or
-ordering does not need a new approval.
+Open the product and choose the arrow next to **Publish** → **Duplicate
+(without approval)** *(Afrita (án samþykkis))*.
 
-If the Approve button reports that the session has no token, ask your developer
-to approve from the command line (`npm run approve`, see the developer guide).
+The copy is a draft with **no web address and no approval**. Rename it, click
+**Generate** for the web address, publish it and have it approved.
 
-### Taking a product off the site
+### Taking a product off the website (archive)
 
-Choose **Revoke approval** from the Publish menu, or set availability to
-**Out of stock** if it should stay visible but not orderable.
+1. In **Products**, click the archive icon on the product's row: **Archive**
+   *(Setja í geymslu)*.
+2. Confirm. The product disappears from the website. **Nothing is deleted.**
+3. To bring it back, filter by **Archived** *(Í geymslu)* and click **Unarchive**
+   *(Taka úr geymslu)*. It reappears if its approval is still valid.
 
-## 6. Pages and legal texts
+If a product should stay visible but not be available, set **Availability**
+to **Sold out** instead.
 
-**Pages** *(Síður)* holds About, Contact, FAQ, Delivery and Payment. Choose the
-page in the **Page** field – each page can be used only once.
+## 6. Approval (administrators only)
 
-**Legal drafts** *(Skilmálar – drög)* holds Terms *(Skilmálar)*, Privacy
-*(Persónuvernd)* and Cookies *(Vafrakökur)*.
+Products and legal pages appear on the website only after an **administrator**
+approves them.
 
-- Legal pages **stay drafts** until you approve them. While they are drafts the
-  website shows them with a clear "draft – not yet approved" notice.
-- To approve (administrators only): publish the final text, then choose
-  **Approve (server-verified)** from the arrow next to **Publish**. Your name and
-  the date are recorded automatically.
-- Any later change to the text, title or SEO fields turns the page back into a
-  draft on the website until it is approved again.
-- Please have legal texts reviewed (for example by a lawyer or accountant) before approving them.
+- The website server itself checks that you are an administrator.
+- It records who approved and when.
+- It binds the approval to the exact published content.
 
-**Previewing before publishing:** open **Presentation** in the Studio's top
-menu to see unpublished changes on the real website layout. A yellow
-"Forskoðun á drögum" bar shows you are in preview; visitors never see drafts.
+Editors do not see the approval buttons. Changing the status field by hand
+never makes a product visible.
 
-Text formatting available: Heading 2, Heading 3, normal paragraphs, bullet
-lists and a **Notice** *(Athugasemd)* box (Information or Warning).
+### Approving one product
 
-## 7. Contact information
+1. Open the product. Check text, price, images and image descriptions in both languages.
+2. If you changed anything, click **Publish** first. Approval always applies to
+   the **published** version, so the button is disabled while unpublished changes exist.
+3. Click the arrow next to **Publish** → **Approve (server-verified)**
+   *(Samþykkja (staðfest á vefþjóni))*.
+4. "Approved. The website updates shortly." confirms it worked.
 
-Open **Contact info** *(Tengiliðaupplýsingar)*. Enter company name, kennitala,
-email, phone, address, opening hours *(Opnunartími)* and social media links.
+### Approving many products at once
+
+1. In **Products**, choose the status **Awaiting review**.
+2. Tick the products, or click **Select all eligible on this page** *(Velja
+   allar gjaldgengar á síðunni)*.
+   - Only published products without unpublished changes are eligible.
+   - Archived and rejected products are not eligible.
+3. Click **Approve selected (n)** *(Samþykkja valdar)*, then **Approve n** in the dialog.
+4. The dialog lists each product in green (approved) or red (failed, with the
+   reason). Click **Close** *(Loka)*.
+
+### Rejecting a product
+
+1. Open the product → **Review and publishing**.
+2. Set **Approval status** *(Staða samþykkis)* to **Rejected** *(Hafnað)*.
+3. Write the reason in **Review note** *(Athugasemd við yfirferð)*.
+4. Click **Publish**.
+
+### Important rules
+
+- **Changes need a new approval.** If an approved product's text, price,
+  images, categories or SEO fields are changed and published, the product is
+  **hidden automatically** until it is approved again (**Re-approve**
+  *(Endursamþykkja)*).
+  - Changing availability, *Featured* or *New* does not need a new approval.
+- **Revoke approval** *(Afturkalla samþykki)*, in the same menu, removes a
+  product from the website immediately.
+- Always approve on the **main website address**. An approval made on a
+  preview link or on a developer's computer is signed by that server, is not
+  valid on the live website, and hides the product.
+- If the approve button says the session has no access key, sign out and in
+  again. If that does not help, ask your developer.
+
+## 7. Images (Media library)
+
+### Uploading and describing images
+
+1. Open **Media library** *(Myndasafn)*.
+2. Drag images into the window, or click **Upload images** *(Hlaða upp
+   myndum)*. Several at once is fine.
+3. Sanity stores each identical file only once.
+4. Click an image to:
+   - record its **Title** and **Author / source and rights** *(Höfundur /
+     uppruni og réttindi)*, then click **Save details** *(Vista upplýsingar)*
+   - see **Where is the image used?** *(Hvar er myndin notuð?)*
+   - **Open full size**
+
+> **Image descriptions for the website.** The "Image description (alt text)"
+> field in the Media library is a note for the library only, and it is in one
+> language.
+>
+> The website uses the **Image description (for screen readers)** that
+> belongs to the image inside each product, category or page, in Icelandic
+> and English. Fill that in where the image is used.
+>
+> Describe what the image shows, e.g. "Fjólublá flaska á svörtum grunni".
+
+### Changing, cropping and ordering images
+
+1. Open the product or page and click the image.
+2. Choose **Replace** to swap the image.
+3. Choose **Crop** to crop the image and drag the circle to its most important
+   part. The website keeps that part visible on phones and product cards.
+4. Change the order by dragging images in the **Images** field. The first
+   image is the main image.
+5. Click **Publish**. An approved product then needs re-approval.
+
+### Deleting images
+
+- Only images that are **not used anywhere** can be deleted. Used images show
+  "In use – cannot be deleted".
+- **Deleting is permanent.** If in doubt, remove the image from the document instead.
+- Use good-quality photos, at least 2000 px wide for the homepage, and only
+  images you have the right to use.
+
+## 8. The homepage
+
+Open **Content → Homepage** *(Efni → Forsíða)*, or **Edit homepage** on the Overview.
+
+### Main image *(Aðalmynd)*: the top of the homepage
+
+- **Scenes** *(Senur)*: one to four scenes that change smoothly.
+  - Each scene has:
+    - a small heading
+    - a heading
+    - a description
+    - a main and a secondary button
+    - a background image for desktop and for phone
+  - **Floating image layers** *(Fljótandi myndlög)* float over the
+    background. Each layer is an approved image (transparent PNG/WebP works
+    best) or a built-in illustration.
+  - For each layer, choose its **Position**, **Depth** and **Size** from fixed
+    options, and optionally **Hide on phone**.
+  - The fixed positions make sure layers never cover the heading.
+- Drag scenes to reorder them. The first scene is shown first.
+- **Motion** *(Hreyfing)*:
+  - Switch off **Motion enabled** to show only the first scene, still.
+  - Visitors who asked their device for reduced motion always get the still version.
+  - You can also choose the motion style, speed and seconds per scene.
+- **Background video** is optional: an MP4 or WebM file plus a poster image.
+
+### Homepage sections *(Hlutar forsíðu)*: everything below
+
+- Drag a section up or down to change the order. The order in the list is the
+  order on the homepage.
+- Switch off **Visible on homepage** *(Sýnilegt á forsíðu)* to hide a section
+  without deleting it.
+- **Add item** adds a section. Choose its **Section type** *(Tegund hluta)*.
+- **Layout** *(Útlit)* offers preset layouts and lighting only. The editor
+  cannot add code or custom styles to the website, on purpose.
+- Image-grid sections have **Image tiles** *(Myndreitir)*. Each tile has a
+  title, text, a link and a tile size.
+
+Check the result in **Preview**, then click **Publish**.
+
+## 9. Pages, legal texts, menu, footer and more
+
+Everything below is under **Content** *(Efni)*.
+
+- **Pages** *(Síður)*:
+  - About, Contact, FAQ, Delivery and Payment.
+  - Choose the page type in the **Page** field. Each type can be used only once.
+- **Legal pages** *(Lagalegar síður (drög), under Ítarlegt)*:
+  - Terms, Privacy and Cookies.
+  - They stay **drafts** on the website, with a clear notice and hidden from
+    search engines, until an administrator approves them, just like a product.
+  - Have legal texts reviewed (e.g. by a lawyer or accountant) before approving.
+- **Categories** *(Flokkar)*:
+  - Each category has a name, description, image and order.
+  - A lower **Order** *(Röð)* appears first.
+- **Menu** *(Valmynd)*:
+  - Drag items to reorder them.
+  - Links point to a page, product or category and update automatically if a
+    web address changes.
+  - Links to unapproved products are not shown.
+- **Footer** *(Síðufótur)*: link columns and an optional short text.
+- **Announcements** *(Tilkynningar)*:
+  - Short messages, such as holiday opening hours.
+  - Use **Show from** / **Show until** to schedule them.
+- **FAQ** *(Algengar spurningar)*, **Delivery** *(Afhending)* and **Settings**
+  *(Stillingar)*: shop name, tagline and default search text.
+
+Text formatting available in pages: Heading 2, Heading 3, paragraphs, bullet
+lists and a **Notice** box (information or warning).
+
+## 10. Contact information
+
+Open **Content → Contact information** *(Tengiliðaupplýsingar)* and enter:
+
+- company name and kennitala
+- e-mail and phone
+- address and opening hours
+- social media links
 
 **Nothing from this page appears on the website until you switch on
-"Verified by owner"** *(Staðfest)*. Only switch it on after checking every value.
+"Verified by owner"** *(Staðfest af eiganda)*. Only switch it on after
+checking every value.
 
-## 8. Images and alt text
+## 11. Fixing mistakes
 
-- Upload images by dragging them into an image field. Use good quality photos
-  (at least 2000 px wide for the homepage hero).
-- **Hotspot / crop:** click the crop icon on an image and drag the circle to the
-  most important part of the picture. The website keeps that area visible when
-  it crops the image for phones and product cards.
-- **Alt text** *(Lýsing fyrir skjálesara)* is required. Describe what the image
-  shows for people who cannot see it, e.g. "Hvítt ilmkerti í glerkrukku á
-  viðarborði". Don't write "mynd af…" and don't repeat the product name only.
-- All uploaded images can be browsed under **Media** *(Myndir)*.
+| Problem | What to do |
+| --- | --- |
+| Unpublished changes you do not want | Arrow next to **Publish** → **Discard changes** |
+| A published change was wrong | Clock icon (**History**) → choose a version → **Restore** → **Publish**. An approved product then needs re-approval, unless it matches the approved version exactly. |
+| A product must disappear now | Archive it (section 5) or **Revoke approval** |
+| The website looks wrong after publishing | Wait a few seconds and reload. If it is still wrong, contact your developer. |
+| A lot of content is wrong | Restore from a backup: [BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md) |
 
-## 9. Menu, footer and announcements
+## 12. Accounts, people and costs
 
-- **Navigation** *(Valmynd)*: add, remove and drag menu items. Each item links
-  to a page on the site, a product or a category – links update automatically
-  if a product's address changes. Links to products that are not approved are
-  not shown.
-- **Footer** *(Síðufótur)*: up to four link columns plus a short note.
-- **Announcements** *(Tilkynningar)*: short messages such as holiday opening
-  hours. Use **Show from** / **Show until** to schedule them; leave empty to
-  show immediately / until you remove it.
+- **You own and pay for the accounts directly**:
+  - GitHub (the code)
+  - Vercel Pro (hosting)
+  - Sanity (content and images)
+  - the domain
 
-## 10. Good to know
+  No monthly fees go to the developer.
+- **Invite people** under sanity.io/manage → **Members**. Never share your login.
+  - Give other people the **Editor** role.
+  - Only **Administrators** can approve.
+- **Costs.** This manual deliberately quotes no prices.
+  - Check the current prices at <https://vercel.com/pricing> and
+    <https://www.sanity.io/pricing>, and the domain renewal fee.
+  - Set a monthly limit with e-mail alerts in Vercel (**Spend Management**;
+    see [DEPLOYMENT_VERCEL.md](DEPLOYMENT_VERCEL.md) §10).
+  - The Sanity project started on a trial. Choose the plan to continue on
+    before the trial ends.
+- **Backups**: export the content once a month
+  ([BACKUP_AND_RECOVERY.md](BACKUP_AND_RECOVERY.md)).
+- Turn on two-step login (2FA) on every account.
 
-- Site settings, Navigation, Homepage, Footer, Delivery info and Contact info
-  exist only once and cannot be deleted or duplicated – that is on purpose.
-- If something looks wrong on the website after publishing, wait a few seconds
-  and reload. If it is still wrong, contact your developer.
-- Never share your login. Invite additional people under sanity.io/manage → Members instead.
+## 13. Good to know
+
+- **Single documents.** Homepage, Menu, Footer, Settings, Delivery and Contact
+  information exist only once and cannot be deleted or duplicated. That is on purpose.
+- **No orders or payments.** The website does not take orders or payments.
+  The "bag" is only a list in the visitor's own browser.
+- **Editing on a phone.** The editor works on a phone, but larger edits,
+  especially the homepage, are easier on a computer.

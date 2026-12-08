@@ -1,0 +1,203 @@
+{
+  "base": "http://localhost:3417",
+  "ranAt": "2026-12-08T09:33:14.054Z",
+  "results": [
+    {
+      "id": "U01-desktop",
+      "task": "Open Studio and see the dashboard (Yfirlit) with quick actions",
+      "status": "pass",
+      "seconds": 1.9,
+      "clicks": 0,
+      "target": "≤ 10 s, 0 clicks"
+    },
+    {
+      "id": "U00-desktop",
+      "task": "Dismiss Sanity trial promotion popover (one-off)",
+      "status": "pass",
+      "clicks": 1,
+      "note": "Sanity UI, cannot be disabled in config"
+    },
+    {
+      "id": "U02-desktop",
+      "task": "Go to Vörur and reach the search field",
+      "status": "pass",
+      "seconds": 0.1,
+      "clicks": 1,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U11-desktop",
+      "task": "Find records missing translations (Þýðingar)",
+      "status": "pass",
+      "seconds": 0.1,
+      "clicks": 1,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U12-desktop",
+      "task": "Open the homepage editor (Efni → Forsíða)",
+      "status": "pass",
+      "seconds": 2.4,
+      "clicks": 2,
+      "target": "≤ 15 s"
+    },
+    {
+      "id": "U16-desktop",
+      "task": "Open contact details (Efni → Tengiliðaupplýsingar)",
+      "status": "pass",
+      "seconds": 1.9,
+      "clicks": 2,
+      "target": "≤ 15 s"
+    },
+    {
+      "id": "U19-desktop",
+      "task": "Open the media library and see the upload area (Myndasafn)",
+      "status": "pass",
+      "seconds": 0.1,
+      "clicks": 1,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U20-desktop",
+      "task": "Open help (Hjálp)",
+      "status": "pass",
+      "seconds": 0.1,
+      "clicks": 1,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U01-mobile",
+      "task": "Open Studio and see the dashboard (Yfirlit) with quick actions",
+      "status": "pass",
+      "seconds": 1.5,
+      "clicks": 0,
+      "target": "≤ 10 s, 0 clicks"
+    },
+    {
+      "id": "U02-mobile",
+      "task": "Go to Vörur and reach the search field",
+      "status": "pass",
+      "seconds": 1.6,
+      "clicks": 2,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U11-mobile",
+      "task": "Find records missing translations (Þýðingar)",
+      "status": "pass",
+      "seconds": 1.5,
+      "clicks": 2,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U12-mobile",
+      "task": "Open the homepage editor (Efni → Forsíða)",
+      "status": "pass",
+      "seconds": 3.8,
+      "clicks": 3,
+      "target": "≤ 15 s"
+    },
+    {
+      "id": "U16-mobile",
+      "task": "Open contact details (Efni → Tengiliðaupplýsingar)",
+      "status": "pass",
+      "seconds": 3.8,
+      "clicks": 3,
+      "target": "≤ 15 s"
+    },
+    {
+      "id": "U19-mobile",
+      "task": "Open the media library and see the upload area (Myndasafn)",
+      "status": "pass",
+      "seconds": 1.5,
+      "clicks": 2,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U20-mobile",
+      "task": "Open help (Hjálp)",
+      "status": "pass",
+      "seconds": 1.5,
+      "clicks": 2,
+      "target": "≤ 10 s"
+    },
+    {
+      "id": "U03",
+      "task": "Open an existing product editor",
+      "status": "blocked",
+      "note": "Dataset has no products until the approved import (BLOCKERS V1/V3)"
+    },
+    {
+      "id": "U04",
+      "task": "Change a basic description",
+      "status": "manual",
+      "note": "Writes a draft to a customer record: owner-run session only"
+    },
+    {
+      "id": "U05",
+      "task": "Change an image",
+      "status": "manual",
+      "note": "Uploads an asset: owner-run session only"
+    },
+    {
+      "id": "U06",
+      "task": "Save a draft",
+      "status": "manual",
+      "note": "Write"
+    },
+    {
+      "id": "U07",
+      "task": "Preview changes (Forskoðun)",
+      "status": "manual",
+      "note": "Opening Presentation creates preview-secret documents"
+    },
+    {
+      "id": "U08",
+      "task": "Create a neutral demonstration record",
+      "status": "manual",
+      "note": "Write; demonstration records must not enter production"
+    },
+    {
+      "id": "U09",
+      "task": "Assign its category",
+      "status": "manual",
+      "note": "Write"
+    },
+    {
+      "id": "U10",
+      "task": "Add Icelandic and English content",
+      "status": "manual",
+      "note": "Write"
+    },
+    {
+      "id": "U13",
+      "task": "Change the homepage hero image / headline",
+      "status": "manual",
+      "note": "Write"
+    },
+    {
+      "id": "U14",
+      "task": "Reorder two homepage sections",
+      "status": "manual",
+      "note": "Write"
+    },
+    {
+      "id": "U15",
+      "task": "Hide a homepage section",
+      "status": "manual",
+      "note": "Write"
+    },
+    {
+      "id": "U17",
+      "task": "Preview the mobile layout",
+      "status": "manual",
+      "note": "Presentation tool (see U07)"
+    },
+    {
+      "id": "U18",
+      "task": "Attempt an unauthorized approval and verify it is blocked",
+      "status": "pass",
+      "note": "Editor (non-administrator) token → HTTP 403"
+    }
+  ]
+}

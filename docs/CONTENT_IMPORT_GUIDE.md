@@ -146,13 +146,9 @@ npx tsx scripts/migration/validate.ts --input content-import/inbox --write
 This writes normalised JSON to `content-import/normalized/` (products with resolved images, alt text,
 computed paths and an `importable` flag). It is **still not imported anywhere**.
 
-## 10. Later: Sanity import (not part of this tooling)
+## 10. Sanity import
 
-Importing into Sanity is a separate, later step. It needs the owner's Sanity project ID, dataset and a
-write token, which must only be provided by the owner and stored in `.env.local` (never committed).
-That script will read `content-import/normalized/`, upload images, and create documents as **drafts**
-for the owner to review in Sanity Studio before publishing. Only `importable: true` products will be
-considered.
+Importing into Sanity is done by `scripts/sanity/import.ts`. See **§12 Sanity import (V2)**.
 
 ## 11. Aroma Iceland: regenerating the inbox from the old site
 
@@ -169,3 +165,100 @@ the committed registers in `content-import/inventory/`, and writes the active
 `content-import/redirects.json` (only redirects whose destination exists). Products of review tiers R and
 U are never written to the inbox. Approved products go into `src/data/catalog/approved.ts` (local
 launch) or, later, into Sanity as drafts.
+
+## 12. Sanity import (V2)
+
+The migrated content becomes the website's permanent content in Sanity. It is
+imported once into the existing `production` dataset of project `iwtlvc0i`.
+There is no separate test dataset; automated tests use local fixtures only.
+
+### What is imported
+
+`scripts/sanity/build-seed.ts` turns the reviewed local content
+(`src/data/catalog/approved.ts`, `src/data/site/content.ts`) into documents
+shaped exactly like the Studio schema. The current seed holds **58 documents
+and 75 images**:
+
+- **Products:** all approved-for-import products, each `approvalStatus: "pending"`, with **no**
+  approval record and a review note. None is visible on the website until an administrator approves it
+  in the Studio.
+- **Content:**
+  - categories
+  - homepage (hero and sections)
+  - navigation
+  - footer
+  - site settings
+  - general pages
+  - FAQ
+  - announcements
+- **Legal pages** (terms, privacy, cookies): `status: "draft"`, so the website shows them with a draft
+  notice until approved.
+- **Contact information:** `verified: false`, so nothing shows until the owner switches on
+  "Staðfest af eiganda".
+- **Not imported:**
+  - demonstration records
+  - the "new website under construction" announcement
+  - the "website in development" footer note
+  - development-only FAQ answers
+  - products of review tiers R and U (they never reach the inbox, §11)
+
+To review the seed without any network access:
+
+```sh
+npx tsx scripts/sanity/build-seed.ts
+# → content-import/normalized/sanity-seed.ndjson (git-ignored)
+```
+
+### Safety rules (enforced by the script, not only documented)
+
+| Rule | How |
+| --- | --- |
+| Dry run unless `--write` | Without `--write` it only prints the plan |
+| Dataset must be **private** | Reads the dataset's `aclMode` through the API and refuses to write unless it is `private` |
+| No approvals | `assertSafeSeed()` aborts if any document carries an approval, a product is not `pending`, a legal page is not a draft, an id is a draft/version id, or an id contains `demo` |
+| Owner edits are never overwritten | Default mode creates only documents that do not exist yet. `--replace` overwrites the seed documents and is meant for a fresh dataset only |
+| Token never printed | Read from the environment, and never logged |
+| TLS stays on | `--use-system-ca` trusts the OS certificate store. **Never** set `NODE_TLS_REJECT_UNAUTHORIZED=0` |
+
+Use only `scripts/sanity/import.ts` against `production`. The NDJSON file can also be loaded with
+`npx sanity dataset import … --missing`, but that path does **not** check that the dataset is private.
+
+### Steps (developer, with the owner's approval)
+
+1. **Owner:** make the `production` dataset **Private** (`SANITY_GUIDE.md` §2; `BLOCKERS.md` V1).
+2. **Owner:** create a Viewer token and an Editor token in sanity.io/manage → API → Tokens. Put them in
+   `.env.local` as `SANITY_API_READ_TOKEN` and `SANITY_API_WRITE_TOKEN` (`BLOCKERS.md` V2). Never
+   commit them.
+3. Dry run:
+
+   ```sh
+   node --env-file=.env.local --use-system-ca --import tsx scripts/sanity/import.ts
+   ```
+
+   Check the printed target (`iwtlvc0i/production`), document counts per type and image count.
+4. Import:
+
+   ```sh
+   node --env-file=.env.local --use-system-ca --import tsx scripts/sanity/import.ts --write
+   ```
+
+   - Images are uploaded first. Sanity de-duplicates identical files.
+   - Documents are then written in transactions of 40.
+   - The summary is written to `reports/sanity-import-log.json`, with counts only and no secrets.
+     It always records `approvalsWritten: 0`.
+5. Open `/studio` and check:
+   - **Yfirlit** shows the products under *Bíða yfirferðar*.
+   - **Efni → Forsíða** has the hero and sections.
+   - **Myndasafn** lists the images.
+6. **Owner (administrator):**
+   - Review the products and approve them from the **production** `/studio`
+     (bulk approval: `CMS_OWNER_MANUAL.md` §6).
+   - Rotate `APPROVAL_SIGNING_SECRET` **before** approving (`HANDOVER.md`).
+7. Switch the site to Sanity: set `CONTENT_SOURCE=sanity` in Vercel (Production) and redeploy.
+   - After the switch the website reads content only from Sanity.
+   - See `DECISIONS.md` for what happens to the local copies in `src/data/`.
+8. Run the smoke test (`DEPLOYMENT_VERCEL.md` §6) and export a first backup
+   (`BACKUP_AND_RECOVERY.md` §2).
+
+Re-running the import later is safe. Without `--replace` it skips every document that already exists,
+so the owner's edits are kept.

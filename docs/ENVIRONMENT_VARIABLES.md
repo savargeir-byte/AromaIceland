@@ -53,3 +53,18 @@ NEXT_PUBLIC_SITE_URL=http://localhost:3417
 NEXT_PUBLIC_SITE_ENV=development
 CONTENT_SOURCE=local
 ```
+
+## Behind a corporate TLS-inspecting network (local development only)
+
+Some company networks re-sign HTTPS traffic with their own root certificate.
+Browsers trust it through the operating system. Node.js uses its own
+certificate list, so server-side requests to Sanity fail with
+`SELF_SIGNED_CERT_IN_CHAIN`. Tell Node to use the operating system's
+certificate store. **TLS verification stays on.**
+
+```powershell
+$env:NODE_OPTIONS = '--use-system-ca'   # Node 22.15+ / 24
+npm run dev
+```
+
+Never use `NODE_TLS_REJECT_UNAUTHORIZED=0`. Vercel does not need any of this.

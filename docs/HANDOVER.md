@@ -14,10 +14,10 @@ holds and pays for the accounts: GitHub, Vercel, Sanity and the domain.
 | Item | Where |
 | --- | --- |
 | Website: Next.js 16, Icelandic + English, catalog, product pages, demo shopping bag | `src/` |
-| Content management (Sanity Studio, embedded at `/studio`) | `sanity.config.ts`, `src/sanity/` |
+| Content management: Icelandic Sanity Studio at `/studio` (overview, catalog, media library, translations, SEO, preview, help) | `sanity.config.ts`, `src/sanity/` |
 | Server-verified approval of products and legal pages | `src/lib/approval/`, `/api/approval` |
 | Draft preview for editors | Presentation tool, `/api/draft-mode/*` |
-| Content import / migration validation tools | `scripts/migration/`, `content-import/` |
+| Content migration validation and the Sanity import | `scripts/migration/`, `scripts/sanity/`, `content-import/` |
 | Automated tests: unit + browser | `tests/unit`, `tests/e2e` |
 | Screenshots and local performance measurements | `reports/` |
 | Documentation | `docs/` (this folder), `README.md`, `ARCHITECTURE.md`, `DECISIONS.md` |
@@ -37,9 +37,12 @@ visitor's own browser and clearly labelled as such.
 
 ## 2. Documents for the owner
 
-1. `docs/CMS_OWNER_MANUAL.md`: everyday editing, publishing, approval and preview.
-2. `docs/OWNER_CONTENT_CHECKLIST.md`: everything the owner must supply before launch.
-3. `docs/MAINTENANCE.md`: backups, rollback, routine tasks, running costs.
+1. `docs/OWNER_QUICK_START_IS.md`: short, numbered steps in Icelandic, with screenshots. Start here.
+2. `docs/CMS_OWNER_MANUAL.md`: the full editing manual (English): products, approval, images,
+   homepage, preview, fixing mistakes.
+3. `docs/OWNER_CONTENT_CHECKLIST.md`: everything the owner must supply before launch.
+4. `docs/BACKUP_AND_RECOVERY.md`: monthly content export, restore, rollback, lost secrets.
+5. `docs/MAINTENANCE.md`: routine tasks, updates, running costs.
 
 ## 3. Documents for the developer doing the launch
 
@@ -56,8 +59,9 @@ visitor's own browser and clearly labelled as such.
 **Accounts (owner)**
 
 - [ ] GitHub account; repository transferred, or the owner added as admin.
-- [ ] Vercel account (Pro plan likely required for commercial use – verify).
-- [ ] Sanity project with a **private** `production` dataset.
+- [ ] Vercel **Pro** team owned by the owner (decided; Hobby does not allow commercial use).
+- [ ] Sanity project `iwtlvc0i` with a **private** `production` dataset, and a paid plan chosen
+      before the trial ends.
 - [ ] Domain registrar and DNS logins confirmed; 2FA on every account.
 
 **Content (owner, see `OWNER_CONTENT_CHECKLIST.md`)**
@@ -75,7 +79,7 @@ visitor's own browser and clearly labelled as such.
 
 **Configuration (developer, with the owner)**
 
-- [ ] Sanity CORS origins, tokens (Viewer + Editor), webhook.
+- [ ] Sanity CORS origins (exact origins only, `SANITY_GUIDE.md` §4), tokens (Viewer + Editor), webhook.
 - [ ] Vercel environment variables for Production and Preview, with separate
       secrets.
 - [ ] `CONTENT_SOURCE=sanity`, `NEXT_PUBLIC_SITE_ENV=production` on Production.
@@ -92,17 +96,74 @@ visitor's own browser and clearly labelled as such.
 - [ ] Developer access removed, or reduced to what was agreed.
 - [ ] First Sanity backup exported and stored by the owner.
 
-## 5. Demo mode
+## 5. V2 handover checklist (in this order)
 
-Without any configuration the site runs on built-in **neutral demonstration
-content**:
+These steps finish the V2 work: the premium design, the Icelandic Sanity admin and Sanity as the
+content source. Every step that touches accounts, billing, DNS or the live site needs the owner's
+explicit approval.
 
-- 14 sample products
-- placeholder texts
-- generated artwork instead of photos
-- a visible "demonstration" banner on every page
-- no contact details, because none are verified
-- never indexed by search engines, even on a production deployment
+**Before any real approval**
 
-This is what the screenshots in `reports/screenshots/` show. None of it is real
-business information.
+- [ ] **Rotate `APPROVAL_SIGNING_SECRET` in Vercel Production before the first approval.**
+  - The value used during development has been on development machines.
+  - Generate a new one (`openssl rand -hex 32`), set it as a *Sensitive* Production variable, and
+    redeploy.
+  - Rotating later revokes every approval at once.
+- [ ] Preview deployments use a **different** signing secret (by design). Approve only from the
+      production `/studio` (`SANITY_GUIDE.md` §7b).
+- [ ] Owner's Sanity role is **Administrator**; everyone else **Editor**.
+
+**Sanity**
+
+- [ ] Dataset `production` set to **Private** (`BLOCKERS.md` V1).
+- [ ] Valid Viewer token in Vercel and `.env.local` (`BLOCKERS.md` V2).
+- [ ] CORS: `http://localhost:3417`, `https://aroma-iceland.vercel.app` and the final domain, with
+      credentials. No `*.vercel.app` wildcard.
+- [ ] Content imported (`CONTENT_IMPORT_GUIDE.md` §12). The log shows `approvalsWritten: 0`.
+- [ ] Owner reviewed and approved the products (bulk approval), legal pages reviewed by a qualified
+      person and approved, contact info marked "Staðfest af eiganda".
+- [ ] `CONTENT_SOURCE=sanity` on Production. The site reads only from Sanity, with no demonstration
+      content.
+- [ ] Publish webhook created and tested: publish a change and reload.
+- [ ] Presentation preview and click-to-edit tested from the production `/studio`.
+
+**Vercel Pro (`DEPLOYMENT_VERCEL.md` §10)**
+
+- [ ] Pro plan, Spend Management budget with e-mail alerts.
+- [ ] Deployment Protection (Vercel Authentication) on Preview deployments.
+- [ ] Production branch `main`, Node 24.x, deployment retention set.
+- [ ] Secrets marked *Sensitive*, separate Preview and Production values.
+- [ ] Paid add-ons off unless the owner decides otherwise.
+- [ ] Project transferred to the owner's team, if the developer created it.
+
+**Backup and recovery (`BACKUP_AND_RECOVERY.md`)**
+
+- [ ] First `sanity dataset export` taken and stored outside Sanity.
+- [ ] Owner knows the monthly 10-minute routine (§6) and the rollback steps (§4).
+
+**Owner training**
+
+- [ ] Owner walked through `OWNER_QUICK_START_IS.md` in the Studio: new product, approval, image
+      upload, homepage change, preview, undo.
+- [ ] Owner knows the English Studio buttons (glossary at the top of the quick start) and that
+      Sanity's promotional pop-ups can be closed with **Got it**.
+
+**Go-live (owner approval required)**
+
+- [ ] Merge to `main` and production deploy, approved by the owner.
+- [ ] Smoke test (`DEPLOYMENT_VERCEL.md` §6).
+- [ ] Domain switch (`DOMAIN_MIGRATION.md`), approved by the owner.
+
+## 6. Before the Sanity switch: local content
+
+Until `CONTENT_SOURCE=sanity` is set, the site renders content from the repository:
+
+- the migrated, reviewed catalog in `src/data/catalog/approved.ts`
+- site texts in `src/data/site/content.ts`
+
+If the approved catalog is empty, the site falls back to a **neutral demonstration catalog**. In that
+case a visible "demonstration" banner appears on every page, and search engines are always told not to
+index the site.
+
+Production with Sanity is the only indexable configuration. After the switch, Sanity is the single
+source of content (`CONTENT_IMPORT_GUIDE.md` §12). Screenshots of each state are in `reports/screenshots/`.

@@ -32,7 +32,9 @@ function useApprovalAction(props: DocumentActionProps, mode: Mode) {
     title:
       mode === 'approve' && props.draft
         ? 'Birtu nýjustu breytingarnar fyrst – samþykki gildir alltaf um birtu útgáfuna.'
-        : undefined,
+        : mode === 'approve' && process.env.NEXT_PUBLIC_SITE_ENV !== 'production'
+          ? 'Ath.: þetta er ekki aðalvefurinn. Samþykki héðan gildir aðeins á þessari útgáfu.'
+          : undefined,
     onHandle: async () => {
       const token = client.config().token;
       if (!token) {

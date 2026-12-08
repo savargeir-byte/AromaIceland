@@ -12,7 +12,7 @@ import { serverEnv } from '@/lib/env';
  *   Projection: {_type}
  *   Secret:     same value as SANITY_REVALIDATE_SECRET
  *
- * Responses: 500 secret not configured · 401 bad signature · 400 bad payload ·
+ * Responses: 503 secret not configured · 401 bad signature · 400 bad payload ·
  * 200 { revalidated: true, tags }.
  */
 
@@ -23,7 +23,7 @@ const TYPE_PATTERN = /^[A-Za-z0-9_.-]{1,100}$/;
 export async function POST(req: NextRequest) {
   const secret = serverEnv().SANITY_REVALIDATE_SECRET;
   if (!secret) {
-    return Response.json({ revalidated: false, message: 'Revalidation secret is not configured' }, { status: 500 });
+    return Response.json({ revalidated: false, message: 'Revalidation secret is not configured' }, { status: 503 });
   }
 
   let parsed: Awaited<ReturnType<typeof parseBody<WebhookPayload>>>;

@@ -5,10 +5,18 @@ This is a one-time project. The website is handed over to the shop owner, who
 host the site and there is no monthly fee to the developer. Follow these steps
 with the owner, on the owner's accounts.
 
-> Status: this repository is **deployment-ready but has never been deployed**.
-> Everything below was prepared offline and needs to be carried out and checked
-> on a normal network. Nothing here has been tested against a real Vercel or
-> Sanity project.
+> **Hosting decision (2026-12-08): Vercel Pro.** Vercel's Hobby plan is for
+> personal, non-commercial use, and a shop is commercial. The owner pays Vercel
+> directly. There is no developer hosting and no developer fee.
+>
+> **Status:**
+>
+> - A preview deployment exists at <https://aroma-iceland.vercel.app>, on the
+>   owner's Hobby team, deployed from `main` of
+>   `sendowebmaster-creator/AromaIceland`. It runs with
+>   `NEXT_PUBLIC_SITE_ENV=preview` and `CONTENT_SOURCE=local`, so it is noindex.
+> - Upgrading the team to Pro, connecting the domain and switching to
+>   `CONTENT_SOURCE=sanity` are **owner decisions**. They have not been done.
 
 ## 0. Before you start
 
@@ -16,9 +24,11 @@ with the owner, on the owner's accounts.
       has been transferred to it, or the owner's account has been given access.
       Vercel deploys from the git provider.
 - [ ] The owner has created a Vercel account with their own business email.
-- [ ] The owner has read the plan terms. **Vercel's free Hobby plan is for
-      personal, non-commercial use**, so a shop will most likely need **Pro**
-      (check <https://vercel.com/pricing> and the fair-use terms; not verified offline).
+- [ ] The owner upgrades the team to **Vercel Pro**: Team → Settings →
+      Billing, paid by the owner. Check the current price at
+      <https://vercel.com/pricing>. It was not verified for this document.
+      One seat is enough; the developer can be invited as a **Member** while
+      needed, which may cost an extra seat, or work through GitHub only.
 - [ ] Sanity project created per `docs/SANITY_GUIDE.md` §2 (private dataset),
       or you are deliberately launching with local demo content (not recommended:
       demo content is labelled as a demonstration on every page).
@@ -184,3 +194,38 @@ webhook's **Attempts log** for a `200` response.
   Vercel and redeploy.
 - Record where each secret is stored (Vercel only). Secrets are never sent by
   email or chat.
+
+## 10. Vercel Pro: settings checklist (owner, before launch)
+
+| Setting | Where | Recommended value | Why |
+| --- | --- | --- | --- |
+| Plan | Team → Settings → Billing | **Pro** | Commercial use is not allowed on Hobby |
+| Spend Management | Team → Settings → Billing → Spend Management | Set a monthly budget with e-mail alerts, and optionally pause projects at the limit | Prevents surprise bills |
+| Deployment Protection | Project → Settings → Deployment Protection | **Vercel Authentication** for *Preview* deployments | `noindex` hides previews from search engines but does **not** protect them. Previews must not be publicly reachable |
+| Production branch | Project → Settings → Git | `main` | Only `main` reaches the live domain |
+| Node.js version | Project → Settings → General | 24.x | Same as development |
+| Deployment Retention | Project → Settings → Deployment Retention | Production: 90 days or more. Preview: shorter | Enough history for Instant Rollback |
+| Environment variables | Project → Settings → Environment Variables | See §2. Mark secrets **Sensitive**. Use different secrets for Preview and Production | — |
+| Paid add-ons | Project → Settings → Integrations / Observability | **Off** unless the owner decides otherwise (Speed Insights, Web Analytics, Observability Plus) | Not needed. Analytics also needs a privacy notice |
+| Functions region | Project → Settings → Functions | Default (or `fra1`/`arn1` near Iceland) | The site is static. Only `/api/*` and `/studio` run on demand |
+
+### Expected usage
+
+- **What gets built:** 119 static pages are prerendered at build time.
+- **What runs on demand:**
+  - `/api/revalidate` (on publish)
+  - `/api/approval` (on approve)
+  - `/api/draft-mode/*` (preview)
+  - the 404 page
+  - redirects
+- **Images:**
+  - Catalog images are served from `/public`.
+  - Sanity images come from Sanity's CDN (`cdn.sanity.io`) through `next/image`.
+  - The hero and bento artwork is inline SVG, with no image requests.
+- **What to watch in the first month:** Function invocations and Image Optimization usage are the counters worth watching (Vercel → Usage).
+
+### Transferring the project (if the developer created it)
+
+1. The owner creates their own Vercel account and Pro team.
+2. Developer's team → Project → Settings → **Transfer Project** → choose the owner's team. Domains, environment variables and deployments move with it; re-check the Git connection afterwards.
+3. The owner removes the developer from the team when the handover is done and rotates the Sanity tokens (`docs/BACKUP_AND_RECOVERY.md` §5).

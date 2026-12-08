@@ -1,112 +1,224 @@
-# Sanity CMS – developer guide
+# Sanity CMS – developer guide (V2)
 
-The website works without Sanity: by default it renders local demonstration
-content (`CONTENT_SOURCE=local`). Sanity is switched on later, once the owner
-has created a Sanity project. Nothing in this repository creates a project,
-calls the Sanity API at build time or requires a paid plan.
+Sanity is the website's content source: texts, products, categories, images,
+the homepage, the menu, the footer and general pages. The Studio is embedded
+in the Next.js app at `/studio`, with a customised Icelandic admin.
+
+| Fact | Value |
+| --- | --- |
+| Project | `iwtlvc0i`. Owned by the shop owner's Sanity organisation; started on a trial plan. |
+| Dataset | `production`. The only dataset; no separate test dataset by decision. |
+| Studio | `https://<site>/studio`, deployed with the website. There is no `sanity deploy`. |
+| Hosting | Vercel Pro (see `DEPLOYMENT_VERCEL.md`) |
+
+> **Current state (see `BLOCKERS.md`).**
+> - The dataset is still `aclMode: public` and must be made **private** by the
+>   owner before the import (V1).
+> - The read token in `.env.local` is rejected (401) and must be replaced with
+>   a valid **Viewer** token (V2).
+> - Until both are done, the dataset holds no content and the site runs with
+>   `CONTENT_SOURCE=local`.
 
 ## 1. How it fits together
 
 | Piece | File(s) |
 | --- | --- |
-| Studio config (embedded at `/studio`) | `sanity.config.ts`, `sanity.cli.ts` |
+| Studio config | `sanity.config.ts`, `sanity.cli.ts` |
+| Studio theme (dark purple) | `src/sanity/theme.ts` |
+| Top-bar tools, order, admin-only tools | `src/sanity/tools/index.ts` (`TOOL_ORDER`, `ADMIN_ONLY_TOOLS`, `composeTools`) |
+| Custom tools | `src/sanity/tools/{dashboard,catalog,media,translations,seo,help}/` |
+| "Efni" structure, templates, document actions | `src/sanity/structure.ts` |
+| Approval / duplicate actions | `src/sanity/actions/approval-actions.tsx`, `safe-duplicate-action.tsx` |
+| Bulk approval (catalog) | `src/sanity/tools/catalog/BulkApprove.tsx`, `src/sanity/lib/bulk-approval.ts` |
+| Presentation routing | `src/sanity/presentation.ts` |
 | Schemas | `src/sanity/schemaTypes/**` (`schemaTypes` exported from `index.ts`) |
-| Desk structure, singletons | `src/sanity/structure.ts` |
 | Public config (project id, dataset, API version) | `src/sanity/env.ts` (reads `publicEnv` from `src/lib/env.ts`) |
-| Server-only clients | `src/sanity/client.ts` (`import 'server-only'`) |
+| Server-only clients, stega key list | `src/sanity/client.ts` (`import 'server-only'`) |
 | Image helper → `ImageAsset` | `src/sanity/image.ts` |
 | Content provider (GROQ) | `src/lib/content/sanity-provider.ts` |
 | Studio route | `src/app/studio/layout.tsx`, `src/app/studio/[[...tool]]/page.tsx`, `StudioClient.tsx` |
-| Publish webhook | `src/app/api/revalidate/route.ts` |
-| Tests | `tests/unit/sanity-schema.test.ts` |
+| API routes | `src/app/api/revalidate`, `src/app/api/approval`, `src/app/api/draft-mode/{enable,disable}` |
+| Import | `scripts/sanity/import.ts`, `scripts/sanity/build-seed.ts` |
+| Tests | `tests/unit/sanity-*.test.ts`, `tests/unit/approval.test.ts`, `tests/e2e/security.spec.ts` |
 
-Provider selection lives in `src/lib/content/index.ts`: Sanity is used only when
-`CONTENT_SOURCE=sanity` **and** `NEXT_PUBLIC_SANITY_PROJECT_ID` is set. Outside
-production a failing Sanity call falls back to local demo content; in
-production it throws.
+Provider selection lives in `src/lib/content/index.ts`. Sanity is used only when
+`CONTENT_SOURCE=sanity` **and** `NEXT_PUBLIC_SANITY_PROJECT_ID` is set.
+Otherwise the local provider is used, and it remains only until the Sanity
+switch. Outside production a failing Sanity call falls back to local content.
+In production it throws: serving fallback content on the live site would be
+worse than a failed build.
 
-## 2. Creating the Sanity project (owner, later)
+## 2. Project and dataset (owner)
 
-1. Sign in at <https://www.sanity.io/manage> with the business account that
-   should own the content (ideally the shop owner, not a developer's personal
-   account). Choose the **Free** plan – it is sufficient for this site. Check
-   <https://www.sanity.io/pricing> for the current free-plan limits (users,
-   documents, API requests) before inviting many people.
-2. **Create project** → name "Aroma Iceland". Skip any template/CLI step.
-3. Create a dataset named **`production`** with visibility **Private**.
-   This is required, not optional: a public dataset lets anyone read every
-   *published* document through the raw Sanity API, including products and
-   legal pages that have not been approved. With a private dataset only the
-   website server (holding `SANITY_API_READ_TOKEN`) and logged-in Studio users
-   can read content. A production build with `CONTENT_SOURCE=sanity` refuses to
-   start without the read token (`productionContentProblems()` in
-   `src/lib/env.ts`).
-   - Check on <https://www.sanity.io/pricing> that private datasets are
-     included in the plan you choose (verify current terms; not checked offline).
-4. Copy the **Project ID** from the project overview.
+1. The project exists (`iwtlvc0i`). The owner is **Administrator**. Every other
+   person gets the **Editor** role (sanity.io/manage → Members).
+2. **The dataset must be Private.** Set it under sanity.io/manage → project →
+   **Datasets** → `production` → visibility **Private**, or run
+   `npx sanity dataset visibility set production private` while logged in as
+   an administrator.
+   - A public dataset lets anyone read every *published* document through the
+     raw API, including products and legal pages that are not approved.
+   - With a private dataset only the website server (holding
+     `SANITY_API_READ_TOKEN`) and signed-in Studio users can read content.
+   - An Editor-role API token cannot change visibility
+     (`missing grant sanity.project.datasets/update`).
+   - Check on <https://www.sanity.io/pricing> that the chosen plan includes
+     private datasets. This is not verified here.
+3. A production build with `CONTENT_SOURCE=sanity` refuses to start without the
+   read token (`productionContentProblems()` in `src/lib/env.ts`).
 
 ## 3. Environment variables
 
-Set these in `.env.local` (local) and in the hosting provider (preview + production):
+Set these in `.env.local` (local) and in Vercel. Full list: `ENVIRONMENT_VARIABLES.md`.
 
 | Variable | Scope | Value |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | public | Project ID from sanity.io/manage (lowercase, e.g. `ab12cd34`) |
+| `NEXT_PUBLIC_SANITY_PROJECT_ID` | public | `iwtlvc0i` |
 | `NEXT_PUBLIC_SANITY_DATASET` | public | `production` |
-| `NEXT_PUBLIC_SANITY_API_VERSION` | public | `2025-10-01` (date-based API version; bump deliberately) |
-| `CONTENT_SOURCE` | server | `sanity` to read content from Sanity (`local` = demo content) |
-| `SANITY_REVALIDATE_SECRET` | server, secret | Long random string (≥ 16 chars, e.g. `openssl rand -hex 32`). Same value in the webhook. |
-| `SANITY_API_READ_TOKEN` | server, secret, **required in production** | Private dataset + draft preview. API → Tokens, role **Viewer**. |
-| `SANITY_API_WRITE_TOKEN` | server, secret | Used **only** by `POST /api/approval` to store signed approvals. API → Tokens, role **Editor**. |
-| `APPROVAL_SIGNING_SECRET` | server, secret, **required in production** | ≥ 32 random chars (`openssl rand -hex 32`). Signs approvals. Changing it revokes every approval. |
+| `NEXT_PUBLIC_SANITY_API_VERSION` | public | `2025-10-01` (date-based; bump deliberately) |
+| `CONTENT_SOURCE` | server | `sanity` (`local` = the pre-Sanity provider) |
+| `SANITY_REVALIDATE_SECRET` | server, secret | ≥ 16 random chars (`openssl rand -hex 32`). Same value in the webhook. |
+| `SANITY_API_READ_TOKEN` | server, secret, **required in production** | Private dataset reads + draft preview. API → Tokens, role **Viewer**. |
+| `SANITY_API_WRITE_TOKEN` | server, secret | Used **only** by `POST /api/approval` (and locally by the import script). Role **Editor**. |
+| `APPROVAL_SIGNING_SECRET` | server, secret, **required in production** | ≥ 32 random chars. Signs approvals. Changing it revokes every approval. |
 
 Rules:
 
-- **Never** prefix a token or secret with `NEXT_PUBLIC_` – it would be shipped to every browser.
-- The write token lives only in the hosting provider's server environment and is used by a
-  single route that first verifies the caller is a Sanity **administrator**. Never use a
-  Deploy/Administrator token for the website.
-- Use separate values for Preview and Production in Vercel (different signing secret and
-  webhook secret), so a preview deployment cannot sign production approvals.
-- Secrets are read only via `serverEnv()` in server code. `src/sanity/client.ts` imports `server-only`, so importing it from a client component fails the build.
-- Rotate `SANITY_REVALIDATE_SECRET` and tokens if they ever appear in logs, screenshots or chat.
+- **Never** prefix a token or secret with `NEXT_PUBLIC_`.
+- Never use a Deploy/Administrator token for the website.
+- Use **different** secrets for Preview and Production in Vercel, so a preview
+  deployment cannot sign production approvals (see 7b for the consequence).
+- Secrets are read only via `serverEnv()` in server code.
+  `src/sanity/client.ts` imports `server-only`.
+- Never print or log tokens. Rotate any token or secret that appears in logs,
+  screenshots or chat (`BACKUP_AND_RECOVERY.md` §5).
 
 After changing env vars, restart `npm run dev` or redeploy.
 
 ## 4. CORS origins
 
-sanity.io/manage → project → **API → CORS origins** → *Add CORS origin*. Tick
-**Allow credentials** for every origin that hosts the Studio:
+sanity.io/manage → project → **API → CORS origins** → *Add CORS origin*.
+Tick **Allow credentials** for every origin that hosts the Studio. Add **exact origins only**:
 
-- `http://localhost:3417` (local development)
-- `https://<production domain>` (e.g. the final shop domain, with and without `www` if both are used)
-- Preview deployments, e.g. `https://*.vercel.app` or the exact preview domain
+| Origin | Why |
+| --- | --- |
+| `http://localhost:3417` | Local development (`npm run dev`, `npm start`) |
+| `https://aroma-iceland.vercel.app` | Vercel production URL, before and after the domain switch |
+| `https://<final domain>` (and `https://www.<final domain>` if used) | The live shop |
 
-Without this the Studio shows a CORS error screen instead of logging in.
+- **Do not add `https://*.vercel.app`.** Any project on Vercel can use that
+  hostname pattern. A credentialed wildcard would let a stranger's site make
+  API calls with a signed-in editor's session.
+- If a specific preview deployment needs the Studio, add its exact hostname
+  temporarily and remove it afterwards.
+- Without a matching origin the Studio shows "Connect this Studio" or a CORS
+  error instead of the login. This happens, for example, on any port other
+  than 3417.
+- CLI alternative: `npx sanity cors add https://example.is --credentials` (needs login).
 
-## 5. Studio at `/studio`
+## 5. The Studio
 
-The Studio is embedded in the Next.js app and is deployed **with the website** –
-there is no separate `sanity deploy`. `/studio` is excluded from the i18n proxy
-(`src/proxy.ts`), has its own root layout, and is `noindex`.
+`/studio` is excluded from the i18n proxy (`src/proxy.ts`), has its own root
+layout, and is `noindex`. When `NEXT_PUBLIC_SANITY_PROJECT_ID` is empty,
+`/studio` shows a setup notice and never loads the Studio bundle.
 
-- When `NEXT_PUBLIC_SANITY_PROJECT_ID` is empty, `/studio` shows a setup notice
-  and never loads the Studio bundle.
-- Invite editors under sanity.io/manage → **Members**. Give the owner the
-  **Administrator** role and other people **Editor**: only administrators can
-  approve products and legal pages. The Studio hides the Approve action from
-  non-administrators, but the real enforcement is on the server – see
-  section 7a.
+### Login
 
-### First-time content setup
+- `auth: { loginMethod: 'token' }` in `sanity.config.ts`. The session is a
+  token held by the Studio client, so `client.config().token` is available to
+  the approval actions. The server uses it to verify the user's role.
+- Cookie login would leave the token empty, and approvals would fail with
+  "no access key".
+- Studio subtitle: "Vefstjórn". Theme: `studioTheme` (dark purple), applied
+  to the Studio only.
 
-Singletons have fixed document ids equal to their type name. Open each one once
-from the Studio's left menu and publish it:
-`siteSettings`, `navigation`, `homePage`, `footer`, `deliveryInfo`, `contactInfo`.
-They cannot be created from the "+ Create" menu, duplicated, deleted or unpublished.
+### Top-bar tools (`TOOL_ORDER`)
 
-The website requires `siteSettings`, `navigation` and `homePage` to exist; if one
-is missing the provider throws (dev/preview fall back to demo content).
+| Name (URL) | Title | Type |
+| --- | --- | --- |
+| `yfirlit` | Yfirlit | Custom dashboard: shortcuts, status cards, "Þarfnast athygli", recent edits/publishes |
+| `vorur` | Vörur | Custom catalog: search, filters, table/grid, archive, preview, admin bulk approval |
+| `efni` | Efni | `structureTool` (see below) |
+| `myndasafn` | Myndasafn | Custom media library: upload (drag & drop), metadata, usage, delete-if-unused |
+| `thydingar` | Þýðingar | Custom list of documents with missing English |
+| `seo` | SEO | Custom list of missing SEO titles/descriptions |
+| `forskodun` | Forskoðun | `presentationTool` (section 8) |
+| `hjalp` | Hjálp | Custom help, mirrors `OWNER_QUICK_START_IS.md` |
+
+`vision` (shown as "GROQ (forritarar)") and `releases` are in
+`ADMIN_ONLY_TOOLS`. They are appended for administrators and hidden from
+everyone else. This is a convenience only: hiding a tool is not access control.
+
+### Efni structure (`src/sanity/structure.ts`)
+
+- **Main list**:
+  - Forsíða
+  - Síður
+  - Flokkar
+  - Valmynd
+  - Síðufótur
+  - Tilkynningar
+  - Algengar spurningar
+  - Tengiliðaupplýsingar
+  - Afhending
+  - Stillingar
+- **Ítarlegt**:
+  - Lagalegar síður (drög)
+  - Vörur eftir stöðu: Bíða samþykkis, Samþykktar, Hafnað, Í geymslu, Allar vörur
+  - Öll myndgögn (hrá)
+- Stable child ids are in `STRUCTURE_IDS`. Deep links such as `/studio/efni/flokkar`
+  from the dashboard and help depend on them.
+- Templates: "Síða" and "Lagaleg síða – drög".
+
+### Singletons
+
+The following singletons have fixed ids equal to their type:
+
+- `siteSettings`
+- `navigation`
+- `homePage`
+- `footer`
+- `deliveryInfo`
+- `contactInfo`
+
+Their actions are limited to `publish`, `discardChanges` and `restore`. They
+cannot be created from "+", duplicated, deleted or unpublished.
+
+The website requires `siteSettings`, `navigation` and `homePage`. The import
+creates all six.
+
+### Product lifecycle fields
+
+- **`approvalStatus`**: `pending` (default), `approved` or `rejected`.
+  - Read-only for non-administrators.
+  - On its own it never publishes anything (section 7).
+- **`archived`** ("Í geymslu (falin á vefnum)"):
+  - Excluded by `APPROVED_PRODUCT_FILTER`.
+  - The catalog's archive button patches the published document and the draft
+    directly, without a Publish step. Nothing is deleted.
+  - `archived` is not part of the content hash, so unarchiving restores a
+    product whose approval is still valid.
+- **`reviewNote`**: the reason for rejection.
+- **`approval`**: the signed record, read-only and visible to administrators only.
+
+### Document actions on products and pages
+
+- **SafeDuplicateAction** ("Afrita (án samþykkis)") replaces Duplicate.
+  - It creates a draft copy without `approval`, `approvalStatus` or `slug`.
+  - A duplicate can therefore never inherit a valid approval or collide on slug.
+- **ApproveAction** and **RevokeApprovalAction**: administrators only
+  (section 7). They apply to products and to `page` documents with
+  `isLegal: true`.
+
+### Studio CSP
+
+`/studio` has its own policy in `next.config.ts`.
+
+- `connect-src` allows `*.sanity.io`, `*.api.sanity.io` (https + wss) and
+  `sanity-cdn.com` / `*.sanity-cdn.com`.
+- `frame-ancestors 'self'` and `X-Frame-Options: SAMEORIGIN`.
+- After the CSP fix the Studio loads with 0 console errors (verified
+  signed in against the real project).
 
 ## 6. Publish webhook → on-demand revalidation
 
@@ -129,136 +241,290 @@ by a webhook. Create it in sanity.io/manage → **API → Webhooks → Create we
 | Versions | **Off** |
 | Secret | the value of `SANITY_REVALIDATE_SECRET` |
 
-The route verifies the signature with `parseBody` from `next-sanity/webhook`
-(which also waits briefly for Content Lake consistency) and then calls
-`revalidateTag('sanity', { expire: 0 })` and `revalidateTag(<_type>, { expire: 0 })`.
-`expire: 0` makes the next page view fetch fresh content, so the owner sees a
-published change on the first reload.
+**What the route does:**
 
-Responses: `500` secret not configured · `401` invalid signature · `400`
-missing/invalid `_type` · `200 { revalidated: true, tags }`. Secrets are never logged.
+- It verifies the signature with `parseBody` from `next-sanity/webhook`.
+- It calls `revalidateTag('sanity', { expire: 0 })` and
+  `revalidateTag(<_type>, { expire: 0 })`.
+- The approval route revalidates `sanity` itself after a successful approve or revoke.
 
-Add a second webhook for a preview deployment only if previews run with
-`CONTENT_SOURCE=sanity`. Deliveries can be inspected under the webhook's
-"Attempts log" in sanity.io/manage.
+**Responses:**
+
+| Status | Meaning |
+| --- | --- |
+| `500` | `SANITY_REVALIDATE_SECRET` not configured |
+| `401` | Invalid signature |
+| `400` | Unreadable body, or missing / invalid `_type` |
+| `200` | `{ revalidated: true, tags }` |
+
+Secrets are never logged.
 
 ## 7. Content rules enforced in code
 
-- **Locales**: every user-facing text is a `localeString` / `localeText` /
-  `localeBlockContent` object with `is` (required) and `en` (optional, warns when
-  empty). GROQ resolves `coalesce(field[$locale], field.is)`.
-- **Products**: only `approvalStatus == "approved"` products are queried,
-  including links to products in menus/buttons, **and** each one must then pass
-  the server-side signature check in 7a. New products default to `pending`.
-  `salePrice` must be a whole number lower than `price` (also re-checked in the
-  provider). Prices are whole ISK.
-- **Slugs**: products and categories have slugs generated from the Icelandic
-  name (þ → th, æ → ae, ð → d, …) and unique per document type.
-- **Legal pages** (`page` with `isLegal: true`): shown as a draft notice
-  (and `noindex`) until approved through 7a. Status, `approvedBy` and
-  `approvedAt` alone are not enough – the signed approval must verify.
-- **Contact info**: nothing is returned to the site until `verified` is true; an
-  unverified document yields `{ verified: false }` only.
-- **Images**: `accessibleImage` has hotspot/crop and required localized alt text.
-  The provider returns the cropped CDN URL (`auto=format`), cropped
-  width/height, hotspot relative to the crop, and the LQIP placeholder.
-- **Announcements**: the `startsAt`/`endsAt` window is evaluated at render time
-  in JS (not in GROQ, whose `now()` would be frozen in the fetch cache). A
-  statically rendered page still only re-evaluates when it is re-rendered.
-- **Homepage**: `sections` array order = page order; `visible: false` hides a
-  section; section types match `HomeSectionType` in `src/lib/content/types.ts`.
+- **Locales:**
+  - Every user-facing text is a `localeString`, `localeText` or
+    `localeBlockContent` with `is` (required) and `en` (optional, warns when empty).
+  - GROQ resolves `coalesce(field[$locale], field.is)`.
+  - `LocaleInput` shows "Vantar enska þýðingu".
+- **Products:**
+  - Only documents matching `APPROVED_PRODUCT_FILTER` (approved, not archived,
+    with a slug) are queried, including product links in menus and buttons.
+  - Each one must then pass the signature check in 7a.
+  - `salePrice` must be a whole number lower than `price`.
+- **Slugs** are generated from the Icelandic name (þ → th, æ → ae, ð → d, …)
+  and are unique per document type.
+- **Legal pages** (`page` with `isLegal: true`) are shown with a draft notice
+  and `noindex` until approved through 7a.
+- **Contact info**: nothing is returned until `verified` ("Staðfest af eiganda") is true.
+- **Images**:
+  - `accessibleImage` has hotspot/crop and **required** localized alt text
+    (`alt.is` / `alt.en`).
+  - The provider returns the cropped CDN URL (`auto=format`), cropped
+    dimensions, hotspot and LQIP.
+  - The asset-level `altText` that the Media library edits is **not** read by
+    the website (see Limitations).
+- **Homepage**:
+  - Hero scenes, floating layers, motion and section layouts are **closed
+    preset lists** (`src/sanity/schemaTypes/constants.ts`). The CMS cannot
+    inject CSS, class names or scripts.
+  - `sections` order is page order; `visible: false` hides a section.
+- **Announcements**: the `startsAt`/`endsAt` window is evaluated at render
+  time in JS, not in GROQ.
 
-`tsc` enforces that the option lists in `src/sanity/schemaTypes/constants.ts`
-stay in sync with the unions in `types.ts`; the unit test checks it at runtime too.
+`tsc` and a unit test keep the option lists in `constants.ts` in sync with the
+unions in `src/lib/content/types.ts`.
 
 ## 7a. Approvals – enforced on the server
 
-Studio permissions are a convenience: anyone with write access to the dataset
-could set `approvalStatus: "approved"` through the API. The website therefore
-trusts an approval only when it verifies **on the Next.js server at read time**
-(`src/lib/approval/approval.ts`, `passesApprovalGate()` in the provider):
+Studio permissions are a convenience. Anyone with write access could set
+`approvalStatus: "approved"` through the API. The website therefore trusts an
+approval only when it verifies **on the Next.js server at read time**
+(`src/lib/approval/approval.ts`, `passesApprovalGate()`).
 
-1. The document has an `approval` record `{ contentHash, approvedBy, approvedAt, signature }`.
-2. `signature` is a valid HMAC-SHA256 made with `APPROVAL_SIGNING_SECRET`, a
-   secret that exists only in the website's server environment (never in Sanity
-   or a browser). Editors therefore cannot forge an approval.
-3. `contentHash` equals the SHA-256 of the document's **current** substantive
-   fields:
+**What must be true for an approval to count:**
+
+1. The document has `approval: { contentHash, approvedBy, approvedAt, signature }`.
+2. `signature` is a valid HMAC-SHA256 made with `APPROVAL_SIGNING_SECRET`.
+3. `contentHash` equals the SHA-256 of the document's **current** substantive fields:
    - product: title, slug, short description, description, categories,
      details, price, sale price, images, SEO
    - legal page: key, title, intro, body, isLegal, SEO
 
-   Stock flags, featuring and ordering are not substantive.
+   Availability, featured, isNew, `archived` and ordering are not substantive.
 
-**Any substantive change after approval invalidates it automatically**: the
-product disappears from the site and a legal page reverts to its draft notice
-until an administrator approves the new content.
+**Any substantive change after approval invalidates it automatically.**
 
-How an approval is created:
+### How an approval is created
 
-- In the Studio, an administrator opens the published product / legal page and
-  uses the document action **Approve** (or **Revoke approval**). The action
-  calls `POST /api/approval` with the administrator's own Studio session token.
-- The route asks Sanity (`/users/me`) who the caller is and rejects anyone who
-  is not a project **administrator** (`403`). It then reads the *published*
-  document, signs its current hash and writes the record with
-  `SANITY_API_WRITE_TOKEN`, then revalidates the site cache.
-- Responses: `503` not configured · `401` no/invalid token · `400` bad body ·
-  `403` not an administrator · `404` document not found · `422` not approvable
-  (e.g. a non-legal page) · `200` done.
-- CLI fallback (same server checks):
-  `SANITY_AUTH_TOKEN=<your personal token> npm run approve -- <documentId> approve --site https://<domain>`
+The approval actions and bulk approval `POST` to the **relative** URL
+`/api/approval` with the administrator's own Studio token (`client.config().token`).
+The route then:
 
-Behaviour without `APPROVAL_SIGNING_SECRET`: in production nothing passes (fail
-closed, and the build is refused); in development/preview the Studio status is
-used with a console warning.
+1. Asks Sanity `/users/me` who the caller is, and rejects anyone who is not a
+   project **administrator**.
+2. Reads the *published* document.
+3. Signs its hash.
+4. Writes the record with `SANITY_API_WRITE_TOKEN`.
+5. Revalidates the site.
 
-> **Untested against a real Sanity project.** The handler logic is unit-tested
-> offline (`tests/unit/approval.test.ts`), but the Studio action relies on the
-> Studio client exposing the user's session token and on the `/users/me` role
-> format. Verify both once a project exists (checklist in `BLOCKERS.md`); the
-> CLI fallback works without the Studio token.
+**Single approval:**
 
-## 8. Drafts and preview
+- Labels:
+  - "Samþykkja (staðfest á vefþjóni)"
+  - "Endursamþykkja" (when a record exists)
+  - "Afturkalla samþykki"
+- The action is disabled while a draft exists, because approval always
+  applies to the published version.
 
-The public site shows **published** content only (`perspective: 'published'`).
-Editors can preview unpublished drafts with Sanity's **Presentation** tool
-(left-hand menu in the Studio):
+**Bulk approval** (catalog, administrators only):
 
-- Presentation opens the site in an iframe and enables Next.js Draft Mode via
-  `/api/draft-mode/enable` (`defineEnableDraftMode` from `next-sanity`, which
-  validates a short-lived secret created by the Studio – only logged-in Studio
-  users can turn it on). `/api/draft-mode/disable` turns it off.
-- In draft mode the provider uses the drafts perspective with
-  `SANITY_API_READ_TOKEN` (server-side, uncached) and skips the approval gate so
-  editors can see pending work. A yellow banner ("Forskoðun á drögum" /
-  "Draft preview") with an exit link is shown at the top. Draft mode is a per-browser cookie; visitors never see drafts.
-- Requires `SANITY_API_READ_TOKEN`; without it the enable route returns `503`.
-- Untested against a real project (needs credentials + network).
+- Controls: "Velja allar gjaldgengar á síðunni" → "Samþykkja valdar (n)".
+- **Eligible products:**
+  - not archived
+  - not rejected
+  - published, with no pending draft
+  - not already approved, unless the product needs review
+- Requests run sequentially, with per-item results.
+- The run stops on the first `401`/`403`.
 
-## 9. Commands
+**Responses:**
+
+| Status | Meaning |
+| --- | --- |
+| `503` | Not configured, or Sanity unreachable (fails closed, no details) |
+| `401` | No or invalid token |
+| `400` | Bad body |
+| `403` | Not an administrator |
+| `404` | Not found |
+| `422` | Not approvable |
+| `200` | Done |
+
+All responses are `no-store`.
+
+**CLI fallback** (same server checks):
+
+`SANITY_AUTH_TOKEN=<your personal token> npm run approve -- <documentId> approve --site https://<domain>`
+
+### What has been verified
+
+Verified against the real project:
+
+- the Studio's token login
+- an Editor-role token gets `403`
+- a forged token gets `401`
+
+Not yet verified, because the dataset is still empty:
+
+- a successful administrator approval
+- bulk approval end to end
+
+Without `APPROVAL_SIGNING_SECRET`, production passes nothing (fail closed, and
+the build is refused). Development and preview fall back to the Studio status,
+with a warning.
+
+## 7b. Which server signs: approve on the production deployment
+
+Because the actions call a **relative** `/api/approval`, an approval is signed
+by **whichever deployment serves the Studio the administrator is using**:
+
+| Where `/studio` is opened | Signed with | Valid on the live site? |
+| --- | --- | --- |
+| The production domain or `aroma-iceland.vercel.app` (Production env) | Production secret | Yes |
+| A Vercel preview URL (Preview env, different secret, by design) | Preview secret | **No.** The record is written to the shared dataset, fails verification in production, and the product disappears. |
+| `localhost` with a local `.env.local` | Local secret | **No**, unless the local secret equals production's (it must not) |
+
+**Operational rules:**
+
+- Administrators approve **only** from the production `/studio`.
+- Keep preview deployments behind Vercel Authentication.
+- Do not add preview hosts to CORS permanently.
+
+**Rotating `APPROVAL_SIGNING_SECRET`:**
+
+- Rotate it **before** the first real approvals. The value used during
+  development has been on development machines.
+- Afterwards, rotating revokes every approval at once. Everything must then
+  be re-approved, which bulk approval makes quick.
+
+## 8. Drafts, preview and click-to-edit
+
+The public site shows **published** content only (`perspective: 'published'`, `stega: false`).
+
+### Presentation tool
+
+The Presentation tool is named `forskodun` ("Forskoðun").
+
+- `previewUrl.initial = '/is'`. Draft mode is toggled through
+  `/api/draft-mode/enable` and `/api/draft-mode/disable`.
+- `presentationResolve` (`src/sanity/presentation.ts`) maps URLs to documents
+  (`mainDocuments`) for:
+  - the home page, at `/is` and `/en`
+  - products and categories, by slug
+  - every page key
+- It also maps documents to their IS/EN locations (`locations`). Singletons
+  used on every page show an explanatory message.
+- A product without a slug tells the editor to click "Generate".
+
+### Enabling draft mode
+
+- `defineEnableDraftMode` validates a short-lived secret that the Studio
+  creates in the dataset, so only signed-in Studio users can enable draft mode.
+- The route needs `SANITY_API_READ_TOKEN`. It returns `503` when the token is
+  missing or Sanity is unreachable, and `401` for a forged secret. It never fails open.
+- `/api/draft-mode/disable` redirects only to same-site paths.
+
+### In draft mode
+
+- The provider uses the drafts perspective with the read token, uncached, and
+  skips the approval gate so editors can see pending work.
+- A banner reads "Forskoðun á drögum" / "Draft preview".
+- Responses carry `X-Robots-Tag: noindex` and `Cache-Control: no-store`
+  (covered by e2e tests).
+
+### Click-to-edit
+
+- `<VisualEditing />` renders only in draft mode, from
+  `src/components/layout/draft-mode-banner.tsx`.
+- Stega markers are added **only to text fields** (`STEGA_TEXT_KEYS` in
+  `src/sanity/client.ts`).
+- Section types, presets, slugs, routes, numbers and ids are never encoded, so
+  preview logic keeps working.
+
+### Framing
+
+The site sends `Content-Security-Policy: frame-ancestors 'self'` and
+`X-Frame-Options: SAMEORIGIN`. The preview iframe works because the Studio and
+the site share an origin. Any other origin is refused. `media-src` allows
+`https://cdn.sanity.io` for the hero video.
+
+## 9. Importing content
+
+The migrated content is imported with `scripts/sanity/import.ts`. See
+`CONTENT_IMPORT_GUIDE.md` §12.
+
+- It is a dry run by default.
+- It refuses to write unless the dataset is private.
+- It never writes approvals.
+- It never overwrites existing documents without `--replace`.
+
+On the Isavia/corporate network, Node needs the OS certificate store. Always use:
+
+```bash
+node --use-system-ca --import tsx scripts/sanity/import.ts            # dry run
+```
+
+**Never** set `NODE_TLS_REJECT_UNAUTHORIZED=0`.
+
+## 10. Commands
 
 ```bash
 npx vitest run tests/unit/sanity-schema.test.ts   # schema + provider mapping tests (offline)
 npx tsc --noEmit
 npx eslint sanity.config.ts sanity.cli.ts src/sanity src/lib/content/sanity-provider.ts src/app/studio src/app/api
-npx sanity cors add https://example.is --credentials   # optional, CLI alternative to section 4 (needs login)
+npx sanity dataset visibility set production private   # admin login required
+npx sanity cors add https://example.is --credentials    # CLI alternative to section 4
+npx sanity dataset export production aroma-YYYY-MM-DD.tar.gz   # backup (BACKUP_AND_RECOVERY.md)
 ```
 
-On Windows run vitest from PowerShell/cmd; under Git Bash it can load two copies
-of vitest because of drive-letter casing (`C:` vs `c:`) and fail with
-"Cannot read properties of undefined (reading 'config')".
+Automated tests use isolated local fixtures and never write to the
+`production` dataset.
 
-## 10. Known limitations
+On Windows, run vitest from PowerShell or cmd with the drive letter spelled
+`C:`. Under Git Bash it can load two copies of vitest and fail with "Cannot
+read properties of undefined (reading 'config')".
 
-- `deliveryInfo` is editable in the Studio but not yet part of `ContentProvider`;
-  the public delivery page uses the `page` document with key `delivery`.
-- Rich text supports H2/H3, paragraphs, bullet lists and notices – no inline
-  bold/italic/links, because the site renders plain-text `PortableBlock`s.
-- Approval is bound to the published content hash, so an approved product that
-  is edited and republished disappears from the site until it is re-approved.
-  Tell editors this before launch (see `docs/CMS_OWNER_MANUAL.md`).
-- Rotating `APPROVAL_SIGNING_SECRET` revokes **all** approvals at once.
+## 11. Known limitations
+
+**The Studio**
+
+- **English chrome.** Sanity's own buttons stay English: Publish, Discard
+  changes, History, Restore, Add item, Generate, Replace, Crop and the
+  "Drafts" perspective menu. The owner docs include a glossary.
+- **Promotional pop-ups.** Sanity shows pop-ups such as "You got a free
+  upgrade!" and "Content is context". They cannot be disabled from
+  configuration.
+- **Two alt texts.** The Media library edits the asset-level `altText`
+  (single language). The website reads only the per-usage
+  `accessibleImage.alt.{is,en}`. The asset field is a library note.
+  - The library's "missing alt text" count refers to the asset field only.
+
+**Content**
+
+- **`deliveryInfo`** is editable but not yet part of `ContentProvider`. The
+  public delivery page uses the `page` document with key `delivery`.
+- **Rich text** supports H2/H3, paragraphs, bullet lists and notices. It has
+  no inline bold, italic or links.
+- **History retention** depends on the Sanity plan.
+
+**Approvals**
+
+- An approved product that is edited and republished disappears until it is
+  re-approved. This is by design; the owner docs explain it.
+- Rotating `APPROVAL_SIGNING_SECRET` revokes **all** approvals. Approvals are
+  bound to the deployment that signs them (7b).
+
+**Caching**
+
 - If `cacheComponents` is enabled in `next.config`, `fetch` caching semantics
-  change; keep the tag names (`sanity`, `<type>`) when migrating to `'use cache'`
-  + `cacheTag`.
+  change. Keep the tag names (`sanity`, `<type>`) when migrating to
+  `'use cache'` + `cacheTag`.

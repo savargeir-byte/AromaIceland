@@ -4,12 +4,21 @@ Goal: move the shop's domain from the current Wix site to the new Vercel site
 **without losing search rankings or breaking old links**. The Wix site is not
 changed until launch day.
 
-> **Prepared offline; not yet carried out.**
-> - The current site (aromaiceland.com) could not be reached from the
->   development network, so the old URL inventory has **not** been collected.
-> - `content-import/redirects.json` is still `[]`.
+> **Status: not yet carried out.** DNS changes and the domain switch need the
+> owner's approval.
+> - The old URL inventory was collected from the old site's sitemap
+>   (`CONTENT_IMPORT_GUIDE.md` §11).
+> - `content-import/redirects.json` holds the active redirects.
+> - Redirects for products and categories that are not live yet wait in
+>   `content-import/inventory/redirects.pending.json`.
+> - URLs known only to Search Console are still unchecked (`BLOCKERS.md` A2).
 >
-> See `BLOCKERS.md`.
+> **V2 order of events.**
+> - Products imported into Sanity start as *pending*. A redirect to a product
+>   page leads to a 404 until that product is approved.
+> - So approve the products in the production `/studio` **before** setting
+>   `CONTENT_SOURCE=sanity` and before switching the domain
+>   (`CONTENT_IMPORT_GUIDE.md` §12).
 
 ## 1. Before launch (on a normal network)
 
@@ -56,8 +65,17 @@ changed until launch day.
    be issued.
 4. Set `NEXT_PUBLIC_SITE_URL=https://<primary domain>` and
    `NEXT_PUBLIC_SITE_ENV=production`, then **redeploy**.
-5. Run the smoke test in `docs/DEPLOYMENT_VERCEL.md` §6, including the redirects.
-6. Keep the Wix plan active for a short overlap, but **disconnect the domain in
+5. In Sanity (sanity.io/manage → API):
+   - Add `https://<primary domain>` (and the `www`/apex variant if it is
+     served) to **CORS origins** with credentials.
+   - Point the publish **webhook** URL at `https://<primary domain>/api/revalidate`.
+   - Keep `https://aroma-iceland.vercel.app` in CORS. It serves the same
+     Production deployment, so approvals made there stay valid.
+6. Sign in at `https://<primary domain>/studio` and check that Overview,
+   Products and Preview load. Publish a small change and reload to confirm the
+   webhook works.
+7. Run the smoke test in `docs/DEPLOYMENT_VERCEL.md` §6, including the redirects.
+8. Keep the Wix plan active for a short overlap, but **disconnect the domain in
    Wix** so Wix stops serving it. Cancel the Wix plan only after the new site has
    been stable for a few weeks. This decision belongs to the owner.
 
