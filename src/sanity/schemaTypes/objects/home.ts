@@ -454,6 +454,7 @@ const SECTION_ICONS: Record<HomeSectionType, ComponentType> = {
   featuredCategories: TagIcon,
   featuredProducts: StarIcon,
   newArrivals: PackageIcon,
+  offers: TagIcon,
   announcements: BellIcon,
   customerService: UsersIcon,
   delivery: TrolleyIcon,

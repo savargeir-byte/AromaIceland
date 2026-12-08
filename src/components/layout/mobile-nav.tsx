@@ -1,19 +1,22 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { useParams } from 'next/navigation';
 import { ArrowRight, Menu, Search, ShoppingBag, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import type { NavItem } from '@/lib/content/types';
 import { cn } from '@/lib/cn';
 import { LanguageSwitcher } from './language-switcher';
-import { isNavActive } from './desktop-nav';
+import { activeNavIndex } from './desktop-nav';
 
 /** Mobile navigation drawer built on native <dialog> (focus trap, Esc, inert background for free). */
 export function MobileNav({ items, label }: { items: NavItem[]; label: string }) {
   const t = useTranslations('common');
   const ref = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
+  const { slug } = useParams<{ slug?: string }>();
+  const activeIndex = activeNavIndex(items, pathname, slug);
 
   useEffect(() => {
     ref.current?.close();
@@ -56,8 +59,8 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
           </div>
           <nav aria-label={label} className="flex-1 overflow-y-auto px-3 py-4">
             <ul className="space-y-0.5">
-              {items.map((item) => {
-                const active = isNavActive(item, pathname);
+              {items.map((item, i) => {
+                const active = i === activeIndex;
                 const row = cn(
                   'group flex min-h-13 items-center justify-between gap-3 rounded-2xl px-3 text-[1.35rem] font-semibold tracking-[-0.02em] transition-colors',
                   active ? 'bg-accent/10 text-fg shadow-[inset_2px_0_0_var(--color-accent-soft)]' : 'text-fg-soft hover:bg-white/[0.05] hover:text-fg',

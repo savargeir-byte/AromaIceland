@@ -183,8 +183,8 @@ const PAGES: {
     file: 'poppers-pack',
     path: '/poppers-pack',
     type: 'category',
-    status: 'not-migrated',
-    note: '"Offers" – mixes prescription medicines, poppers and toys; no equivalent page. No destination.',
+    status: 'pending-approval',
+    note: '"Offers" – restored as category "tilbod" with the 7 approved products that have a verified offer price (content-import/inventory/offers.json); the 8 prescription medicines and 3 poppers on the old page stay excluded. Redirect in redirects.pending.json.',
   },
   {
     file: 'inquiry-services-page',

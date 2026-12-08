@@ -67,11 +67,13 @@ export const siteSettings = {
 
 export const siteNavigation = {
   // src: Wix header menu (Home, Shop, All Poppers, Sextoys, Lubes, Sex Boosters, Offers, About Us, Contact Us).
-  // Poppers, Sex Boosters and Offers (a poppers pack) are regulated/uncertain and are not linked.
+  // Poppers and Sex Boosters are regulated/uncertain and are not linked. "Offers" links to the
+  // offers category, which lists only approved products with a verified offer price.
   // The Categories submenu is built from the active catalog by the provider.
   main: [
     { label: { is: 'Vörur', en: 'Shop' }, href: { pathname: '/products' } },
     { label: { is: 'Flokkar', en: 'Categories' }, href: { pathname: '/products' } },
+    { label: { is: 'Tilboð', en: 'Offers' }, href: { pathname: '/categories/[slug]', params: { slug: 'tilbod' } } },
     { label: { is: 'Um okkur', en: 'About us' }, href: { pathname: '/about' } },
     { label: { is: 'Afhending', en: 'Delivery' }, href: { pathname: '/delivery' } },
     { label: { is: 'Hafa samband', en: 'Contact us' }, href: { pathname: '/contact' } },
@@ -429,6 +431,20 @@ export const siteHomeSections: {
     // src: homepage heading "Popular Categories".
     title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
     limit: 4,
+  },
+  {
+    key: 'offers',
+    type: 'offers',
+    visible: true,
+    // src: header menu "Offers" (/poppers-pack). Only approved products with a verified offer
+    // price are listed (content-import/inventory/offers.json); the old page's medicines and
+    // poppers stay excluded.
+    eyebrow: { is: 'Lækkað verð', en: 'Reduced prices' },
+    title: { is: 'Tilboð', en: 'Offers' },
+    cta: { label: { is: 'Öll tilboð', en: 'All offers' }, href: { pathname: '/categories/[slug]', params: { slug: 'tilbod' } } },
+    limit: 8,
+    layout: 'rail',
+    lighting: 'steel',
   },
   {
     key: 'featured',
@@ -967,4 +983,6 @@ export const categoryHeroes: Record<string, LImage> = {
   kynlifstaeki: original.vikingHarness,
   // src: homepage "Lubricants" gallery image (the /services-8-3 banner is not used, see manifest).
   sleipiefni: original.lubricantsSign,
+  // src: header menu "Offers". The old Offers page had no banner; the original "pleasure products" box photograph.
+  tilbod: original.vikingPleasure,
 };

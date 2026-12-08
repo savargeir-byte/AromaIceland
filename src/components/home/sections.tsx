@@ -23,6 +23,7 @@ import { FaqList } from '@/components/content/faq-list';
 import { HeroArtwork, ArtBackdrop } from '@/components/art/hero-art';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
+import { isOnSale } from '@/lib/catalog';
 import { BentoSection } from './bento';
 import { Reveal } from '@/components/ui/reveal';
 
@@ -40,6 +41,7 @@ const LAYOUTS: Record<HomeSectionType, SectionLayout[]> = {
   featuredCategories: ['editorial', 'bento'],
   featuredProducts: ['editorial', 'rail'],
   newArrivals: ['rail', 'editorial'],
+  offers: ['rail', 'editorial'],
   announcements: ['spotlight'],
   about: ['split', 'centered'],
   customerService: ['editorial', 'centered'],
@@ -193,12 +195,15 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
           }
 
           case 'featuredProducts':
-          case 'newArrivals': {
+          case 'newArrivals':
+          case 'offers': {
             // Never repeat a product that an earlier section already showed.
             const pool =
               s.type === 'featuredProducts'
                 ? data.products.filter((p) => p.featured)
-                : [...data.products].filter((p) => p.isNew).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+                : s.type === 'offers'
+                  ? data.products.filter(isOnSale)
+                  : [...data.products].filter((p) => p.isNew).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
             const list = pool.filter((p) => !shown.has(p.id)).slice(0, s.limit ?? 4);
             if (list.length === 0) return null;
             list.forEach((p) => shown.add(p.id));

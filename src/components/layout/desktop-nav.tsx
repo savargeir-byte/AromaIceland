@@ -9,10 +9,20 @@ import type { NavItem } from '@/lib/content/types';
 import { cn } from '@/lib/cn';
 
 /** True when the current route belongs to this menu entry (product pages count as "Shop"). */
-export function isNavActive(item: NavItem, pathname: string): boolean {
-  if (item.children?.length) return item.children.some((c) => c.href.pathname === pathname);
-  const own = item.href.pathname;
-  return pathname === own || (own === '/products' && pathname === '/products/[slug]');
+/** The template with its params filled in, e.g. "/categories/tilbod". */
+const filled = (href: NavItem['href']) => ('params' in href && href.params?.slug ? href.pathname.replace('[slug]', String(href.params.slug)) : href.pathname);
+
+// usePathname gives the route template ("/categories/[slug]") or, while prerendering a
+// localized route, the internal path itself ("/categories/tilbod"); accept both.
+const matches = (href: NavItem['href'], pathname: string, slug?: string) =>
+  pathname === filled(href) || (href.pathname === pathname && (!('params' in href) || href.params?.slug === slug));
+
+/** Index of the menu item for the current page: a direct link (e.g. "Offers") wins over a dropdown that also lists it. */
+export function activeNavIndex(items: NavItem[], pathname: string, slug?: string): number {
+  const direct = items.findIndex(
+    (i) => !i.children?.length && (matches(i.href, pathname, slug) || (i.href.pathname === '/products' && pathname.startsWith('/products/'))),
+  );
+  return direct >= 0 ? direct : items.findIndex((i) => i.children?.some((c) => matches(c.href, pathname, slug)));
 }
 
 const linkCls =
@@ -70,7 +80,7 @@ function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
           className="card-surface overflow-hidden p-1.5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(96_165_250/0.08)] motion-safe:animate-[dialog-in_0.25s_var(--ease-premium)]"
         >
           {item.children?.map((c) => {
-            const current = c.href.pathname === pathname && 'params' in c.href && c.href.params.slug === params.slug;
+            const current = matches(c.href, pathname, params.slug);
             return (
               <li key={c.label}>
                 <Link
@@ -104,11 +114,13 @@ function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
 
 export function DesktopNav({ items, label }: { items: NavItem[]; label: string }) {
   const pathname = usePathname();
+  const { slug } = useParams<{ slug?: string }>();
+  const activeIndex = activeNavIndex(items, pathname, slug);
   return (
     <nav aria-label={label} className="hidden lg:block">
       <ul className="flex items-center gap-0.5">
-        {items.map((item) => {
-          const active = isNavActive(item, pathname);
+        {items.map((item, i) => {
+          const active = i === activeIndex;
           return item.children?.length ? (
             <Dropdown key={item.label} item={item} active={active} />
           ) : (

@@ -48,6 +48,29 @@ export const migratedCategories: ApprovedCategory[] = [
     },
     "featured": true,
     "order": 2
+  },
+  {
+    "id": "aroma-cat-tilbod",
+    "slug": "tilbod",
+    "title": {
+      "is": "Tilboð",
+      "en": "Offers"
+    },
+    "description": {
+      "is": "Vörur á tilboðsverði.",
+      "en": "Products at an offer price."
+    },
+    "image": {
+      "src": "/media/catalog/mr-rabbit-1.webp",
+      "alt": {
+        "is": "Tilboð",
+        "en": "Offers"
+      },
+      "width": 1080,
+      "height": 1080
+    },
+    "featured": true,
+    "order": 3
   }
 ];
 
@@ -943,10 +966,12 @@ export const migratedProducts: ApprovedProduct[] = [
         "Satisfyer Mr Rabbit"
       ]
     },
-    "price": 6400,
+    "price": 8000,
+    "salePrice": 6400,
     "availability": "in_stock",
     "categories": [
-      "kynlifstaeki"
+      "kynlifstaeki",
+      "tilbod"
     ],
     "images": [
       {
@@ -1267,10 +1292,12 @@ export const migratedProducts: ApprovedProduct[] = [
         "Satisfyer Luxury Prêt-À-Porter snípörvari með loftbylgjum – snertilaus sogörvun með þrýstibylgjutækni og titringi, vatnsheldur, endurhlaðanlegur"
       ]
     },
-    "price": 13200,
+    "price": 16500,
+    "salePrice": 13200,
     "availability": "in_stock",
     "categories": [
-      "kynlifstaeki"
+      "kynlifstaeki",
+      "tilbod"
     ],
     "images": [
       {
@@ -1562,11 +1589,13 @@ export const migratedProducts: ApprovedProduct[] = [
         "Örþunnur smokkur með 800 mg af sleipiefni"
       ]
     },
-    "price": 500,
+    "price": 1000,
+    "salePrice": 500,
     "availability": "in_stock",
     "categories": [
       "kynlifstaeki",
-      "sleipiefni"
+      "sleipiefni",
+      "tilbod"
     ],
     "images": [
       {
@@ -1624,10 +1653,12 @@ export const migratedProducts: ApprovedProduct[] = [
         "4 í 1 titrari"
       ]
     },
-    "price": 9350,
+    "price": 11000,
+    "salePrice": 9350,
     "availability": "in_stock",
     "categories": [
-      "kynlifstaeki"
+      "kynlifstaeki",
+      "tilbod"
     ],
     "images": [
       {
@@ -1772,10 +1803,12 @@ export const migratedProducts: ApprovedProduct[] = [
         "10 stk. í pakka"
       ]
     },
-    "price": 1600,
+    "price": 2000,
+    "salePrice": 1600,
     "availability": "in_stock",
     "categories": [
-      "sleipiefni"
+      "sleipiefni",
+      "tilbod"
     ],
     "images": [
       {
@@ -1922,10 +1955,12 @@ export const migratedProducts: ApprovedProduct[] = [
         "Tvöfaldur dildó"
       ]
     },
-    "price": 7650,
+    "price": 9000,
+    "salePrice": 7650,
     "availability": "in_stock",
     "categories": [
-      "kynlifstaeki"
+      "kynlifstaeki",
+      "tilbod"
     ],
     "images": [
       {
@@ -2066,10 +2101,12 @@ export const migratedProducts: ApprovedProduct[] = [
         "Endurnýtanleg, raunsæ eftirlíking sem eykur nautn og frammistöðu."
       ]
     },
-    "price": 10500,
+    "price": 11000,
+    "salePrice": 10500,
     "availability": "in_stock",
     "categories": [
-      "kynlifstaeki"
+      "kynlifstaeki",
+      "tilbod"
     ],
     "images": [
       {

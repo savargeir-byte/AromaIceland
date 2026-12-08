@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 
 const prices = async (page: import('@playwright/test').Page) =>
-  (await page.getByTestId('product-card').locator('p.tabular-nums, p .text-accent-soft').allInnerTexts()).map((t) =>
+  (await page.getByTestId('product-card').locator('p.tabular-nums:not(:has(s)), p .text-accent-soft').allInnerTexts()).map((t) =>
     Number.parseInt(t.replace(/\D/g, ''), 10),
   );
 
@@ -40,9 +40,10 @@ test.describe('catalog', () => {
 
   test('sale filter and empty state', async ({ page, isMobile }) => {
     test.skip(isMobile, 'filter panel covered above on mobile');
-    // No migrated product is on sale, so the sale filter shows the empty state.
+    // The sale filter lists exactly the 7 restored offers.
     await page.goto('/is/vorur?sale=1');
-    await expect(page.getByTestId('empty-state')).toBeVisible();
+    await expect(page.getByTestId('result-count')).toHaveCount(1);
+    await expect(page.getByTestId('result-count')).toHaveText('7 vörur');
     await page.goto('/is/vorur?min=900000');
     await expect(page.getByTestId('empty-state')).toBeVisible();
     await page.getByTestId('empty-state').getByRole('button', { name: 'Hreinsa síur' }).click();
@@ -50,6 +51,29 @@ test.describe('catalog', () => {
     await expect(page.getByTestId('result-count')).toHaveCount(1);
     await expect(page.getByTestId('result-count')).toHaveText('40 vörur');
   });
+
+  for (const { path, h1, count, menu, old } of [
+    { path: '/is/flokkar/tilbod', h1: 'Tilboð', count: '7 vörur', menu: 'Tilboð', old: '/is/poppers-pack' },
+    { path: '/en/categories/tilbod', h1: 'Offers', count: '7 products', menu: 'Offers', old: '/poppers-pack' },
+  ]) {
+    test(`restored offers page ${path}: offer prices, menu state and old URL`, async ({ page, isMobile }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(h1);
+      await expect(page.getByTestId('result-count')).toHaveCount(1);
+      await expect(page.getByTestId('result-count')).toHaveText(count);
+      // Every card shows the struck-through regular price next to the offer price.
+      const cards = page.getByTestId('product-card');
+      await expect(cards).toHaveCount(7);
+      for (let i = 0; i < 7; i++) await expect(cards.nth(i).locator('s, del')).toHaveCount(1);
+      if (!isMobile) {
+        // The top-level item, not the same link inside the Categories dropdown.
+        const nav = page.getByRole('banner').getByRole('navigation').first().locator(':scope > ul > li > a');
+        await expect(nav.and(page.locator('[aria-current="page"]'))).toHaveText(menu);
+      }
+      await page.goto(old);
+      await expect(page).toHaveURL(new RegExp(`${path}$`));
+    });
+  }
 
   test('category page is pre-filtered and invalid category 404s', async ({ page }) => {
     await page.goto('/en/categories/sleipiefni');

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08T08:16:45.232Z",
+  "generatedAt": "2026-12-08T19:39:41.036Z",
   "source": {
     "pages": 22,
     "products": 112
@@ -13,7 +13,7 @@
   },
   "published": {
     "products": 40,
-    "categories": 2,
+    "categories": 3,
     "featured": 8,
     "approvals": [
       "Site owner (published on instruction, 2026-12-07) @ 2026-12-07"
@@ -32,9 +32,9 @@
     "duplicateGroupsInRegister": []
   },
   "redirects": {
-    "active": 92,
-    "pendingWithDestination": 84,
-    "noDestination": 152,
+    "active": 94,
+    "pendingWithDestination": 86,
+    "noDestination": 150,
     "chains": 0,
     "loops": 0,
     "badDestinations": 0

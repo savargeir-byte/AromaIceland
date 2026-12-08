@@ -458,5 +458,15 @@
     "source": "/is/product-page/prostate-stimulator",
     "destination": "/is/vorur/prostate-stimulator",
     "permanent": true
+  },
+  {
+    "source": "/is/poppers-pack",
+    "destination": "/is/flokkar/tilbod",
+    "permanent": true
+  },
+  {
+    "source": "/poppers-pack",
+    "destination": "/en/categories/tilbod",
+    "permanent": true
   }
 ]

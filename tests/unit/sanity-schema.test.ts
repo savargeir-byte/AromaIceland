@@ -320,7 +320,7 @@ describe('slugs', () => {
 describe('homepage sections', () => {
   it('section `type` options exactly match HomeSectionType', () => {
     const expected: Record<HomeSectionType, true> = {
-      featuredCategories: true, featuredProducts: true, newArrivals: true, announcements: true,
+      featuredCategories: true, featuredProducts: true, newArrivals: true, offers: true, announcements: true,
       customerService: true, delivery: true, about: true, faq: true, contact: true, bento: true, imageBand: true,
     };
     const section = typeDef('homeSection');

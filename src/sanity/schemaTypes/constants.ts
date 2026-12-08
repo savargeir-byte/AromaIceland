@@ -42,6 +42,7 @@ export const HOME_SECTION_TYPES = [
   { value: 'featuredCategories', title: 'Valdir flokkar' },
   { value: 'featuredProducts', title: 'Valdar vörur' },
   { value: 'newArrivals', title: 'Nýjar vörur' },
+  { value: 'offers', title: 'Tilboð' },
   { value: 'announcements', title: 'Tilkynningar' },
   { value: 'customerService', title: 'Þjónusta' },
   { value: 'delivery', title: 'Afhending' },
@@ -205,6 +206,7 @@ export const SECTION_LAYOUTS: Record<HomeSectionType, readonly SectionLayout[]> 
   featuredCategories: ['bento', 'rail', 'editorial'],
   featuredProducts: ['rail', 'editorial', 'spotlight'],
   newArrivals: ['rail', 'editorial', 'spotlight'],
+  offers: ['rail', 'editorial', 'spotlight'],
   announcements: ['spotlight', 'editorial'],
   customerService: ['editorial', 'centered'],
   delivery: ['spotlight', 'split'],
@@ -215,7 +217,7 @@ export const SECTION_LAYOUTS: Record<HomeSectionType, readonly SectionLayout[]> 
 };
 
 /** Section types that list products / categories / FAQs and therefore use "Max items". */
-export const LIST_SECTION_TYPES: readonly HomeSectionType[] = ['featuredCategories', 'featuredProducts', 'newArrivals', 'faq'];
+export const LIST_SECTION_TYPES: readonly HomeSectionType[] = ['featuredCategories', 'featuredProducts', 'newArrivals', 'offers', 'faq'];
 /** Section types that show free body text. */
 export const BODY_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'customerService'];
 /** Section types that show a section image or generated artwork. */
