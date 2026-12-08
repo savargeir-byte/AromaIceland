@@ -161,7 +161,7 @@ function CatalogBody({
       <dialog
         ref={dialogRef}
         aria-label={t('filters')}
-        className="m-0 mr-auto h-dvh max-h-none w-[min(24rem,90vw)] max-w-none border-r border-line bg-ink-900 bg-[radial-gradient(90%_50%_at_0%_0%,rgb(31_58_95/0.55),transparent_70%)] open:animate-[drawer-in-left_0.45s_var(--ease-premium)] p-0 text-fg"
+        className="m-0 mr-auto h-dvh max-h-none w-[min(24rem,90vw)] max-w-none border-r border-line bg-ink-900 bg-[radial-gradient(90%_50%_at_0%_0%,rgb(59_31_95/0.55),transparent_70%)] open:animate-[drawer-in-left_0.45s_var(--ease-premium)] p-0 text-fg"
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
         }}
@@ -227,7 +227,7 @@ function FilterPanel({
                     checked={checked}
                     disabled={disabled}
                     onChange={() => update?.({ category: c.slug || undefined })}
-                    className="size-4 accent-[#3b82f6]"
+                    className="size-4 accent-[#8b5cf6]"
                   />
                   <label htmlFor={id} className={cn('cursor-pointer py-1', checked ? 'text-fg' : 'text-fg-muted hover:text-fg')}>
                     {c.title}
@@ -333,7 +333,7 @@ function Check({
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-4 rounded accent-[#3b82f6]"
+        className="size-4 rounded accent-[#8b5cf6]"
       />
       <label htmlFor={id} className="cursor-pointer py-1 text-fg-muted hover:text-fg">
         {children}
@@ -367,7 +367,7 @@ function Pagination({ page, totalPages, searchParams }: { page: number; totalPag
           scroll={false}
           aria-label={t('page', { page: p })}
           aria-current={p === page ? 'page' : undefined}
-          className={cn(item, p === page ? 'bg-accent-strong font-semibold text-white shadow-[0_6px_20px_-8px_rgb(59_130_246/0.8)]' : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg')}
+          className={cn(item, p === page ? 'bg-accent-strong font-semibold text-white shadow-[0_6px_20px_-8px_rgb(139_92_246/0.8)]' : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg')}
         >
           {p}
         </NextLink>

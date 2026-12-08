@@ -119,7 +119,7 @@ test.describe('image-led hero and bento (V3)', () => {
     await card.scrollIntoViewIfNeeded();
     await card.focus();
     await expect(card).toBeFocused();
-    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderColor)).not.toBe('rgba(140, 170, 200, 0.16)');
+    await expect.poll(() => card.evaluate((el) => getComputedStyle(el).borderColor)).not.toBe('rgba(170, 150, 210, 0.16)');
     const outline = await card.evaluate((el) => getComputedStyle(el).outlineStyle);
     expect(outline).toBe('solid');
   });

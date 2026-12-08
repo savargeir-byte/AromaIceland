@@ -94,14 +94,14 @@ function Route() {
     <svg aria-hidden viewBox="0 0 1200 220" preserveAspectRatio="none" className="route-line pointer-events-none absolute inset-x-0 top-10 -z-10 hidden h-56 w-full lg:block">
       <defs>
         <linearGradient id="route-g" x1="0" x2="1">
-          <stop offset="0" stopColor="rgb(96 165 250 / 0)" />
-          <stop offset="0.2" stopColor="rgb(96 165 250 / 0.55)" />
-          <stop offset="0.8" stopColor="rgb(96 165 250 / 0.55)" />
-          <stop offset="1" stopColor="rgb(96 165 250 / 0)" />
+          <stop offset="0" stopColor="rgb(167 139 250 / 0)" />
+          <stop offset="0.2" stopColor="rgb(167 139 250 / 0.55)" />
+          <stop offset="0.8" stopColor="rgb(167 139 250 / 0.55)" />
+          <stop offset="1" stopColor="rgb(167 139 250 / 0)" />
         </linearGradient>
       </defs>
       <path id="route-path" d="M0 150 C 200 40, 380 200, 600 110 S 1000 30, 1200 120" fill="none" stroke="url(#route-g)" strokeWidth="1.5" strokeDasharray="6 10" className="route-dash" />
-      <circle r="4" fill="rgb(147 197 253)" className="route-dot">
+      <circle r="4" fill="rgb(185 147 253)" className="route-dot">
         <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
           <mpath href="#route-path" />
         </animateMotion>
@@ -193,7 +193,7 @@ function AnimatedMedia({ s, id }: { s: PageSection; id: string }) {
       <BentoTilt card=".tilt-card" />
       <div className="container-page grid items-center gap-10 md:grid-cols-[1.1fr_1fr] lg:gap-20">
         <Reveal index={1} className={cn(!left && 'md:order-2')}>
-          <Frame className="bg-ink-800 shadow-[0_50px_100px_-50px_rgb(59_130_246/0.45),0_30px_60px_-30px_rgb(0_0_0/0.9)]">
+          <Frame className="bg-ink-800 shadow-[0_50px_100px_-50px_rgb(139_92_246/0.45),0_30px_60px_-30px_rgb(0_0_0/0.9)]">
             <div className="relative" style={{ aspectRatio: ratio }}>
               <ContentImage image={poster} sizes="(min-width: 768px) 50vw, 100vw" />
               {s.media.src ? <LoopVideo src={s.media.src} className="loop-video absolute inset-0 size-full object-cover" /> : null}

@@ -26,7 +26,7 @@ export function ProductGallery({ images }: { images: ImageAsset[] }) {
   if (!current) return null;
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:flex-row-reverse" aria-label={t('gallery')} role="region">
-      <div className="relative min-w-0 flex-1 rounded-[var(--radius-tile)] border border-line-strong bg-ink-800 p-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(59_130_246/0.45),0_30px_60px_-30px_rgb(0_0_0/0.9)] sm:p-2.5">
+      <div className="relative min-w-0 flex-1 rounded-[var(--radius-tile)] border border-line-strong bg-ink-800 p-2 shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(139_92_246/0.45),0_30px_60px_-30px_rgb(0_0_0/0.9)] sm:p-2.5">
         <div className="photo-plate relative aspect-square rounded-[calc(var(--radius-tile)-0.5rem)] ring-1 ring-inset ring-black/5">
           <Visual image={current} sizes="(min-width: 1024px) 50vw, 100vw" preload />
         </div>
@@ -42,7 +42,7 @@ export function ProductGallery({ images }: { images: ImageAsset[] }) {
                 aria-current={i === active ? 'true' : undefined}
                 className={cn(
                   'photo-plate relative block aspect-square w-16 rounded-xl ring-2 ring-offset-2 ring-offset-ink-900 transition-[box-shadow,opacity] lg:w-20',
-                  i === active ? 'ring-accent-soft shadow-[0_0_20px_-4px_rgb(96_165_250/0.6)]' : 'opacity-70 ring-transparent hover:opacity-100 hover:ring-line-strong',
+                  i === active ? 'ring-accent-soft shadow-[0_0_20px_-4px_rgb(167_139_250/0.6)]' : 'opacity-70 ring-transparent hover:opacity-100 hover:ring-line-strong',
                 )}
               >
                 <span aria-hidden className="absolute inset-0">

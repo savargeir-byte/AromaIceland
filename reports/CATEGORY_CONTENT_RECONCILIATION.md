@@ -58,6 +58,21 @@ Counts are products listed on each page ("+" = first gallery page only, Wix show
 | Lubes | `/services-8-3` | 12 | 12 | 0 | 0 | Migrated in full as "Sleipiefni / Lubes" |
 | Offers | `/poppers-pack` | 18 | 7 | 8 | 3 | Restored as "Tilboð / Offers" with the lawful offers only (§4) |
 
+### Wix store collections (product `categoryIds` on the captured product pages)
+
+The Wix store had 12 flat collections (no sub-collections: every `childIds` list is empty). Only the five menu
+pages above were in the navigation; the others were filters or hidden collections. Counts are products.
+
+| Wix collection | Products | Lawful (approved) | New site |
+| --- | ---: | ---: | --- |
+| Sex Toys | 30 | 24 | Kynlífstæki / Sex toys (the 6 others are poppers accessories – awaiting legal verification) |
+| Lubes | 12 | 12 | Sleipiefni / Lubes |
+| Poppers Offers | 18 | 7 | Tilboð / Offers |
+| For Her | 3 | 2 | **Restored** as Fyrir hana / For her (`/is/flokkar/fyrir-hana`); the prescription medicine stays excluded |
+| All Poppers, Small Bottles, Big Bottles, Mixed Poppers, Extra Strong, Everest Labels, SALE | 1–33 | 0 | Awaiting legal verification (alkyl nitrites only) |
+| Best Seller | 10 | 0 | Not created – only poppers and prescription medicines |
+| Sex Boosters | 12 | 0 | Excluded – prescription medicines and a delay spray |
+
 ### Categories awaiting legal or regulatory verification
 
 | Category | Records | What is needed before it can be published |
@@ -181,7 +196,7 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 38 | `banana-amyl` | Banana Amyl | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 39 | `climax-by-evrest` | CLIMAX | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 40 | `black-thrusting-dildo` | Black Thrusting Dildo with remote 28cm | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
-| 41 | `mr-rabbit` | Mr Rabbit | A | Lawful adult product / accessory | Offers | Published (preview) + Offer | kynlifstaeki, tilbod | Lawful; owner approval in Sanity still pending; category inferred from product type; offer 6400 kr. (was 8000 kr.) |
+| 41 | `mr-rabbit` | Mr Rabbit | A | Lawful adult product / accessory | Offers | Published (preview) + Offer | kynlifstaeki, fyrir-hana, tilbod | Lawful; owner approval in Sanity still pending; category inferred from product type; offer 6400 kr. (was 8000 kr.) |
 | 42 | `deep-throat-spray-50ml` | DEEP THROAT SPRAY 50ml | U | Delay / numbing spray | – | Excluded | – | Delay / numbing spray (local anaesthetic type) – may be a medicinal product; not migrated pending legal review. |
 | 43 | `everest-hard-fist-lítil` | EVEREST HARD FIST lítil | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 44 | `cenforce-200-1-pc-tablet` | Viagra 100/ 1 pc tablet | R | Prescription medicine (PDE5 inhibitor) | Sex Boosters | Excluded | – | Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated. |
@@ -208,7 +223,7 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 65 | `sildalist-120-pack-of-6` | Sildalist 120 / pack of 6 | R | Prescription medicine (PDE5 inhibitor) | – | Excluded | – | Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated. |
 | 66 | `amsterdam-xxx` | Amsterdam XXX Pride | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 67 | `iron-fist-black-label` | Iron Fist Black Label | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
-| 68 | `satisfyer-prêt-à-porter` | Satisfyer Prêt-à-porter | A | Lawful adult product / accessory | Sextoys, Offers | Published (preview) + Offer | kynlifstaeki, tilbod | Lawful; owner approval in Sanity still pending; offer 13200 kr. (was 16500 kr.) |
+| 68 | `satisfyer-prêt-à-porter` | Satisfyer Prêt-à-porter | A | Lawful adult product / accessory | Sextoys, Offers | Published (preview) + Offer | kynlifstaeki, fyrir-hana, tilbod | Lawful; owner approval in Sanity still pending; offer 13200 kr. (was 16500 kr.) |
 | 69 | `the-unbreakable-ultra-strong-amyl` | THE UNBREAKABLE | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 70 | `amyl-titanium-lítil` | AMYL TITANIUM lítil | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 71 | `strawberry-lubricant-100ml` | Strawberry Lubricant 100ml | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |

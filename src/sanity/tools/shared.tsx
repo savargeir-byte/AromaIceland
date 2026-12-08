@@ -113,7 +113,7 @@ export function ToolPage({
       style={{
         height: '100%',
         overflow: 'auto',
-        background: `radial-gradient(110% 55% at 85% -12%, rgba(59,130,246,0.14), transparent 60%), ${C.bg}`,
+        background: `radial-gradient(110% 55% at 85% -12%, rgba(144,59,246,0.14), transparent 60%), ${C.bg}`,
       }}
     >
       <Container width={5} paddingX={[3, 4, 5]} paddingY={[4, 5, 5]}>
@@ -123,9 +123,9 @@ export function ToolPage({
               <Card
                 radius={3}
                 padding={3}
-                style={{ background: `linear-gradient(140deg, ${C.midnight}, ${C.steel})`, border: '1px solid rgba(147,197,253,0.35)' }}
+                style={{ background: `linear-gradient(140deg, ${C.midnight}, ${C.steel})`, border: '1px solid rgba(185,147,253,0.35)' }}
               >
-                <Text size={3} style={{ color: '#BFDBFE' }}>
+                <Text size={3} style={{ color: '#ddd6fe' }}>
                   <Icon />
                 </Text>
               </Card>
@@ -212,14 +212,14 @@ export function ErrorNotice({ message, onRetry }: { message: string; onRetry?: (
 
 export function EmptyState({ icon: Icon, title, children, action }: { icon: ComponentType; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <Card padding={[4, 5]} radius={4} style={{ background: C.surface, border: '1px dashed rgba(140,170,200,0.40)' }}>
+    <Card padding={[4, 5]} radius={4} style={{ background: C.surface, border: '1px dashed rgba(160,140,200,0.40)' }}>
       <Stack gap={4} style={{ textAlign: 'center', justifyItems: 'center' }}>
         <Flex
           align="center"
           justify="center"
-          style={{ width: 56, height: 56, borderRadius: 14, background: C.steel, border: '1px solid rgba(147,197,253,0.35)' }}
+          style={{ width: 56, height: 56, borderRadius: 14, background: C.steel, border: '1px solid rgba(185,147,253,0.35)' }}
         >
-          <Text size={4} style={{ color: '#BFDBFE' }}>
+          <Text size={4} style={{ color: '#ddd6fe' }}>
             <Icon />
           </Text>
         </Flex>
@@ -256,7 +256,7 @@ export function StatCard({
   tone?: 'default' | 'primary' | 'positive' | 'caution' | 'critical';
   onClick?: () => void;
 }) {
-  const accent = { default: '#93C5FD', primary: C.accentSteel, positive: '#4ADE80', caution: '#FBBF24', critical: '#F87171' }[tone];
+  const accent = { default: '#c4b5fd', primary: C.accentSteel, positive: '#4ADE80', caution: '#FBBF24', critical: '#F87171' }[tone];
   return (
     <Card
       as={onClick ? 'button' : 'div'}

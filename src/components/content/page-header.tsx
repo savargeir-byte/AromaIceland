@@ -51,7 +51,7 @@ export function PageHeader({
           <div aria-hidden className="page-hero-light" />
         </div>
       ) : null}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_80%_0%,var(--l1),transparent_70%),radial-gradient(50%_80%_at_0%_100%,rgb(16_38_63/0.7),transparent_70%),linear-gradient(180deg,var(--color-ink-950),transparent)] opacity-80" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_90%_at_80%_0%,var(--l1),transparent_70%),radial-gradient(50%_80%_at_0%_100%,rgb(34_16_63/0.7),transparent_70%),linear-gradient(180deg,var(--color-ink-950),transparent)] opacity-80" />
       <div aria-hidden className="grain absolute inset-0 -z-10" />
       {photo ? null : (
         <div aria-hidden className="pointer-events-none absolute -right-[4%] top-1/2 -z-10 hidden w-[min(30rem,34vw)] -translate-y-[42%] opacity-75 lg:block">

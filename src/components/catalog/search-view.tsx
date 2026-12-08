@@ -32,7 +32,7 @@ function SearchBody({ docs, action, query }: { docs: SearchDocument[]; action: s
   const results = trimmed.length >= 2 ? searchDocuments(docs, trimmed) : [];
   return (
     <div>
-      <form action={action} method="get" role="search" className="flex max-w-2xl items-center gap-3 rounded-full border border-line-strong bg-ink-800 p-1.5 pl-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition-[border-color,box-shadow] focus-within:border-accent-soft focus-within:shadow-[0_0_0_3px_rgb(96_165_250/0.25)]" key={query}>
+      <form action={action} method="get" role="search" className="flex max-w-2xl items-center gap-3 rounded-full border border-line-strong bg-ink-800 p-1.5 pl-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition-[border-color,box-shadow] focus-within:border-accent-soft focus-within:shadow-[0_0_0_3px_rgb(167_139_250/0.25)]" key={query}>
         <Search aria-hidden className="size-5 shrink-0 text-accent-soft" strokeWidth={1.6} />
         <label htmlFor="search-page-input" className="sr-only">
           {t('label')}

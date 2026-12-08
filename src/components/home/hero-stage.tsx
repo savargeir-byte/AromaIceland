@@ -141,7 +141,7 @@ export function HeroStage({
       style={{ '--scene-duration': `${Math.max(4, motion.sceneDuration)}s` } as CSSProperties}
     >
       {/* Backdrops (photographs or atmosphere), crossfading */}
-      <div aria-hidden className="absolute inset-0 -z-10">
+      <div aria-hidden className="hero-backdrop absolute inset-0 -z-10">
         {scenes.map((s, i) => (
           <div key={s.key} className="hero-scene" data-active={i === active || undefined}>
             {s.backdrop}
@@ -161,11 +161,12 @@ export function HeroStage({
         ) : null}
       </div>
 
-      {/* Steel-blue light and cold mist, screened over the photograph; colours cross-fade with the scene */}
+      {/* Violet light, an aurora ribbon and mist, screened over the photograph; colours cross-fade with the scene */}
       <div aria-hidden className="hero-atmos" data-lighting={scenes[active]?.lighting ?? 'steel'}>
         <div className="hero-light hero-light--a" />
         <div className="hero-light hero-light--b" />
         <div className="hero-light hero-light--c" />
+        <div className="hero-aurora" />
         <div className="hero-mist hero-mist--1" />
         <div className="hero-mist hero-mist--2" />
       </div>
@@ -179,7 +180,7 @@ export function HeroStage({
 
       {/* Readability scrims + film grain */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[3]">
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_4%,rgb(4_6_10/0.86)_34%,rgb(4_6_10/0.25)_62%,rgb(4_6_10/0.45)_100%)] md:bg-[linear-gradient(100deg,rgb(4_6_10/0.92)_6%,rgb(4_6_10/0.62)_38%,rgb(4_6_10/0.1)_66%,transparent_80%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_4%,rgb(4_3_9/0.86)_34%,rgb(4_3_9/0.25)_62%,rgb(4_3_9/0.45)_100%)] md:bg-[linear-gradient(100deg,rgb(4_3_9/0.92)_6%,rgb(4_3_9/0.62)_38%,rgb(4_3_9/0.1)_66%,transparent_80%)]" />
         <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-ink-950/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-900 to-transparent" />
         <div className="rule-glow absolute inset-x-0 bottom-0 opacity-50" />
@@ -188,7 +189,7 @@ export function HeroStage({
 
       {/* Copy: every scene sits in the same grid cell, so the height never jumps */}
       <div className="container-page relative z-[5] mt-auto pb-24 pt-[calc(var(--header-h)+16rem)] md:pb-28 md:pt-[calc(var(--header-h)+8rem)]">
-        <div className="hero-copy-stack max-w-[44rem]">
+        <div className="hero-copy-stack hero-scroll-out max-w-[44rem]">
           {scenes.map((s, i) => (
             <div key={s.key} className="hero-copy" data-active={i === active || undefined} inert={i !== active}>
               {s.copy}
@@ -215,7 +216,7 @@ export function HeroStage({
                 >
                   <span className="relative block h-[3px] w-full overflow-hidden rounded-full bg-white/20">
                     <span
-                      className="hero-progress absolute inset-0 rounded-full bg-accent-soft shadow-[0_0_8px_rgb(96_165_250/0.8)]"
+                      className="hero-progress absolute inset-0 rounded-full bg-accent-soft shadow-[0_0_8px_rgb(167_139_250/0.8)]"
                       style={!rotating && i === active ? { transform: 'scaleX(1)' } : undefined}
                       data-active={rotating && i === active ? true : undefined}
                       key={`${active}-${rotating}`}

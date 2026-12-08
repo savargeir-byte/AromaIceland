@@ -5,7 +5,7 @@ import { ContentImage } from '@/components/ui/content-image';
 
 export function CategoryCard({ category }: { category: Category }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-[linear-gradient(180deg,rgb(255_255_255/0.04),transparent_40%),var(--color-ink-700)] p-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition-[border-color,box-shadow,translate] duration-500 hover:-translate-y-1.5 hover:border-accent-soft/45 hover:shadow-[0_34px_60px_-30px_rgb(59_130_246/0.5)] focus-within:border-accent-soft/45 motion-reduce:hover:translate-y-0">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-[linear-gradient(180deg,rgb(255_255_255/0.04),transparent_40%),var(--color-ink-700)] p-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition-[border-color,box-shadow,translate] duration-500 hover:-translate-y-1.5 hover:border-accent-soft/45 hover:shadow-[0_34px_60px_-30px_rgb(139_92_246/0.5)] focus-within:border-accent-soft/45 motion-reduce:hover:translate-y-0">
       <div className="photo-plate relative aspect-[4/3.4] rounded-[calc(var(--radius-card)-0.5rem)]">
         <ContentImage
           image={category.image}
