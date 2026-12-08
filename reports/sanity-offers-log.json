@@ -1,0 +1,89 @@
+{
+  "importedAt": "2026-12-08T19:34:02.138Z",
+  "target": "iwtlvc0i/production",
+  "backup": "reports/backups/production-2026-12-08T19-33-48-229Z.ndjson",
+  "created": [
+    "category-tilbod"
+  ],
+  "documentsPatched": [
+    "product-dildo",
+    "product-double-dildo",
+    "product-4-in-1-vibrator",
+    "product-drywell-thin-lubricated-condom",
+    "product-satisfyer-pret-a-porter",
+    "product-mr-rabbit",
+    "product-exs-clear-lube-x-10-sachets",
+    "homePage",
+    "navigation"
+  ],
+  "changes": [
+    {
+      "id": "product-dildo",
+      "ops": [
+        "set price (regular price from the old site)",
+        "set salePrice (offer price from the old site)",
+        "insert category-tilbod after categories[-1] (offers category)"
+      ]
+    },
+    {
+      "id": "product-double-dildo",
+      "ops": [
+        "set price (regular price from the old site)",
+        "set salePrice (offer price from the old site)",
+        "insert category-tilbod after categories[-1] (offers category)"
+      ]
+    },
+    {
+      "id": "product-4-in-1-vibrator",
+      "ops": [
+        "set price (regular price from the old site)",
+        "set salePrice (offer price from the old site)",
+        "insert category-tilbod after categories[-1] (offers category)"
+      ]
+    },
+    {
+      "id": "product-drywell-thin-lubricated-condom",
+      "ops": [
+        "set price (regular price from the old site)",
+        "set salePrice (offer price from the old site)",
+        "insert category-tilbod after categories[-1] (offers category)"
+      ]
+    },
+    {
+      "id": "product-satisfyer-pret-a-porter",
+      "ops": [
+        "set price (regular price from the old site)",
+        "set salePrice (offer price from the old site)",
+        "insert category-tilbod after categories[-1] (offers category)"
+      ]
+    },
+    {
+      "id": "product-mr-rabbit",
+      "ops": [
+        "set price (regular price from the old site)",
+        "set salePrice (offer price from the old site)",
+        "insert category-tilbod after categories[-1] (offers category)"
+      ]
+    },
+    {
+      "id": "product-exs-clear-lube-x-10-sachets",
+      "ops": [
+        "set price (regular price from the old site)",
+        "set salePrice (offer price from the old site)",
+        "insert category-tilbod after categories[-1] (offers category)"
+      ]
+    },
+    {
+      "id": "homePage",
+      "ops": [
+        "insert offers after sections[_key==\"categories\"] (offers section)"
+      ]
+    },
+    {
+      "id": "navigation",
+      "ops": [
+        "insert Offers after main[_key==\"Categories\"] (offers menu item)"
+      ]
+    }
+  ]
+}

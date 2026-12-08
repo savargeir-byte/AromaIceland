@@ -22,6 +22,16 @@
       "permanent": true
     },
     {
+      "source": "/is/poppers-pack",
+      "destination": "/is/flokkar/tilbod",
+      "permanent": true
+    },
+    {
+      "source": "/poppers-pack",
+      "destination": "/en/categories/tilbod",
+      "permanent": true
+    },
+    {
       "source": "/product-page/swiss-navy-chocolate-bliss-lube",
       "destination": "/en/products/swiss-navy-chocolate-bliss-lube",
       "permanent": true
@@ -427,8 +437,6 @@
     "/is/services-8",
     "/services-8-2",
     "/is/services-8-2",
-    "/poppers-pack",
-    "/is/poppers-pack",
     "/inquiry-services-page",
     "/is/inquiry-services-page",
     "/product-page/cenforce-200-pack-of-10",

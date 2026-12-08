@@ -1,5 +1,15 @@
 # Progress checklist
 
+## Category and content audit (2026-12-08, branch `feat/v3-imagery`)
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| K1 | Audit the original navigation and categories (live, 2026-12-08) | [x] | `content-import/inventory/old-site-categories.json`; report §2–§3 |
+| K2 | Reconcile all 112 source records, a reason for every exclusion | [x] | `reports/CATEGORY_CONTENT_RECONCILIATION.md` §9 (generated; fails if any record lacks a decision) |
+| K3 | Restore Offers for lawful products with verified offer prices | [x] | 7 products, category `tilbod`, menu item, homepage rail, redirects; Sanity production patched (backup `reports/backups/production-2026-12-08T19-33-48-229Z.ndjson`, log `reports/sanity-offers-log.json`) |
+| K4 | Document categories awaiting legal verification | [x] | Report §3; `BLOCKERS.md` V13 |
+| K5 | IS/EN parity, tests | [x] | `tests/unit/offers.test.ts`, `tests/e2e/catalog.spec.ts` (offers pages in both languages) |
+
 ## Phase 2 – real content migration
 
 Status on 2026-12-07, branch `feat/real-content-migration` (local commits; see

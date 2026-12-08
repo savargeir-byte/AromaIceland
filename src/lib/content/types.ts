@@ -199,6 +199,8 @@ export type HomeSectionType =
   | 'featuredCategories'
   | 'featuredProducts'
   | 'newArrivals'
+  /** Products with a verified offer price (salePrice below price). */
+  | 'offers'
   | 'announcements'
   | 'customerService'
   | 'delivery'

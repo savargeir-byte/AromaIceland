@@ -3,9 +3,12 @@
  *
  *   npx tsx scripts/migration/aroma/publish-catalog.ts
  *
- * Reads `content-import/inbox/{products,categories}.json` and `image-map.csv`, writes optimised WebP
+ * Reads `content-import/inbox/{products,categories}.json`, `image-map.csv` and `inventory/offers.json`, writes optimised WebP
  * copies of the product images to `public/media/catalog/` and generates `src/data/catalog/migrated.ts`.
  * Tier R/U products are never in the inbox, so they cannot be published by this script.
+ *
+ * `inventory/offers.json` restores the old site's verified offers: the regular price becomes `price`, the
+ * discounted price `salePrice`, and the product joins the offers category.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -30,6 +33,12 @@ interface InboxProduct {
   categories: string[];
   images: string[];
 }
+interface InboxOffers {
+  source: string;
+  verifiedAt: string;
+  category: string;
+  items: { slug: string; regularPriceIsk: number; salePriceIsk: number }[];
+}
 interface InboxCategory {
   slug: string;
   title: L;
@@ -50,6 +59,15 @@ function parseCsv(text: string): Record<string, string>[] {
 async function main() {
   const products: InboxProduct[] = JSON.parse(readFileSync(path.join(INBOX, 'products.json'), 'utf8')).items;
   const categories: InboxCategory[] = JSON.parse(readFileSync(path.join(INBOX, 'categories.json'), 'utf8')).items;
+  const offers: InboxOffers = JSON.parse(readFileSync(path.join(ROOT, 'content-import', 'inventory', 'offers.json'), 'utf8'));
+  const offerBySlug = new Map(offers.items.map((o) => [o.slug, o]));
+  if (!categories.some((c) => c.slug === offers.category)) throw new Error(`offers.json: unknown category "${offers.category}".`);
+  for (const o of offers.items) {
+    const p = products.find((x) => x.slug === o.slug);
+    // Only approved inbox products, and only offers whose discounted price matches the migrated price.
+    if (!p) throw new Error(`offers.json: "${o.slug}" is not an approved inbox product.`);
+    if (p.priceIsk !== o.salePriceIsk || o.regularPriceIsk <= o.salePriceIsk) throw new Error(`offers.json: "${o.slug}" prices do not match the source.`);
+  }
   const alts = new Map(parseCsv(readFileSync(path.join(INBOX, 'image-map.csv'), 'utf8')).map((r) => [r.file, r]));
 
   rmSync(OUT_MEDIA, { recursive: true, force: true });
@@ -73,15 +91,17 @@ async function main() {
         height: info.height,
       });
     }
+    const offer = offerBySlug.get(p.slug);
     outProducts.push({
       id: `aroma-${p.slug}`,
       slug: p.slug,
       title: p.title,
       short: p.shortDescription,
       description: p.description,
-      price: p.priceIsk,
+      price: offer ? offer.regularPriceIsk : p.priceIsk,
+      ...(offer ? { salePrice: offer.salePriceIsk } : {}),
       availability: p.availability,
-      categories: p.categories,
+      categories: offer ? [...p.categories, offers.category] : p.categories,
       images,
       featured: index < 8,
       isNew: index < 4,

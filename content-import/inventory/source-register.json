@@ -546,8 +546,8 @@
         }
       ],
       "translated": false,
-      "migrationStatus": "not-migrated",
-      "note": "\"Offers\" – mixes prescription medicines, poppers and toys; no equivalent page. No destination."
+      "migrationStatus": "pending-approval",
+      "note": "\"Offers\" – restored as category \"tilbod\" with the 7 approved products that have a verified offer price (content-import/inventory/offers.json); the 8 prescription medicines and 3 poppers on the old page stay excluded. Redirect in redirects.pending.json."
     },
     {
       "url": "https://www.aromaiceland.com/is/poppers-pack",
@@ -575,8 +575,8 @@
       ],
       "translationOf": "https://www.aromaiceland.com/poppers-pack",
       "translated": false,
-      "migrationStatus": "not-migrated",
-      "note": "\"Offers\" – mixes prescription medicines, poppers and toys; no equivalent page. No destination."
+      "migrationStatus": "pending-approval",
+      "note": "\"Offers\" – restored as category \"tilbod\" with the 7 approved products that have a verified offer price (content-import/inventory/offers.json); the 8 prescription medicines and 3 poppers on the old page stay excluded. Redirect in redirects.pending.json."
     },
     {
       "url": "https://www.aromaiceland.com/inquiry-services-page",

@@ -130,7 +130,7 @@ export function planFill(live: SanityDoc, seed: SanityDoc, fields: readonly stri
 }
 
 /** Replace placeholder image/file refs with uploaded asset ids. */
-function resolveRefs<T>(value: T, ids: ReadonlyMap<string, string>): T {
+export function resolveRefs<T>(value: T, ids: ReadonlyMap<string, string>): T {
   if (Array.isArray(value)) return value.map((v) => resolveRefs(v, ids)) as T;
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
@@ -147,7 +147,7 @@ function resolveRefs<T>(value: T, ids: ReadonlyMap<string, string>): T {
 }
 
 /** Placeholder refs used by the planned ops (only those assets are uploaded). */
-function usedRefs(ops: readonly Op[]): Set<string> {
+export function usedRefs(ops: readonly Op[]): Set<string> {
   const refs = new Set<string>();
   const walk = (v: unknown): void => {
     if (Array.isArray(v)) return v.forEach(walk);
@@ -161,7 +161,7 @@ function usedRefs(ops: readonly Op[]): Set<string> {
   return refs;
 }
 
-async function upload(client: SanityClient, refs: Set<string>, assets: SeedAsset[], files: SeedFile[]): Promise<Map<string, string>> {
+export async function upload(client: SanityClient, refs: Set<string>, assets: SeedAsset[], files: SeedFile[]): Promise<Map<string, string>> {
   const ids = new Map<string, string>();
   for (const r of refs) {
     const isFile = r.startsWith(LOCAL_FILE_PREFIX);

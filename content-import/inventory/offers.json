@@ -1,0 +1,15 @@
+{
+  "_comment": "Verified offers from the old site's \"Offers\" page (/is/poppers-pack), read from the live Wix product data on 2026-12-08 (regular price, discounted price and discount per product). Only review tier A products are listed: the same page also offers 8 prescription medicines (tier R) and 3 alkyl-nitrite inhalants (tier U), which stay excluded. `salePriceIsk` must equal the product's `priceIsk` in products.json (the old JSON-LD price is the discounted price); scripts/migration/aroma/publish-catalog.ts checks this.",
+  "source": "https://www.aromaiceland.com/is/poppers-pack",
+  "verifiedAt": "2026-12-08",
+  "category": "tilbod",
+  "items": [
+    { "slug": "dildo", "regularPriceIsk": 11000, "salePriceIsk": 10500 },
+    { "slug": "double-dildo", "regularPriceIsk": 9000, "salePriceIsk": 7650, "discount": "15%" },
+    { "slug": "4-in-1-vibrator", "regularPriceIsk": 11000, "salePriceIsk": 9350, "discount": "15%" },
+    { "slug": "drywell-thin-lubricated-condom", "regularPriceIsk": 1000, "salePriceIsk": 500, "discount": "50%" },
+    { "slug": "satisfyer-pret-a-porter", "regularPriceIsk": 16500, "salePriceIsk": 13200, "discount": "20%" },
+    { "slug": "mr-rabbit", "regularPriceIsk": 8000, "salePriceIsk": 6400, "discount": "20%" },
+    { "slug": "exs-clear-lube-x-10-sachets", "regularPriceIsk": 2000, "salePriceIsk": 1600, "discount": "400 kr." }
+  ]
+}
