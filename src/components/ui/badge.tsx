@@ -9,7 +9,7 @@ const tones: Record<Tone, string> = {
   /** Dark and opaque: legible on light product photographs. */
   solid: 'bg-ink-900/90 text-fg border-white/10 shadow-[0_4px_14px_-6px_rgb(0_0_0/0.6)]',
   /** White on accent-strong (6.7:1). */
-  sale: 'bg-accent-strong text-white border-accent-soft/50 shadow-[0_4px_16px_-6px_rgb(59_130_246/0.7)]',
+  sale: 'bg-accent-strong text-white border-accent-soft/50 shadow-[0_4px_16px_-6px_rgb(139_92_246/0.7)]',
   demo: 'bg-ink-900/85 text-fg-muted border-line-strong',
   warning: 'bg-warning/10 text-warning border-warning/30',
 };

@@ -35,7 +35,7 @@ const stateChip = (state: PublicationState | null): Chip =>
 /** Hover / focus styles for the quick-action buttons (Sanity UI has no hover prop for custom surfaces). */
 const QUICK_ACTION_CSS = `
 .aroma-qa{transition:border-color 120ms ease,transform 120ms ease,background-color 120ms ease}
-.aroma-qa:hover{border-color:rgba(96,165,250,0.65)!important;transform:translateY(-1px)}
+.aroma-qa:hover{border-color:rgba(155,96,250,0.65)!important;transform:translateY(-1px)}
 .aroma-qa:focus-visible{outline:2px solid ${C.accentSteel};outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.aroma-qa,.aroma-qa:hover{transition:none;transform:none}}
 `;
@@ -162,7 +162,7 @@ function QuickActionCard({ action }: { action: QuickAction }) {
         textAlign: 'left',
         width: '100%',
         height: '100%',
-        border: `1px solid ${featured ? 'rgba(96,165,250,0.45)' : 'rgba(140,170,200,0.24)'}`,
+        border: `1px solid ${featured ? 'rgba(155,96,250,0.45)' : 'rgba(160,140,200,0.24)'}`,
         background: featured ? `linear-gradient(140deg, ${C.midnight} 0%, ${C.steel} 100%)` : C.card,
       }}
     >
@@ -176,11 +176,11 @@ function QuickActionCard({ action }: { action: QuickAction }) {
               height: 40,
               borderRadius: 10,
               flexShrink: 0,
-              background: featured ? 'rgba(96,165,250,0.22)' : C.steel,
-              border: '1px solid rgba(147,197,253,0.35)',
+              background: featured ? 'rgba(155,96,250,0.22)' : C.steel,
+              border: '1px solid rgba(185,147,253,0.35)',
             }}
           >
-            <Text size={3} style={{ color: '#BFDBFE' }}>
+            <Text size={3} style={{ color: '#ddd6fe' }}>
               <action.icon />
             </Text>
           </Flex>

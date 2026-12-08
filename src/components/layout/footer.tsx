@@ -28,7 +28,7 @@ export async function Footer({
       <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_85%_115%,rgb(31_58_95/0.55),transparent_70%),radial-gradient(40%_60%_at_0%_0%,rgb(16_38_63/0.6),transparent_70%)]"
+        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_80%_at_85%_115%,rgb(59_31_95/0.55),transparent_70%),radial-gradient(40%_60%_at_0%_0%,rgb(34_16_63/0.6),transparent_70%)]"
       />
       <div aria-hidden className="grain absolute inset-0 -z-10" />
       <div className="container-page grid gap-12 pb-14 pt-16 md:grid-cols-12 md:pt-20">

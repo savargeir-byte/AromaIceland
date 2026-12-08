@@ -159,7 +159,7 @@ export interface CandidateCategory {
   order: number;
 }
 
-/** Only the two lawful categories that exist on the old site. */
+/** The lawful categories that exist on the old site ("For Her" was a Wix store collection without a menu page). */
 export const candidateCategories: CandidateCategory[] = [
   {
     slug: 'kynlifstaeki',
@@ -183,6 +183,17 @@ export const candidateCategories: CandidateCategory[] = [
       en: 'Lubricants for adults.',
     },
     order: 2,
+  },
+  {
+    slug: 'fyrir-hana',
+    oldPath: '/shop',
+    sourceTitle: 'For Her',
+    title: { is: 'Fyrir hana', en: 'For her' },
+    description: {
+      is: 'Vörur fyrir hana.',
+      en: 'Products for her.',
+    },
+    order: 4,
   },
 ];
 
@@ -497,7 +508,7 @@ export const candidateProducts: CandidateProduct[] = [
   {
     oldSlug: 'mr-rabbit',
     slug: 'mr-rabbit',
-    categories: [TOYS],
+    categories: [TOYS, 'fyrir-hana'],
     categorySource: 'inferred',
     title: { en: 'Mr Rabbit', is: 'Mr Rabbit' },
     short: { en: 'Satisfyer Mr Rabbit', is: 'Satisfyer Mr Rabbit' },
@@ -581,7 +592,7 @@ export const candidateProducts: CandidateProduct[] = [
   {
     oldSlug: 'satisfyer-prêt-à-porter',
     slug: 'satisfyer-pret-a-porter',
-    categories: [TOYS],
+    categories: [TOYS, 'fyrir-hana'],
     categorySource: 'old-site',
     title: { en: 'Satisfyer Prêt-à-porter', is: 'Satisfyer Prêt-à-porter' },
     short: {

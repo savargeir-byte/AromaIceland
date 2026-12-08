@@ -239,7 +239,7 @@ export function CatalogTool() {
         <Grid gridTemplateColumns={[1, 2, 3, 4]} gap={3}>
           {paged.items.map((item) => (
             <Card key={item.id} radius={3} border overflow="hidden" shadow={1}>
-              <Box style={{ position: 'relative', aspectRatio: '1 / 1', background: '#06080D' }}>
+              <Box style={{ position: 'relative', aspectRatio: '1 / 1', background: '#07060d' }}>
                 <Thumb src={thumb(item)} alt={item.title} size="100%" radius={0} />
                 <Box style={{ position: 'absolute', top: 8, left: 8 }}>
                   <Inline gap={1}>

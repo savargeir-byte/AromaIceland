@@ -85,7 +85,7 @@ export default async function ProductPage({ params }: SlugParams) {
         />
       </div>
       <article className="container-page relative isolate grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-14 xl:gap-20" data-lighting="steel">
-        <div aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(59_130_246/0.18),transparent)]" />
+        <div aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(139_92_246/0.18),transparent)]" />
         <ProductGallery images={product.images} />
         <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-2">
           <div className="flex flex-wrap gap-2">

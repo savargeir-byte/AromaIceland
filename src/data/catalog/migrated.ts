@@ -71,6 +71,29 @@ export const migratedCategories: ApprovedCategory[] = [
     },
     "featured": true,
     "order": 3
+  },
+  {
+    "id": "aroma-cat-fyrir-hana",
+    "slug": "fyrir-hana",
+    "title": {
+      "is": "Fyrir hana",
+      "en": "For her"
+    },
+    "description": {
+      "is": "Vörur fyrir hana.",
+      "en": "Products for her."
+    },
+    "image": {
+      "src": "/media/catalog/mr-rabbit-1.webp",
+      "alt": {
+        "is": "Fyrir hana",
+        "en": "For her"
+      },
+      "width": 1080,
+      "height": 1080
+    },
+    "featured": false,
+    "order": 4
   }
 ];
 
@@ -971,6 +994,7 @@ export const migratedProducts: ApprovedProduct[] = [
     "availability": "in_stock",
     "categories": [
       "kynlifstaeki",
+      "fyrir-hana",
       "tilbod"
     ],
     "images": [
@@ -1297,6 +1321,7 @@ export const migratedProducts: ApprovedProduct[] = [
     "availability": "in_stock",
     "categories": [
       "kynlifstaeki",
+      "fyrir-hana",
       "tilbod"
     ],
     "images": [

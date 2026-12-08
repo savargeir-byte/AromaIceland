@@ -415,10 +415,7 @@ export const siteHomeSections: {
     eyebrow: { is: 'Aroma Iceland', en: 'Aroma Iceland' },
     // Not the hero headline: two landmarks must not share a name (axe landmark-unique).
     title: { is: 'Njóttu framúrskarandi verslunarupplifunar', en: 'Enjoy our exceptional shopping experience' },
-    intro: {
-      is: 'Mikið vöruúrval okkar uppfyllir allar þínar þarfir, hverjar og hvar sem þær eru.',
-      en: 'Our great selection of products will cover all of your needs, whatever and wherever they may be.',
-    },
+    // No intro: the hero already carries the "great selection" sentence.
     image: original.hotSpringNight,
     lighting: 'midnight',
   },
@@ -985,4 +982,6 @@ export const categoryHeroes: Record<string, LImage> = {
   sleipiefni: original.lubricantsSign,
   // src: header menu "Offers". The old Offers page had no banner; the original "pleasure products" box photograph.
   tilbod: original.vikingPleasure,
+  // The Wix "For Her" collection had no page or banner; a neutral original lifestyle photograph.
+  'fyrir-hana': original.hotSpringSunset,
 };

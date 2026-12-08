@@ -160,7 +160,15 @@ export const NAVIGATION_QUERY = `{
     "main": main[]{
       "label": ${loc('label')},
       "link": link${LINK_PROJECTION},
-      "children": children[]${NAV_CHILD_PROJECTION}
+      // The "Categories" item lists every category unless the editor picked children by hand,
+      // so a category created in the Studio appears in the menu without editing the navigation.
+      "children": select(
+        count(children) > 0 => children[]${NAV_CHILD_PROJECTION},
+        _key == "Categories" => *[_type == "category" && defined(slug.current) && !(_id in path("drafts.**"))] | order(coalesce(order, 9999) asc, title.is asc){
+          "label": ${loc('title')},
+          "link": { "kind": "category", "categorySlug": slug.current }
+        }
+      )
     }
   },
   "footer": *[_id == "footer"][0]{

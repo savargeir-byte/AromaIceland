@@ -30,7 +30,7 @@ describe('restored offers', () => {
   });
 
   it('the offers category holds exactly the on-sale products', () => {
-    expect(approvedCategories.map((c) => c.slug)).toEqual(['kynlifstaeki', 'sleipiefni', 'tilbod']);
+    expect(approvedCategories.map((c) => c.slug)).toEqual(['kynlifstaeki', 'sleipiefni', 'tilbod', 'fyrir-hana']);
     const inCategory = approvedProducts.filter((p) => p.categories.includes('tilbod')).map((p) => p.slug).sort();
     const onSale = approvedProducts.filter((p) => isOnSale(p)).map((p) => p.slug).sort();
     expect(inCategory).toEqual(onSale);
@@ -137,5 +137,19 @@ describe('menu highlight on prerendered localized routes', () => {
     expect(activeNavIndex(main, '/categories/tilbod')).toBe(main.findIndex((i) => i.label === 'Tilboð'));
     expect(activeNavIndex(main, '/categories/kynlifstaeki')).toBe(main.findIndex((i) => i.label === 'Flokkar'));
     expect(activeNavIndex(main, '/products/mr-rabbit')).toBe(main.findIndex((i) => i.href.pathname === '/products'));
+  });
+});
+
+/** Wix store collection "For Her": restored with its approved products only. */
+describe('restored "For Her" category', () => {
+  it('lists exactly the approved products of the Wix collection, in both menus', async () => {
+    expect(approvedCategories.map((c) => c.slug)).toContain('fyrir-hana');
+    expect(approvedProducts.filter((p) => p.categories.includes('fyrir-hana')).map((p) => p.slug).sort()).toEqual(['mr-rabbit', 'satisfyer-pret-a-porter']);
+    // The Wix collection's prescription medicine stays excluded.
+    expect(excludedProducts.map((p) => p.slug)).toContain('lovegra-100-for-woman');
+    for (const [locale, label] of [['is', 'Fyrir hana'], ['en', 'For her']] as const) {
+      const { main } = await localProvider.getNavigation(locale);
+      expect(main.flatMap((i) => i.children ?? []).map((c) => c.label)).toContain(label);
+    }
   });
 });

@@ -157,6 +157,21 @@ Counts are products listed on each page (${oldCats.categories.some((c) => c.trun
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 ${catTable.join('\n')}
 
+### Wix store collections (product \`categoryIds\` on the captured product pages)
+
+The Wix store had 12 flat collections (no sub-collections: every \`childIds\` list is empty). Only the five menu
+pages above were in the navigation; the others were filters or hidden collections. Counts are products.
+
+| Wix collection | Products | Lawful (approved) | New site |
+| --- | ---: | ---: | --- |
+| Sex Toys | 30 | 24 | Kynlífstæki / Sex toys (the 6 others are poppers accessories – awaiting legal verification) |
+| Lubes | 12 | 12 | Sleipiefni / Lubes |
+| Poppers Offers | 18 | 7 | Tilboð / Offers |
+| For Her | 3 | 2 | **Restored** as Fyrir hana / For her (\`/is/flokkar/fyrir-hana\`); the prescription medicine stays excluded |
+| All Poppers, Small Bottles, Big Bottles, Mixed Poppers, Extra Strong, Everest Labels, SALE | 1–33 | 0 | Awaiting legal verification (alkyl nitrites only) |
+| Best Seller | 10 | 0 | Not created – only poppers and prescription medicines |
+| Sex Boosters | 12 | 0 | Excluded – prescription medicines and a delay spray |
+
 ### Categories awaiting legal or regulatory verification
 
 | Category | Records | What is needed before it can be published |

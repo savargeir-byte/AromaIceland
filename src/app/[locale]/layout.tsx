@@ -17,7 +17,8 @@ import { DraftModeBanner } from '@/components/layout/draft-mode-banner';
 /**
  * Fonts are self-hosted (no requests to Google Fonts):
  *  - Geist (SIL OFL 1.1, see src/fonts/geist/OFL.txt) for UI and body text.
- *  - Headings use a curated system serif stack (no font files shipped).
+ *  - Instrument Serif (SIL OFL 1.1, see src/fonts/instrument-serif/OFL.txt) for the
+ *    italic accent words in headlines (`.display-accent`).
  * The owner can later supply licensed brand fonts; swap them in here.
  */
 const geist = localFont({
@@ -28,12 +29,22 @@ const geist = localFont({
   fallback: ['system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
 });
 
+const instrument = localFont({
+  src: [
+    { path: '../../fonts/instrument-serif/instrument-serif-latin.woff2', weight: '400', style: 'normal' },
+    { path: '../../fonts/instrument-serif/instrument-serif-italic-latin.woff2', weight: '400', style: 'italic' },
+  ],
+  variable: '--font-instrument',
+  display: 'swap',
+  fallback: ['Iowan Old Style', 'Palatino Linotype', 'Georgia', 'serif'],
+});
+
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
 export const viewport: Viewport = {
-  themeColor: '#06080d',
+  themeColor: '#07060d',
   colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
@@ -72,7 +83,7 @@ export default async function LocaleLayout({
   const t = await getTranslations({ locale, namespace: 'common' });
 
   return (
-    <html lang={locale} className={geist.variable}>
+    <html lang={locale} className={`${geist.variable} ${instrument.variable}`}>
       <body className="flex min-h-dvh flex-col bg-ink-900 text-fg">
         <a
           href="#main"

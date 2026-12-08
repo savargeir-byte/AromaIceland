@@ -40,7 +40,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
         ref={ref}
         aria-label={label}
         data-testid="mobile-menu"
-        className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,92vw)] max-w-none border-l border-line-strong bg-ink-900 bg-[radial-gradient(90%_45%_at_100%_0%,rgb(31_58_95/0.7),transparent_70%),radial-gradient(80%_40%_at_0%_100%,rgb(16_38_63/0.8),transparent_70%)] p-0 text-fg shadow-[-30px_0_80px_-20px_rgb(0_0_0/0.9)] open:animate-[drawer-in_0.45s_var(--ease-premium)]"
+        className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,92vw)] max-w-none border-l border-line-strong bg-ink-900 bg-[radial-gradient(90%_45%_at_100%_0%,rgb(59_31_95/0.7),transparent_70%),radial-gradient(80%_40%_at_0%_100%,rgb(34_16_63/0.8),transparent_70%)] p-0 text-fg shadow-[-30px_0_80px_-20px_rgb(0_0_0/0.9)] open:animate-[drawer-in_0.45s_var(--ease-premium)]"
         onClick={(e) => {
           if (e.target === ref.current) close();
         }}

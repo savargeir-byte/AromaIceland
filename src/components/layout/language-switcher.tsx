@@ -50,7 +50,7 @@ export function LanguageSwitcher({ className, variant = 'compact' }: { className
               'inline-flex items-center justify-center rounded-full font-semibold uppercase tracking-[0.14em] transition-[background-color,color,box-shadow] duration-300',
               variant === 'full' ? 'h-11 flex-1 px-4 text-[0.8rem] normal-case tracking-normal' : 'h-9 min-w-10 px-2.5 text-[0.7rem]',
               active
-                ? 'bg-[linear-gradient(180deg,#2f6fea,#1d4ed8)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_4px_14px_-4px_rgb(59_130_246/0.7)]'
+                ? 'bg-[linear-gradient(180deg,#8b2fea,#6d28d9)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.25),0_4px_14px_-4px_rgb(139_92_246/0.7)]'
                 : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg',
             )}
           >

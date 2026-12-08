@@ -36,7 +36,7 @@ export function ProductCard({
         'group relative flex h-full flex-col rounded-[var(--radius-card)] border border-line p-2 sm:p-2.5',
         'bg-[linear-gradient(180deg,rgb(255_255_255/0.04),transparent_40%),var(--color-ink-700)] shadow-[inset_0_1px_0_rgb(255_255_255/0.05),0_20px_40px_-30px_rgb(0_0_0/0.9)]',
         'transition-[border-color,box-shadow,translate] duration-500 ease-[var(--ease-premium)]',
-        'hover:-translate-y-1.5 hover:border-accent-soft/45 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_0_1px_rgb(96_165_250/0.14),0_34px_60px_-30px_rgb(59_130_246/0.5)]',
+        'hover:-translate-y-1.5 hover:border-accent-soft/45 hover:shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_0_0_1px_rgb(167_139_250/0.14),0_34px_60px_-30px_rgb(139_92_246/0.5)]',
         'focus-within:border-accent-soft/45 motion-reduce:hover:translate-y-0',
         className,
       )}
@@ -66,7 +66,7 @@ export function ProductCard({
         ) : null}
         <span
           aria-hidden
-          className="absolute bottom-3 right-3 z-[1] inline-flex size-9 translate-y-2 items-center justify-center rounded-full bg-accent-strong text-white opacity-0 shadow-[0_6px_20px_-6px_rgb(59_130_246/0.8)] transition-[opacity,translate] duration-500 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
+          className="absolute bottom-3 right-3 z-[1] inline-flex size-9 translate-y-2 items-center justify-center rounded-full bg-accent-strong text-white opacity-0 shadow-[0_6px_20px_-6px_rgb(139_92_246/0.8)] transition-[opacity,translate] duration-500 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
         >
           <ArrowUpRight className="size-4" />
         </span>

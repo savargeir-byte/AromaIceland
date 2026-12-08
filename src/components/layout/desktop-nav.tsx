@@ -31,7 +31,7 @@ const linkCls =
   'hover:text-fg hover:after:scale-x-100';
 
 const state = (active: boolean) =>
-  active ? 'text-fg after:scale-x-100 after:shadow-[0_0_12px_rgb(96_165_250/0.8)]' : 'text-fg-muted after:scale-x-0';
+  active ? 'text-fg after:scale-x-100 after:shadow-[0_0_12px_rgb(167_139_250/0.8)]' : 'text-fg-muted after:scale-x-0';
 
 function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
   const [open, setOpen] = useState(false);
@@ -77,7 +77,7 @@ function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
       <div id={id} hidden={!open} className="absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-2">
         <ul
           aria-label={t('submenu', { label: item.label })}
-          className="card-surface overflow-hidden p-1.5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(96_165_250/0.08)] motion-safe:animate-[dialog-in_0.25s_var(--ease-premium)]"
+          className="card-surface overflow-hidden p-1.5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(167_139_250/0.08)] motion-safe:animate-[dialog-in_0.25s_var(--ease-premium)]"
         >
           {item.children?.map((c) => {
             const current = matches(c.href, pathname, params.slug);
