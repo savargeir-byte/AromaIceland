@@ -1,5 +1,6 @@
 import { draftMode } from 'next/headers';
 import { Eye } from 'lucide-react';
+import { VisualEditing } from 'next-sanity/visual-editing';
 
 /** Visible only while Sanity draft preview is active (never for regular visitors). */
 export async function DraftModeBanner({ locale }: { locale: string }) {
@@ -11,6 +12,7 @@ export async function DraftModeBanner({ locale }: { locale: string }) {
   }
   if (!enabled) return null;
   return (
+    <>
     <div role="status" className="sticky top-0 z-50 bg-warning text-ink-900">
       <div className="container-page flex items-center justify-center gap-3 py-2 text-sm font-medium">
         <Eye aria-hidden className="size-4" />
@@ -20,5 +22,8 @@ export async function DraftModeBanner({ locale }: { locale: string }) {
         </a>
       </div>
     </div>
+    {/* Click-to-edit overlays for Sanity Presentation (draft mode only). */}
+    <VisualEditing />
+    </>
   );
 }

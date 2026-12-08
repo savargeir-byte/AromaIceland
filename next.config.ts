@@ -26,9 +26,13 @@ function siteCsp(): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://cdn.sanity.io",
     "font-src 'self' data:",
+    // Optional hero background video is served by Sanity's file CDN.
+    "media-src 'self' https://cdn.sanity.io",
     `connect-src ${connect.filter(Boolean).join(' ')}`,
     "frame-src 'none'",
-    "frame-ancestors 'none'",
+    // Same-origin framing only: the Studio's Presentation tool (/studio) previews
+    // pages in an iframe. Every other origin is still refused (clickjacking).
+    "frame-ancestors 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -48,7 +52,7 @@ function studioCsp(): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://cdn.sanity.io https://*.sanity.io https://lh3.googleusercontent.com https://*.gravatar.com",
     "font-src 'self' data: https://design-system-static.sanity.io",
-    "connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.api.sanity.io wss://*.api.sanity.io",
+    "connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.api.sanity.io wss://*.api.sanity.io https://sanity-cdn.com https://*.sanity-cdn.com",
     "frame-src 'self' https://*.sanity.io",
     "frame-ancestors 'self'",
     "object-src 'none'",
@@ -60,7 +64,7 @@ function studioCsp(): string {
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'X-Frame-Options', value: 'DENY' },
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
   {
     key: 'Permissions-Policy',
     value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=(), browsing-topics=()',

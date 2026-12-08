@@ -4,12 +4,13 @@ test.describe('security headers and endpoints', () => {
   test('pages send strict security headers', async ({ request }) => {
     const h = (await request.get('/is')).headers();
     expect(h['content-security-policy']).toContain("default-src 'self'");
-    expect(h['content-security-policy']).toContain("frame-ancestors 'none'");
+    // Same-origin framing only (Studio Presentation preview); other origins are refused.
+    expect(h['content-security-policy']).toContain("frame-ancestors 'self'");
     expect(h['content-security-policy']).toContain("object-src 'none'");
     expect(h['content-security-policy']).not.toContain('unsafe-eval');
     expect(h['x-content-type-options']).toBe('nosniff');
     expect(h['referrer-policy']).toBe('strict-origin-when-cross-origin');
-    expect(h['x-frame-options']).toBe('DENY');
+    expect(h['x-frame-options']).toBe('SAMEORIGIN');
     expect(h['permissions-policy']).toContain('camera=()');
     expect(h['permissions-policy']).toContain('payment=()');
     expect(h['x-powered-by']).toBeUndefined();
