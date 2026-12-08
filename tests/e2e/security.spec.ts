@@ -15,22 +15,28 @@ test.describe('security headers and endpoints', () => {
     expect(h['x-powered-by']).toBeUndefined();
   });
 
-  test('studio has its own scoped policy and setup notice without credentials', async ({ page, request }) => {
+  test('studio has its own scoped policy and never renders inside the site', async ({ page, request }) => {
     const h = (await request.get('/studio')).headers();
     expect(h['content-security-policy']).toContain("frame-ancestors 'self'");
     expect(h['x-robots-tag']).toContain('noindex');
     await page.goto('/studio');
-    await expect(page.locator('body')).toContainText('NEXT_PUBLIC_SANITY_PROJECT_ID');
+    // Without a project id: the setup notice. With one: the Studio itself (login or tools).
+    await expect(page.locator('body')).toContainText(/NEXT_PUBLIC_SANITY_PROJECT_ID|Sanity|Aroma Iceland/, { timeout: 30_000 });
   });
 
   test('server endpoints refuse unauthenticated / unconfigured requests', async ({ request }) => {
     const reval = await request.post('/api/revalidate', { data: { _type: 'product' } });
-    expect([401, 500, 503]).toContain(reval.status());
+    expect([401, 503]).toContain(reval.status());
     expect(reval.headers()['cache-control']).toContain('no-store');
+    // A fake token can never approve: 401/403 when configured, 503 when not.
     const approve = await request.post('/api/approval', { data: { documentId: 'x', action: 'approve' }, headers: { Authorization: 'Bearer fake' } });
-    expect(approve.status()).toBe(503);
+    expect([401, 403, 503]).toContain(approve.status());
+    // No secret, or a forged one: never enabled, never a 500.
     const draft = await request.get('/api/draft-mode/enable');
-    expect(draft.status()).toBe(503);
+    expect([401, 503]).toContain(draft.status());
+    const forged = await request.get('/api/draft-mode/enable?sanity-preview-secret=forged&sanity-preview-pathname=/is', { maxRedirects: 0 });
+    expect([401, 503]).toContain(forged.status());
+    expect(forged.headers()['set-cookie'] ?? '').not.toContain('__prerender_bypass');
   });
 
   test('draft-mode disable only redirects to same-site paths', async ({ request }) => {

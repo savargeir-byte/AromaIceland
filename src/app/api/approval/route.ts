@@ -33,36 +33,43 @@ export async function POST(request: Request) {
     body = null;
   }
 
-  const result = await handleApprovalRequest(request.headers.get('authorization'), body, {
-    secret: env.APPROVAL_SIGNING_SECRET,
-    async verifyUser(token) {
-      const res = await fetch(`https://${projectId}.api.sanity.io/v${apiVersion}/users/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: 'no-store',
-      });
-      if (!res.ok) return null;
-      const me = (await res.json()) as { id?: string; name?: string; role?: string; roles?: { name?: string }[] };
-      if (!me?.id) return null;
-      const roles = [me.role, ...(me.roles ?? []).map((r) => r.name)].filter(Boolean);
-      return { id: me.id, name: me.name ?? me.id, isAdministrator: roles.includes('administrator') } satisfies ApprovalUser;
-    },
-    async getDocument(id) {
-      return writeClient.getDocument(id) as Promise<Record<string, unknown> | null>;
-    },
-    async writeApproval(id, type, approval) {
-      const patch = writeClient.patch(id);
-      if (approval) {
-        patch.set(
-          type === 'product'
-            ? { approval, approvalStatus: 'approved' }
-            : { approval, status: 'approved', approvedBy: approval.approvedBy, approvedAt: approval.approvedAt },
-        );
-      } else {
-        patch.unset(['approval']).set(type === 'product' ? { approvalStatus: 'pending' } : { status: 'draft' });
-      }
-      await patch.commit({ autoGenerateArrayKeys: false });
-    },
-  });
+  let result: Awaited<ReturnType<typeof handleApprovalRequest>>;
+  try {
+    result = await handleApprovalRequest(request.headers.get('authorization'), body, {
+      secret: env.APPROVAL_SIGNING_SECRET,
+      async verifyUser(token) {
+        const res = await fetch(`https://${projectId}.api.sanity.io/v${apiVersion}/users/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        });
+        if (!res.ok) return null;
+        const me = (await res.json()) as { id?: string; name?: string; role?: string; roles?: { name?: string }[] };
+        if (!me?.id) return null;
+        const roles = [me.role, ...(me.roles ?? []).map((r) => r.name)].filter(Boolean);
+        return { id: me.id, name: me.name ?? me.id, isAdministrator: roles.includes('administrator') } satisfies ApprovalUser;
+      },
+      async getDocument(id) {
+        return writeClient.getDocument(id) as Promise<Record<string, unknown> | null>;
+      },
+      async writeApproval(id, type, approval) {
+        const patch = writeClient.patch(id);
+        if (approval) {
+          patch.set(
+            type === 'product'
+              ? { approval, approvalStatus: 'approved' }
+              : { approval, status: 'approved', approvedBy: approval.approvedBy, approvedAt: approval.approvedAt },
+          );
+        } else {
+          patch.unset(['approval']).set(type === 'product' ? { approvalStatus: 'pending' } : { status: 'draft' });
+        }
+        await patch.commit({ autoGenerateArrayKeys: false });
+      },
+    });
+  } catch (error) {
+    // Sanity unreachable or rejected the server token: fail closed, without details.
+    console.error('[approval] upstream error', error instanceof Error ? error.message : error);
+    return Response.json({ error: 'Approval service is temporarily unavailable.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
 
   if (result.status === 200) {
     revalidateTag('sanity', { expire: 0 });

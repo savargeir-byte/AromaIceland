@@ -16,5 +16,11 @@ export async function GET(request: Request) {
   const { GET: enable } = defineEnableDraftMode({
     client: createClient({ projectId, dataset, apiVersion, useCdn: false, token }),
   });
-  return enable(request);
+  try {
+    return await enable(request);
+  } catch (error) {
+    // Sanity unreachable or the read token rejected: never fail open, never leak details.
+    console.error('[draft-mode] could not validate the preview secret', error instanceof Error ? error.message : error);
+    return new Response('Draft preview is temporarily unavailable.', { status: 503, headers: { 'Cache-Control': 'no-store' } });
+  }
 }
