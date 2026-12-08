@@ -4,7 +4,7 @@ import { getContent } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
 import { Catalog } from '@/components/catalog/catalog';
 import { PageHeader } from '@/components/content/page-header';
-import { resolveLocale, type LocaleParams } from '../_lib/params';
+import { resolveLocale, type LocaleParams } from '../../_lib/params';
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = await resolveLocale(params);

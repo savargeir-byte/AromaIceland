@@ -31,10 +31,10 @@ export function BagView({ products }: { products: BagProduct[] }) {
 
   if (valid.length === 0) {
     return (
-      <div className="card-surface flex flex-col items-center px-6 py-20 text-center" data-testid="bag-empty">
+      <div className="card-surface glow-purple flex flex-col items-center px-6 py-24 text-center" data-testid="bag-empty">
         <ShoppingBag aria-hidden className="size-10 text-accent-soft/80" strokeWidth={1.25} />
-        <h2 className="mt-5 font-display text-2xl text-fg">{t('empty')}</h2>
-        <p className="mt-2 max-w-sm text-sm text-fg-muted">{t('emptyHint')}</p>
+        <h2 className="mt-6 font-display text-display-md text-fg">{t('empty')}</h2>
+        <p className="mt-3 max-w-sm text-fg-muted">{t('emptyHint')}</p>
         <ButtonLink href="/products" className="mt-8">
           {t('continue')}
         </ButtonLink>
@@ -53,7 +53,7 @@ export function BagView({ products }: { products: BagProduct[] }) {
             const p = bySlug.get(l.slug)!;
             return (
               <li key={l.slug} className="flex gap-5 py-6" data-testid="bag-line">
-                <div className="relative aspect-[4/5] w-20 shrink-0 overflow-hidden rounded-xl border border-line sm:w-24">
+                <div className="photo-plate relative aspect-square w-20 shrink-0 rounded-xl sm:w-24">
                   <ContentImage image={p.image ?? { alt: '' }} sizes="96px" decorative />
                 </div>
                 <div className="flex min-w-0 flex-1 flex-col justify-between gap-3 sm:flex-row sm:items-start">

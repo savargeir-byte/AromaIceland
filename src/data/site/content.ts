@@ -15,7 +15,22 @@
  *  - Conflicting source facts (phone number, payment methods) are NOT shown;
  *    they are owner review items in BLOCKERS.md.
  */
-import type { Cta, HomeSectionType, Localized, PageKey, PortableBlock } from '@/lib/content/types';
+import type {
+  BentoTileSize,
+  Cta,
+  HeroArt,
+  HeroLayerSlot,
+  HeroMotion,
+  HomeSectionType,
+  LayerDepth,
+  LayerSize,
+  LightingPreset,
+  Localized,
+  PageKey,
+  PortableBlock,
+  SectionLayout,
+  TileMotion,
+} from '@/lib/content/types';
 
 type LCta = { label: Localized; href: Cta['href']; variant?: Cta['variant'] };
 
@@ -95,24 +110,85 @@ export const siteNavigation = {
   footerNote: Localized;
 };
 
-export const siteHero: {
-  eyebrow: Localized;
-  headline: Localized;
-  description: Localized;
-  primaryCta: LCta;
-  secondaryCta: LCta;
-} = {
-  eyebrow: { is: 'Aroma Iceland', en: 'Aroma Iceland' },
-  // src: footer "Check Us Out" block.
-  headline: { is: 'Velkomin til Aroma Iceland', en: 'Welcome to Aroma Iceland' },
-  description: {
-    is: 'Mikið vöruúrval okkar uppfyllir allar þínar þarfir, hverjar og hvar sem þær eru.',
-    en: 'Our great selection of products will cover all of your needs, whatever and wherever they may be.',
-  },
-  primaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'primary' },
-  secondaryCta: { label: { is: 'Afhending', en: 'Delivery Information' }, href: { pathname: '/delivery' }, variant: 'secondary' },
+type LLayer = {
+  key: string;
+  art: HeroArt;
+  slot: HeroLayerSlot;
+  depth: LayerDepth;
+  size: LayerSize;
+  hideOnMobile?: boolean;
 };
 
+export type LocalHeroScene = {
+  key: string;
+  eyebrow?: Localized;
+  headline: Localized;
+  description: Localized;
+  primaryCta?: LCta;
+  secondaryCta?: LCta;
+  layers: LLayer[];
+  lighting: LightingPreset;
+};
+
+/**
+ * Cinematic hero. Imagery is GENERATED, neutral artwork (no catalog photographs
+ * in promotional compositions). Copy is verified source copy only.
+ */
+export const siteHero: { scenes: LocalHeroScene[]; motion: HeroMotion } = {
+  scenes: [
+    {
+      key: 'welcome',
+      eyebrow: { is: 'Aroma Iceland', en: 'Aroma Iceland' },
+      // src: footer "Check Us Out" block.
+      headline: { is: 'Velkomin til Aroma Iceland', en: 'Welcome to Aroma Iceland' },
+      description: {
+        is: 'Mikið vöruúrval okkar uppfyllir allar þínar þarfir, hverjar og hvar sem þær eru.',
+        en: 'Our great selection of products will cover all of your needs, whatever and wherever they may be.',
+      },
+      primaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'primary' },
+      secondaryCta: { label: { is: 'Afhending', en: 'Delivery Information' }, href: { pathname: '/delivery' }, variant: 'secondary' },
+      lighting: 'amethyst',
+      layers: [
+        { key: 'halo', art: 'halo', slot: 'far-right', depth: 'back', size: 'lg' },
+        { key: 'flacon', art: 'flacon', slot: 'center-right', depth: 'mid', size: 'lg' },
+        { key: 'orb', art: 'orb', slot: 'top-right', depth: 'front', size: 'sm', hideOnMobile: true },
+        { key: 'silk', art: 'silk', slot: 'bottom-right', depth: 'front', size: 'md', hideOnMobile: true },
+      ],
+    },
+    {
+      key: 'delivery',
+      eyebrow: { is: 'Afhending', en: 'Delivery' },
+      // src: delivery page, first bullet + "All orders will be delivered discreetly."
+      headline: { is: 'Afhending samdægurs á höfuðborgarsvæðinu', en: 'Same day delivery within the capital area' },
+      description: {
+        is: 'Allar pantanir eru afhentar á látlausan hátt. Frítt ef sótt er.',
+        en: 'All orders will be delivered discreetly. Free for pick-up.',
+      },
+      primaryCta: { label: { is: 'Um afhendingu', en: 'About delivery' }, href: { pathname: '/delivery' }, variant: 'primary' },
+      secondaryCta: { label: { is: 'Skoða vörur', en: 'Shop' }, href: { pathname: '/products' }, variant: 'secondary' },
+      lighting: 'nebula',
+      layers: [
+        { key: 'smoke', art: 'smoke', slot: 'far-right', depth: 'back', size: 'lg' },
+        { key: 'prism', art: 'prism', slot: 'center-right', depth: 'mid', size: 'md' },
+        { key: 'petals', art: 'petals', slot: 'top-left', depth: 'front', size: 'sm', hideOnMobile: true },
+        { key: 'orb', art: 'orb', slot: 'bottom-right', depth: 'front', size: 'sm', hideOnMobile: true },
+      ],
+    },
+  ],
+  motion: { enabled: true, preset: 'float', speed: 'normal', sceneDuration: 9 },
+};
+
+type LTile = {
+  key: string;
+  eyebrow?: Localized;
+  title: Localized;
+  description?: Localized;
+  art: HeroArt;
+  href?: Cta['href'];
+  size: BentoTileSize;
+  motion: TileMotion;
+  lighting: LightingPreset;
+};
 export const siteHomeSections: {
   key: string;
   type: HomeSectionType;
@@ -123,11 +199,99 @@ export const siteHomeSections: {
   body?: Localized<string[]>;
   cta?: LCta;
   limit?: number;
+  layout?: SectionLayout;
+  lighting?: LightingPreset;
+  art?: HeroArt;
+  tiles?: LTile[];
 }[] = [
+  {
+    key: 'discover',
+    type: 'bento',
+    visible: true,
+    eyebrow: { is: 'Uppgötvaðu', en: 'Discover' },
+    // Tile copy reuses verified category descriptions and delivery/about source copy.
+    title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
+    layout: 'bento',
+    lighting: 'amethyst',
+    tiles: [
+      {
+        key: 'toys',
+        eyebrow: { is: 'Flokkur', en: 'Category' },
+        title: { is: 'Kynlífstæki', en: 'Sex toys' },
+        description: { is: 'Kynlífstæki fyrir fullorðna.', en: 'Sex toys for adults.' },
+        art: 'silk',
+        href: { pathname: '/categories/[slug]', params: { slug: 'kynlifstaeki' } },
+        size: 'feature',
+        motion: 'drift',
+        lighting: 'amethyst',
+      },
+      {
+        key: 'lubes',
+        eyebrow: { is: 'Flokkur', en: 'Category' },
+        title: { is: 'Sleipiefni', en: 'Lubes' },
+        description: { is: 'Sleipiefni fyrir fullorðna.', en: 'Lubricants for adults.' },
+        art: 'flacon',
+        href: { pathname: '/categories/[slug]', params: { slug: 'sleipiefni' } },
+        size: 'tall',
+        motion: 'zoom',
+        lighting: 'nebula',
+      },
+      {
+        key: 'all',
+        eyebrow: { is: 'Verslun', en: 'Shop' },
+        title: { is: 'Allar vörur', en: 'All products' },
+        art: 'orb',
+        href: { pathname: '/products' },
+        size: 'square',
+        motion: 'zoom',
+        lighting: 'dusk',
+      },
+      {
+        key: 'delivery',
+        eyebrow: { is: 'Afhending', en: 'Delivery' },
+        title: { is: 'Afhent á látlausan hátt', en: 'Delivered discreetly' },
+        description: {
+          is: 'Afhending samdægurs á höfuðborgarsvæðinu. Frítt ef sótt er.',
+          en: 'Same day delivery within the Reykjavík capital area. Free for pick-up.',
+        },
+        art: 'smoke',
+        href: { pathname: '/delivery' },
+        size: 'wide',
+        motion: 'drift',
+        lighting: 'midnight',
+      },
+      {
+        key: 'faq',
+        eyebrow: { is: 'Spurt og svarað', en: 'Questions' },
+        title: { is: 'Algengar spurningar', en: 'Frequently asked questions' },
+        art: 'prism',
+        href: { pathname: '/faq' },
+        size: 'square',
+        motion: 'zoom',
+        lighting: 'amethyst',
+      },
+      {
+        key: 'about',
+        eyebrow: { is: 'Um okkur', en: 'About' },
+        title: { is: 'Um Aroma Iceland', en: 'About Aroma Iceland' },
+        // src: footer "Check Us Out" block.
+        description: {
+          is: 'Njóttu framúrskarandi verslunarupplifunar og hafðu samband við þjónustuverið okkar með spurningar eða athugasemdir.',
+          en: 'Enjoy our exceptional shopping experience and contact our customer service with questions or comments.',
+        },
+        art: 'petals',
+        href: { pathname: '/about' },
+        size: 'wide',
+        motion: 'drift',
+        lighting: 'dusk',
+      },
+    ],
+  },
   {
     key: 'categories',
     type: 'featuredCategories',
-    visible: true,
+    // Hidden by default: the bento section above already presents the categories.
+    visible: false,
     eyebrow: { is: 'Flokkar', en: 'Categories' },
     // src: homepage heading "Popular Categories".
     title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
@@ -140,7 +304,9 @@ export const siteHomeSections: {
     eyebrow: { is: 'Úrval', en: 'Selection' },
     title: { is: 'Valdar vörur', en: 'Featured products' },
     cta: { label: { is: 'Allar vörur', en: 'All products' }, href: { pathname: '/products' } },
-    limit: 4,
+    limit: 6,
+    layout: 'rail',
+    lighting: 'nebula',
   },
   {
     key: 'announcement',
@@ -151,7 +317,8 @@ export const siteHomeSections: {
   {
     key: 'new',
     type: 'newArrivals',
-    visible: true,
+    // Hidden by default: with the current catalog it repeats the featured products.
+    visible: false,
     eyebrow: { is: 'Nýtt', en: 'New' },
     title: { is: 'Nýjar vörur', en: 'New arrivals' },
     limit: 4,
@@ -174,6 +341,9 @@ export const siteHomeSections: {
       ],
     },
     cta: { label: { is: 'Lesa meira', en: 'Read more' }, href: { pathname: '/about' } },
+    layout: 'split',
+    lighting: 'dusk',
+    art: 'flacon',
   },
   {
     key: 'service',
@@ -199,6 +369,9 @@ export const siteHomeSections: {
       en: 'Same day delivery within the Reykjavík capital area (between 10:00 and 21:00). No minimum order. Flat rate delivery charge of 2.500 kr. Free for pick-up.',
     },
     cta: { label: { is: 'Um afhendingu', en: 'About delivery' }, href: { pathname: '/delivery' } },
+    layout: 'spotlight',
+    lighting: 'midnight',
+    art: 'smoke',
   },
   {
     key: 'faq',
@@ -221,6 +394,9 @@ export const siteHomeSections: {
       en: 'Thanks for your interest in Aroma Iceland. For more information, get in touch with us. We look forward to hearing from you.',
     },
     cta: { label: { is: 'Hafa samband', en: 'Contact Us' }, href: { pathname: '/contact' } },
+    layout: 'centered',
+    lighting: 'amethyst',
+    art: 'halo',
   },
 ];
 

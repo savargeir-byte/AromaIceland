@@ -85,14 +85,90 @@ export interface Navigation {
   footerNote: string;
 }
 
-export interface Hero {
+/* ------------------------------------------------------------------
+   V2 – cinematic hero, bento tiles and visual presets.
+   Every visual option is a CLOSED list of presets (validated in Sanity and
+   here): the CMS can never inject CSS, scripts or arbitrary class names.
+   ------------------------------------------------------------------ */
+
+/** Generated, neutral artwork used when no approved photograph is chosen. */
+export type HeroArt = 'flacon' | 'orb' | 'silk' | 'petals' | 'smoke' | 'halo' | 'prism';
+
+/** Predefined positions for floating hero layers (desktop; mobile uses its own composition). */
+export type HeroLayerSlot = 'top-left' | 'top-right' | 'center-right' | 'bottom-left' | 'bottom-right' | 'far-right';
+
+export type LayerDepth = 'back' | 'mid' | 'front';
+export type LayerSize = 'sm' | 'md' | 'lg';
+
+/** Purple lighting presets for the hero and sections. */
+export type LightingPreset = 'amethyst' | 'nebula' | 'dusk' | 'midnight';
+
+export type MotionPreset = 'float' | 'drift' | 'calm';
+export type MotionSpeed = 'slow' | 'normal' | 'lively';
+
+export interface HeroLayer {
+  key: string;
+  /** Approved photograph (Sanity image). When absent, `art` is rendered. */
+  image?: ImageAsset;
+  art?: HeroArt;
+  slot: HeroLayerSlot;
+  depth: LayerDepth;
+  size: LayerSize;
+  /** Hide this layer on phones (the mobile composition shows at most two layers). */
+  hideOnMobile?: boolean;
+}
+
+/** One hero composition. Several scenes crossfade; the first is the static fallback. */
+export interface HeroScene {
+  key: string;
   eyebrow?: string;
   headline: string;
   description: string;
   primaryCta?: Cta;
   secondaryCta?: Cta;
+  /** Full-bleed background photograph (desktop) and optional portrait crop for phones. */
   image?: ImageAsset;
   mobileImage?: ImageAsset;
+  layers: HeroLayer[];
+  lighting: LightingPreset;
+}
+
+export interface HeroMotion {
+  /** Master switch. Off ⇒ static first scene, no floating, no crossfade. */
+  enabled: boolean;
+  preset: MotionPreset;
+  speed: MotionSpeed;
+  /** Seconds each scene stays before crossfading (only when there are 2+ scenes). */
+  sceneDuration: number;
+}
+
+export interface HeroVideo {
+  /** MP4/WebM URL (Sanity file CDN). Never autoplays for reduced-motion users. */
+  src: string;
+  poster?: ImageAsset;
+}
+
+export interface Hero {
+  /** Ordered; at least one. Scene 0 carries the page's <h1>. */
+  scenes: HeroScene[];
+  motion: HeroMotion;
+  video?: HeroVideo;
+}
+
+export type BentoTileSize = 'feature' | 'wide' | 'tall' | 'square';
+export type TileMotion = 'drift' | 'zoom' | 'still';
+
+export interface BentoTile {
+  key: string;
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  image?: ImageAsset;
+  art?: HeroArt;
+  href?: InternalHref;
+  size: BentoTileSize;
+  motion: TileMotion;
+  lighting: LightingPreset;
 }
 
 export type HomeSectionType =
@@ -104,7 +180,15 @@ export type HomeSectionType =
   | 'delivery'
   | 'about'
   | 'faq'
-  | 'contact';
+  | 'contact'
+  | 'bento';
+
+/**
+ * Layout presets. Each section type supports a subset (see SECTION_LAYOUTS in
+ * src/sanity/schemaTypes/constants.ts); an unsupported value falls back to the
+ * type's default.
+ */
+export type SectionLayout = 'editorial' | 'bento' | 'spotlight' | 'rail' | 'split' | 'centered';
 
 export interface HomeSection {
   key: string;
@@ -118,6 +202,13 @@ export interface HomeSection {
   cta?: Cta;
   /** Max items for product / category / faq lists. */
   limit?: number;
+  layout?: SectionLayout;
+  lighting?: LightingPreset;
+  /** Section imagery (about / delivery / contact). Generated art when absent. */
+  image?: ImageAsset;
+  art?: HeroArt;
+  /** Tiles for `bento` sections. */
+  tiles?: BentoTile[];
 }
 
 export interface HomePage {

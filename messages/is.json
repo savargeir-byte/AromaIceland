@@ -16,7 +16,10 @@
     "bagWithCount": "Innkaupapoki, {count, plural, =0 {tómur} one {# vara} other {# vörur}}",
     "language": "Tungumál",
     "switchLanguage": "Skipta um tungumál",
-    "languageNames": { "is": "Íslenska", "en": "English" },
+    "languageNames": {
+      "is": "Íslenska",
+      "en": "English"
+    },
     "home": "Forsíða",
     "breadcrumb": "Brauðmolar",
     "readMore": "Lesa meira",
@@ -32,9 +35,10 @@
     "contactUnverified": "Samskiptaupplýsingar hafa ekki enn verið staðfestar af eiganda og eru því ekki birtar.",
     "noAnnouncements": "Engar tilkynningar í augnablikinu.",
     "servicePoints": {
-      "bag": "Innkaupapoki vistast í vafranum",
+      "discreet": "Allar pantanir eru afhentar á látlausan hátt",
+      "adults": "Við seljum ekki ólögráða einstaklingum",
       "languages": "Íslenska og enska",
-      "noData": "Engum persónuupplýsingum safnað"
+      "privacy": "Engum persónuupplýsingum safnað á vefnum"
     }
   },
   "product": {
@@ -102,12 +106,16 @@
     "empty": "Ekkert fannst",
     "emptyHint": "Prófaðu önnur eða færri leitarorð.",
     "hint": "Sláðu inn að minnsta kosti tvo stafi.",
-    "kinds": { "product": "Vara", "category": "Flokkur", "page": "Síða" }
+    "kinds": {
+      "product": "Vara",
+      "category": "Flokkur",
+      "page": "Síða"
+    }
   },
   "bag": {
     "title": "Innkaupapoki",
     "empty": "Innkaupapokinn er tómur",
-    "emptyHint": "Bættu sýnishornsvörum í pokann til að prófa virknina.",
+    "emptyHint": "Skoðaðu vöruúrvalið og bættu vörum í pokann.",
     "continue": "Halda áfram að versla",
     "subtotal": "Millisamtala",
     "total": "Samtals",
@@ -116,7 +124,7 @@
     "decrease": "Minnka magn af {title}",
     "quantityOf": "Magn af {title}",
     "checkoutDisabled": "Pöntun ekki virk",
-    "demoNotice": "Þetta er sýnishorn af innkaupapoka. Pokinn er eingöngu geymdur í þessum vafra, engar pantanir eru sendar og engum greiðsluupplýsingum er safnað.",
+    "demoNotice": "Netpantanir eru ekki virkar enn. Pokinn geymist aðeins í þessum vafra og engum greiðsluupplýsingum er safnað.",
     "shippingNote": "Sendingarkostnaður verður reiknaður þegar afhendingarmátar hafa verið ákveðnir.",
     "items": "{count, plural, =0 {Engar vörur} one {# vara} other {# vörur}}",
     "clear": "Tæma poka",
@@ -158,5 +166,11 @@
     "searchTitle": "Leit",
     "bagTitle": "Innkaupapoki",
     "notFoundTitle": "Síða fannst ekki"
+  },
+  "hero": {
+    "pause": "Gera hlé á hreyfingu",
+    "play": "Spila hreyfingu",
+    "scenes": "Velja senu",
+    "scene": "Sýna senu {index} af {total}: {title}"
   }
 }

@@ -192,11 +192,17 @@ export const localProvider: ContentProvider = {
   async getHomePage(locale) {
     return {
       hero: {
-        eyebrow: t(siteHero.eyebrow, locale),
-        headline: t(siteHero.headline, locale),
-        description: t(siteHero.description, locale),
-        primaryCta: cta(siteHero.primaryCta, locale),
-        secondaryCta: cta(siteHero.secondaryCta, locale),
+        scenes: siteHero.scenes.map((s) => ({
+          key: s.key,
+          eyebrow: s.eyebrow && t(s.eyebrow, locale),
+          headline: t(s.headline, locale),
+          description: t(s.description, locale),
+          primaryCta: cta(s.primaryCta, locale),
+          secondaryCta: cta(s.secondaryCta, locale),
+          layers: s.layers.map((l) => ({ ...l })),
+          lighting: s.lighting,
+        })),
+        motion: { ...siteHero.motion },
       },
       sections: siteHomeSections.map((s) => ({
         key: s.key,
@@ -208,6 +214,20 @@ export const localProvider: ContentProvider = {
         body: s.body && t(s.body, locale),
         cta: cta(s.cta, locale),
         limit: s.limit,
+        layout: s.layout,
+        lighting: s.lighting,
+        art: s.art,
+        tiles: s.tiles?.map((tile) => ({
+          key: tile.key,
+          eyebrow: tile.eyebrow && t(tile.eyebrow, locale),
+          title: t(tile.title, locale),
+          description: tile.description && t(tile.description, locale),
+          art: tile.art,
+          href: tile.href,
+          size: tile.size,
+          motion: tile.motion,
+          lighting: tile.lighting,
+        })),
       })),
       seo: {},
     };

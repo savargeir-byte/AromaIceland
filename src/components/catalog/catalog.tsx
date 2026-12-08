@@ -121,7 +121,7 @@ function CatalogBody({
               value={query.sort}
               disabled={!update}
               onChange={(e) => update?.({ sort: e.target.value === 'featured' ? undefined : e.target.value })}
-              className="h-9 rounded-full border border-line-strong bg-ink-800 px-4 pr-8 text-sm text-fg"
+              className="h-11 rounded-full border border-line-strong bg-ink-800 px-4 pr-8 text-sm text-fg"
               data-testid="sort-select"
             >
               {SORT_OPTIONS.map((s) => (
@@ -161,7 +161,7 @@ function CatalogBody({
       <dialog
         ref={dialogRef}
         aria-label={t('filters')}
-        className="m-0 mr-auto h-dvh max-h-none w-[min(22rem,88vw)] max-w-none border-r border-line bg-ink-800 p-0 text-fg"
+        className="m-0 mr-auto h-dvh max-h-none w-[min(24rem,90vw)] max-w-none border-r border-line bg-ink-900 bg-[radial-gradient(90%_50%_at_0%_0%,rgb(147_51_234/0.25),transparent_70%)] p-0 text-fg"
         onClick={(e) => {
           if (e.target === dialogRef.current) dialogRef.current?.close();
         }}
@@ -383,7 +383,7 @@ function Pagination({ page, totalPages, searchParams }: { page: number; totalPag
 
 export function EmptyState({ title, hint, action }: { title: string; hint: string; action?: ReactNode }) {
   return (
-    <div className="card-surface flex flex-col items-center px-6 py-20 text-center" data-testid="empty-state">
+    <div className="card-surface glow-purple flex flex-col items-center px-6 py-24 text-center" data-testid="empty-state">
       <PackageSearch aria-hidden className="size-10 text-accent-soft/80" strokeWidth={1.25} />
       <h2 className="mt-5 font-display text-2xl text-fg">{title}</h2>
       <p className="mt-2 max-w-sm text-sm text-fg-muted">{hint}</p>

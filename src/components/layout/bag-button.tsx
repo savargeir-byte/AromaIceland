@@ -14,7 +14,7 @@ export function BagButton() {
     <Link
       href="/bag"
       aria-label={t('bagWithCount', { count })}
-      className="relative inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
+      className="relative inline-flex size-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
     >
       <ShoppingBag aria-hidden className="size-[1.15rem]" strokeWidth={1.6} />
       {count > 0 ? (

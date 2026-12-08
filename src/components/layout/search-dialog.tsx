@@ -16,7 +16,7 @@ export function SearchDialog() {
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
+        className="inline-flex size-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
         aria-label={t('openSearch')}
         aria-haspopup="dialog"
       >
@@ -25,12 +25,12 @@ export function SearchDialog() {
       <dialog
         ref={ref}
         aria-label={t('search')}
-        className="m-0 mx-auto mt-[12vh] w-[min(42rem,calc(100%-2rem))] max-w-none rounded-3xl border border-line-strong bg-ink-800 p-0 text-fg shadow-2xl shadow-black/70"
+        className="m-0 mx-auto mt-[12vh] w-[min(44rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-[1.75rem] border border-line-strong bg-ink-800 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(147_51_234/0.22),transparent_60%)] p-0 text-fg shadow-[0_40px_120px_-30px_rgb(147_51_234/0.45)] open:animate-[dialog-in_0.4s_var(--ease-premium)]"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}
       >
-        <form action={action} method="get" role="search" className="flex items-center gap-3 p-3 pl-5">
+        <form action={action} method="get" role="search" className="flex items-center gap-3 p-4 pl-6">
           <Search aria-hidden className="size-5 shrink-0 text-accent-soft" strokeWidth={1.6} />
           <label htmlFor="site-search" className="sr-only">
             {t('search')}
@@ -44,7 +44,7 @@ export function SearchDialog() {
             minLength={2}
             maxLength={100}
             placeholder={t('searchPlaceholder')}
-            className="h-12 min-w-0 flex-1 bg-transparent text-lg outline-none placeholder:text-fg-subtle"
+            className="h-14 min-w-0 flex-1 bg-transparent font-display text-2xl outline-none placeholder:text-fg-subtle"
           />
           <button
             type="button"

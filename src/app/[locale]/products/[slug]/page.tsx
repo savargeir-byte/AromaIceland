@@ -84,9 +84,10 @@ export default async function ProductPage({ params }: SlugParams) {
           ]}
         />
       </div>
-      <article className="container-page grid gap-10 py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-14">
+      <article className="container-page relative isolate grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-20 lg:py-16" data-lighting="amethyst">
+        <div aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(147_51_234/0.25),transparent)]" />
         <ProductGallery images={product.images} />
-        <div className="min-w-0 lg:pt-6">
+        <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-4">
           <div className="flex flex-wrap gap-2">
             {product.isDemo ? <Badge tone="demo">{t('common.demoBadge')}</Badge> : null}
             {product.isNew ? <Badge tone="accent">{t('product.new')}</Badge> : null}
@@ -111,7 +112,7 @@ export default async function ProductPage({ params }: SlugParams) {
             <AddToBag slug={product.slug} title={product.title} availability={product.availability} />
           </div>
 
-          <div className="mt-10 border-t border-line pt-8">
+          <div className="mt-12 border-t border-line pt-8">
             <h2 className="eyebrow mb-4 text-fg-subtle">{t('product.description')}</h2>
             <div className="space-y-4 text-fg-muted">
               {product.description.map((p, i) => (
@@ -139,7 +140,7 @@ export default async function ProductPage({ params }: SlugParams) {
                 <Link
                   key={c.slug}
                   href={{ pathname: '/categories/[slug]', params: { slug: c.slug } }}
-                  className="rounded-full border border-line px-3 py-1 text-fg-muted hover:border-line-strong hover:text-fg"
+                  className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-fg-muted transition-colors hover:border-accent-soft/50 hover:text-fg"
                 >
                   {c.title}
                 </Link>
@@ -152,7 +153,7 @@ export default async function ProductPage({ params }: SlugParams) {
       {related.length ? (
         <section aria-labelledby="related-title" className="container-page py-16 md:py-24">
           <SectionHeading id="related-title" title={t('product.related')} />
-          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
+          <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {related.map((p) => (
               <li key={p.id}>
                 <ProductCard product={p} />

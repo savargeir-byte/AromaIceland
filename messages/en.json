@@ -16,7 +16,10 @@
     "bagWithCount": "Shopping bag, {count, plural, =0 {empty} one {# item} other {# items}}",
     "language": "Language",
     "switchLanguage": "Change language",
-    "languageNames": { "is": "Íslenska", "en": "English" },
+    "languageNames": {
+      "is": "Íslenska",
+      "en": "English"
+    },
     "home": "Home",
     "breadcrumb": "Breadcrumb",
     "readMore": "Read more",
@@ -32,9 +35,10 @@
     "contactUnverified": "Contact details have not yet been verified by the owner and are therefore not shown.",
     "noAnnouncements": "No announcements at the moment.",
     "servicePoints": {
-      "bag": "Shopping bag is saved in your browser",
+      "discreet": "All orders are delivered discreetly",
+      "adults": "We do not sell to minors",
       "languages": "Icelandic and English",
-      "noData": "No personal data collected"
+      "privacy": "No personal data is collected on this website"
     }
   },
   "product": {
@@ -102,12 +106,16 @@
     "empty": "Nothing found",
     "emptyHint": "Try different or fewer search terms.",
     "hint": "Type at least two characters.",
-    "kinds": { "product": "Product", "category": "Category", "page": "Page" }
+    "kinds": {
+      "product": "Product",
+      "category": "Category",
+      "page": "Page"
+    }
   },
   "bag": {
     "title": "Shopping bag",
     "empty": "Your bag is empty",
-    "emptyHint": "Add demonstration products to try out the bag.",
+    "emptyHint": "Browse the collection and add products to your bag.",
     "continue": "Continue shopping",
     "subtotal": "Subtotal",
     "total": "Total",
@@ -116,7 +124,7 @@
     "decrease": "Decrease quantity of {title}",
     "quantityOf": "Quantity of {title}",
     "checkoutDisabled": "Checkout not available",
-    "demoNotice": "This is a demonstration shopping bag. It is stored only in this browser, no orders are sent and no payment details are collected.",
+    "demoNotice": "Online ordering is not active yet. Your bag is only kept in this browser and no payment details are collected.",
     "shippingNote": "Shipping costs will be calculated once delivery options have been decided.",
     "items": "{count, plural, =0 {No items} one {# item} other {# items}}",
     "clear": "Empty bag",
@@ -158,5 +166,11 @@
     "searchTitle": "Search",
     "bagTitle": "Shopping bag",
     "notFoundTitle": "Page not found"
+  },
+  "hero": {
+    "pause": "Pause motion",
+    "play": "Play motion",
+    "scenes": "Choose scene",
+    "scene": "Show scene {index} of {total}: {title}"
   }
 }

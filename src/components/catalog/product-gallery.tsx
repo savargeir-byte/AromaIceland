@@ -22,7 +22,7 @@ export function ProductGallery({ images }: { images: ImageAsset[] }) {
   if (!current) return null;
   return (
     <div className="flex min-w-0 flex-col gap-4 lg:flex-row-reverse" aria-label={t('gallery')} role="region">
-      <div className="relative aspect-[4/5] min-w-0 flex-1 overflow-hidden rounded-[var(--radius-card)] border border-line bg-ink-800">
+      <div className="photo-plate relative aspect-square min-w-0 flex-1 rounded-[var(--radius-tile)] border border-line shadow-[0_50px_100px_-50px_rgb(147_51_234/0.6)]">
         <Visual image={current} sizes="(min-width: 1024px) 50vw, 100vw" priority />
       </div>
       {images.length > 1 ? (
@@ -35,8 +35,8 @@ export function ProductGallery({ images }: { images: ImageAsset[] }) {
                 aria-label={t('showImage', { index: i + 1, total: images.length })}
                 aria-current={i === active ? 'true' : undefined}
                 className={cn(
-                  'relative block aspect-[4/5] w-16 overflow-hidden rounded-xl border transition-[border-color,opacity] lg:w-20',
-                  i === active ? 'border-accent-soft/70' : 'border-line opacity-60 hover:opacity-100',
+                  'photo-plate relative block aspect-square w-16 rounded-xl border-2 transition-[border-color,opacity] lg:w-20',
+                  i === active ? 'border-accent-soft' : 'border-transparent opacity-60 hover:opacity-100',
                 )}
               >
                 <span aria-hidden className="absolute inset-0">

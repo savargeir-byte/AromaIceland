@@ -39,8 +39,8 @@ export function LanguageSwitcher({ className, variant = 'compact' }: { className
             lang={l}
             aria-current={active ? 'true' : undefined}
             className={cn(
-              'inline-flex h-8 items-center justify-center rounded-full px-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors',
-              active ? 'bg-white/[0.08] text-fg' : 'text-fg-subtle hover:text-fg',
+              'inline-flex h-10 min-w-10 items-center justify-center rounded-full px-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-colors',
+              active ? 'bg-accent/25 text-fg ring-1 ring-accent-soft/30' : 'text-fg-subtle hover:text-fg',
             )}
           >
             {variant === 'full' ? (

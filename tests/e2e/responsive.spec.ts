@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures';
 
-const WIDTHS = [375, 390, 768, 1024, 1440, 1920];
-const PAGES = ['/is', '/en/products', '/is/vorur/strap-on-dildo-med-titring-og-strap-on', '/is/flokkar/sleipiefni', '/is/innkaupapoki', '/is/skilmalar', '/is/hafa-samband'];
+const WIDTHS = [360, 375, 390, 430, 768, 1024, 1440, 1920];
+const PAGES = ['/is', '/en', '/en/products', '/is/um-okkur', '/is/afhending', '/is/ekki-til', '/is/vorur/strap-on-dildo-med-titring-og-strap-on', '/is/flokkar/sleipiefni', '/is/innkaupapoki', '/is/skilmalar', '/is/hafa-samband'];
 
 test.describe('responsive layout', () => {
   test.skip(({ isMobile }) => isMobile, 'viewport widths are set explicitly');

@@ -7,7 +7,7 @@ test.describe('homepage', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'is');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Velkomin til Aroma Iceland');
     await expect(page.getByText('Þróunarútgáfa')).toHaveCount(0);
-    for (const s of ['home-categories', 'home-featured', 'home-new', 'home-about', 'home-faq', 'home-contact']) {
+    for (const s of ['home-discover', 'home-featured', 'home-about', 'home-service', 'home-delivery', 'home-faq', 'home-contact']) {
       await expect(page.locator(`[data-section="${s}"]`)).toBeVisible();
     }
     await expect(page.getByTestId('product-card').first()).toBeVisible();

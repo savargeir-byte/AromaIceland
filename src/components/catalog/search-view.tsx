@@ -65,7 +65,7 @@ function SearchBody({ docs, action, query }: { docs: SearchDocument[]; action: s
             <ul className="divide-y divide-line border-y border-line">
               {results.map((r) => (
                 <li key={`${r.kind}-${r.id}`} className="group relative flex items-center gap-5 py-5" data-testid="search-result">
-                  <div className="relative aspect-[4/5] w-16 shrink-0 overflow-hidden rounded-xl border border-line">
+                  <div className="photo-plate relative aspect-square w-16 shrink-0 rounded-xl">
                     <ContentImage image={r.image ?? { alt: '' }} sizes="64px" decorative />
                   </div>
                   <div className="min-w-0 flex-1">

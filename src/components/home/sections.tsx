@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowRight, Globe2, Megaphone, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
+import { ArrowRight, Globe2, Megaphone, PackageCheck, ShieldCheck, UserCheck } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 import type {
@@ -7,16 +7,23 @@ import type {
   Category,
   FaqItem,
   HomeSection,
+  HomeSectionType,
   Product,
+  SectionLayout,
   SiteSettings,
 } from '@/lib/content/types';
 import { ButtonLink } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/section-heading';
+import { AccentTitle } from '@/components/ui/accent-title';
+import { ContentImage } from '@/components/ui/content-image';
 import { ProductCard } from '@/components/catalog/product-card';
 import { CategoryCard } from '@/components/catalog/category-card';
 import { FaqList } from '@/components/content/faq-list';
-import { Art } from '@/components/ui/art';
+import { HeroArtwork, ArtBackdrop } from '@/components/art/hero-art';
 import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/cn';
+import { BentoSection } from './bento';
+import { Reveal } from '@/components/ui/reveal';
 
 export interface HomeData {
   products: Product[];
@@ -26,89 +33,196 @@ export interface HomeData {
   settings: SiteSettings;
 }
 
-function SectionCta({ section }: { section: HomeSection }) {
+/** Layouts each section type supports; the first is its default. Unknown values fall back. */
+const LAYOUTS: Record<HomeSectionType, SectionLayout[]> = {
+  bento: ['bento'],
+  featuredCategories: ['editorial', 'bento'],
+  featuredProducts: ['editorial', 'rail'],
+  newArrivals: ['rail', 'editorial'],
+  announcements: ['spotlight'],
+  about: ['split', 'centered'],
+  customerService: ['editorial', 'centered'],
+  delivery: ['spotlight', 'split'],
+  faq: ['split', 'centered'],
+  contact: ['centered', 'split'],
+};
+
+export function resolveLayout(type: HomeSectionType, layout: SectionLayout | undefined): SectionLayout {
+  const allowed = LAYOUTS[type];
+  return layout && allowed.includes(layout) ? layout : allowed[0]!;
+}
+
+function SectionLink({ section }: { section: HomeSection }) {
   if (!section.cta) return null;
   return (
-    <Link href={section.cta.href} className="group inline-flex items-center gap-2 text-sm text-fg-muted transition-colors hover:text-fg">
+    <Link
+      href={section.cta.href}
+      className="group inline-flex min-h-11 items-center gap-3 text-sm font-medium text-fg-muted transition-colors hover:text-fg"
+    >
       {section.cta.label}
-      <ArrowRight aria-hidden className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+      <span className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong transition-[background-color,color,border-color] duration-500 group-hover:border-transparent group-hover:bg-fg group-hover:text-ink-900">
+        <ArrowRight aria-hidden className="size-4" />
+      </span>
     </Link>
   );
 }
 
-function Wrap({ id, children, tone = 'plain' }: { id: string; children: ReactNode; tone?: 'plain' | 'raised' }) {
+function Wrap({
+  id,
+  children,
+  section,
+  tone = 'plain',
+  className,
+}: {
+  id: string;
+  children: ReactNode;
+  section: HomeSection;
+  tone?: 'plain' | 'raised';
+  className?: string;
+}) {
   return (
     <section
       aria-labelledby={`${id}-title`}
       data-section={id}
-      className={tone === 'raised' ? 'relative border-y border-line bg-ink-800/60 py-20 md:py-28' : 'py-20 md:py-28'}
+      data-lighting={section.lighting ?? 'amethyst'}
+      className={cn('relative isolate py-20 md:py-32', tone === 'raised' && 'bg-ink-800/40', className)}
     >
-      <div className="container-page">{children}</div>
+      {tone === 'raised' ? (
+        <>
+          <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_0%,var(--l3),transparent_70%)] opacity-50" />
+        </>
+      ) : null}
+      {children}
     </section>
+  );
+}
+
+/** Image or generated art inside a lit frame (about / delivery / contact). */
+function ArtPanel({ section, uid, className, art = 'flacon' }: { section: HomeSection; uid: string; className?: string; art?: NonNullable<HomeSection['art']> }) {
+  return (
+    <div className={cn('relative overflow-hidden rounded-[var(--radius-tile)] border border-line', className)}>
+      <ArtBackdrop />
+      {section.image?.url ? (
+        <ContentImage image={section.image} sizes="(min-width: 1024px) 45vw, 100vw" />
+      ) : (
+        <div aria-hidden className="absolute inset-0 flex items-center justify-center">
+          <div className="ambient-float w-[64%]">
+            <HeroArtwork motif={section.art ?? art} uid={uid} />
+          </div>
+        </div>
+      )}
+      <div aria-hidden className="grain absolute inset-0" />
+    </div>
+  );
+}
+
+function ProductsSection({ s, id, list, layout }: { s: HomeSection; id: string; list: Product[]; layout: SectionLayout }) {
+  if (layout === 'rail') {
+    return (
+      <Wrap id={id} section={s} tone={s.type === 'newArrivals' ? 'raised' : 'plain'} className="overflow-hidden">
+        <div className="container-page">
+          <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionLink section={s} />} />
+        </div>
+        <ul className="rail mt-12 md:mt-14" aria-label={s.title}>
+          {list.map((p, i) => (
+            <Reveal as="li" key={p.id} index={i % 4}>
+              <ProductCard product={p} sizes="(min-width: 1024px) 26vw, (min-width: 640px) 40vw, 72vw" />
+            </Reveal>
+          ))}
+        </ul>
+      </Wrap>
+    );
+  }
+  // Editorial: one hero product, the rest in a tighter grid beside it.
+  const [lead, ...rest] = list;
+  return (
+    <Wrap id={id} section={s} tone={s.type === 'newArrivals' ? 'raised' : 'plain'}>
+      <div className="container-page">
+        <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionLink section={s} />} />
+        <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 md:mt-16 lg:grid-cols-4 lg:gap-6">
+          {lead ? (
+            <Reveal as="li" className="col-span-2 lg:row-span-2" index={0}>
+              <ProductCard product={lead} size="lg" sizes="(min-width: 1024px) 45vw, 100vw" />
+            </Reveal>
+          ) : null}
+          {rest.slice(0, 4).map((p, i) => (
+            <Reveal as="li" key={p.id} index={i + 1}>
+              <ProductCard product={p} />
+            </Reveal>
+          ))}
+        </ul>
+      </div>
+    </Wrap>
   );
 }
 
 export async function HomeSections({ sections, data, locale }: { sections: HomeSection[]; data: HomeData; locale: Locale }) {
   const t = await getTranslations({ locale });
   const visible = sections.filter((s) => s.visible);
+  const shown = new Set<string>();
 
   return (
     <>
       {visible.map((s) => {
         const id = `home-${s.key}`;
+        const layout = resolveLayout(s.type, s.layout);
         switch (s.type) {
+          case 'bento':
+            return <BentoSection key={s.key} section={s} id={id} />;
+
           case 'featuredCategories': {
             const cats = data.categories.filter((c) => c.featured).slice(0, s.limit ?? 4);
             if (cats.length === 0) return null;
             return (
-              <Wrap key={s.key} id={id}>
-                <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionCta section={s} />} />
-                <ul className="mt-12 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
-                  {cats.map((c) => (
-                    <li key={c.id}>
-                      <CategoryCard category={c} />
-                    </li>
-                  ))}
-                </ul>
+              <Wrap key={s.key} id={id} section={s}>
+                <div className="container-page">
+                  <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionLink section={s} />} />
+                  <ul className={cn('mt-12 grid gap-4 sm:gap-6 md:mt-16', cats.length > 2 ? 'grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2')}>
+                    {cats.map((c, i) => (
+                      <Reveal as="li" key={c.id} index={i}>
+                        <CategoryCard category={c} />
+                      </Reveal>
+                    ))}
+                  </ul>
+                </div>
               </Wrap>
             );
           }
+
           case 'featuredProducts':
           case 'newArrivals': {
-            const list = (
+            // Never repeat a product that an earlier section already showed.
+            const pool =
               s.type === 'featuredProducts'
                 ? data.products.filter((p) => p.featured)
-                : [...data.products].filter((p) => p.isNew).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-            ).slice(0, s.limit ?? 4);
+                : [...data.products].filter((p) => p.isNew).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+            const list = pool.filter((p) => !shown.has(p.id)).slice(0, s.limit ?? 4);
             if (list.length === 0) return null;
-            return (
-              <Wrap key={s.key} id={id} tone={s.type === 'newArrivals' ? 'raised' : 'plain'}>
-                <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionCta section={s} />} />
-                <ul className="mt-12 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
-                  {list.map((p) => (
-                    <li key={p.id}>
-                      <ProductCard product={p} />
-                    </li>
-                  ))}
-                </ul>
-              </Wrap>
-            );
+            list.forEach((p) => shown.add(p.id));
+            return <ProductsSection key={s.key} s={s} id={id} list={list} layout={layout} />;
           }
+
           case 'announcements': {
             if (data.announcements.length === 0) return null;
             return (
-              <section key={s.key} aria-label={s.title} data-section={id} className="py-6">
+              <section key={s.key} aria-label={s.title} data-section={id} className="py-8 md:py-10" data-lighting={s.lighting ?? 'nebula'}>
                 <div className="container-page space-y-4">
                   {data.announcements.map((a) => (
-                    <div
+                    <Reveal
                       key={a.id}
-                      className="relative overflow-hidden rounded-[var(--radius-card)] border border-accent/25 bg-[linear-gradient(120deg,rgb(126_34_206/0.25),rgb(24_24_31/0.9)_55%)] px-6 py-8 md:flex md:items-center md:justify-between md:gap-10 md:px-10"
+                      index={0}
+                      className="relative isolate overflow-hidden rounded-[var(--radius-tile)] border border-accent/30 px-6 py-8 md:flex md:items-center md:justify-between md:gap-10 md:px-12 md:py-10"
                     >
-                      <div className="flex gap-4">
-                        <Megaphone aria-hidden className="mt-1 size-5 shrink-0 text-accent-soft" strokeWidth={1.5} />
+                      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_0%_50%,var(--l1),transparent_70%),linear-gradient(100deg,#1e1132,#08060f_70%)]" />
+                      <div aria-hidden className="grain absolute inset-0 -z-10" />
+                      <div className="flex gap-5">
+                        <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-accent-soft/30 bg-accent/15 text-accent-pale">
+                          <Megaphone aria-hidden className="size-5" strokeWidth={1.4} />
+                        </span>
                         <div>
-                          <h2 className="font-display text-2xl text-fg">{a.title}</h2>
-                          <p className="mt-1.5 max-w-2xl text-sm text-fg-muted">{a.body}</p>
+                          <h2 className="font-display text-2xl text-fg md:text-3xl">{a.title}</h2>
+                          <p className="mt-2 max-w-2xl text-fg-muted">{a.body}</p>
                         </div>
                       </div>
                       {a.cta ? (
@@ -116,120 +230,170 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                           {a.cta.label}
                         </ButtonLink>
                       ) : null}
-                    </div>
+                    </Reveal>
                   ))}
                 </div>
               </section>
             );
           }
+
           case 'about':
             return (
-              <Wrap key={s.key} id={id}>
-                <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] border border-line max-lg:order-2 lg:aspect-[5/6]">
-                    <Art seed={97} hue={262} motif="vessel" decorative />
-                  </div>
-                  <div>
-                    {s.eyebrow ? <p className="eyebrow mb-4">{s.eyebrow}</p> : null}
-                    <h2 id={`${id}-title`} className="font-display text-display-lg text-fg">
-                      {s.title}
+              <Wrap key={s.key} id={id} section={s}>
+                <div
+                  className={cn(
+                    'container-page grid items-center gap-12 lg:gap-24',
+                    layout === 'split' ? 'lg:grid-cols-[1.05fr_1fr]' : 'max-w-4xl text-center',
+                  )}
+                >
+                  {layout === 'split' ? <ArtPanel section={s} uid={`${id}-art`} className="aspect-[4/5] max-lg:order-2 lg:aspect-[5/6]" /> : null}
+                  <Reveal index={1}>
+                    {s.eyebrow ? <p className={cn('eyebrow mb-5', layout === 'split' && 'eyebrow-rule')}>{s.eyebrow}</p> : null}
+                    <h2 id={`${id}-title`} className="font-display text-display-xl text-fg">
+                      <AccentTitle text={s.title} />
                     </h2>
-                    <div className="mt-6 space-y-4 text-fg-muted">
+                    <div className="mt-8 space-y-5 text-lg leading-relaxed text-fg-muted">
                       {s.body?.map((p, i) => (
-                        <p key={i}>{p}</p>
+                        <p key={i} className={i === 0 ? 'text-xl text-fg/90' : undefined}>
+                          {p}
+                        </p>
                       ))}
                     </div>
                     {s.cta ? (
-                      <ButtonLink href={s.cta.href} variant="secondary" className="mt-10">
+                      <ButtonLink href={s.cta.href} variant="secondary" size="lg" className="mt-10">
                         {s.cta.label}
                       </ButtonLink>
                     ) : null}
-                  </div>
+                  </Reveal>
                 </div>
               </Wrap>
             );
+
           case 'customerService': {
             const points = [
-              { icon: ShoppingBag, label: t('home.servicePoints.bag') },
+              { icon: PackageCheck, label: t('home.servicePoints.discreet') },
+              { icon: UserCheck, label: t('home.servicePoints.adults') },
               { icon: Globe2, label: t('home.servicePoints.languages') },
-              { icon: ShieldCheck, label: t('home.servicePoints.noData') },
+              { icon: ShieldCheck, label: t('home.servicePoints.privacy') },
             ];
             return (
-              <Wrap key={s.key} id={id} tone="raised">
-                <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} />
-                <ul className="mt-12 grid gap-4 sm:grid-cols-3">
-                  {points.map(({ icon: Icon, label }) => (
-                    <li key={label} className="card-surface flex items-center gap-4 p-6">
-                      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent-soft">
-                        <Icon aria-hidden className="size-5" strokeWidth={1.5} />
-                      </span>
-                      <span className="text-sm text-fg-muted">{label}</span>
-                    </li>
-                  ))}
-                </ul>
-              </Wrap>
-            );
-          }
-          case 'delivery':
-            return (
-              <Wrap key={s.key} id={id}>
-                <div className="card-surface glow-purple flex flex-col gap-8 p-8 md:flex-row md:items-center md:justify-between md:p-12">
-                  <div className="flex gap-5">
-                    <Truck aria-hidden className="mt-1 size-7 shrink-0 text-accent-soft" strokeWidth={1.25} />
-                    <div>
-                      {s.eyebrow ? <p className="eyebrow mb-3">{s.eyebrow}</p> : null}
-                      <h2 id={`${id}-title`} className="font-display text-display-md text-fg">
-                        {s.title}
-                      </h2>
-                      {s.intro ? <p className="mt-3 max-w-xl text-fg-muted">{s.intro}</p> : null}
-                    </div>
-                  </div>
-                  {s.cta ? (
-                    <ButtonLink href={s.cta.href} variant="secondary">
-                      {s.cta.label}
-                    </ButtonLink>
-                  ) : null}
-                </div>
-              </Wrap>
-            );
-          case 'faq': {
-            const faqs = data.faqs.slice(0, s.limit ?? 4);
-            if (faqs.length === 0) return null;
-            return (
-              <Wrap key={s.key} id={id}>
-                <div className="grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+              <Wrap key={s.key} id={id} section={s} tone="raised">
+                <div className="container-page">
                   <SectionHeading
                     id={`${id}-title`}
                     eyebrow={s.eyebrow}
                     title={s.title}
                     intro={s.intro}
-                    action={<SectionCta section={s} />}
-                    stacked
+                    align={layout === 'centered' ? 'center' : 'start'}
                   />
-                  <FaqList items={faqs} />
+                  <ol className="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-tile)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+                    {points.map(({ icon: Icon, label }, i) => (
+                      <Reveal as="li" key={label} className="group relative bg-ink-900/90 p-7 md:p-9" index={i}>
+                        <span aria-hidden className="font-display text-5xl italic text-accent-soft/40 transition-colors duration-500 group-hover:text-accent-soft/80">
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <Icon aria-hidden className="mt-8 size-6 text-accent-soft" strokeWidth={1.3} />
+                        <p className="mt-4 text-fg">{label}</p>
+                      </Reveal>
+                    ))}
+                  </ol>
                 </div>
               </Wrap>
             );
           }
-          case 'contact':
+
+          case 'delivery':
             return (
-              <Wrap key={s.key} id={id} tone="raised">
-                <div className="mx-auto max-w-2xl text-center">
-                  {s.eyebrow ? <p className="eyebrow mb-4">{s.eyebrow}</p> : null}
-                  <h2 id={`${id}-title`} className="font-display text-display-lg text-fg">
-                    {s.title}
-                  </h2>
-                  <p className="mt-5 text-fg-muted">
-                    {data.settings.contact.verified ? s.intro : t('home.contactUnverified')}
-                  </p>
-                  {s.cta ? (
-                    <ButtonLink href={s.cta.href} className="mt-10">
-                      {s.cta.label}
-                    </ButtonLink>
-                  ) : null}
+              <Wrap key={s.key} id={id} section={s}>
+                <div className="container-page">
+                  <Reveal
+                    index={0}
+                    className="relative isolate grid overflow-hidden rounded-[2rem] border border-line md:min-h-[30rem] md:grid-cols-[1.2fr_1fr]"
+                  >
+                    <ArtBackdrop className="-z-10" />
+                    <div aria-hidden className="grain absolute inset-0 -z-10" />
+                    <div className="relative z-[1] flex flex-col justify-center p-8 sm:p-12 md:p-16">
+                      {s.eyebrow ? <p className="eyebrow eyebrow-rule mb-5">{s.eyebrow}</p> : null}
+                      <h2 id={`${id}-title`} className="font-display text-display-lg text-fg">
+                        <AccentTitle text={s.title} />
+                      </h2>
+                      {s.intro ? <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg-muted">{s.intro}</p> : null}
+                      {s.cta ? (
+                        <ButtonLink href={s.cta.href} className="mt-10 self-start" size="lg">
+                          {s.cta.label}
+                        </ButtonLink>
+                      ) : null}
+                    </div>
+                    <div aria-hidden className="relative min-h-[16rem] md:min-h-0">
+                      {s.image?.url ? (
+                        <ContentImage image={s.image} decorative sizes="(min-width: 768px) 45vw, 100vw" />
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="ambient-float w-[min(80%,22rem)]">
+                            <HeroArtwork motif={s.art ?? 'smoke'} uid={`${id}-art`} />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </Reveal>
                 </div>
               </Wrap>
             );
+
+          case 'faq': {
+            const faqs = data.faqs.slice(0, s.limit ?? 4);
+            if (faqs.length === 0) return null;
+            return (
+              <Wrap key={s.key} id={id} section={s}>
+                <div className={cn('container-page grid gap-12', layout === 'split' ? 'lg:grid-cols-[1fr_1.4fr] lg:gap-24' : 'max-w-4xl')}>
+                  <div className={layout === 'split' ? 'lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start' : undefined}>
+                    <SectionHeading
+                      id={`${id}-title`}
+                      eyebrow={s.eyebrow}
+                      title={s.title}
+                      intro={s.intro}
+                      action={<SectionLink section={s} />}
+                      stacked
+                      align={layout === 'centered' ? 'center' : 'start'}
+                    />
+                  </div>
+                  <Reveal index={1}>
+                    <FaqList items={faqs} />
+                  </Reveal>
+                </div>
+              </Wrap>
+            );
+          }
+
+          case 'contact':
+            return (
+              <Wrap key={s.key} id={id} section={s} className="overflow-hidden md:py-40">
+                <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[min(64rem,140vw)] -translate-x-1/2 -translate-y-1/2 opacity-70">
+                  <div className="ambient-spin">
+                    <HeroArtwork motif={s.art ?? 'halo'} uid={`${id}-art`} />
+                  </div>
+                </div>
+                <Reveal className={cn('container-page', layout === 'centered' ? 'text-center' : 'grid gap-10 md:grid-cols-2 md:items-end')} index={0}>
+                  <div className={layout === 'centered' ? 'mx-auto max-w-3xl' : undefined}>
+                    {s.eyebrow ? <p className="eyebrow mb-6">{s.eyebrow}</p> : null}
+                    <h2 id={`${id}-title`} className="font-display text-display-xl text-fg">
+                      <AccentTitle text={s.title} />
+                    </h2>
+                  </div>
+                  <div className={layout === 'centered' ? 'mx-auto max-w-xl' : undefined}>
+                    <p className="mt-6 text-lg leading-relaxed text-fg-muted">
+                      {data.settings.contact.verified ? s.intro : t('home.contactUnverified')}
+                    </p>
+                    {s.cta ? (
+                      <ButtonLink href={s.cta.href} className="mt-10" size="lg">
+                        {s.cta.label}
+                      </ButtonLink>
+                    ) : null}
+                  </div>
+                </Reveal>
+              </Wrap>
+            );
+
           default:
             return null;
         }

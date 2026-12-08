@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { getContent } from '@/lib/content';
 import { buildMetadata, SITE_NAME } from '@/lib/seo';
 import { siteUrl } from '@/lib/env';
-import { Hero } from '@/components/home/hero';
+import { CinematicHero } from '@/components/home/cinematic-hero';
 import { HomeSections } from '@/components/home/sections';
 import { JsonLd } from '@/components/ui/json-ld';
 import { resolveLocale, type LocaleParams } from './_lib/params';
@@ -35,7 +35,7 @@ export default async function HomePage({ params }: LocaleParams) {
 
   return (
     <>
-      <Hero hero={home.hero} />
+      <CinematicHero hero={home.hero} locale={locale} />
       <HomeSections sections={home.sections} data={{ products, categories, faqs, announcements, settings }} locale={locale} />
       <JsonLd
         data={{

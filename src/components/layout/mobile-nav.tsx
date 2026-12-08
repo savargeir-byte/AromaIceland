@@ -24,7 +24,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="inline-flex size-10 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
+        className="inline-flex size-11 items-center justify-center rounded-full text-fg-muted transition-colors hover:bg-white/[0.06] hover:text-fg"
         aria-label={t('openMenu')}
         aria-haspopup="dialog"
         data-testid="mobile-menu-button"
@@ -35,19 +35,18 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
         ref={ref}
         aria-label={label}
         data-testid="mobile-menu"
-        className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,88vw)] max-w-none border-l border-line bg-ink-800 p-0 text-fg open:animate-[drawer-in_0.35s_var(--ease-premium)]"
+        className="m-0 ml-auto h-dvh max-h-none w-[min(26rem,90vw)] max-w-none border-l border-line bg-ink-900 bg-[radial-gradient(90%_50%_at_100%_0%,rgb(147_51_234/0.3),transparent_70%),radial-gradient(80%_40%_at_0%_100%,rgb(88_28_135/0.35),transparent_70%)] p-0 text-fg open:animate-[drawer-in_0.45s_var(--ease-premium)]"
         onClick={(e) => {
           if (e.target === ref.current) close();
         }}
       >
-        <style>{`@keyframes drawer-in{from{transform:translateX(100%)}to{transform:none}}`}</style>
         <div className="flex h-full flex-col">
           <div className="flex h-[var(--header-h)] items-center justify-between border-b border-line px-6">
             <span className="eyebrow">{t('menu')}</span>
             <button
               type="button"
               onClick={close}
-              className="inline-flex size-10 items-center justify-center rounded-full text-fg-muted hover:bg-white/[0.06] hover:text-fg"
+              className="inline-flex size-11 items-center justify-center rounded-full text-fg-muted hover:bg-white/[0.06] hover:text-fg"
               aria-label={t('closeMenu')}
             >
               <X aria-hidden className="size-5" />
@@ -59,13 +58,13 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
                 <li key={item.label}>
                   {item.children?.length ? (
                     <div className="py-2">
-                      <Link href={item.href} onClick={close} className="block py-2 font-display text-2xl text-fg">
+                      <Link href={item.href} onClick={close} className="block py-2 font-display text-3xl text-fg">
                         {item.label}
                       </Link>
                       <ul className="mt-1 space-y-0.5 border-l border-line pl-4">
                         {item.children.map((c) => (
                           <li key={c.label}>
-                            <Link href={c.href} onClick={close} className="block py-2 text-fg-muted hover:text-fg">
+                            <Link href={c.href} onClick={close} className="flex min-h-11 items-center text-fg-muted hover:text-fg">
                               {c.label}
                             </Link>
                           </li>
@@ -73,7 +72,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
                       </ul>
                     </div>
                   ) : (
-                    <Link href={item.href} onClick={close} className="block py-2.5 font-display text-2xl text-fg">
+                    <Link href={item.href} onClick={close} className="block py-2.5 font-display text-3xl text-fg transition-colors hover:text-accent-pale">
                       {item.label}
                     </Link>
                   )}
@@ -83,13 +82,13 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
           </nav>
           <div className="space-y-4 border-t border-line px-6 py-6">
             <div className="flex gap-3 text-sm">
-              <Link href="/search" onClick={close} className="text-fg-muted hover:text-fg">
+              <Link href="/search" onClick={close} className="inline-flex min-h-11 items-center text-fg-muted hover:text-fg">
                 {t('search')}
               </Link>
               <span aria-hidden className="text-fg-subtle">
                 ·
               </span>
-              <Link href="/bag" onClick={close} className="text-fg-muted hover:text-fg">
+              <Link href="/bag" onClick={close} className="inline-flex min-h-11 items-center text-fg-muted hover:text-fg">
                 {t('bag')}
               </Link>
             </div>
