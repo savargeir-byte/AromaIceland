@@ -7,6 +7,7 @@ import { getContent } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
 import { Catalog } from '@/components/catalog/catalog';
 import { PageHeader } from '@/components/content/page-header';
+import { PageSections } from '@/components/content/page-sections';
 import type { SlugParams } from '../../_lib/params';
 
 export const dynamicParams = true;
@@ -40,7 +41,26 @@ export async function generateMetadata({ params }: SlugParams): Promise<Metadata
 export default async function CategoryPage({ params }: SlugParams) {
   const { locale, category, content } = await load(params);
   const t = await getTranslations({ locale, namespace: 'catalog' });
-  const [products, categories] = await Promise.all([content.getProducts(locale), content.getCategories(locale)]);
+  const tc = await getTranslations({ locale, namespace: 'common' });
+  const [products, categories, delivery] = await Promise.all([
+    content.getProducts(locale),
+    content.getCategories(locale),
+    content.getPage(locale, 'delivery'),
+  ]);
+  // Editorial band after the products: the delivery page's own photo, title and intro.
+  const deliveryBand = delivery?.hero
+    ? [
+        {
+          key: 'delivery',
+          type: 'imageBand' as const,
+          title: delivery.title,
+          body: [delivery.intro],
+          image: delivery.hero.image,
+          mobileImage: delivery.hero.mobileImage,
+          cta: { label: tc('readMore'), href: { pathname: '/delivery' as const } },
+        },
+      ]
+    : [];
   return (
     <>
       <PageHeader
@@ -49,10 +69,12 @@ export default async function CategoryPage({ params }: SlugParams) {
         eyebrow={t('category')}
         title={category.title}
         intro={category.description}
+        hero={category.heroImage ? { image: category.heroImage, mobileImage: category.heroMobileImage } : undefined}
       />
       <div className="container-page py-12 md:py-16">
         <Catalog products={products} categories={categories} fixedCategory={category.slug} />
       </div>
+      {deliveryBand.length ? <PageSections sections={deliveryBand} /> : null}
     </>
   );
 }

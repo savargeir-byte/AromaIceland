@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { DraftNotice } from '@/components/content/draft-notice';
 import { PageBody } from '@/components/content/page-body';
 import { PageHeader } from '@/components/content/page-header';
+import { PageSections } from '@/components/content/page-sections';
 import { resolveLocale, type LocaleParams } from './params';
 
 type StaticPathname = Extract<InternalHref, { pathname: string; params?: never }>['pathname'];
@@ -45,13 +46,14 @@ export function contentPage(
     const draft = page.status === 'draft';
     return (
       <article>
-        <PageHeader locale={locale} crumbs={[{ label: page.title }]} title={page.title} intro={page.intro}>
+        <PageHeader locale={locale} crumbs={[{ label: page.title }]} title={page.title} intro={page.intro} hero={page.hero}>
           {draft ? (
             <div className="mt-6">
               <Badge tone="warning">{t('common.draftBadge')}</Badge>
             </div>
           ) : null}
         </PageHeader>
+        {page.sections.length > 0 ? <PageSections sections={page.sections} /> : null}
         <div className="container-page py-14 md:py-20">
           <div className="max-w-3xl">
             {draft ? <DraftNotice /> : null}

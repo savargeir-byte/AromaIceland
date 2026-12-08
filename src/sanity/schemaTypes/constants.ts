@@ -14,12 +14,14 @@ import type {
   HeroArt,
   HeroLayerSlot,
   HomeSectionType,
+  InfoCardIcon,
   InternalHref,
   LayerDepth,
   LayerSize,
   MotionPreset,
   MotionSpeed,
   PageKey,
+  PageSectionType,
   SectionLayout,
   TileMotion,
 } from '../../lib/content/types';
@@ -46,8 +48,37 @@ export const HOME_SECTION_TYPES = [
   { value: 'about', title: 'Um okkur' },
   { value: 'faq', title: 'Algengar spurningar' },
   { value: 'contact', title: 'Hafa samband' },
+  { value: 'imageBand', title: 'Breið mynd (borði)' },
 ] as const satisfies readonly { value: HomeSectionType; title: string }[];
 const homeSectionsExhaustive: Exhaustive<HomeSectionType, (typeof HOME_SECTION_TYPES)[number]['value']> = true;
+
+/**
+ * Content-page sections (Síður → Myndir og hlutar). Each value is stored as
+ * its own Sanity object type (`schemaType`) so Studio shows only the fields
+ * that section uses.
+ */
+export const PAGE_SECTION_TYPES = [
+  { value: 'imageFeature', schemaType: 'pageImageFeature', title: 'Mynd og texti' },
+  { value: 'infoCards', schemaType: 'pageInfoCards', title: 'Upplýsingaspjöld' },
+  { value: 'imageBand', schemaType: 'pageImageBand', title: 'Breið mynd (borði)' },
+  { value: 'animatedMedia', schemaType: 'pageAnimatedMedia', title: 'Hreyfimynd' },
+  { value: 'gallery', schemaType: 'pageGallery', title: 'Myndasafn' },
+] as const satisfies readonly { value: PageSectionType; schemaType: string; title: string }[];
+const pageSectionsExhaustive: Exhaustive<PageSectionType, (typeof PAGE_SECTION_TYPES)[number]['value']> = true;
+
+export const INFO_CARD_ICONS = [
+  { value: 'clock', title: 'Klukka' },
+  { value: 'moon', title: 'Tungl (kvöld)' },
+  { value: 'store', title: 'Verslun' },
+  { value: 'locker', title: 'Póstbox' },
+  { value: 'truck', title: 'Sendibíll' },
+  { value: 'shield', title: 'Skjöldur' },
+  { value: 'package', title: 'Pakki' },
+  { value: 'mail', title: 'Póstur' },
+  { value: 'chat', title: 'Spjall' },
+  { value: 'map', title: 'Kort' },
+] as const satisfies readonly { value: InfoCardIcon; title: string }[];
+const infoCardIconsExhaustive: Exhaustive<InfoCardIcon, (typeof INFO_CARD_ICONS)[number]['value']> = true;
 
 /* ------------------------------------------------------------------
    V2 visual presets – CLOSED lists. The CMS stores only these values;
@@ -180,6 +211,7 @@ export const SECTION_LAYOUTS: Record<HomeSectionType, readonly SectionLayout[]> 
   about: ['split', 'editorial'],
   faq: ['split', 'editorial'],
   contact: ['centered', 'split'],
+  imageBand: ['centered'],
 };
 
 /** Section types that list products / categories / FAQs and therefore use "Max items". */
@@ -187,7 +219,7 @@ export const LIST_SECTION_TYPES: readonly HomeSectionType[] = ['featuredCategori
 /** Section types that show free body text. */
 export const BODY_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'customerService'];
 /** Section types that show a section image or generated artwork. */
-export const IMAGE_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'contact', 'customerService'];
+export const IMAGE_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'contact', 'customerService', 'imageBand'];
 
 /** Default for a section's layout when the stored value is missing or not supported by its type. */
 export function resolveSectionLayout(type: HomeSectionType, value: unknown): SectionLayout {
@@ -267,6 +299,8 @@ export const __exhaustive = [
   tileSizeExhaustive,
   tileMotionExhaustive,
   sectionLayoutExhaustive,
+  pageSectionsExhaustive,
+  infoCardIconsExhaustive,
 ] as const;
 
 /** Singleton documents: fixed document id === schema type name. */

@@ -5,12 +5,14 @@ import { singletonTypes } from './documents/singletons';
 import { commonTypes } from './objects/common';
 import { homeTypes } from './objects/home';
 import { localeTypes } from './objects/locale';
+import { pageSectionTypes } from './objects/page-sections';
 
 export const schemaTypes: SchemaTypeDefinition[] = [
   // Reusable objects
   ...localeTypes,
   ...commonTypes,
   ...homeTypes,
+  ...pageSectionTypes,
   // Documents
   ...singletonTypes,
   page,

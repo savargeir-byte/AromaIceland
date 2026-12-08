@@ -727,6 +727,32 @@
     }
   }
 
+  /* Portrait photographs (e.g. the owner's original 1199×1312 artwork) on wide
+     screens: a blurred, darkened copy fills the frame and the sharp photograph
+     sits on the right, feathered into the copy side, instead of being upscaled
+     and cropped to a thin band. Phones show the photograph as a normal cover. */
+  .hero-photo-blur {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .hero-photo[data-fit='portrait'] .hero-photo-blur {
+      display: block;
+      inset: -8%;
+      width: 116%;
+      height: 116%;
+      filter: blur(32px) saturate(1.15) brightness(0.5);
+      transform: none;
+    }
+    .hero-photo[data-fit='portrait'] .hero-photo-main {
+      inset: 0 0 0 auto;
+      width: min(62%, 64rem);
+      height: 100%;
+      object-position: var(--pos-d, 50% 30%);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 34%);
+      mask-image: linear-gradient(to right, transparent, #000 34%);
+    }
+  }
+
   /* ---------------- Bento tiles (V3, image-led) ---------------- */
   .bento-grid {
     display: grid;
@@ -1153,6 +1179,230 @@
     }
   }
 
+  /* ---------------- Content-page visuals (PageHeader hero, PageSections) ---------------- */
+
+  /* <ArtDirectedImage>: fills its positioned parent; hotspot via --pos-d / --pos-m. */
+  .art-directed {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  .art-directed img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    object-position: var(--pos-m, 50% 50%);
+    background-size: cover;
+  }
+  @media (min-width: 48rem) {
+    .art-directed img {
+      object-position: var(--pos-d, 50% 50%);
+    }
+  }
+
+  /* Page hero photograph. Phones: a band under the transparent site header,
+     fading into the page. Wide screens: the right ~60% of the header, feathered
+     on its left and bottom edges so the title always sits on dark ground. */
+  .page-hero-media {
+    position: relative;
+    z-index: -1;
+    margin-top: calc(-1 * var(--header-h));
+    aspect-ratio: 4 / 3.4;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent);
+  }
+  .page-hero-zoom {
+    position: absolute;
+    inset: 0;
+    animation: page-hero-in 2.4s var(--ease-premium) both;
+  }
+  .page-hero-zoom img {
+    filter: saturate(0.95) brightness(0.86);
+  }
+  /* Slowly moving steel-blue light over the photo. */
+  .page-hero-light {
+    position: absolute;
+    inset: -20%;
+    background:
+      radial-gradient(40% 50% at 30% 30%, rgb(59 130 246 / 0.28), transparent 70%),
+      radial-gradient(35% 45% at 75% 70%, rgb(147 197 253 / 0.14), transparent 70%);
+    mix-blend-mode: soft-light;
+    animation: light-drift-a 18s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+  .page-hero-body {
+    margin-top: -3.5rem;
+  }
+  @media (min-width: 48rem) {
+    .page-hero {
+      min-height: clamp(30rem, 46vw, 40rem);
+      display: flex;
+      flex-direction: column;
+    }
+    .page-hero-media {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: min(62%, 68rem);
+      margin: 0;
+      aspect-ratio: auto;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 22%);
+      mask-image: linear-gradient(to right, transparent, #000 38%), linear-gradient(to top, transparent, #000 22%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .page-hero-body {
+      margin-top: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-hero-text {
+      max-width: min(46rem, 54%);
+      margin-top: auto;
+      text-shadow: 0 2px 30px rgb(6 8 13 / 0.6);
+    }
+  }
+  /* Scroll-linked drift where supported (CSS scroll timelines); static elsewhere. */
+  @supports (animation-timeline: scroll()) {
+    .page-hero-media {
+      animation: page-hero-parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 70vh;
+    }
+    .photo-drift {
+      animation: photo-drift linear both;
+      animation-timeline: view();
+    }
+    .image-band-media {
+      animation: band-parallax linear both;
+      animation-timeline: view();
+    }
+  }
+
+  /* Media and cards that tilt toward the pointer (driven by <BentoTilt card=".tilt-card">). */
+  .tilt-card {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+    isolation: isolate;
+    transform: perspective(1200px) translateY(var(--lift)) rotateX(var(--rx)) rotateY(var(--ry));
+    transition:
+      transform 0.6s var(--ease-premium),
+      border-color 0.5s,
+      box-shadow 0.6s var(--ease-premium);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 24px 60px -40px rgb(0 0 0 / 0.95);
+  }
+  .tilt-card img {
+    transition:
+      transform 1.6s var(--ease-premium),
+      filter 0.8s;
+  }
+  .tilt-light {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(28rem circle at var(--mx, 50%) var(--my, 0%), rgb(96 165 250 / 0.16), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .tilt-card:hover {
+    --lift: -6px;
+    border-color: rgb(96 165 250 / 0.5);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 0 0 1px rgb(96 165 250 / 0.18),
+      0 44px 90px -40px rgb(59 130 246 / 0.45),
+      0 30px 60px -40px rgb(0 0 0 / 0.95);
+  }
+  .tilt-card:hover .tilt-light {
+    opacity: 1;
+  }
+  .tilt-card:hover .art-directed img,
+  .tilt-card:hover > .photo-drift img {
+    transform: scale(1.05);
+  }
+  .info-card-icon {
+    transition:
+      box-shadow 0.5s,
+      color 0.5s,
+      border-color 0.5s;
+  }
+  .info-card:hover .info-card-icon {
+    color: var(--color-fg);
+    border-color: rgb(96 165 250 / 0.6);
+    box-shadow: 0 0 28px -4px rgb(59 130 246 / 0.7);
+  }
+
+  /* Slowly sweeping steel-blue light behind raised sections and bands. */
+  .steel-sweep {
+    pointer-events: none;
+    background:
+      radial-gradient(45% 60% at 20% 0%, rgb(59 130 246 / 0.16), transparent 70%),
+      radial-gradient(40% 55% at 85% 100%, rgb(31 58 95 / 0.55), transparent 70%);
+    animation: light-drift-b 22s ease-in-out infinite alternate;
+  }
+
+  /* Delivery route. */
+  .route-dash {
+    animation: route-flow 2.4s linear infinite;
+  }
+
+  /* Edge-to-edge photograph band. */
+  .image-band-media {
+    inset: -8% 0;
+  }
+  .image-band-scrim {
+    background:
+      linear-gradient(to top, rgb(6 8 13 / 0.92), rgb(6 8 13 / 0.35) 45%, rgb(6 8 13 / 0.15) 70%, rgb(6 8 13 / 0.55)),
+      linear-gradient(to right, rgb(6 8 13 / 0.6), transparent 60%);
+  }
+
+  /* Converted GIF over its poster: fades in once playing. */
+  .loop-video {
+    opacity: 0;
+    transition: opacity 0.8s;
+  }
+  .loop-video[data-active] {
+    opacity: 1;
+  }
+
+  /* Asymmetric gallery: the first image leads. */
+  .page-gallery {
+    display: grid;
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: clamp(11rem, 42vw, 16rem);
+  }
+  .page-gallery > :first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .page-gallery > * {
+    min-height: 0;
+  }
+  @media (min-width: 48rem) {
+    .page-gallery {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-auto-rows: clamp(12rem, 19vw, 19rem);
+    }
+    .page-gallery > * {
+      grid-column: span 2;
+    }
+    .page-gallery > :first-child {
+      grid-column: span 4;
+      grid-row: span 2;
+    }
+    .page-gallery[data-count='2'] > * {
+      grid-column: span 3;
+      grid-row: span 2;
+    }
+  }
+
   /* ---------------- Scroll reveal ----------------
      <Reveal> renders data-reveal="idle" on the server (visible without JS),
      switches below-the-fold elements to "pending" after mount and to "in"
@@ -1228,6 +1478,42 @@
 /* ------------------------------------------------------------------
    Keyframes (transform / opacity only)
    ------------------------------------------------------------------ */
+@keyframes page-hero-in {
+  from {
+    transform: scale(1.08);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes page-hero-parallax {
+  to {
+    transform: translate3d(0, 12%, 0);
+  }
+}
+@keyframes photo-drift {
+  from {
+    transform: scale(1.12) translate3d(0, -3%, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(0, 3%, 0);
+  }
+}
+@keyframes band-parallax {
+  from {
+    transform: translate3d(0, -6%, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(0, 6%, 0) scale(1.1);
+  }
+}
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
 @keyframes hero-push {
   from {
     transform: scale(1.04);
@@ -1393,8 +1679,23 @@
   .bento-fg-float,
   .bento-art,
   .ambient-float,
-  .ambient-spin {
+  .ambient-spin,
+  .page-hero-zoom,
+  .page-hero-media,
+  .page-hero-light,
+  .photo-drift,
+  .image-band-media,
+  .steel-sweep,
+  .route-dash {
     animation: none !important;
+  }
+  .route-dot,
+  .loop-video {
+    display: none;
+  }
+  .tilt-card,
+  .tilt-card img {
+    transform: none !important;
   }
   .hero-layer,
   .hero-photo img,

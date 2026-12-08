@@ -31,6 +31,13 @@ describe('Sanity import safety (isolated fixtures, no network)', () => {
     expect(() => resolveLocalRefs({ asset: { _ref: 'image-local:/missing.webp' } }, ids)).toThrow(/No uploaded asset/);
   });
 
+  it('swaps local video placeholders for uploaded file asset ids', () => {
+    const ids = new Map([['/media/original/a.mp4', 'file-abc-mp4']]);
+    const doc = { video: { _type: 'file', asset: { _type: 'reference', _ref: 'file-local:/media/original/a.mp4' } } };
+    expect(resolveLocalRefs(doc, ids)).toEqual({ video: { _type: 'file', asset: { _type: 'reference', _ref: 'file-abc-mp4' } } });
+    expect(findDanglingRefs([{ _id: 'page-x', _type: 'page', ...doc }])).toEqual([]);
+  });
+
   it('leaves ordinary references untouched', () => {
     const doc = { categories: [{ _type: 'reference', _ref: 'category-sleipiefni' }] };
     expect(resolveLocalRefs(doc, new Map())).toEqual(doc);

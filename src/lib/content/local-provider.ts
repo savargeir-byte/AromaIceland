@@ -1,6 +1,7 @@
 import { approvedCategories, approvedProducts, type ApprovedCategory, type ApprovedImage, type ApprovedProduct } from '@/data/catalog/approved';
 import { demoCategories, demoProducts, type DemoProduct } from '@/data/demo/catalog';
 import {
+  categoryHeroes,
   siteAnnouncements,
   siteFaqs,
   siteHero,
@@ -9,6 +10,7 @@ import {
   sitePages,
   siteSettings,
   type LImage,
+  type LPageSection,
 } from '@/data/site/content';
 import type {
   Category,
@@ -20,6 +22,7 @@ import type {
   NavItem,
   Page,
   PageKey,
+  PageSection,
   Product,
 } from './types';
 
@@ -131,6 +134,7 @@ function fromApprovedCategory(c: ApprovedCategory, locale: Locale): Category {
     title,
     description: t(c.description, locale),
     image: c.image ? image(c.image, locale) : { alt: title, art: { seed: c.order * 31, hue: 214, motif: 'aurora' }, width: 1200, height: 1500 },
+    heroImage: siteImage(categoryHeroes[c.slug], locale),
     featured: c.featured,
     order: c.order,
     seo: { title, description: t(c.description, locale) },
@@ -145,13 +149,42 @@ const categoriesFor = (locale: Locale): Category[] =>
 const productsFor = (locale: Locale): Product[] =>
   usesDemoCatalog ? demoProducts.map((p) => toProduct(p, locale)) : approvedProducts.map((p) => fromApprovedProduct(p, locale));
 
+function toPageSection(s: LPageSection, locale: Locale): PageSection {
+  return {
+    key: s.key,
+    type: s.type,
+    eyebrow: s.eyebrow && t(s.eyebrow, locale),
+    title: s.title && t(s.title, locale),
+    body: s.body && t(s.body, locale),
+    image: siteImage(s.image, locale),
+    mobileImage: siteImage(s.mobileImage, locale),
+    mediaSide: s.mediaSide,
+    cta: cta(s.cta, locale),
+    cards: s.cards?.map((c) => ({
+      key: c.key,
+      icon: c.icon,
+      title: t(c.title, locale),
+      text: t(c.text, locale),
+      highlight: c.highlight && t(c.highlight, locale),
+      image: siteImage(c.image, locale),
+    })),
+    note: s.note && t(s.note, locale),
+    decoration: s.decoration,
+    media: s.media && { src: s.media.src, poster: siteImage(s.media.poster, locale)!, width: s.media.width, height: s.media.height },
+    images: s.images?.map((img) => siteImage(img, locale)!),
+  };
+}
+
 function toPage(key: PageKey, locale: Locale): Page {
   const p = sitePages[key];
+  const heroImage = siteImage(p.hero?.image, locale);
   return {
     key,
     title: t(p.title, locale),
     intro: t(p.intro, locale),
     body: p.body.map((b) => t(b, locale)),
+    hero: heroImage ? { image: heroImage, mobileImage: siteImage(p.hero?.mobileImage, locale) } : undefined,
+    sections: (p.sections ?? []).filter((s) => s.visible).map((s) => toPageSection(s, locale)),
     status: p.status,
     isLegal: p.isLegal,
     updatedAt: p.updatedAt,
@@ -231,6 +264,8 @@ export const localProvider: ContentProvider = {
         limit: s.limit,
         layout: s.layout,
         lighting: s.lighting,
+        image: siteImage(s.image, locale),
+        mobileImage: siteImage(s.mobileImage, locale),
         art: s.art,
         tiles: s.tiles?.map((tile) => ({
           key: tile.key,

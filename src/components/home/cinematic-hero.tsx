@@ -10,6 +10,8 @@ import { HeroStage, type StageScene } from './hero-stage';
 
 const LAYER_SIZES = { sm: '(min-width: 768px) 11rem, 6.5rem', md: '(min-width: 768px) 18rem, 15rem', lg: '(min-width: 768px) 27rem, 15rem' } as const;
 
+const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+
 const objectPosition = (img: ImageAsset) => (img.hotspot ? `${img.hotspot.x * 100}% ${img.hotspot.y * 100}%` : undefined);
 
 /**
@@ -33,13 +35,26 @@ function ScenePicture({ scene, first }: { scene: HeroScene; first: boolean }) {
   const { props: m } = getImageProps({ ...common, src: mobile.url!, width: mobile.width ?? 1080, height: mobile.height ?? 1440 });
   const dPos = objectPosition(desktop);
   const mPos = objectPosition(mobile);
+  // Portrait or square artwork is framed on wide screens rather than cropped (see .hero-photo[data-fit]).
+  const portrait = (desktop.width ?? 16) / (desktop.height ?? 9) < 1.3;
   return (
-    <div className="hero-photo" style={{ '--pos-d': dPos ?? '50% 50%', '--pos-m': mPos ?? dPos ?? '50% 50%' } as CSSProperties}>
+    <div
+      className="hero-photo"
+      data-fit={portrait ? 'portrait' : undefined}
+      style={{ '--pos-d': dPos ?? '50% 50%', '--pos-m': mPos ?? dPos ?? '50% 50%' } as CSSProperties}
+    >
+      {portrait ? (
+        // Same srcset and sizes as the main image, so the browser downloads it once. Phones get a 1px placeholder.
+        <picture>
+          <source media="(max-width: 767px)" srcSet={BLANK_GIF} />
+          <img src={d.src} srcSet={d.srcSet} sizes="62vw" alt="" className="hero-photo-blur" loading={common.loading} />
+        </picture>
+      ) : null}
       <picture>
-        <source media="(min-width: 768px)" srcSet={d.srcSet} sizes="100vw" width={d.width} height={d.height} />
+        <source media="(min-width: 768px)" srcSet={d.srcSet} sizes={portrait ? '62vw' : '100vw'} width={d.width} height={d.height} />
         <source media="(max-width: 767px)" srcSet={m.srcSet} sizes="100vw" width={m.width} height={m.height} />
         {/* eslint-disable-next-line jsx-a11y/alt-text -- decorative backdrop, alt="" from getImageProps */}
-        <img {...d} data-testid={first ? 'hero-image' : undefined} />
+        <img {...d} className="hero-photo-main" data-testid={first ? 'hero-image' : undefined} />
       </picture>
     </div>
   );

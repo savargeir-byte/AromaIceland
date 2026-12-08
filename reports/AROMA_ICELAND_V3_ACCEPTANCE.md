@@ -71,8 +71,8 @@ is the only CMS check still blocked, by the missing local Viewer token.**
 | --- | --- |
 | `tsc --noEmit` | exit 0 |
 | `eslint .` | exit 0 |
-| Vitest | **233/233** passed (16 files) |
-| Playwright (Edge, production build, `--workers=1`) | **72 passed, 0 failed, 12 skipped** by design (8.5 min) |
+| Vitest | **240/240** passed (17 files); earlier: 233/233 (16) |
+| Playwright (Edge, production build, `--workers=1`) | **78 passed, 0 failed, 12 skipped** by design (10.1 min, after §9); earlier: 72/0/12 |
 | `migrate:validate` | 0 errors, 72 warnings (legal review pending, inherited duplicates) |
 | `sanity schema validate` | 0 errors, 0 warnings |
 | Sanity import, dry run | Target `iwtlvc0i/production`: 58 documents (siteSettings 1, navigation 1, footer 1, contactInfo 1, homePage 1, category 2, product 40, page 8, faqItem 3), 91 images (75 product + 16 editorial), 0 decode failures |
@@ -186,6 +186,8 @@ Commits on `feat/v3-imagery` (see `git log 63f0af1..`):
 
 ## 8. Owner actions to finish V3
 
+(Updated in §9.5.)
+
 1. **Revoke the temporary write token** that was pasted into the chat
    (sanity.io/manage → API → Tokens).
 2. Copy the **existing** Vercel Viewer token into `.env.local` as
@@ -199,3 +201,86 @@ Commits on `feat/v3-imagery` (see `git log 63f0af1..`):
 4. Approve the 40 pending products in Studio. Then set
    `CONTENT_SOURCE=sanity` on Vercel.
 5. Review V3 on the preview, then approve the merge to `main`.
+
+## 9. Original imagery restoration and content enrichment
+
+Briefs: Content completeness and visual enrichment, Male-focused visual
+upgrade, Original imagery restoration, and Preserve original male lifestyle
+imagery.
+
+### 9.1 What changed
+
+- **Original photographs:** the owner's non-explicit photographs from
+  aromaiceland.com (authorized for reuse on 2026-12-08) are the primary
+  imagery again. There are 9 stills and 2 animations (GIF converted to a
+  silent MP4 with a poster), in `public/media/original/` (1.9 MB).
+  - They are used in the hero (3 scenes), the bento tiles, the edge-to-edge
+    aurora band, page headers, category headers and the delivery band on
+    category pages.
+  - The inventory, the exclusions and the reasons for them are in
+    `docs/IMAGE_INVENTORY.md`.
+- **Abstract renders:** the abstract editorial renders are kept only as
+  fallback art.
+- **Content pages:** non-legal pages now have an image header and structured
+  sections, all editable and replaceable in Studio (Síður → Myndir og hlutar):
+  - image feature
+  - info cards
+  - image band
+  - animated media
+  - gallery
+- **Delivery page:** the delivery page shows six option cards with the
+  old-site fees (2.500 kr., 4.000 kr., Frítt, +1.590 kr.). An owner note says
+  the fees await confirmation.
+- **Legal pages:** they stay text-only drafts.
+- **Animations:** they load only in view and only when motion is allowed. With
+  reduced motion or without JavaScript, the still poster is shown.
+
+### 9.2 Sanity production
+
+The live dataset was updated by `scripts/sanity/import-visuals.ts`. It runs
+as a dry run by default; `--write` takes a backup first.
+
+- **Scope:**
+  - It fills only empty fields.
+  - It replaces only its own migration placeholders.
+  - It never touches images the owner chose.
+  - It skips documents that have drafts.
+- **Writes:**
+  - First run: 7 documents patched, 13 assets uploaded.
+  - Second run: unused placeholder layers removed and the contact scene added.
+  - A repeat dry run plans 0 changes.
+- **Aurora band:** its title duplicated the hero heading (axe
+  `landmark-unique`). The text was corrected in code and in the dataset with
+  one guarded patch, made with a revision check and only because the value
+  was still the migration text.
+- **Backups (git-ignored):**
+  - `reports/backups/production-2026-12-08T18-10-52-639Z.ndjson`
+  - `…T18-12-03-072Z.ndjson`
+  - `…T18-43-39-197Z.ndjson`
+- **Log:** `reports/sanity-visuals-log.json`.
+- **Product approvals:** none changed. All 40 products remain `pending`.
+
+### 9.3 Verification (actual results, 2026-12-08)
+
+| Check | Result |
+| --- | --- |
+| `tsc --noEmit`, `eslint . --max-warnings=0` | exit 0 |
+| Vitest | 240/240. One earlier run timed out under machine load in `migration.test.ts`; it passed alone and in the full re-run |
+| Playwright (Edge, `--workers=1`) | **78 passed, 0 failed, 12 skipped** |
+| `next build` (local and `CONTENT_SOURCE=sanity`) | exit 0 |
+| Secret scan, `migrate:validate` (0 errors), `sanity schema validate` (0 warnings) | passed |
+| Sanity mode (local production build) | Homepage, delivery, about, contact, FAQ and both category pages load every image and video from the Sanity CDN (0 local `/media` references); 3 hero scenes; legal pages without imagery |
+| CMS change reaches the site | The aurora title patched in Sanity is rendered on `/is` in Sanity mode; the signed webhook revalidates `homePage` (C16) |
+| Live CMS acceptance (`cms-acceptance.ts`) | **18 passed, 0 failed, 6 blocked** (draft preview, no local Viewer token, V9) |
+| Screenshots | 20 (10 pages × desktop and mobile) in `reports/screenshots/v3-originals/`, 0 px overflow, 0 page errors |
+
+**Test changes (none removed):**
+
+- `imagery.spec.ts`: the "one crop per tile" test was replaced by "original
+  photographs download once, at one size". It allows for the hero photograph
+  also appearing on a tile.
+- `motion.spec.ts`: it reads the photo push-in animation, because the
+  abstract float layers were removed, and expects three scenes.
+- New `content-pages.spec.ts`: 6 tests.
+- New unit tests: `sanity-visuals.test.ts` (4) and the seed and import tests
+  for videos and page sections.

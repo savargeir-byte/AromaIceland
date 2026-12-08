@@ -1,0 +1,343 @@
+{
+  "generatedBy": "scripts/imagery/originals.ts",
+  "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+  "originals": [
+    {
+      "name": "hot-spring-day",
+      "originalTitle": "Daylight Mountain Hot Spring Gathering.png",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_3442ec40fec446dd953fe8146003c695~mv2.png",
+      "sourceSha256": "e7abb39ac08e389ebf7f0a7717bcb9da273a83bfaa27b8f9a5d4fd3168dec017",
+      "oldSitePages": [
+        "/is",
+        "/"
+      ],
+      "content": "Group of adult men relaxing in a geothermal pool, mountains and waterfall in daylight",
+      "usedFor": "Homepage hero scene 1, lifestyle band",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "hot-spring-day.webp",
+          "role": "image",
+          "width": 1199,
+          "height": 1312,
+          "bytes": 256366,
+          "sha256": "a52e54afae003057c03010b6facd72bb084f4a372e74c7056c4829fa178ae2fb"
+        }
+      ]
+    },
+    {
+      "name": "hot-spring-night",
+      "originalTitle": "Night hot spring (page background)",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_17c760a1a74345d392a589f4753610c3~mv2.png",
+      "sourceSha256": "6e65b4b5eaabad8f4401be317e806df2f8f712eaa0cb784c4ee2f141eb708315",
+      "oldSitePages": [
+        "/is",
+        "/contact-us"
+      ],
+      "content": "Group of adult men in a geothermal pool under the aurora and a full moon",
+      "usedFor": "Homepage hero scene 2, contact page band",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "hot-spring-night.webp",
+          "role": "image",
+          "width": 1199,
+          "height": 1312,
+          "bytes": 180534,
+          "sha256": "b1e1d85f3ecaf69f88d5c0edf32f0895f6ba501101aff307699088918ae84a3e"
+        }
+      ]
+    },
+    {
+      "name": "hot-spring-sunset",
+      "originalTitle": "Sunset Hot Spring Portrait.png",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_8679ed8e0e0a428c8460456ae4f5214d~mv2.png",
+      "sourceSha256": "260c8e02b3a4cad3bc6dd21cea59b7209a4a93b73328d5481e0a09679f1ae6d8",
+      "oldSitePages": [
+        "/contact-us"
+      ],
+      "content": "Adult man in swim shorts at a hot spring at sunset",
+      "usedFor": "Contact page hero",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "hot-spring-sunset.webp",
+          "role": "image",
+          "width": 1122,
+          "height": 1402,
+          "bytes": 177334,
+          "sha256": "d6fe1a0c2a15973f7b1419cc5750ef688dc0223559125b3aa9ccd2a97c1493a4"
+        }
+      ]
+    },
+    {
+      "name": "delivery-team",
+      "originalTitle": "Muscular Delivery Team with Packages.png",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_a24b3a3b094a45bc9fa45b8af66199f2~mv2.png",
+      "sourceSha256": "4e078349f47706a7407e0454334ed40e862752f56ddebc82f0530397bbfece30",
+      "oldSitePages": [
+        "/delivery"
+      ],
+      "content": "Two delivery men in uniform tank tops holding parcels by a van",
+      "usedFor": "Delivery page hero, homepage delivery tile and section",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "delivery-team.webp",
+          "role": "image",
+          "width": 1312,
+          "height": 1199,
+          "bytes": 121544,
+          "sha256": "57f5efb3d8b2b4b6eeeb066ca8d9ea5aaac85d3fd8569995a113388452aa2747"
+        }
+      ]
+    },
+    {
+      "name": "office-retreat",
+      "originalTitle": "Iceland Office Mountain Retreat.png",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_c7e179e2324d4cc18d566c80481c8505~mv2.png",
+      "sourceSha256": "1322aaa016fa5c4ef4072b8d48cde23a12294cc85c6ae0202412a5dd59ee40b6",
+      "oldSitePages": [
+        "/about-us"
+      ],
+      "content": "Office scene: a man at a computer showing aromaiceland.com, a colleague behind him, mountain view",
+      "usedFor": "About page hero",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "ownerReview": "Mildly suggestive (colleague wears a towel). Shown because it was the original About image; replace in Studio if unwanted",
+      "files": [
+        {
+          "file": "office-retreat.webp",
+          "role": "image",
+          "width": 1199,
+          "height": 1312,
+          "bytes": 140960,
+          "sha256": "da5d789964dfabb10c401213ac006b1909003cbc3d0ce606106b0d8848574c1f"
+        }
+      ]
+    },
+    {
+      "name": "viking-pleasure",
+      "originalTitle": "Pleasure products (home category gallery)",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_a1b3eb1eda0d4dad83aa4854adb83a2b~mv2.jpg",
+      "sourceSha256": "13a2eee788adb24b80544e130f7925062a5a9b245e044e749a12798dd8264083",
+      "oldSitePages": [
+        "/"
+      ],
+      "content": "Viking-styled man holding a box labelled \"Pleasure products\", snowy mountains",
+      "usedFor": "Sex toys tile and category hero",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "viking-pleasure.webp",
+          "role": "image",
+          "width": 1024,
+          "height": 1280,
+          "bytes": 178724,
+          "sha256": "771f691f02de94dc34b5695184008043ddb66048b734b57d905f1515122bd10b"
+        }
+      ]
+    },
+    {
+      "name": "viking-harness",
+      "originalTitle": "Sextoys category banner",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_51a99eecde5442589524eff2285f1461~mv2.png",
+      "sourceSha256": "62b30d61ae0274f6e397e05271ed0b5a0614ab87ab2ed19e16b4f91041eaa6fb",
+      "oldSitePages": [
+        "/services-8-1"
+      ],
+      "content": "Viking-styled man in a leather harness and kilt, snow field",
+      "usedFor": "Sex toys category editorial section",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "viking-harness.webp",
+          "role": "image",
+          "width": 1024,
+          "height": 1535,
+          "bytes": 210712,
+          "sha256": "cf1836efc89383019c18e317da6aa146eb4663ee690ffedcb909b713ab8bd067"
+        }
+      ]
+    },
+    {
+      "name": "lubricants-sign",
+      "originalTitle": "Lubricants (home category gallery)",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_8391ceb5d0b2418fb3000a1b290a8b9f~mv2.png",
+      "sourceSha256": "d92bbec167631cd6abb37677f3a0c67af2f89e6f9a3c2e0b812e58baf46ac655",
+      "oldSitePages": [
+        "/"
+      ],
+      "content": "Smiling man in jeans holding a cardboard \"Lubricants\" sign, lupine meadow",
+      "usedFor": "Lubricants tile and category hero",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "lubricants-sign.webp",
+          "role": "image",
+          "width": 1050,
+          "height": 1312,
+          "bytes": 147418,
+          "sha256": "ed8526684c7a272d90aebe50ac4cb0e452512930c9979cdfa54a9d619bd170b5"
+        }
+      ]
+    },
+    {
+      "name": "highland-autumn",
+      "originalTitle": "Autumn highlands portrait (former Sex Boosters banner, /services-8-2)",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_30989b7ea5834021972dc214b899b2ea~mv2.png",
+      "sourceSha256": "6ce13bad0cf14bff453bc425fe1c7ea0624e5015654ad1726c8917c91233c4d5",
+      "oldSitePages": [
+        "/services-8-2"
+      ],
+      "content": "Smiling man in jeans resting against a rock among autumn heather, snowy mountains",
+      "usedFor": "Homepage FAQ tile, FAQ page hero",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "ownerReview": "The image shows no product, but it was the banner of an excluded category on the old site. It is used here only as landscape lifestyle imagery",
+      "files": [
+        {
+          "file": "highland-autumn.webp",
+          "role": "image",
+          "width": 1254,
+          "height": 1254,
+          "bytes": 222982,
+          "sha256": "9aaf2721e61e0460ac068da25b43495b04f75577813ef006e42db6fc3cf19f34"
+        }
+      ]
+    },
+    {
+      "name": "delivery-handoff",
+      "originalTitle": "Friendly Deliveryman's Animated Box Handoff.gif",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_be9e2418af2b4f61a96c01ec945d4a8e~mv2.gif",
+      "sourceSha256": "7cf73c554a05c54f655da05d6f9bec8371ae4e2ab1d3d0438b72be29c544516b",
+      "oldSitePages": [
+        "/delivery"
+      ],
+      "content": "Animated: a delivery man hands over an Aroma Iceland box at a door",
+      "usedFor": "Delivery page animated section",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "delivery-handoff-poster.webp",
+          "role": "poster",
+          "width": 506,
+          "height": 337,
+          "bytes": 17414,
+          "sha256": "32958d7777355e87f13fbc71018bf4f9418fd7493ec50881fa6d660edcea9db8"
+        },
+        {
+          "file": "delivery-handoff.mp4",
+          "role": "animation",
+          "width": 506,
+          "height": 337,
+          "frames": 9,
+          "bytes": 100564,
+          "sha256": "db5ccfeb5cbbb1d06b653c5f2cdedaf4df3823bf16b1bffca8034b3e6c6587eb"
+        }
+      ]
+    },
+    {
+      "name": "friends-call",
+      "originalTitle": "Muscular Friends Laughing on a Call.gif",
+      "sourceUrl": "https://static.wixstatic.com/media/c06b73_3f1ae374cb6e4f1783891e7211183b35~mv2.gif",
+      "sourceSha256": "225eb7398798d8d92a98c5eef7f4f307b59a410d4723d38d173cfed999c65e07",
+      "oldSitePages": [
+        "/contact-us"
+      ],
+      "content": "Animated split screen: two men laughing on a phone call",
+      "usedFor": "Contact page animated section",
+      "rights": "Owner-authorized reuse of aromaiceland.com website imagery (2026-12-08)",
+      "classification": "non-explicit",
+      "files": [
+        {
+          "file": "friends-call-poster.webp",
+          "role": "poster",
+          "width": 507,
+          "height": 336,
+          "bytes": 21384,
+          "sha256": "29323fe1ea87be6173d15cfa03d4482954ba711387167eb7efc5a6c0c9af06bf"
+        },
+        {
+          "file": "friends-call.mp4",
+          "role": "animation",
+          "width": 507,
+          "height": 336,
+          "frames": 9,
+          "bytes": 120849,
+          "sha256": "9a0b871c3d50aba6693ec1ad8b38dd61261ef810cc397ee6a172b38498c82933"
+        }
+      ]
+    }
+  ],
+  "excluded": [
+    {
+      "id": "c06b73_17a115926a58477fb0159cfc4038864b",
+      "originalTitle": "SMALL BOTTLES (home gallery)",
+      "reason": "Poppers promotion (tier U, excluded category)"
+    },
+    {
+      "id": "c06b73_2ab55efd0a7f409c815e4b4d6ae27027",
+      "originalTitle": "BIG BOTTLES (home gallery)",
+      "reason": "Poppers promotion (tier U, excluded category)"
+    },
+    {
+      "id": "c06b73_86409323b0c5481dbecf506bd593c5c5",
+      "originalTitle": "SEX BOOSTERS (home gallery)",
+      "reason": "Restricted category promotion (tier R): the phone shows \"SEX BOOSTERS\". The same scene without the product is restored as highland-autumn"
+    },
+    {
+      "id": "c06b73_3560cc22dabc4746ab327e1f669317f9",
+      "originalTitle": "All Poppers banner (/services-8)",
+      "reason": "Poppers category banner; rear view in a thong (oversexualized)"
+    },
+    {
+      "id": "c06b73_60706f3a9aa246a489cd99d36c6f0757",
+      "originalTitle": "Lubes category banner (/services-8-3)",
+      "reason": "Thong pose (oversexualized); replaced by the \"Lubricants\" sign image"
+    },
+    {
+      "id": "c06b73_a72258270f7147e9aa5f076665c91e61",
+      "originalTitle": "Offers (home gallery)",
+      "reason": "Bedroom pose in briefs (oversexualized) and an offer claim"
+    },
+    {
+      "id": "c06b73_a193a5542f2e4a44b19b14d54c4071ba",
+      "originalTitle": "Poppers pack banner",
+      "reason": "Kneeling on a bed in briefs (oversexualized); poppers page"
+    },
+    {
+      "id": "c06b73_4cae75ed3f6143ddbdca1cba139c712c",
+      "originalTitle": "Product animation (dildo)",
+      "reason": "Explicit"
+    },
+    {
+      "id": "c06b73_2ff75b7531b04406b95b7fbaeb0425e9",
+      "originalTitle": "Night hot spring (second copy)",
+      "reason": "Byte-identical duplicate of hot-spring-night"
+    },
+    {
+      "id": "c06b73_aefcfd8e0272445e9c393846b8ffa203",
+      "originalTitle": "Logo",
+      "reason": "Already in public/media/site/aroma-iceland-logo.jpg"
+    },
+    {
+      "id": "11062b_f43b98062efe46e183f16141a1a26a2c",
+      "originalTitle": "Blue Skies",
+      "reason": "Wix stock image, licensed only for use on Wix; not the owner's asset"
+    },
+    {
+      "id": "11062b_dcc3 (Paper Heart)",
+      "originalTitle": "Paper Heart",
+      "reason": "Wix stock image, licensed only for use on Wix; not the owner's asset"
+    }
+  ]
+}

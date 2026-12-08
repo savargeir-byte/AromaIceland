@@ -1,7 +1,7 @@
 import { DocumentTextIcon } from '@sanity/icons/DocumentText';
 import { LockIcon } from '@sanity/icons/Lock';
-import { defineField, defineType } from 'sanity';
-import { PAGE_KEYS } from '../constants';
+import { defineArrayMember, defineField, defineType } from 'sanity';
+import { PAGE_KEYS, PAGE_SECTION_TYPES } from '../constants';
 import {
   isAdministrator,
   validateLegalApproval,
@@ -28,6 +28,7 @@ export const page = defineType({
   icon: DocumentTextIcon,
   groups: [
     { name: 'content', title: 'Efni', default: true },
+    { name: 'media', title: 'Myndir og hlutar' },
     { name: 'approval', title: 'Samþykki' },
     { name: 'seo', title: 'SEO' },
   ],
@@ -52,6 +53,23 @@ export const page = defineType({
     defineField({ name: 'title', title: 'Fyrirsögn', type: 'localeString', group: 'content', validation: (rule) => rule.required().error('Fyrirsögn vantar.') }),
     defineField({ name: 'intro', title: 'Inngangur', type: 'localeText', group: 'content', validation: (rule) => rule.required().error('Inngang vantar.') }),
     defineField({ name: 'body', title: 'Meginmál', type: 'localeBlockContent', group: 'content', validation: (rule) => rule.required().error('Meginmál vantar.') }),
+    defineField({
+      name: 'hero',
+      title: 'Mynd efst á síðunni',
+      type: 'pageHero',
+      group: 'media',
+      hidden: ({ document }) => isLegalDoc(document),
+    }),
+    defineField({
+      name: 'sections',
+      title: 'Myndhlutar',
+      description:
+        'Birtast á eftir inngangi síðunnar, á undan meginmáli. Smelltu á „Add item“ til að bæta við, dragðu (⋮⋮) til að breyta röð og slökktu á „Sýnilegt“ til að fela.',
+      type: 'array',
+      group: 'media',
+      of: PAGE_SECTION_TYPES.map((t) => defineArrayMember({ type: t.schemaType })),
+      hidden: ({ document }) => isLegalDoc(document),
+    }),
     defineField({
       name: 'isLegal',
       title: 'Lagaleg síða (skilmálar, persónuvernd, vafrakökur)',

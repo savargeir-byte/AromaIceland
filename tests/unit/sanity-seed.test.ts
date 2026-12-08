@@ -2,10 +2,10 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildSeedDocuments, LOCAL_ASSET_PREFIX, PRODUCT_REVIEW_NOTE, toCliImportDocuments, type SanityDoc as SeedDoc } from '../../scripts/sanity/build-seed';
+import { buildSeedDocuments, LOCAL_ASSET_PREFIX, LOCAL_FILE_PREFIX, PRODUCT_REVIEW_NOTE, toCliImportDocuments, type SanityDoc as SeedDoc } from '../../scripts/sanity/build-seed';
 import { siteHero, siteHomeSections } from '@/data/site/content';
 import { schemaTypes } from '@/sanity/schemaTypes';
-import { SINGLETON_TYPES } from '@/sanity/schemaTypes/constants';
+import { INFO_CARD_ICONS, PAGE_SECTION_TYPES, SINGLETON_TYPES } from '@/sanity/schemaTypes/constants';
 
 type Def = { name?: string; type: string; fields?: Def[]; of?: Def[]; options?: { list?: ({ value: string } | string)[] } };
 
@@ -41,7 +41,7 @@ function validate(value: unknown, def: Def, at: string, errors: string[]): void 
     });
     return;
   }
-  if (d.type === 'block' || d.type === 'reference' || d.type === 'slug') return;
+  if (d.type === 'block' || d.type === 'reference' || d.type === 'slug' || d.type === 'file') return;
   if (typeof value === 'object') {
     if (!d.fields) return void errors.push(`${at}: object given, schema type ${d.type} has no fields`);
     for (const [k, v] of Object.entries(value)) {
@@ -59,7 +59,7 @@ function validate(value: unknown, def: Def, at: string, errors: string[]): void 
 }
 
 const publicDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'public');
-const { documents: docs, assets } = buildSeedDocuments();
+const { documents: docs, assets, files } = buildSeedDocuments();
 const ofType = (type: string) => docs.filter((d) => d._type === type);
 
 describe('seed schema validator (self-check)', () => {
@@ -108,8 +108,8 @@ describe('sanity seed (dry run)', () => {
     };
     walk(docs);
     expect(refs.length).toBeGreaterThan(0);
-    // Document references point at seeded documents; image references are placeholders for listed assets.
-    const assetRefs = new Set(assets.map((a) => a.ref));
+    // Document references point at seeded documents; image and video references are placeholders for listed assets and files.
+    const assetRefs = new Set([...assets, ...files].map((a) => a.ref));
     expect(refs.filter((r) => !ids.includes(r) && !assetRefs.has(r))).toEqual([]);
     expect(refs.filter((r) => r.startsWith(LOCAL_ASSET_PREFIX)).length).toBeGreaterThan(0);
   });
@@ -123,7 +123,7 @@ describe('sanity seed (dry run)', () => {
       else if (d._type === 'faqItem') expect(d._id).toMatch(/^faq-[a-z0-9-]+$/);
       expect(d._id).not.toMatch(/^(drafts|versions)\.|demo/i);
     }
-    expect(JSON.stringify(buildSeedDocuments())).toBe(JSON.stringify({ documents: docs, assets }));
+    expect(JSON.stringify(buildSeedDocuments())).toBe(JSON.stringify({ documents: docs, assets, files }));
   });
 
   it('never seeds an approval: products pending, legal pages draft, contact unverified', () => {
@@ -177,21 +177,22 @@ describe('sanity seed (dry run)', () => {
       expect(['auto', 'landscape', 'portrait', 'square']).toContain(t.aspect);
     }
 
-    // Every homepage image is a local editorial placeholder that carries its alt text in both languages.
+    // Every homepage image is a local editorial or original photograph that carries its alt text in both languages.
     const images: Img[] = [
       ...home.hero.scenes.flatMap((s) => [s.image, s.mobileImage, ...s.layers.map((l) => l.image)]),
       ...tiles.flatMap((t) => [t.image, t.mobileImage, t.foreground]),
+      ...(home.sections as { image?: Img; mobileImage?: Img }[]).flatMap((s) => [s.image, s.mobileImage]),
     ].filter((i): i is Img => Boolean(i));
     for (const img of images) {
-      expect(img.asset._ref.startsWith(`${LOCAL_ASSET_PREFIX}/media/editorial/`)).toBe(true);
-      expect(img.asset._ref).toMatch(/\/media\/editorial\/[a-z0-9-]+\.webp$/);
+      expect(img.asset._ref.startsWith(LOCAL_ASSET_PREFIX)).toBe(true);
+      expect(img.asset._ref).toMatch(/\/media\/(editorial|original)\/[a-z0-9-]+\.webp$/);
       expect(img.alt.is.trim()).not.toBe('');
       expect(img.alt.en.trim()).not.toBe('');
       const asset = assets.find((a) => a.ref === img.asset._ref)!;
       expect(asset.alt.is).toBe(img.alt.is);
     }
-    // Once the local content carries editorial imagery, the seed must carry it too.
-    const localImageCount = JSON.stringify([siteHero, siteHomeSections]).match(/\/media\/editorial\//g)?.length ?? 0;
+    // Once the local content carries imagery, the seed must carry it too.
+    const localImageCount = JSON.stringify([siteHero, siteHomeSections]).match(/\/media\/(editorial|original)\/[a-z0-9-]+\.webp/g)?.length ?? 0;
     expect(images.length).toBe(localImageCount);
   });
 
@@ -208,7 +209,41 @@ describe('sanity seed (dry run)', () => {
   it('the CLI review file swaps placeholders for _sanityAsset file URLs', () => {
     const cli = JSON.stringify(toCliImportDocuments(docs, publicDir));
     expect(cli).not.toContain(LOCAL_ASSET_PREFIX);
+    expect(cli).not.toContain(LOCAL_FILE_PREFIX);
     expect(cli).toMatch(/"_sanityAsset":"image@file:\/\/\//);
+    expect(cli).toMatch(/"_sanityAsset":"file@file:\/\/\//);
+  });
+
+  it('seeds page heroes and visual sections with schema types, never on legal pages', () => {
+    type Section = { _type: string; _key: string; visible: boolean; cards?: { icon: string }[]; video?: { asset: { _ref: string } }; poster?: unknown };
+    const pages = ofType('page') as (SeedDoc & { isLegal?: boolean; hero?: { _type: string; image: unknown }; sections?: Section[] })[];
+    for (const p of pages.filter((x) => x.isLegal)) {
+      expect(p.hero).toBeUndefined();
+      expect(p.sections).toBeUndefined();
+    }
+    const delivery = pages.find((p) => p._id === 'page-delivery')!;
+    expect(delivery.hero?._type).toBe('pageHero');
+    const types = new Set<string>(PAGE_SECTION_TYPES.map((t) => t.schemaType));
+    for (const s of pages.flatMap((p) => p.sections ?? [])) {
+      expect(types.has(s._type)).toBe(true);
+      expect(typeof s.visible).toBe('boolean');
+    }
+    const cards = delivery.sections!.find((s) => s._type === 'pageInfoCards')!.cards!;
+    expect(cards.length).toBeGreaterThanOrEqual(6);
+    for (const c of cards) expect(INFO_CARD_ICONS.map((i) => i.value)).toContain(c.icon);
+    const media = delivery.sections!.find((s) => s._type === 'pageAnimatedMedia')!;
+    expect(media.video?.asset._ref).toMatch(new RegExp(`^${LOCAL_FILE_PREFIX}/media/original/[a-z-]+\\.mp4$`));
+    expect(media.poster).toBeDefined();
+  });
+
+  it('lists every video as a file whose source exists, and seeds category hero photographs', () => {
+    expect(files.length).toBeGreaterThan(0);
+    for (const f of files) {
+      expect(f.ref).toBe(`${LOCAL_FILE_PREFIX}${f.localPath}`);
+      expect(existsSync(path.join(publicDir, f.localPath))).toBe(true);
+    }
+    const heroes = ofType('category').filter((c) => c.heroImage);
+    expect(heroes.length).toBeGreaterThan(0);
   });
 });
 

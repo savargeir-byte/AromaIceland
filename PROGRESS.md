@@ -106,3 +106,13 @@ All of these need the customer's Vercel or Sanity access. The local Vercel CLI i
 - Live CMS acceptance: 18 passed, 0 failed, 6 blocked by the empty local Viewer token (V9).
 - Live Studio screenshots: `reports/screenshots/v3-after/studio-live/`.
 - Next: content completeness and original-imagery restoration (see the acceptance report, §9 once written).
+
+### V3 status update (2026-12-08, original imagery and enrichment)
+
+- Original lifestyle imagery restored as the primary imagery.
+- Visual page sections and category headers added.
+- Sanity updated with `import-visuals.ts`; backups were taken first.
+- Checks:
+  - tsc and ESLint pass; Vitest 240/240; Playwright 78/0/12.
+  - CMS acceptance: 18 passed, 0 failed, 6 blocked.
+- See `reports/AROMA_ICELAND_V3_ACCEPTANCE.md` §9.

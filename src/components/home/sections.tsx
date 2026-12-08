@@ -16,6 +16,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { AccentTitle } from '@/components/ui/accent-title';
 import { ContentImage } from '@/components/ui/content-image';
+import { ArtDirectedImage } from '@/components/ui/art-directed-image';
 import { ProductCard } from '@/components/catalog/product-card';
 import { CategoryCard } from '@/components/catalog/category-card';
 import { FaqList } from '@/components/content/faq-list';
@@ -45,6 +46,7 @@ const LAYOUTS: Record<HomeSectionType, SectionLayout[]> = {
   delivery: ['spotlight', 'split'],
   faq: ['split', 'centered'],
   contact: ['centered', 'split'],
+  imageBand: ['centered'],
 };
 
 export function resolveLayout(type: HomeSectionType, layout: SectionLayout | undefined): SectionLayout {
@@ -392,6 +394,40 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                   </div>
                 </Reveal>
               </Wrap>
+            );
+
+          case 'imageBand':
+            // Edge-to-edge lifestyle photograph between sections (no image, no band).
+            if (!s.image?.url) return null;
+            return (
+              <section
+                key={s.key}
+                aria-labelledby={`${id}-title`}
+                data-section={id}
+                data-lighting={s.lighting ?? 'midnight'}
+                className="image-band relative isolate overflow-hidden"
+              >
+                <div className="image-band-media absolute -z-10">
+                  <ArtDirectedImage image={s.image} mobileImage={s.mobileImage} sizes="100vw" decorative />
+                </div>
+                <div aria-hidden className="image-band-scrim absolute inset-0 -z-10" />
+                <div aria-hidden className="steel-sweep absolute inset-0 -z-10 opacity-70" />
+                <div aria-hidden className="rule-glow absolute inset-x-0 top-0 opacity-60" />
+                <div className="container-page flex min-h-[28rem] flex-col justify-end py-16 md:min-h-[42rem] md:py-24">
+                  <Reveal index={0} className="max-w-2xl">
+                    {s.eyebrow ? <p className="eyebrow eyebrow-rule mb-5">{s.eyebrow}</p> : null}
+                    <h2 id={`${id}-title`} className="font-display text-display-xl text-fg">
+                      <AccentTitle text={s.title} />
+                    </h2>
+                    {s.intro ? <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg-soft md:text-xl">{s.intro}</p> : null}
+                    {s.cta ? (
+                      <ButtonLink href={s.cta.href} size="lg" className="mt-10">
+                        {s.cta.label}
+                      </ButtonLink>
+                    ) : null}
+                  </Reveal>
+                </div>
+              </section>
             );
 
           default:

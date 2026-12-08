@@ -1,6 +1,6 @@
 {
   "base": "http://localhost:3419",
-  "ranAt": "2026-12-08T17:31:31.302Z",
+  "ranAt": "2026-12-08T19:05:22.500Z",
   "passed": 18,
   "failed": 0,
   "blocked": 6,
@@ -9,7 +9,7 @@
       "id": "C01",
       "name": "Homepage document exists in Sanity production",
       "pass": true,
-      "detail": "rev TLCxqQXW0CZLDKzCTmLYYy"
+      "detail": "rev 6fFnzlc3GHd9DFCWY0oDI4"
     },
     {
       "id": "C02",
@@ -96,7 +96,7 @@
       "id": "C15",
       "name": "Draft discarded; published homepage unchanged",
       "pass": true,
-      "detail": "rev TLCxqQXW0CZLDKzCTmLYYy"
+      "detail": "rev 6fFnzlc3GHd9DFCWY0oDI4"
     },
     {
       "id": "C16",

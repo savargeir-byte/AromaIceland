@@ -1,9 +1,9 @@
 import { test, expect } from './fixtures';
 
-/** Cinematic hero, bento tiles and reduced-motion behaviour (P02, P03, P14). */
+/** Cinematic hero, bento tiles and reduced-motion behaviour (P02, P03, P14). The photo push-in is the always-running hero animation. */
 test.describe('cinematic hero and bento motion', () => {
   const floatState = (page: import('@playwright/test').Page) =>
-    page.locator('[data-active] .hero-float').first().evaluate((el) => getComputedStyle(el).animationPlayState);
+    page.locator('.hero-scene[data-active] .hero-photo').first().evaluate((el) => getComputedStyle(el).animationPlayState);
 
   test('hero pause control stops and restarts every animation', async ({ page }) => {
     await page.goto('/is');
@@ -27,7 +27,8 @@ test.describe('cinematic hero and bento motion', () => {
   test('scene buttons switch the composition; the h1 stays the first scene headline', async ({ page }) => {
     await page.goto('/is');
     const buttons = page.getByTestId('hero-scene-button');
-    await expect(buttons).toHaveCount(2);
+    // Welcome, delivery, contact.
+    await expect(buttons).toHaveCount(3);
     await buttons.nth(1).click();
     await expect(page.getByTestId('hero')).toHaveAttribute('data-active-scene', '1');
     await expect(buttons.nth(1)).toHaveAttribute('aria-current', 'true');

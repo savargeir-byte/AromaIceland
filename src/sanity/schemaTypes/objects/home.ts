@@ -460,6 +460,7 @@ const SECTION_ICONS: Record<HomeSectionType, ComponentType> = {
   about: InfoOutlineIcon,
   faq: HelpCircleIcon,
   contact: EnvelopeIcon,
+  imageBand: ImageIcon,
 };
 
 /**
@@ -555,6 +556,14 @@ export const homeSection = defineType({
     defineField({
       name: 'image',
       title: 'Mynd hlutans (valfrjálst)',
+      type: 'accessibleImage',
+      fieldset: 'look',
+      hidden: ({ parent }) => !IMAGE_SECTION_TYPES.includes(parentType(parent) as HomeSectionType),
+    }),
+    defineField({
+      name: 'mobileImage',
+      title: 'Mynd fyrir síma (valfrjálst)',
+      description: 'Skammsniðin (portrett) útgáfa fyrir síma. Ef engin er valin er aðalmyndin skorin eftir áherslupunkti hennar.',
       type: 'accessibleImage',
       fieldset: 'look',
       hidden: ({ parent }) => !IMAGE_SECTION_TYPES.includes(parentType(parent) as HomeSectionType),

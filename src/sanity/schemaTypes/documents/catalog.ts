@@ -256,6 +256,19 @@ export const category = defineType({
     defineField({ name: 'description', title: 'Lýsing', type: 'localeText', group: 'general', validation: (rule) => rule.required().error('Lýsingu vantar.') }),
     defineField({ name: 'image', title: 'Mynd', type: 'accessibleImage', group: 'general', validation: (rule) => rule.required().error('Mynd vantar.') }),
     defineField({
+      name: 'heroImage',
+      title: 'Stór mynd efst á flokkasíðu (valfrjálst)',
+      description: 'Breið lífsstílsmynd fyrir ofan vörurnar. Ef engin er valin birtist aðeins fyrirsögnin.',
+      type: 'accessibleImage',
+      group: 'general',
+    }),
+    defineField({
+      name: 'heroMobileImage',
+      title: 'Stór mynd fyrir síma (valfrjálst)',
+      type: 'accessibleImage',
+      group: 'general',
+    }),
+    defineField({
       name: 'featured',
       title: 'Valinn flokkur',
       description: 'Birtist í „Valdir flokkar“ á forsíðunni.',

@@ -5,7 +5,7 @@ import { test, expect } from './fixtures';
  * V3 Midnight Steel: image-led hero and bento tiles.
  *  - every visible tile shows a photograph that actually loaded,
  *  - text over the imagery is real HTML (never baked into pictures),
- *  - art direction downloads exactly one crop per tile,
+ *  - the hero photograph downloads at exactly one size,
  *  - reduced motion leaves a fully static layout.
  */
 
@@ -58,26 +58,40 @@ test.describe('image-led hero and bento (V3)', () => {
   });
 
   for (const vp of [
-    { name: 'phone', width: 390, height: 844, mobile: true },
-    { name: 'desktop', width: 1440, height: 900, mobile: false },
+    { name: 'phone', width: 390, height: 844 },
+    { name: 'desktop', width: 1440, height: 900 },
   ]) {
-    test(`art direction downloads one crop per tile (${vp.name})`, async ({ page }) => {
-      const requested: string[] = [];
+    test(`original photographs download once, at one size (${vp.name})`, async ({ page }) => {
+      const requested: { name: string; w: string }[] = [];
       page.on('request', (r) => {
         const url = decodeURIComponent(r.url());
-        const m = url.match(/\/media\/editorial\/([a-z0-9-]+)\.webp/);
-        if (m) requested.push(m[1]!);
+        const m = url.match(/\/media\/original\/([a-z0-9-]+)\.webp(?:&w=(\d+))?/);
+        if (m) requested.push({ name: m[1]!, w: m[2] ?? 'orig' });
       });
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/is');
+      // The first hero scene is the owner's original photograph.
+      await expect.poll(() => page.getByTestId('hero-image').evaluate(loaded), { timeout: 15_000 }).toBe(true);
+      expect(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/%2Fmedia%2Foriginal%2F|\/media\/original\//);
+      const heroName = requested[0]?.name;
+      expect(heroName).toBeTruthy();
       await loadTileImages(page);
       await page.waitForLoadState('networkidle');
-      for (const name of ['tile-toys', 'tile-lubes', 'tile-delivery', 'tile-about', 'hero-steel-1']) {
-        const wide = requested.includes(name);
-        const portrait = requested.includes(`${name}-mobile`);
-        expect(wide && portrait, `${name}: both crops were downloaded`).toBe(false);
-        expect(vp.mobile ? portrait : wide, `${name}: expected the ${vp.mobile ? 'portrait' : 'wide'} crop`).toBe(true);
+      const tiles = page.getByTestId('bento-image');
+      const tileSrcs: string[] = [];
+      for (let i = 0; i < (await tiles.count()); i++) {
+        await expect.poll(() => tiles.nth(i).evaluate(loaded), { timeout: 15_000 }).toBe(true);
+        const src = await tiles.nth(i).evaluate((img: HTMLImageElement) => img.currentSrc);
+        expect(src).toMatch(/media(%2F|\/)original/);
+        tileSrcs.push(decodeURIComponent(src));
       }
+      // The blurred backdrop reuses the hero's srcset (desktop) and is a 1px placeholder on phones,
+      // so the hero file is fetched at one width. A bento tile may show the same photograph at its own size.
+      const tileWidths = new Set(tileSrcs.filter((s) => s.includes(`/${heroName}.webp`)).map((s) => s.match(/&w=(\d+)/)?.[1]));
+      const heroW = decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc)).match(/&w=(\d+)/)?.[1] ?? 'orig';
+      const heroWidths = new Set(requested.filter((r) => r.name === heroName && (r.w === heroW || !tileWidths.has(r.w))).map((r) => r.w));
+      expect([...heroWidths], `${heroName} requested at ${[...heroWidths].join(', ')}`).toEqual([heroW]);
+      expect(requested.length).toBeGreaterThan(0);
     });
   }
 

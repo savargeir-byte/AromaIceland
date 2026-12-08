@@ -34,7 +34,7 @@ import path from 'node:path';
 import { createClient, type SanityClient } from 'next-sanity';
 import { approvedProducts } from '../../src/data/catalog/approved';
 import { excludedProducts } from '../migration/aroma/catalog-review';
-import { buildSeedDocuments } from './build-seed';
+import { buildSeedDocuments, LOCAL_ASSET_PREFIX, LOCAL_FILE_PREFIX, type SeedFile } from './build-seed';
 
 const args = new Set(process.argv.slice(2));
 const WRITE = args.has('--write');
@@ -43,19 +43,22 @@ const PROJECT_ID = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'iwtlvc0i';
 const DATASET = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
 const API_VERSION = process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2025-10-01';
 const TOKEN = process.env.SANITY_API_WRITE_TOKEN?.trim() ?? '';
-const LOCAL_REF = 'image-local:';
 const LOG = 'reports/sanity-import-log.json';
 
 type Doc = { _id: string; _type: string; [key: string]: unknown };
 
-/** Replace every `{ _ref: "image-local:/path" }` with the uploaded asset id. */
+/** Placeholder prefix of a local image (`image-local:`) or video (`file-local:`) reference, if any. */
+const localPrefix = (ref: string) => [LOCAL_ASSET_PREFIX, LOCAL_FILE_PREFIX].find((p) => ref.startsWith(p));
+
+/** Replace every `{ _ref: "image-local:/path" }` / `"file-local:/path"` with the uploaded asset id. */
 export function resolveLocalRefs<T>(value: T, assetIds: ReadonlyMap<string, string>): T {
   if (Array.isArray(value)) return value.map((v) => resolveLocalRefs(v, assetIds)) as T;
   if (value && typeof value === 'object') {
     const out: Record<string, unknown> = {};
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-      if (k === '_ref' && typeof v === 'string' && v.startsWith(LOCAL_REF)) {
-        const id = assetIds.get(v.slice(LOCAL_REF.length));
+      const prefix = k === '_ref' && typeof v === 'string' ? localPrefix(v) : undefined;
+      if (prefix) {
+        const id = assetIds.get((v as string).slice(prefix.length));
         if (!id) throw new Error(`No uploaded asset for ${v}`);
         out[k] = id;
       } else {
@@ -108,7 +111,7 @@ export function findDanglingRefs(documents: readonly Doc[], existingIds: Readonl
     if (!value || typeof value !== 'object') return;
     for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
       if (k === '_ref' && typeof v === 'string') {
-        if (!v.startsWith(LOCAL_REF) && !ids.has(v) && !existingIds.has(v)) dangling.push(`${owner} → ${v}`);
+        if (!localPrefix(v) && !ids.has(v) && !existingIds.has(v)) dangling.push(`${owner} → ${v}`);
       } else walk(owner, v);
     }
   };
@@ -116,7 +119,7 @@ export function findDanglingRefs(documents: readonly Doc[], existingIds: Readonl
   return dangling;
 }
 
-async function exportBackup(): Promise<string> {
+export async function exportBackup(): Promise<string> {
   const res = await fetch(`https://${PROJECT_ID}.api.sanity.io/v2021-06-07/data/export/${DATASET}`, {
     headers: { Authorization: `Bearer ${TOKEN}` },
   });
@@ -128,7 +131,7 @@ async function exportBackup(): Promise<string> {
   return file;
 }
 
-async function datasetAcl(): Promise<string | undefined> {
+export async function datasetAcl(): Promise<string | undefined> {
   const res = await fetch(`https://api.sanity.io/v2021-06-07/projects/${PROJECT_ID}/datasets`, {
     headers: { Authorization: `Bearer ${TOKEN}` },
   });
@@ -160,10 +163,26 @@ async function uploadAssets(
   return ids;
 }
 
+/** Videos (converted original GIFs) as Sanity file assets, keyed by local path like the images. */
+async function uploadFiles(client: SanityClient, files: readonly SeedFile[], ids: Map<string, string>): Promise<void> {
+  for (const f of files) {
+    if (ids.has(f.localPath)) continue;
+    const file = path.join(process.cwd(), 'public', f.localPath);
+    if (!existsSync(file)) throw new Error(`Missing video file ${file}`);
+    const asset = await client.assets.upload('file', createReadStream(file), {
+      filename: path.basename(file),
+      contentType: 'video/mp4',
+      source: { name: 'aroma-migration', id: f.localPath },
+    });
+    ids.set(f.localPath, asset._id);
+  }
+}
+
 async function main() {
-  const { documents, assets } = buildSeedDocuments() as {
+  const { documents, assets, files } = buildSeedDocuments() as {
     documents: Doc[];
     assets: { ref: string; localPath: string; alt: { is: string; en: string } }[];
+    files: SeedFile[];
   };
   assertSafeSeed(documents);
   assertPublicSafe(documents);
@@ -173,7 +192,7 @@ async function main() {
   const byType = documents.reduce<Record<string, number>>((acc, d) => ({ ...acc, [d._type]: (acc[d._type] ?? 0) + 1 }), {});
   const uniqueAssets = new Set(assets.map((a) => a.localPath)).size;
   console.log(`Target: ${PROJECT_ID}/${DATASET}  mode: ${WRITE ? (REPLACE ? 'WRITE (replace)' : 'WRITE (create missing only)') : 'dry run'}`);
-  console.log(`Documents: ${documents.length} ${JSON.stringify(byType)}  images: ${uniqueAssets}`);
+  console.log(`Documents: ${documents.length} ${JSON.stringify(byType)}  images: ${uniqueAssets}  videos: ${files.length}`);
 
   if (!WRITE) {
     console.log('Dry run only. Re-run with --write after the owner has approved the import.');
@@ -189,6 +208,7 @@ async function main() {
   // perspective "raw" so existing drafts are seen too.
   const client = createClient({ projectId: PROJECT_ID, dataset: DATASET, apiVersion: API_VERSION, token: TOKEN, useCdn: false, perspective: 'raw' });
   const assetIds = await uploadAssets(client, assets);
+  await uploadFiles(client, files, assetIds);
   const resolved = documents.map((d) => resolveLocalRefs(d, assetIds));
 
   const existing = new Set(await client.fetch<string[]>('*[_id in $ids]._id', { ids: resolved.map((d) => d._id) }));

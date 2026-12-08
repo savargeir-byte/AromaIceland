@@ -13,11 +13,11 @@ import { useEffect, useRef } from 'react';
  *
  * One delegated listener per section, at most one style write per frame.
  */
-export function BentoTilt() {
+export function BentoTilt({ card: cardSelector = '.bento-card' }: { card?: string } = {}) {
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const section = ref.current?.closest('[data-bento]') as HTMLElement | null;
+    const section = ref.current?.closest('[data-bento], [data-tilt-group]') as HTMLElement | null;
     if (!section || !('IntersectionObserver' in window)) return;
     const io = new IntersectionObserver(([e]) => section.toggleAttribute('data-inview', Boolean(e?.isIntersecting)), { threshold: 0 });
     io.observe(section);
@@ -25,7 +25,7 @@ export function BentoTilt() {
   }, []);
 
   useEffect(() => {
-    const section = ref.current?.closest('[data-bento]') as HTMLElement | null;
+    const section = ref.current?.closest('[data-bento], [data-tilt-group]') as HTMLElement | null;
     if (!section) return;
     if (!window.matchMedia('(pointer: fine)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0;
@@ -46,7 +46,7 @@ export function BentoTilt() {
       for (const p of ['--rx', '--ry', '--mx', '--my', '--tx', '--ty']) el.style.removeProperty(p);
     };
     const onMove = (e: PointerEvent) => {
-      const target = (e.target as HTMLElement).closest('.bento-card') as HTMLElement | null;
+      const target = (e.target as HTMLElement).closest(cardSelector) as HTMLElement | null;
       if (card && card !== target) reset(card);
       card = target;
       if (!card) return;
@@ -66,7 +66,7 @@ export function BentoTilt() {
       section.removeEventListener('pointermove', onMove);
       section.removeEventListener('pointerleave', onLeave);
     };
-  }, []);
+  }, [cardSelector]);
 
   return <span ref={ref} hidden />;
 }
