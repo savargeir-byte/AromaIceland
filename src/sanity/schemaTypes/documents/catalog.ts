@@ -296,7 +296,7 @@ export const category = defineType({
     defineField({
       name: 'featured',
       title: 'Valinn flokkur',
-      description: 'Birtist í „Valdir flokkar“ á forsíðunni.',
+      description: 'Birtist sem reitur á forsíðunni (og í „Valdir flokkar“). Ef enginn reitur er til fyrir flokkinn býr vefurinn hann til úr heiti, lýsingu og mynd flokksins.',
       type: 'boolean',
       group: 'general',
       initialValue: false,

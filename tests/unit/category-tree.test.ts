@@ -4,12 +4,13 @@ import {
   categoryNavItems,
   categoryTree,
   descendantSlugs,
+  liveCategoryTiles,
   menuCategories,
   withAncestorCategories,
   withCategoryTree,
 } from '@/lib/content/category-tree';
 import { localProvider } from '@/lib/content/local-provider';
-import type { Category, ContentProvider, Product } from '@/lib/content/types';
+import type { Category, ContentProvider, HomePage, Product } from '@/lib/content/types';
 
 vi.mock('server-only', () => ({}));
 
@@ -76,6 +77,47 @@ describe('category tree (Sanity-driven, no hardcoded list)', () => {
     const menu = main.find((i) => i.categoryMenu)!;
     expect(menu.children!.map((c) => c.label)).toEqual(['TOYS', 'LUBES', 'ORPHAN']);
     expect(menu.children![0]!.children!.map((c) => c.label)).toEqual(['DILDOS', 'VIBRATORS']);
+  });
+
+  it('drops menu and footer links to categories that are hidden, archived or unpublished', async () => {
+    const repoCats = await localProvider.getCategories('is');
+    const linked = (await localProvider.getNavigation('is')).main.flatMap((i) => ('params' in i.href ? [i.href.params.slug] : []));
+    expect(linked.length).toBeGreaterThan(0);
+    const without = repoCats.filter((c) => !linked.includes(c.slug));
+    const { main } = await withCategoryTree({ ...localProvider, getCategories: async () => without }).getNavigation('is');
+    expect(main.some((i) => 'params' in i.href)).toBe(false);
+    const all = await withCategoryTree({ ...localProvider, getCategories: async () => repoCats }).getNavigation('is');
+    expect(all.main.filter((i) => 'params' in i.href)).toHaveLength(linked.length);
+  });
+});
+
+describe('home tiles follow the live categories', () => {
+  const tileSlugs = (home: HomePage) =>
+    home.sections
+      .filter((s) => s.type === 'bento')
+      .flatMap((s) => s.tiles ?? [])
+      .map((t) => (t.href && 'params' in t.href ? t.href.params.slug : t.key));
+
+  it('removes tiles of hidden categories and adds featured categories without a tile', async () => {
+    const home = await localProvider.getHomePage('is');
+    const before = tileSlugs(home);
+    const tiled = (await localProvider.getCategories('is')).filter((c) => before.includes(c.slug));
+    expect(tiled.length).toBeGreaterThan(1);
+    const [first, ...rest] = tiled;
+    const live = [{ ...first!, showInMenu: false }, ...rest, cat('new-featured', 50, { featured: true, title: 'Nýr flokkur' }), cat('plain', 51)];
+    const after = tileSlugs(liveCategoryTiles(home, live));
+    expect(after).not.toContain(first!.slug);
+    expect(after).toContain('new-featured');
+    expect(after).not.toContain('plain');
+    // Generated tiles go after the existing category tiles, before "All products" etc.
+    expect(after.indexOf('new-featured')).toBe(after.indexOf(rest.at(-1)!.slug) + 1);
+    const tile = liveCategoryTiles(home, live).sections.flatMap((s) => s.tiles ?? []).find((t) => t.key === 'category-new-featured')!;
+    expect(tile.title).toBe('Nýr flokkur');
+  });
+
+  it('leaves bento sections without category tiles untouched', () => {
+    const home = { hero: {} as HomePage['hero'], seo: {}, sections: [{ key: 'b', type: 'bento' as const, visible: true, title: 'B', tiles: [] }] };
+    expect(liveCategoryTiles(home, [cat('x', 1, { featured: true })])).toEqual(home);
   });
 });
 
