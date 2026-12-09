@@ -7,6 +7,9 @@ import type {
   HomeSectionType,
   LightingPreset,
   OverlayStrength,
+  ProductFrame,
+  ProductPosition,
+  ProductScale,
   SectionVisual,
   TextPlacement,
   TileAspect,
@@ -90,7 +93,31 @@ export const HERO_BACKGROUNDS = [
   { value: 'none', title: 'Engin ljósaáhrif' },
 ] as const satisfies readonly Option<HeroBackground>[];
 
+export const PRODUCT_POSITIONS = [
+  { value: 'right', title: 'Hægra megin (sjálfgefið)' },
+  { value: 'left', title: 'Vinstra megin' },
+  { value: 'center', title: 'Fyrir miðju' },
+] as const satisfies readonly Option<ProductPosition>[];
+
+export const PRODUCT_MOBILE_POSITIONS = [...PRODUCT_POSITIONS, { value: 'hidden', title: 'Fela í síma' }] as const satisfies readonly Option<ProductPosition | 'hidden'>[];
+
+export const PRODUCT_SCALES = [
+  { value: 'md', title: 'Miðlungs (sjálfgefið)' },
+  { value: 'sm', title: 'Lítil' },
+  { value: 'lg', title: 'Stór' },
+] as const satisfies readonly Option<ProductScale>[];
+
+export const PRODUCT_FRAMES = [
+  { value: 'plate', title: 'Upplýst mynd á steinstalli – fyrir vörumyndir með bakgrunni (sjálfgefið)' },
+  { value: 'cutout', title: 'Frístandandi – aðeins fyrir PNG/WebP með gegnsæjum bakgrunni' },
+] as const satisfies readonly Option<ProductFrame>[];
+
 const values = <T extends string>(list: readonly Option<T>[]): readonly T[] => list.map((o) => o.value);
+
+export const normalizeProductPosition = (v: unknown): ProductPosition => pick(values(PRODUCT_POSITIONS), v, 'right');
+export const normalizeProductMobilePosition = (v: unknown): ProductPosition | 'hidden' => pick(values(PRODUCT_MOBILE_POSITIONS), v, 'right');
+export const normalizeProductScale = (v: unknown): ProductScale => pick(values(PRODUCT_SCALES), v, 'md');
+export const normalizeProductFrame = (v: unknown): ProductFrame => pick(values(PRODUCT_FRAMES), v, 'plate');
 
 export const normalizeSectionPreset = (v: unknown): VisualPreset => pick(values(SECTION_VISUAL_PRESETS), v, 'signature');
 export const normalizeHeroPreset = (v: unknown): HeroVisualPreset => pick(values(HERO_VISUAL_PRESETS), v, 'deck');

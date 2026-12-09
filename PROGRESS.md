@@ -1,5 +1,14 @@
 # Progress checklist
 
+## Status 2026-12-09 – premium imagery and bento tiles (branch `feat/v3-imagery`)
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| B1 | Seven owner-approved bento images (PIC/01–07) on the homepage, local + Sanity | [x] | MASTER_TODO_V2 I3–I6 |
+| B2 | Gap-free desktop / tablet / phone bento composition | [x] | Screenshots 1440, 820, 390; CLS 0 |
+| B3 | Regression | [x] | vitest 442/442, tsc + eslint clean, `npm run build`; Playwright `--workers=1` on the production server: 98 passed, 13 skipped (viewport skips), 3 failed on expectations the intended imagery change made stale (About hero is now the lodge, hero scene 1 is hero-04, tiles come from /media/bento). Those expectations were updated, no assertion removed; rerun content-pages + imagery 12/12 |
+| B4 | Hero 01–03, higher-resolution bento sources | [!] | BLOCKERS V3-I1, V3-I2 |
+
 ## Status 2026-12-09 – P0 catalog reconciliation; Cloudflare stopped, Vercel finalization (branch `feat/v3-imagery`)
 
 Owner decision 2026-12-09: Cloudflare migration **stopped**; the site stays on Vercel. The Cloudflare work stays on branch `feat/cloudflare-migration` (b380b14). Its catalog, CMS and test changes were carried over to `feat/v3-imagery`; Cloudflare-only parts (wrangler/OpenNext config, image loader, DEPLOY_ENV, static OG cards, safety-net variable) were not.

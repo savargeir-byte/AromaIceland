@@ -146,6 +146,10 @@ export interface HeroMotion {
   speed: MotionSpeed;
   /** Seconds each scene stays before crossfading (only when there are 2+ scenes). */
   sceneDuration: number;
+  /** Scenes advance on their own. Off ⇒ ambient motion keeps running; visitors switch scenes with the dots. */
+  autoRotate: boolean;
+  /** Length of the crossfade between scenes, in seconds. */
+  transitionSeconds: number;
 }
 
 export interface HeroVideo {
@@ -201,6 +205,24 @@ export type TextPlacement = 'bottom-left' | 'bottom-center' | 'top-left' | 'cent
 /** Aspect override; 'auto' follows the tile size in the grid. */
 export type TileAspect = 'auto' | 'landscape' | 'portrait' | 'square';
 
+/** Where a tile's product layer stands; phones can also hide it. */
+export type ProductPosition = 'right' | 'left' | 'center';
+export type ProductScale = 'sm' | 'md' | 'lg';
+/** `plate`: a studio photograph with its own backdrop, shown as a lit print. `cutout`: a transparent PNG/WebP standing free. */
+export type ProductFrame = 'plate' | 'cutout';
+
+/**
+ * A genuine catalog photograph on its own layer above the tile background, on a
+ * dark basalt platform with a water reflection. Never merged into the background.
+ */
+export interface BentoProduct {
+  image: ImageAsset;
+  frame: ProductFrame;
+  position: ProductPosition;
+  mobilePosition: ProductPosition | 'hidden';
+  scale: ProductScale;
+}
+
 /**
  * A bento tile. Text is always real HTML over the image, never baked into it.
  * Hidden tiles are filtered out by the providers, so components never see them.
@@ -216,6 +238,10 @@ export interface BentoTile {
   mobileImage?: ImageAsset;
   /** Optional foreground element (transparent PNG/WebP) floating above the background. */
   foreground?: ImageAsset;
+  /** Optional product layer (catalog photograph of an approved product). */
+  product?: BentoProduct;
+  /** How much the tile moves; missing ⇒ standard. Reduced motion always wins. */
+  intensity?: AnimationIntensity;
   /** Generated vector motif, used only when there is no image. */
   art?: HeroArt;
   href?: InternalHref;

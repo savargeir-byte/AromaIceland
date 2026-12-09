@@ -92,7 +92,8 @@ describe('home visual mapping (Sanity provider)', () => {
 
   it('queries the new fields on the hero and on sections', () => {
     expect(HOME_PAGE_QUERY.match(/visualPreset/g)).toHaveLength(2);
-    expect(HOME_PAGE_QUERY.match(/animationIntensity/g)).toHaveLength(2);
+    // hero, sections and bento tiles (each tile sets its own float intensity)
+    expect(HOME_PAGE_QUERY.match(/animationIntensity/g)).toHaveLength(3);
     expect(HOME_PAGE_QUERY.match(/backgroundTreatment/g)).toHaveLength(2);
   });
 

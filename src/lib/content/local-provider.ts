@@ -1,5 +1,6 @@
 import { approvedCategories, approvedProducts, type ApprovedCategory, type ApprovedImage, type ApprovedProduct } from '@/data/catalog/approved';
 import { demoCategories, demoProducts, type DemoProduct } from '@/data/demo/catalog';
+import { normalizeHeroVisual } from './presets';
 import {
   categoryHeroes,
   siteAnnouncements,
@@ -11,8 +12,10 @@ import {
   siteSettings,
   type LImage,
   type LPageSection,
+  type LTileProduct,
 } from '@/data/site/content';
 import type {
+  BentoProduct,
   Category,
   ContentProvider,
   Cta,
@@ -58,6 +61,22 @@ const image = (img: ApprovedImage, locale: Locale): ImageAsset => ({
 /** Editorial imagery (public/media/editorial) → ImageAsset with alt text for the locale and the hotspot. */
 const siteImage = (img: LImage | undefined, locale: Locale): ImageAsset | undefined =>
   img ? { url: img.src, alt: t(img.alt, locale), width: img.width, height: img.height, ...(img.hotspot ? { hotspot: img.hotspot } : {}) } : undefined;
+
+/**
+ * A tile's product layer: the first catalog photograph of an approved product.
+ * Like Sanity's projection, a product that is not in the public catalog yields nothing.
+ */
+function tileProduct(shot: LTileProduct | undefined, locale: Locale): BentoProduct | undefined {
+  const image = shot && approvedProducts.find((p) => p.slug === shot.slug)?.images[0];
+  if (!shot || !image) return undefined;
+  return {
+    image: { url: image.src, alt: t(image.alt, locale), width: image.width, height: image.height },
+    frame: 'plate',
+    position: shot.position ?? 'right',
+    mobilePosition: shot.mobilePosition ?? shot.position ?? 'right',
+    scale: shot.scale ?? 'md',
+  };
+}
 
 export function toProduct(p: DemoProduct, locale: Locale): Product {
   const title = t(p.title, locale);
@@ -243,6 +262,7 @@ export const localProvider: ContentProvider = {
           lighting: s.lighting,
         })),
         motion: { ...siteHero.motion },
+        visual: normalizeHeroVisual(siteHero.visual),
       },
       sections: siteHomeSections.map((s) => ({
         key: s.key,
@@ -268,6 +288,8 @@ export const localProvider: ContentProvider = {
           image: siteImage(tile.image, locale),
           mobileImage: siteImage(tile.mobileImage, locale),
           foreground: siteImage(tile.foreground, locale),
+          product: tileProduct(tile.product, locale),
+          intensity: tile.intensity,
           href: tile.href,
           size: tile.size,
           motion: tile.motion,

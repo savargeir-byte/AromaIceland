@@ -55,12 +55,15 @@ test.describe('content page imagery', () => {
     expect(running).toBe(0);
   });
 
-  test('about and contact pages carry an original photograph header', async ({ page }) => {
-    for (const path of ['/is/um-okkur', '/is/hafa-samband']) {
+  test('about and contact pages carry a photograph header (lodge, office retreat)', async ({ page }) => {
+    for (const [path, file] of [
+      ['/is/um-okkur', /media(%2F|\/)editorial(%2F|\/)lifestyle-lodge/],
+      ['/is/hafa-samband', /media(%2F|\/)original/],
+    ] as const) {
       await page.goto(path);
       const img = page.getByTestId('page-hero-image').locator('img');
       await expect.poll(() => img.evaluate(loaded), { message: path, timeout: 15_000 }).toBe(true);
-      expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/media(%2F|\/)original/);
+      expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(file);
     }
   });
 

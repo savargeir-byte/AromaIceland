@@ -48,6 +48,9 @@ Last updated: 2026-12-07.
 | C9 | "NO RETURN" policy in the old text needs consumer-law review (moved into the Terms draft) |
 | C10 | Icelandic copy is a draft translation (the old `/is` pages are English); needs native review |
 | C11 | Old footer "©2023 by Poppers Aroma" and poppers wording on the about page: owner decision (about page is a draft) |
+| V3-I1 | Hero images 01–03 were requested but are not in HERO/ (only 04 sunset, 05 daylight, 06 aurora). Needs the files from the owner |
+| V3-I2 | Bento images are 488–756 px wide; the largest desktop tiles show them at ~650 px, so they look soft on retina screens. Higher-resolution originals (≥1600 px) can be swapped in per tile in the Studio |
+| V3-I3 | Product cut-outs: catalog photos have white backgrounds, so tiles show them on a plate frame; true cut-outs need transparent PNG/WebP from the owner or supplier |
 | C6 | Terms, privacy and cookie texts, reviewed by a qualified person and approved in the Studio. These are **drafts** (noindex) now |
 | C7 | Decision on analytics (off by default; Plausible prepared) and on English content scope |
 | C8 | Ownership of GitHub repo, Vercel team, Sanity project, domain/DNS (`docs/HANDOVER.md` §4) |

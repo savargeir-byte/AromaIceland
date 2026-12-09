@@ -2,13 +2,13 @@ import type { CSSProperties } from 'react';
 import Image, { getImageProps } from 'next/image';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
-import type { BentoTile, HomeSection, ImageAsset } from '@/lib/content/types';
+import type { BentoProduct, BentoTile, HomeSection, ImageAsset } from '@/lib/content/types';
 import { HeroArtwork, ArtBackdrop } from '@/components/art/hero-art';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
 import { cn } from '@/lib/cn';
 import { BentoTilt } from './bento-tilt';
-import { desktopSpans, phoneColumns, phoneFullRow } from '@/lib/bento-layout';
+import { desktopSpans, phoneColumns, phoneFullRow, tabletHalf } from '@/lib/bento-layout';
 import { SectionBackdrop, sectionVisual } from './section-backdrop';
 
 /**
@@ -78,6 +78,47 @@ function TileForeground({ image }: { image: ImageAsset }) {
   );
 }
 
+const PRODUCT_SIZES = '(min-width: 1440px) 22rem, (min-width: 1024px) 18vw, 45vw';
+
+/**
+ * A genuine catalog photograph on its own layer (never merged into the
+ * background): a studio shot keeps its own backdrop and becomes a lit print,
+ * a transparent cut-out stands free. Both rest on a dark basalt platform above
+ * a still water line that mirrors them. Decorative: the tile title names the link.
+ */
+function TileProduct({ product }: { product: BentoProduct }) {
+  const { image } = product;
+  const shot = (
+    <Image src={image.url!} alt="" width={image.width ?? 1080} height={image.height ?? 1080} sizes={PRODUCT_SIZES} loading="lazy" />
+  );
+  return (
+    <div
+      aria-hidden
+      className="bento-product"
+      data-pos={product.position}
+      data-mpos={product.mobilePosition}
+      data-scale={product.scale}
+      data-frame={product.frame}
+    >
+      <div className="bento-product-plinth" />
+      <div className="bento-product-float">
+        <div className="bento-product-shot">{shot}</div>
+        <div className="bento-product-mirror">{shot}</div>
+      </div>
+    </div>
+  );
+}
+
+/** Background for a product tile without a photograph: basalt, cold light and a water line, all in CSS. */
+function ProductStage() {
+  return (
+    <div className="bento-stage">
+      <div className="bento-stage-columns" />
+      <div className="bento-stage-water" />
+    </div>
+  );
+}
+
 function TileInner({ tile, uid, fullOnPhone, index }: { tile: BentoTile; uid: string; fullOnPhone: boolean; index: number }) {
   const big = tile.size === 'feature';
   const hasImage = Boolean(tile.image?.url);
@@ -89,6 +130,8 @@ function TileInner({ tile, uid, fullOnPhone, index }: { tile: BentoTile; uid: st
           <div className="bento-motion">
             <TilePicture tile={tile} sizes={imageSizes(tile, fullOnPhone)} />
           </div>
+        ) : tile.product ? (
+          <ProductStage />
         ) : (
           <>
             <ArtBackdrop />
@@ -103,6 +146,7 @@ function TileInner({ tile, uid, fullOnPhone, index }: { tile: BentoTile; uid: st
       {tile.foreground?.url ? <TileForeground image={tile.foreground} /> : null}
       <div aria-hidden className="bento-light" />
       <div aria-hidden className="bento-scrim" />
+      {tile.product ? <TileProduct product={tile.product} /> : null}
       <div aria-hidden className="bento-spot" />
       <span aria-hidden className="bento-index">
         {String(index + 1).padStart(2, '0')}
@@ -137,7 +181,8 @@ function TileInner({ tile, uid, fullOnPhone, index }: { tile: BentoTile; uid: st
 /**
  * Image-led bento tiles (V3): an asymmetric editorial grid built from size
  * presets. Each tile is ONE link (keyboard reachable, focus = hover state) with
- * an art-directed photograph, an optional floating foreground object, a
+ * an art-directed photograph, an optional floating foreground object or a
+ * genuine product photograph on a basalt stage, a
  * lighting wash per preset, a legibility overlay and HTML text placed by the
  * editor. Motion: slow image drift/zoom while on screen, a lift + zoom on
  * hover/focus, a subtle 3D tilt on fine pointers and a scroll reveal – all of
@@ -151,6 +196,7 @@ export function BentoSection({ section, id }: { section: HomeSection; id: string
   const fullOnPhone = phoneFullRow(tiles);
   // Phone column of each half-width tile: the right column is staggered down (mobile-only composition).
   const phoneCol = phoneColumns(tiles, fullOnPhone);
+  const halfOnTablet = tabletHalf(tiles, spans);
   return (
     <section
       aria-labelledby={`${id}-title`}
@@ -189,7 +235,10 @@ export function BentoSection({ section, id }: { section: HomeSection; id: string
                 data-full={fullOnPhone[i] ? '' : undefined}
                 data-col={phoneCol[i] === undefined ? undefined : String(phoneCol[i])}
                 data-desk={spans.get(i)}
+                data-tab={halfOnTablet[i] ? 'half' : undefined}
                 data-has-image={tile.image?.url ? '' : undefined}
+                data-has-product={tile.product ? '' : undefined}
+                data-intensity={tile.intensity}
                 data-treatment={tileTreatment(tile, i)}
               >
                 {tile.href ? (

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { allowLocalFallback, selectProviderName, withFallback } from '@/lib/content';
 import { localProvider } from '@/lib/content/local-provider';
+import { withCategoryTree } from '@/lib/content/category-tree';
 import type { ContentProvider, PageKey } from '@/lib/content/types';
 import { locales } from '@/i18n/routing';
 import { excludedProducts } from '../../scripts/migration/aroma/catalog-review';
@@ -87,6 +88,31 @@ describe('local content integrity', () => {
     const home = await localProvider.getHomePage('en');
     const keys = home.sections.map((s) => s.key);
     expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  it('the homepage bento shows the seven owner-approved tile images, each linked', async () => {
+    const home = await localProvider.getHomePage('is');
+    const tiles = home.sections.find((s) => s.layout === 'bento')!.tiles!;
+    expect(tiles.map((t) => [t.key, t.image?.url])).toEqual([
+      ['toys', '/media/bento/01-sex-toys.webp'],
+      ['lubes', '/media/bento/02-lubes.webp'],
+      ['offers', '/media/bento/03-offers.webp'],
+      ['all', '/media/bento/04-all-products.webp'],
+      ['faq', '/media/bento/05-faq.webp'],
+      ['delivery', '/media/bento/06-delivery.webp'],
+      ['about', '/media/bento/07-about.webp'],
+    ]);
+    for (const t of tiles) {
+      expect(t.href).toBeTruthy();
+      expect(t.image!.alt).toMatch(/^Myndskreyting: /);
+      expect(t.image!.hotspot).toBeTruthy();
+    }
+  });
+
+  it('the featured category rule adds no eighth tile (the Offers tile covers "Tilboð")', async () => {
+    const home = await withCategoryTree(localProvider).getHomePage('is');
+    const tiles = home.sections.find((s) => s.layout === 'bento')!.tiles!;
+    expect(tiles.map((t) => t.key)).toEqual(['toys', 'lubes', 'offers', 'all', 'faq', 'delivery', 'about']);
   });
 
   it('Icelandic and English content differ (no untranslated copies)', async () => {

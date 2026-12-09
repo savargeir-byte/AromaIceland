@@ -1,0 +1,84 @@
+{
+  "generatedBy": "scripts/imagery/hero.ts",
+  "rights": "Owner-approved premium hero imagery (2026-12-09)",
+  "images": [
+    {
+      "name": "hero-04-sunset",
+      "source": "public/media/editorial/hero-04-sunset.webp",
+      "sourceWidth": 1648,
+      "sourceHeight": 927,
+      "sourceSha256": "158ed2b08c7e63e82035c0217d9445e0ee8c39d1fc19d2ec3ac05c5a36626b73",
+      "rights": "Owner-approved premium hero imagery (2026-12-09)",
+      "files": [
+        {
+          "file": "hero-04-sunset.webp",
+          "role": "desktop",
+          "width": 1648,
+          "height": 927,
+          "bytes": 121696,
+          "sha256": "158ed2b08c7e63e82035c0217d9445e0ee8c39d1fc19d2ec3ac05c5a36626b73"
+        },
+        {
+          "file": "hero-04-sunset-mobile.webp",
+          "role": "mobile",
+          "width": 695,
+          "height": 927,
+          "bytes": 65208,
+          "sha256": "1df391ab13178b1c4207992843acc806a3e327dff4a78d9feb0352bb8902f9f6"
+        }
+      ]
+    },
+    {
+      "name": "hero-05-daylight",
+      "source": "public/media/editorial/hero-05-daylight.webp",
+      "sourceWidth": 1648,
+      "sourceHeight": 927,
+      "sourceSha256": "97706477f1a50e77546c1ed1a6bf50fbd4b74e678dd9847218f84365f330c656",
+      "rights": "Owner-approved premium hero imagery (2026-12-09)",
+      "files": [
+        {
+          "file": "hero-05-daylight.webp",
+          "role": "desktop",
+          "width": 1648,
+          "height": 927,
+          "bytes": 172770,
+          "sha256": "97706477f1a50e77546c1ed1a6bf50fbd4b74e678dd9847218f84365f330c656"
+        },
+        {
+          "file": "hero-05-daylight-mobile.webp",
+          "role": "mobile",
+          "width": 695,
+          "height": 927,
+          "bytes": 81192,
+          "sha256": "7588993c51c175c414df36791e2c34abecff46cb2f5a816446104c6ebd058b87"
+        }
+      ]
+    },
+    {
+      "name": "hero-06-aurora",
+      "source": "public/media/editorial/hero-06-aurora.webp",
+      "sourceWidth": 1648,
+      "sourceHeight": 927,
+      "sourceSha256": "48ca896ba2508dfa4c654fd934000c5c4eb5d3129544160489525d1b68bceb18",
+      "rights": "Owner-approved premium hero imagery (2026-12-09)",
+      "files": [
+        {
+          "file": "hero-06-aurora.webp",
+          "role": "desktop",
+          "width": 1648,
+          "height": 927,
+          "bytes": 118704,
+          "sha256": "48ca896ba2508dfa4c654fd934000c5c4eb5d3129544160489525d1b68bceb18"
+        },
+        {
+          "file": "hero-06-aurora-mobile.webp",
+          "role": "mobile",
+          "width": 695,
+          "height": 927,
+          "bytes": 56616,
+          "sha256": "3b554b9d995c848b3cf9f92be4cc2da3a6e38632c5e0461ed80e0f06a554736a"
+        }
+      ]
+    }
+  ]
+}

@@ -63,19 +63,19 @@ test.describe('image-led hero and bento (V3)', () => {
     { name: 'phone', width: 390, height: 844 },
     { name: 'desktop', width: 1440, height: 900 },
   ]) {
-    test(`original photographs download once, at one size (${vp.name})`, async ({ page }) => {
+    test(`hero and tile photographs download once, at one size (${vp.name})`, async ({ page }) => {
       const requested: { name: string; w: string }[] = [];
       page.on('request', (r) => {
         const url = decodeURIComponent(r.url());
-        const m = url.match(/\/media\/original\/([a-z0-9-]+)\.webp(?:&w=(\d+))?/);
+        const m = url.match(/\/media\/(?:original|editorial)\/([a-z0-9-]+)\.webp(?:&w=(\d+))?/);
         if (m) requested.push({ name: m[1]!, w: m[2] ?? 'orig' });
       });
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/is');
-      // The first hero scene is the owner's original photograph.
+      // The first hero scene is a bundled photograph (owner-approved hero imagery or an original).
       await expect.poll(() => page.getByTestId('hero-image').evaluate(loaded), { timeout: 15_000 }).toBe(true);
-      expect(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/%2Fmedia%2Foriginal%2F|\/media\/original\//);
-      const heroName = requested[0]?.name;
+      const heroSrc = decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc));
+      const heroName = heroSrc.match(/\/media\/(?:original|editorial)\/([a-z0-9-]+)\.webp/)?.[1];
       expect(heroName).toBeTruthy();
       await loadTileImages(page);
       await page.waitForLoadState('networkidle');
@@ -84,10 +84,10 @@ test.describe('image-led hero and bento (V3)', () => {
       for (let i = 0; i < (await tiles.count()); i++) {
         await expect.poll(() => tiles.nth(i).evaluate(loaded), { timeout: 15_000 }).toBe(true);
         const src = await tiles.nth(i).evaluate((img: HTMLImageElement) => img.currentSrc);
-        // A tile shows either a bundled original photograph or an image the owner uploaded in
+        // A tile shows a bundled image (owner-approved bento scene or original photograph) or an image the owner uploaded in
         // Sanity (this project's CDN), both through the Next image optimizer.
-        expect(src).toMatch(/media(%2F|\/)original|cdn\.sanity\.io%2Fimages%2Fiwtlvc0i%2F/);
-        if (!/media(%2F|\/)original/.test(src)) expect(src).toContain('/_next/image?');
+        expect(src).toMatch(/media(%2F|\/)(original|bento)|cdn\.sanity\.io%2Fimages%2Fiwtlvc0i%2F/);
+        if (!/media(%2F|\/)(original|bento)/.test(src)) expect(src).toContain('/_next/image?');
         tileSrcs.push(decodeURIComponent(src));
       }
       // The blurred backdrop reuses the hero's srcset (desktop) and is a 1px placeholder on phones,

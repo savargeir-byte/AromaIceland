@@ -136,3 +136,17 @@ Branch `feat/v3-imagery`. No merge to `main`, DNS change, production indexing (`
 | C5.2 | Lighthouse | [ ] | |
 | C5.3 | Verify the actual Vercel Preview deployment | [!] | Vercel Authentication; owner session needed |
 | C5.4 | Document every remaining blocker | [ ] | `BLOCKERS.md` |
+
+## Premium imagery and bento tiles (2026-12-09, owner requests)
+
+| # | Requirement | Status | Evidence / remaining |
+|---|-------------|--------|----------------------|
+| I1 | Hero images 04 sunset / 05 daylight / 06 aurora, desktop + mobile crops | [x] | 1ecbfe2 + `public/media/editorial/hero-0{4,5,6}-*-mobile.webp`, `hero-manifest.json`, `scripts/imagery/hero.ts` |
+| I2 | Hero images 01–03 | [!] | Not in HERO/; BLOCKERS V3-I1 |
+| I3 | Replace all seven bento tile images (PIC/01–07) | [x] | `public/media/bento/` (byte-identical copies), per-image hotspots, IS/EN alt texts marked "Myndskreyting:/Illustration:" (illustrative, not specific products) |
+| I4 | Bento layout without gaps: desktop 2 + 3 + 2, tablet 2 + 2 + 1 + 2, phone one landscape tile per row | [x] | `desktopSpans` (wide pairs), `tabletHalf`, `phoneFullRow`; `tests/unit/bento-layout.test.ts`; screenshots 1440/820/390 checked, CLS 0 |
+| I5 | Offers tile covers the featured "Tilboð" category (no duplicate automatic tile) | [x] | Tile links to category `tilbod`; `tests/unit/content.test.ts` (exactly seven tiles after the category rules) |
+| I6 | Images in Sanity, each replaceable in Studio, Sanity wins over local defaults | [x] | `scripts/sanity/import-bento-images.ts --write` (backup `reports/backups/production-2026-12-09T20-25-11-806Z.ndjson`, log `reports/sanity-bento-images-log.json`); Offers link patch (backup `production-2026-12-09T20-29-08-891Z.ndjson`); verified via `sanityProvider.getHomePage` |
+| I7 | Product layer on tiles (catalog photo on a CSS stage), CMS-editable | [x] | `productShot` field, `TileProduct`; hidden/archived/pending products render nothing (`catalog-visibility.test.ts`) |
+| I8 | Higher-resolution bento originals | [!] | Sources are 488–756 px wide; largest tiles show ~650 px (soft on retina). BLOCKERS V3-I2 |
+| I9 | Site imagery varied, lodge image used | [x] | About and payment heroes = lodge; fewer repeated hot-spring scenes |
