@@ -952,9 +952,14 @@ export function mapAnnouncement(raw: RawAnnouncement): Announcement | null {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Cached fetch: kept indefinitely and invalidated on demand by the Sanity
- * webhook (/api/revalidate) through the `sanity` tag and per-type tags.
+ * Cached fetch: invalidated on demand by the Sanity webhook (/api/revalidate)
+ * through the `sanity` tag and per-type tags. SAFETY_NET_SECONDS is a fallback
+ * so a published change still appears (within minutes, without a redeploy) when
+ * the webhook is misconfigured or a delivery fails. Reads go through the Sanity
+ * CDN, so the extra requests stay far inside the Free plan.
  */
+const SAFETY_NET_SECONDS = 600;
+
 /** Draft mode is only available inside a request; build-time calls (generateStaticParams) return false. */
 async function isDraftMode(): Promise<boolean> {
   try {
@@ -970,7 +975,7 @@ async function sanityFetch<T>(query: string, params: QueryParams, types: readonl
     return getSanityPreviewClient().fetch<T>(query, params, { cache: 'no-store' });
   }
   return getSanityClient().fetch<T>(query, params, {
-    next: { revalidate: false, tags: ['sanity', ...types] },
+    next: { revalidate: SAFETY_NET_SECONDS, tags: ['sanity', ...types] },
   });
 }
 
