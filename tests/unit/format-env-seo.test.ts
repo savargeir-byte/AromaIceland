@@ -45,9 +45,19 @@ describe('environment validation', () => {
     expect(productionContentProblems(parseServerEnv({}), pub)).toEqual([]);
     expect(productionContentProblems(parseServerEnv({ CONTENT_SOURCE: 'sanity' }), parsePublicEnv({}))).toEqual([]);
   });
-  it('allows indexing only on production with real CMS content', () => {
-    const real = { siteEnv: 'production', contentSource: 'sanity', sanityProjectId: 'abc123' };
+  it('allows indexing only on owner-approved production with real CMS content', () => {
+    const real = {
+      siteEnv: 'production',
+      contentSource: 'sanity',
+      sanityProjectId: 'abc123',
+      vercelEnv: 'production',
+      siteUrl: 'https://aromaiceland.is',
+      ownerApproved: 'true',
+    };
     expect(indexingAllowed(real)).toBe(true);
+    // Full matrix: tests/unit/seo-indexing.test.ts.
+    expect(indexingAllowed({ ...real, ownerApproved: '' })).toBe(false);
+    expect(indexingAllowed({ ...real, vercelEnv: 'preview' })).toBe(false);
     // Demonstration content is never indexable, even on production.
     expect(indexingAllowed({ ...real, contentSource: 'local' })).toBe(false);
     expect(indexingAllowed({ ...real, sanityProjectId: '' })).toBe(false);

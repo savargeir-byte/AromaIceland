@@ -1,5 +1,14 @@
 # Progress checklist
 
+## HANDOFF 2026-12-09 – continue on the other computer
+
+Owner request "PREVIEW APPROVAL, SEO AND CLOUDFLARE READINESS" (P0–P4) is in progress. Branch pushed and preview approved; NOT approved: merge to main, DNS, production launch.
+- P0 done: `feat/v3-imagery` pushed; preview https://aroma-iceland-git-feat-v3-imagery-sendowebmaster-4394s-projects.vercel.app/is is behind Vercel Authentication (owner must confirm build "Ready" in the Vercel dashboard).
+- P1 SEO, WIP: `src/lib/seo-indexing.ts` is the single indexing rule (production env + CONTENT_SOURCE=sanity + VERCEL_ENV not preview + real canonical https host + `SITE_INDEXING_APPROVED=true`); wired into next.config.ts X-Robots-Tag and env.ts (VERCEL_ENV, SITE_INDEXING_APPROVED, GOOGLE_SITE_VERIFICATION). Still to do: robots.ts, sitemap.ts (public content only, hreflang, lastModified), canonical + hreflang + x-default, Sanity SEO fields/OG images 1200x630, JSON-LD (Organization/WebSite, BreadcrumbList, Product+Offer via pricing.ts), GSC verification via metadata.verification, redirect test (92, no chains), docs/SEO.md.
+- P2 Cloudflare: not written yet. Finding so far: @opennextjs/cloudflare 1.20.20 supports next >=16.4.5 (16.5 OK); @sanity/webhook v4 uses WebCrypto. Write docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md from official docs (cite URLs), Free vs Paid limits, cost estimate, migration + rollback plan. No accounts/resources/DNS.
+- P3 acceptance: `src/lib/content/e2e-fixtures-guard.ts` (fixture guard, not yet used). Still to do: neutral fixture catalog behind the guard, close the 13 skipped e2e tests (sold out, sales, hidden/archived categories), Studio bulk/category specs via the offline mock in scripts/studio-screenshots.ts, local signed webhook test, draft-mode fail-closed test, clean-checkout build, full regression.
+- State at handoff: tsc (both configs), eslint, vitest 388/388 pass.
+
 ## Category and content audit (2026-12-08, branch `feat/v3-imagery`)
 
 | # | Task | Status | Evidence |

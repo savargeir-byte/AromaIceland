@@ -2,13 +2,17 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { hostMatcherValue, indexingDecision, NOINDEX_HEADER_VALUE } from './src/lib/seo-indexing';
 
 const isDev = process.env.NODE_ENV !== 'production';
 const siteEnv = process.env.NEXT_PUBLIC_SITE_ENV ?? 'development';
 const isProductionSite = siteEnv === 'production';
-/** Same rule as indexingAllowed() in src/lib/env.ts: demo content is never indexable. */
-const indexable =
-  isProductionSite && process.env.CONTENT_SOURCE === 'sanity' && Boolean(process.env.NEXT_PUBLIC_SANITY_PROJECT_ID);
+/**
+ * Search-engine indexing: the same rule as robots.txt, the robots meta tag and the
+ * sitemap (src/lib/seo-indexing.ts). Evaluated at build time; on Vercel every env
+ * var (incl. VERCEL_ENV) is fixed per deployment, so a change needs a redeploy.
+ */
+const indexing = indexingDecision(process.env);
 const analytics = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER === 'plausible' && isProductionSite;
 
 /**
@@ -72,9 +76,25 @@ const securityHeaders = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'X-DNS-Prefetch-Control', value: 'on' },
   ...(isProductionSite ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }] : []),
-  // Development, preview and demonstration-content deployments must never be indexed.
-  ...(!indexable ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : []),
+  // Every deployment that is not owner-approved production (local, preview, demo content) is noindex.
+  ...(!indexing.allowed ? [{ key: 'X-Robots-Tag', value: NOINDEX_HEADER_VALUE }] : []),
 ];
+
+/**
+ * Even an indexable deployment is noindex for any request whose Host is not the
+ * canonical host (e.g. *.vercel.app aliases of the production deployment, www vs apex).
+ * Covers every path, including /api, /studio, static files, robots.txt and sitemap.xml.
+ */
+const nonCanonicalHostNoindex =
+  indexing.allowed && indexing.canonicalHost
+    ? [
+        {
+          source: '/:path*',
+          missing: [{ type: 'host' as const, value: hostMatcherValue(indexing.canonicalHost) }],
+          headers: [{ key: 'X-Robots-Tag', value: NOINDEX_HEADER_VALUE }],
+        },
+      ]
+    : [];
 
 type Redirect = { source: string; destination: string; permanent: boolean };
 
@@ -122,6 +142,7 @@ const nextConfig: NextConfig = {
         ],
       },
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store' }] },
+      ...nonCanonicalHostNoindex,
     ];
   },
   async redirects() {

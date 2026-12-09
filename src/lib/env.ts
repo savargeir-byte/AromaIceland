@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { indexingDecision, type IndexingDecision } from './seo-indexing';
 
 /**
  * Environment validation.
@@ -37,6 +38,12 @@ const serverSchema = z.object({
   SANITY_API_WRITE_TOKEN: z.string().default(''),
   SANITY_REVALIDATE_SECRET: z.string().default(''),
   APPROVAL_SIGNING_SECRET: z.string().default(''),
+  /** Set by Vercel: production | preview | development. Previews are never indexable. */
+  VERCEL_ENV: z.string().default(''),
+  /** Owner's explicit launch switch for search-engine indexing ("true"). Not set anywhere until launch. */
+  SITE_INDEXING_APPROVED: z.string().default(''),
+  /** Google Search Console HTML-tag verification token (optional; see docs/SEO.md). */
+  GOOGLE_SITE_VERIFICATION: z.string().default(''),
 });
 
 const emptyToUndefined = (v: string | undefined) => (v === '' ? undefined : v);
@@ -64,6 +71,9 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     SANITY_API_WRITE_TOKEN: source.SANITY_API_WRITE_TOKEN ?? '',
     SANITY_REVALIDATE_SECRET: source.SANITY_REVALIDATE_SECRET ?? '',
     APPROVAL_SIGNING_SECRET: source.APPROVAL_SIGNING_SECRET ?? '',
+    VERCEL_ENV: source.VERCEL_ENV ?? '',
+    SITE_INDEXING_APPROVED: source.SITE_INDEXING_APPROVED ?? '',
+    GOOGLE_SITE_VERIFICATION: source.GOOGLE_SITE_VERIFICATION ?? '',
   });
 }
 
@@ -108,20 +118,42 @@ export const isProduction = publicEnv.NEXT_PUBLIC_SITE_ENV === 'production';
 export const isSanityConfigured = publicEnv.NEXT_PUBLIC_SANITY_PROJECT_ID.length > 0;
 
 /**
- * Search engines may index the site only on a production deployment that
- * serves real CMS content. Demonstration content is never indexable, even on
- * production, so a misconfigured launch cannot get demo products into Google.
- * (Mirrors selectProviderName() in src/lib/content; kept here to avoid an import cycle.)
+ * Search engines may index the site only on an owner-approved production
+ * deployment that serves real CMS content on its canonical domain. The rule
+ * itself lives in src/lib/seo-indexing.ts (shared with next.config.ts).
  */
-export function indexingAllowed(a: { siteEnv: string; contentSource: string; sanityProjectId: string }): boolean {
-  return a.siteEnv === 'production' && a.contentSource === 'sanity' && a.sanityProjectId.length > 0;
+export function indexingAllowed(a: {
+  siteEnv: string;
+  contentSource: string;
+  sanityProjectId: string;
+  vercelEnv: string;
+  siteUrl: string;
+  ownerApproved: string;
+}): boolean {
+  return indexingDecision({
+    NEXT_PUBLIC_SITE_ENV: a.siteEnv,
+    CONTENT_SOURCE: a.contentSource,
+    NEXT_PUBLIC_SANITY_PROJECT_ID: a.sanityProjectId,
+    VERCEL_ENV: a.vercelEnv,
+    NEXT_PUBLIC_SITE_URL: a.siteUrl,
+    SITE_INDEXING_APPROVED: a.ownerApproved,
+  }).allowed;
 }
 
-/** Server-only convenience wrapper around indexingAllowed(). */
-export function isIndexable(): boolean {
-  return indexingAllowed({
-    siteEnv: publicEnv.NEXT_PUBLIC_SITE_ENV,
-    contentSource: serverEnv().CONTENT_SOURCE,
-    sanityProjectId: publicEnv.NEXT_PUBLIC_SANITY_PROJECT_ID,
+/** Server-only. The deployment-level indexing decision for this process (see seo-indexing.ts). */
+export function currentIndexing(): IndexingDecision {
+  const server = serverEnv();
+  return indexingDecision({
+    NEXT_PUBLIC_SITE_ENV: publicEnv.NEXT_PUBLIC_SITE_ENV,
+    NEXT_PUBLIC_SITE_URL: publicEnv.NEXT_PUBLIC_SITE_URL,
+    NEXT_PUBLIC_SANITY_PROJECT_ID: publicEnv.NEXT_PUBLIC_SANITY_PROJECT_ID,
+    CONTENT_SOURCE: server.CONTENT_SOURCE,
+    VERCEL_ENV: server.VERCEL_ENV,
+    SITE_INDEXING_APPROVED: server.SITE_INDEXING_APPROVED,
   });
+}
+
+/** Server-only convenience wrapper: may this deployment be indexed at all? */
+export function isIndexable(): boolean {
+  return currentIndexing().allowed;
 }
