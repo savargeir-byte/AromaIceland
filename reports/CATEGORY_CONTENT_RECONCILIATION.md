@@ -134,8 +134,9 @@ the website. Publishing, renaming or nesting them under a parent is the owner's 
 | Sex Boosters (PDE5 inhibitors) | 14 | Prescription medicines – cannot be sold by a general web shop; excluded unless the business becomes a licensed pharmacy |
 
 Their categories already exist in Sanity as unpublished drafts. Drafts are private and never reach the website.
-The restricted product records are not in the dataset. If verification is obtained, the owner publishes the category
-and imports and approves the products one by one (§6). No code change is needed.
+The 72 restricted product records are in the dataset as unpublished, unapproved drafts with their original
+category memberships (scripts/sanity/catalog-reconcile.ts, reports/catalog-reconciliation.json). If verification is
+obtained, the owner publishes the category and approves the products one by one (§6). No code change is needed.
 
 ## 4. Offers (restored)
 
@@ -190,7 +191,7 @@ provenance in `content-import/inventory/image-register.json`); product photos co
 - **Products** reference any number of categories; a product appears in every category it references.
 - **Navigation** items can link to any category; homepage sections (category bento, offers, featured) are added, reordered or hidden in the Studio.
 - Offers are driven by `salePrice` (lower than `price`) plus the "tilbod" category.
-- Safeguard: a product is shown only when its `approvalStatus` is approved; restricted records are not in the dataset.
+- Safeguard: a product is shown only when its `approvalStatus` is approved; restricted records are unpublished, unapproved drafts and are never published or approved by the bulk tools.
 
 ## 7. Icelandic / English parity
 

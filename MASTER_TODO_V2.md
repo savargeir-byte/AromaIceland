@@ -78,6 +78,23 @@ Streams ran in parallel with separate file ownership:
 | H7 | `/api/studio-revalidate` (signed-in project members only, known tags only) | API | **done** (unit 2/2; local probe 401/401/200) |
 | H8 | Live CMS update without redeploy measured on Vercel | Owner publishes in Studio, `cms-live-update.ts --watch` measures | waiting for owner (auto-mode blocks agent writes to published content) |
 
+## P0 – Complete catalog reconciliation (2026-12-09, owner: CRITICAL)
+
+Original Wix store: 112 products in 13 collections; public site: 40 products in 4 categories. Done on `feat/cloudflare-migration` (b380b14) and carried over to the Vercel branch `feat/v3-imagery`; Cloudflare itself was stopped by the owner. Handover is **not** ready until the owner has decided on the restricted records (P0.8).
+
+| # | Requirement | Status | Evidence / remaining |
+|---|-------------|--------|----------------------|
+| P0.1 | Every source record accounted for | [x] | `scripts/sanity/catalog-reconcile.ts` → `reports/catalog-reconciliation.json`. 112/112 in Sanity (40 published, 72 drafts). 0 missing. 13/13 collections exist. Page counts equal the Wix counts |
+| P0.2 | Category assignments match the source (Wix `categoryIds`) | [x] | Root cause: `import-old-catalog-drafts.ts` took categories from the 5 menu pages only. 45 drafts lacked original memberships, e.g. Best Seller 0→10, Big Bottles 0→26, Small Bottles 0→15. Restored with `--write`: added refs only (weak refs for draft categories), backup `reports/backups/production-2026-12-09T18-54-02-560Z.ndjson` (git-ignored), no published document changed, no text/price/image/approval touched. Re-run: 0 missing |
+| P0.3 | No broken references | [x] | Drafts perspective: 0 products with an unresolved category reference |
+| P0.4 | GROQ/visibility filters audited, no hidden technical exclusion | [x] | Public: `APPROVED_PRODUCT_FILTER` + signed approval. Draft preview: `PREVIEW_PRODUCT_FILTER` (83b9691). The only hardcoded exclusion is the per-product legal list `src/sanity/lib/legal-exclusions.ts` (BLOCKERS V13). It is not a category rule |
+| P0.5 | Authenticated draft preview shows the whole inventory | [x] | Drafts perspective with the preview filters: 112 products in 13 categories (All Poppers 49, Kynlífstæki 34, Tilboð 18, Small Bottles 15, Sex Boosters 15, Sleipiefni 14, Best Seller 10, Extra Strong 8, Fyrir hana 3, Everest 1, SALE 1, Mixed 0 = 0 in source). Live browser check on Vercel Preview still needs the owner session (C0.3) |
+| P0.6 | Admin inventory with the exact reason a record is not public | [x] | Studio „Vörur“: every card/row shows „Ekki á vefnum: …“. It tells apart a documented restriction (BLOCKERS V13, tier R/U), an editorial state (draft / not approved / unsigned / hidden / archived / unpublished changes) and a technical fault (red: reference to a missing category). `src/sanity/lib/site-visibility.ts`, `tests/unit/site-visibility.test.ts` |
+| P0.7 | Publish all eligible records | [x] | All 40 tier A records are on the site, and the 4 categories holding them are published. The 9 unpublished categories hold only tier R/U records (checked per collection), so nothing eligible is unpublished. Acceptance: `tests/unit/catalog-reconciliation.test.ts`, e2e `catalog.spec.ts` „every published category…“ (passed desktop + mobile) |
+| P0.8 | Records under documented restriction | [!] | 72 records (14 R prescription PDE5; 58 U poppers, numbing sprays, inhaling accessories). The migration flagged them for legal verification; this is **not** an owner decision yet (BLOCKERS V13). They stay unpublished, unapproved drafts with full data. Publishing them is the owner's decision after legal advice |
+| P0.9 | CMS functions (create/edit product + category, multiple/primary/subcategories, bulk, publication, sold out, sale, visibility, automatic updates) | [x] | C0.4–C0.8 (neutral fixtures, unit + e2e), webhook C2.2. Live Studio click-through needs the owner session |
+| P0.10 | Production build + working deployment | [~] | Vercel (Cloudflare stopped by the owner 2026-12-09). See „Vercel finalization“ below |
+
 ## MASTER NON-STOP CONTINUATION (2026-12-09, from handoff 9e0c4ec)
 
 Branch `feat/v3-imagery`. No merge to `main`, DNS change, production indexing (`SITE_INDEXING_APPROVED` stays unset) or purchase without the owner's approval.

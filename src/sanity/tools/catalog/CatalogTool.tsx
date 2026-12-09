@@ -37,6 +37,7 @@ import {
   type CatalogStatusFilter,
 } from '../../lib/content-health';
 import { LEGAL_EXCLUSION_REASON } from '../../lib/legal-exclusions';
+import { siteVisibility, type SiteVisibility } from '../../lib/site-visibility';
 import { isAdministrator } from '../../schemaTypes/helpers';
 import { MIDNIGHT_STEEL as C } from '../../theme';
 import { ApprovalBadge, EmptyState, ErrorNotice, Loading, PublicationBadge, ToolPage, Thumb, useContentDocs, useStudioNav } from '../shared';
@@ -100,6 +101,7 @@ export function CatalogTool() {
     return { items: list, categories: cats };
   }, [state]);
 
+  const visibility = useMemo(() => new Map(items.map((i) => [i.id, siteVisibility(i, categories)])), [items, categories]);
   const tree = useMemo(() => buildCategoryTree(categories), [categories]);
   const subcategories = useMemo(
     () => (filters.parentCategoryId ? categories.filter((c) => c.parentId === filters.parentCategoryId) : []),
@@ -330,7 +332,7 @@ export function CatalogTool() {
                     <ApprovalBadge state={item.approval} />
                     <FlagBadges item={item} />
                   </Flex>
-                  <IssueLine item={item} />
+                  <IssueLine item={item} visibility={visibility.get(item.id)} />
                   <Text size={0} muted>
                     {AVAILABILITY_LABELS[item.availability ?? ''] ?? 'Framboð óskráð'} · Breytt {formatDate(item.updatedAt)}
                   </Text>
@@ -383,7 +385,7 @@ export function CatalogTool() {
                       <Flex gap={1} wrap="wrap">
                         <FlagBadges item={item} />
                       </Flex>
-                      <IssueLine item={item} />
+                      <IssueLine item={item} visibility={visibility.get(item.id)} />
                     </Stack>
                   </td>
                   <td style={{ ...TD, maxWidth: 200 }}>
@@ -536,7 +538,28 @@ function FlagBadges({ item }: { item: CatalogItem }) {
   );
 }
 
-function IssueLine({ item }: { item: CatalogItem }) {
+const VISIBILITY_COLOR: Partial<Record<SiteVisibility['kind'], string>> = { restriction: '#FBBF24', draft: '#94A3B8', unapproved: '#94A3B8', unsigned: '#FBBF24' };
+
+/** "Hvers vegna ekki á vefnum": a documented restriction, an editorial state, or a technical fault (red). */
+function VisibilityLine({ visibility }: { visibility: SiteVisibility }) {
+  return (
+    <>
+      {visibility.kind === 'shown' ? null : (
+        <Text size={0} style={{ color: VISIBILITY_COLOR[visibility.kind] ?? '#CBD5E1', lineHeight: 1.5 }}>
+          {visibility.shown ? '' : 'Ekki á vefnum: '}
+          {visibility.reason}
+        </Text>
+      )}
+      {visibility.categoryNotes.map((note) => (
+        <Text key={note} size={0} style={{ color: note.startsWith('Tæknileg') ? '#F87171' : '#CBD5E1', lineHeight: 1.5 }}>
+          {note}
+        </Text>
+      ))}
+    </>
+  );
+}
+
+function IssueLine({ item, visibility }: { item: CatalogItem; visibility?: SiteVisibility }) {
   const issues: string[] = [];
   if (item.imageCount === 0) issues.push('Vantar mynd');
   else if (item.imagesWithAlt === 0) issues.push('Vantar lýsingu á mynd');
@@ -546,10 +569,14 @@ function IssueLine({ item }: { item: CatalogItem }) {
     const missing = publishProblems(item).filter((m) => m !== 'mynd' && m !== 'lýsingu á mynd');
     if (missing.length) issues.push(`Ekki hægt að birta: vantar ${missing.join(', ')}`);
   }
-  if (!issues.length) return null;
   return (
-    <Text size={0} style={{ color: '#FBBF24', lineHeight: 1.5 }}>
-      {issues.join(' · ')}
-    </Text>
+    <>
+      {visibility ? <VisibilityLine visibility={visibility} /> : null}
+      {issues.length ? (
+        <Text size={0} style={{ color: '#FBBF24', lineHeight: 1.5 }}>
+          {issues.join(' · ')}
+        </Text>
+      ) : null}
+    </>
   );
 }

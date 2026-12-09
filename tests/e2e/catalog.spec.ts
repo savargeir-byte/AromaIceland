@@ -71,6 +71,20 @@ test.describe('catalog', () => {
     });
   }
 
+  test('every published category lists its products; unpublished ones stay private', async ({ page }) => {
+    // reports/catalog-reconciliation.json: 4 published collections; the 9 draft ones hold only
+    // tier R/U records (BLOCKERS V13) and are reachable only in the authenticated draft preview.
+    for (const slug of ['kynlifstaeki', 'sleipiefni', 'tilbod', 'fyrir-hana']) {
+      await page.goto(`/is/flokkar/${slug}`);
+      await expect(page.getByTestId('result-count')).toHaveCount(1);
+      await expect(page.getByTestId('product-card').first(), slug).toBeVisible();
+    }
+    for (const slug of ['all-poppers', 'sex-boosters', 'best-seller']) {
+      // HTTP check: navigating to several 404 pages in a row leaves late console 404s behind.
+      expect((await page.request.get(`/is/flokkar/${slug}`)).status(), slug).toBe(404);
+    }
+  });
+
   test('category page is pre-filtered and invalid category 404s', async ({ page }) => {
     await page.goto('/en/categories/sleipiefni');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lubes');
