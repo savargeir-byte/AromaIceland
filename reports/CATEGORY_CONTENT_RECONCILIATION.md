@@ -25,6 +25,43 @@ cock rings and similar accessories are ordinary lawful goods (tier A) and are al
 The 8 "inhaler" accessories are not treated as ordinary accessories: they are
 sold only for inhaling poppers and therefore follow the poppers decision.
 
+### Check against Sanity production (2026-12-09)
+
+Read-only snapshot written by `scripts/sanity/production-snapshot.ts` (`reports/sanity-production-snapshot.json`).
+
+| Check | Result |
+| --- | --- |
+| Product documents in Sanity | 40 published documents, 0 drafts |
+| Lawful records (tier A) missing from Sanity | **none** (all 40 present) |
+| Restricted records (tier R/U) in Sanity | **none** (safeguard intact) |
+| Products without a category | none |
+| Owner approval | 40 pending; 0 signed |
+
+**Why the website still shows the 40 lawful products:** the preview reads products from the
+repository until a Sanity product is approved and signed by the owner in the Studio (publication safeguard).
+Categories, pages, FAQ, homepage and navigation are already read from Sanity. Approving a product in the Studio
+makes Sanity its source without a redeploy.
+
+| Sanity category | Title IS / EN | Status | Parent | Menu | Products |
+| --- | --- | --- | --- | --- | ---: |
+| `kynlifstaeki` | Kynlífstæki / Sex Toys | Published | – | shown | 28 |
+| `sleipiefni` | Sleipiefni / Lubes | Published | – | shown | 14 |
+| `tilbod` | Tilboð / Offers | Published | – | shown | 7 |
+| `fyrir-hana` | Fyrir hana / For Her | Published | – | shown | 2 |
+| `all-poppers` | All Poppers / All Poppers | Unpublished draft | – | shown | 0 |
+| `big-bottles-24-30-ml` | Big Bottles 24 - 30 ml / Big Bottles 24 - 30 ml | Unpublished draft | – | shown | 0 |
+| `small-bottles-10-15-ml` | Small Bottles 10 - 15 ml / Small Bottles 10 - 15 ml | Unpublished draft | – | shown | 0 |
+| `mixed-poppers` | Mixed Poppers / Mixed Poppers | Unpublished draft | – | shown | 0 |
+| `extra-strong` | Extra Strong / Extra Strong | Unpublished draft | – | shown | 0 |
+| `everest-labels` | Everest Labels / Everest Labels | Unpublished draft | – | shown | 0 |
+| `sale` | SALE / SALE | Unpublished draft | – | shown | 0 |
+| `best-seller` | Best Seller / Best Seller | Unpublished draft | – | shown | 0 |
+| `sex-boosters` | Sex Boosters / Sex Boosters | Unpublished draft | – | shown | 0 |
+
+The Sanity counts are higher than the lawful products the old category pages listed (Kynlífstæki 28 vs 24,
+Sleipiefni 14 vs 12) because 6 lawful products were **not listed on the old Sextoys or Lubes pages**. They
+were placed by product type so that no lawful product is left without a category (§9).
+
 ## 2. Original navigation → new site
 
 | Original menu item (www.aromaiceland.com) | New site | Status |
@@ -48,12 +85,12 @@ sold only for inhaling poppers and therefore follow the poppers decision.
 
 ## 3. Original category pages
 
-Counts are products listed on each page ("+" = first gallery page only, Wix shows 24 before "Load more"). A product can appear in several categories.
+Counts are products listed on each page (complete). A product can appear in several categories.
 
 | Category | Old path | Listed | A | R | U | Decision |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| All Poppers | `/services-8` | 24+ | 0 | 0 | 24 | Not published – alkyl-nitrite inhalants awaiting legal verification |
-| Sextoys | `/services-8-1` | 24+ | 19 | 0 | 5 | Migrated as "Kynlífstæki / Sex Toys" (lawful items); the poppers accessories listed here stay excluded |
+| All Poppers | `/services-8` | 33 | 0 | 0 | 33 | Not published – alkyl-nitrite inhalants awaiting legal verification |
+| Sextoys | `/services-8-1` | 30 | 24 | 0 | 6 | Migrated as "Kynlífstæki / Sex Toys" (lawful items); the poppers accessories listed here stay excluded |
 | Sex Boosters | `/services-8-2` | 12 | 0 | 11 | 1 | Excluded – prescription medicines; the one poppers product listed here is also excluded |
 | Lubes | `/services-8-3` | 12 | 12 | 0 | 0 | Migrated in full as "Sleipiefni / Lubes" |
 | Offers | `/poppers-pack` | 18 | 7 | 8 | 3 | Restored as "Tilboð / Offers" with the lawful offers only (§4) |
@@ -179,12 +216,13 @@ untranslated English, which the new site does not repeat.
 | No newsletter sign-up or contact form | No customer data collection in this phase | Choose a provider later |
 | No online ordering or checkout | No live ordering in this phase | Later phase |
 | Footer phone number and payment methods are not shown | The old site had conflicting values | Confirm them (BLOCKERS V12) |
+| 6 lawful products had no Sextoys/Lubes category on the old site | Category inferred from the product type (old category pages in brackets): `swiss-navy-4-in-1-playful-flavors-passion-fruit` (–) → sleipiefni; `strap-on-dildo-með-titring-og-strap-on` (–) → kynlifstaeki; `svartur-og-stór-með-titra-29cm` (–) → kynlifstaeki; `mr-rabbit` (Offers) → kynlifstaeki, fyrir-hana, tilbod; `pjur-backdoor-1` (–) → sleipiefni; `anal-plug` (–) → kynlifstaeki | Confirm or change the category in the Studio |
 | About, Delivery and legal pages are drafts | The text needs owner review | Review and publish in the Studio |
 
 ## 10. All 112 product records
 
-"Original categories" lists the category pages where the product appeared; "–" means it was not on the
-first gallery page of any category (All Poppers and Sextoys show 24 items before "Load more").
+"Original categories" lists the category pages where the product appeared (all gallery pages, including
+"Load more"); "–" means it was not listed on any old category page.
 
 | # | Old slug | Name | Tier | Type | Original categories | Status | New categories | Reason / note |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -194,11 +232,11 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 4 | `swiss-navy-chocolate-bliss-lube` | Swiss Navy Chocolate Bliss Lube | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
 | 5 | `drywell-flexible-bending-vibrator` | Drywell Flexible Bending Vibrator | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
 | 6 | `top-socks` | TOP Socks | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
-| 7 | `super-rush-blacklabel` | Super Rush BlackLabel | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 7 | `super-rush-blacklabel` | Super Rush BlackLabel | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 8 | `fist-lube-powder-100g-10l-af-lube` | FIST LUBE powder 100g = 10l af lube | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
 | 9 | `pjur-analyse-me` | Pjur ANALyse me! | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
-| 10 | `double-sided-dildo` | Double Sided Dildo | A | Lawful adult product / accessory | – | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending; category inferred from product type |
-| 11 | `fist-2` | Fist | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 10 | `double-sided-dildo` | Double Sided Dildo | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
+| 11 | `fist-2` | Fist | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 12 | `rush-brut-premium` | RUSH TURBO PENTYL | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 13 | `iron-first` | IRON First No Limit | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 14 | `mini-iron-fist` | Mini Iron Fist | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
@@ -212,7 +250,7 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 22 | `xtra-hard-no-limit-30ml` | XTRA HARD no limit 30ml | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 23 | `cockring-vibrator` | Cockring Vibrator | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
 | 24 | `private-sex-machine-with-dildo` | Private Sex Machine with Dildo | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
-| 25 | `gold-rush` | Gold Rush | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 25 | `gold-rush` | Gold Rush | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 26 | `amyl-vintage-extra-strong` | Amyl VINTAGE extra strong | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 27 | `anal-metallic-beads` | Anal Metallic Beads | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
 | 28 | `spit-water-based-lube` | SPIT WATER BASED LUBE | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
@@ -233,8 +271,8 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 43 | `everest-hard-fist-lítil` | EVEREST HARD FIST lítil | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 44 | `cenforce-200-1-pc-tablet` | Viagra 100/ 1 pc tablet | R | Prescription medicine (PDE5 inhibitor) | Sex Boosters | Excluded | – | Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated. |
 | 45 | `liquid-amyl` | Liquid Amyl | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
-| 46 | `poppers-mask` | Poppers Mask | U | Accessory made for inhaling poppers | – | Excluded | – | Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review. |
-| 47 | `butt-plug` | Butt Plug | A | Lawful adult product / accessory | – | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending; category inferred from product type |
+| 46 | `poppers-mask` | Poppers Mask | U | Accessory made for inhaling poppers | Sextoys | Excluded | – | Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review. |
+| 47 | `butt-plug` | Butt Plug | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
 | 48 | `box-for-poppers-bottles-to-travel` | On-the-Go Poppers Container | U | Accessory made for inhaling poppers | Sextoys | Excluded | – | Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review. |
 | 49 | `liquid-colors-titanium` | Liquid Colors Titanium | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 50 | `amsterdam-new-formula` | Amsterdam New Formula | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
@@ -261,9 +299,9 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 71 | `strawberry-lubricant-100ml` | Strawberry Lubricant 100ml | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
 | 72 | `daddy` | Daddy | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 73 | `amyl-double-black` | Amyl Double Black | U | Alkyl-nitrite inhalant ("poppers") | All Poppers, Offers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
-| 74 | `super-rush-xl-1` | Super Rush XL | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 74 | `super-rush-xl-1` | Super Rush XL | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 75 | `rush-radikal` | RUSH RADIKAL | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
-| 76 | `amsterdam-black-label` | Amsterdam Black Label | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 76 | `amsterdam-black-label` | Amsterdam Black Label | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 77 | `poppers-sniffer-cap-large` | Poppers Sniffer Cap (Large) | U | Accessory made for inhaling poppers | – | Excluded | – | Accessory made for inhaling alkyl nitrites – follows the poppers decision; not migrated pending legal review. |
 | 78 | `fuck-fist-10ml-hetta` | Amyl FUCK&FIST 10ml + Hetta | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 79 | `swiss-navy-4-in-1-playful-flavors-chocolate-sensation` | Swiss Navy 4 in 1 Playful Flavors Chocolate Sensation | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
@@ -271,8 +309,8 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 81 | `no-2-butanol-30ml` | NO 2 BUTANOL 30ml | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 82 | `super-rush-xl-black-label` | Super Rush XL Black Label | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 83 | `cock-ring-vibrator` | Cock Ring Vibrator | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
-| 84 | `rotating-anal-vibrator` | Anal Massager | A | Lawful adult product / accessory | – | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending; category inferred from product type |
-| 85 | `super-rush` | Super Rush | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 84 | `rotating-anal-vibrator` | Anal Massager | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
+| 85 | `super-rush` | Super Rush | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 86 | `vibrating-cockring` | Vibrating Cockring | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
 | 87 | `drywell-thin-lubricated-condom` | Drywell Thin Lubricated Condom | A | Lawful adult product / accessory | Sextoys, Lubes, Offers | Published (preview) + Offer | kynlifstaeki, sleipiefni, tilbod | Lawful; owner approval in Sanity still pending; offer 500 kr. (was 1000 kr.) |
 | 88 | `mini-iron-fist-ultra-strong` | Mini Iron Fist Ultra Strong | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
@@ -284,7 +322,7 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 94 | `sildalist-120-1-pc-tablet` | Sildalist 120 / 1 pc tablet | R | Prescription medicine (PDE5 inhibitor) | Sex Boosters, Offers | Excluded | – | Prescription medicine (PDE5 inhibitor) – sale regulated by the Medicinal Products Act; not migrated. |
 | 95 | `pjur-backdoor-1` | Pjur Backdoor | A | Lawful adult product / accessory | – | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending; category inferred from product type |
 | 96 | `exs-clear-lube-x-10-sachets` | EXS Clear Lube x 10 sachets | A | Lawful adult product / accessory | Lubes, Offers | Published (preview) + Offer | sleipiefni, tilbod | Lawful; owner approval in Sanity still pending; offer 1600 kr. (was 2000 kr.) |
-| 97 | `amyl-titanium` | Amyl Titanium | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 97 | `amyl-titanium` | Amyl Titanium | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 98 | `rush-zero` | Rush Zero | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 99 | `anal-plug` | Anal Plug | A | Lawful adult product / accessory | – | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending; category inferred from product type |
 | 100 | `everest-ultra-strong-xl` | EVEREST ULTRA STRONG XL | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
@@ -293,10 +331,10 @@ first gallery page of any category (All Poppers and Sextoys show 24 items before
 | 103 | `exs-clear-lube` | EXS Clear Lube | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
 | 104 | `canna-juice-1` | Canna Juice | U | Alkyl-nitrite inhalant ("poppers") | Offers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 105 | `fuck-fist-powder-lubricant-285gr-23l-af-lube` | FUCK & FIST powder lubricant 285gr = 23l af lube | A | Lawful adult product / accessory | Lubes | Published (preview) | sleipiefni | Lawful; owner approval in Sanity still pending |
-| 106 | `dildo` | Dildo with Remote | A | Lawful adult product / accessory | Offers | Published (preview) + Offer | kynlifstaeki, tilbod | Lawful; owner approval in Sanity still pending; category inferred from product type; offer 10500 kr. (was 11000 kr.) |
-| 107 | `iron-fist` | Iron Fist | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 106 | `dildo` | Dildo with Remote | A | Lawful adult product / accessory | Sextoys, Offers | Published (preview) + Offer | kynlifstaeki, tilbod | Lawful; owner approval in Sanity still pending; offer 10500 kr. (was 11000 kr.) |
+| 107 | `iron-fist` | Iron Fist | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 108 | `juic-d-platinum` | Juic’d platinum | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
-| 109 | `prostate-stimulator` | Prostate Stimulator | A | Lawful adult product / accessory | – | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending; category inferred from product type |
+| 109 | `prostate-stimulator` | Prostate Stimulator | A | Lawful adult product / accessory | Sextoys | Published (preview) | kynlifstaeki | Lawful; owner approval in Sanity still pending |
 | 110 | `rush-imperial-gold` | RUSH TURBO AMYL | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
-| 111 | `pig-black` | Pig Black | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
+| 111 | `pig-black` | Pig Black | U | Alkyl-nitrite inhalant ("poppers") | All Poppers | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |
 | 112 | `amsterdam-ultra-strong` | Amsterdam Ultra Strong | U | Alkyl-nitrite inhalant ("poppers") | – | Excluded | – | Alkyl-nitrite inhalant ("poppers") – legal status for retail sale in Iceland unclear; not migrated pending legal review. |

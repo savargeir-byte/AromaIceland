@@ -16,6 +16,7 @@ import review from '../../../content-import/inventory/catalog-review.json';
 import offers from '../../../content-import/inventory/offers.json';
 import oldCats from '../../../content-import/inventory/old-site-categories.json';
 import wix from '../../../content-import/inventory/wix-collections.json';
+import snapshot from '../../../reports/sanity-production-snapshot.json';
 import { candidateProducts, excludedProducts } from './catalog-review';
 
 const OUT = 'reports/CATEGORY_CONTENT_RECONCILIATION.md';
@@ -120,6 +121,12 @@ const wixTable = wix.collections.map((c) => {
   return `| ${c.name} | ${origin} | ${c.productCount} | ${LAWFUL_IN_COLLECTION[c.name] ?? 0} | ${where} | ${note} |`;
 });
 
+const inferred = rows.filter((r) => r.tier === 'A' && candidates.get(norm(r.slug))?.categorySource === 'inferred');
+const sanityCatTable = snapshot.categories.map(
+  (c) =>
+    `| \`${c.slug}\` | ${c.title.is ?? '–'} / ${c.title.en ?? '–'} | ${c.status === 'published' ? 'Published' : 'Unpublished draft'} | ${c.parent ?? '–'} | ${c.hidden ? 'hidden' : 'shown'} | ${c.products} |`,
+);
+
 const offerExcluded = rows.filter((r) => r.tier !== 'A' && (listedOn.get(norm(r.slug)) ?? []).includes('/poppers-pack'));
 
 const md = `# Category and content reconciliation
@@ -144,6 +151,31 @@ Tiers: **A** lawful (${review.counts.A}) · **R** regulated medicine (${review.c
 cock rings and similar accessories are ordinary lawful goods (tier A) and are all published.
 The ${byGroup.inhaler ?? 0} "inhaler" accessories are not treated as ordinary accessories: they are
 sold only for inhaling poppers and therefore follow the poppers decision.
+
+### Check against Sanity production (${snapshot.takenAt})
+
+Read-only snapshot written by \`scripts/sanity/production-snapshot.ts\` (\`reports/sanity-production-snapshot.json\`).
+
+| Check | Result |
+| --- | --- |
+| Product documents in Sanity | ${snapshot.products.total} published documents, ${snapshot.products.drafts} drafts |
+| Lawful records (tier A) missing from Sanity | ${snapshot.inventory.lawfulMissingFromSanity.length ? snapshot.inventory.lawfulMissingFromSanity.join(', ') : `**none** (all ${snapshot.inventory.lawful} present)`} |
+| Restricted records (tier R/U) in Sanity | ${snapshot.inventory.restrictedInSanity.length ? snapshot.inventory.restrictedInSanity.join(', ') : '**none** (safeguard intact)'} |
+| Products without a category | ${snapshot.products.withoutCategory.length || 'none'} |
+| Owner approval | ${Object.entries(snapshot.products.byApproval).map(([k, v]) => `${v} ${k}`).join(', ')}; ${snapshot.products.signed} signed |
+
+**Why the website still shows the ${snapshot.inventory.lawful} lawful products:** the preview reads products from the
+repository until a Sanity product is approved and signed by the owner in the Studio (publication safeguard).
+Categories, pages, FAQ, homepage and navigation are already read from Sanity. Approving a product in the Studio
+makes Sanity its source without a redeploy.
+
+| Sanity category | Title IS / EN | Status | Parent | Menu | Products |
+| --- | --- | --- | --- | --- | ---: |
+${sanityCatTable.join('\n')}
+
+The Sanity counts are higher than the lawful products the old category pages listed (Kynlífstæki 28 vs 24,
+Sleipiefni 14 vs 12) because ${inferred.length} lawful products were **not listed on the old Sextoys or Lubes pages**. They
+were placed by product type so that no lawful product is left without a category (§9).
 
 ## 2. Original navigation → new site
 
@@ -261,12 +293,13 @@ ${review.inconsistencies.map((x) => `- \`${x.slug}\`: ${x.note}`).join('\n')}
 | No newsletter sign-up or contact form | No customer data collection in this phase | Choose a provider later |
 | No online ordering or checkout | No live ordering in this phase | Later phase |
 | Footer phone number and payment methods are not shown | The old site had conflicting values | Confirm them (BLOCKERS V12) |
+| ${inferred.length} lawful products had no Sextoys/Lubes category on the old site | Category inferred from the product type (old category pages in brackets): ${inferred.map((r) => `\`${r.slug}\` (${r.old}) → ${r.newCats}`).join('; ')} | Confirm or change the category in the Studio |
 | About, Delivery and legal pages are drafts | The text needs owner review | Review and publish in the Studio |
 
 ## 10. All ${rows.length} product records
 
-"Original categories" lists the category pages where the product appeared; "–" means it was not on the
-first gallery page of any category (All Poppers and Sextoys show 24 items before "Load more").
+"Original categories" lists the category pages where the product appeared (all gallery pages, including
+"Load more"); "–" means it was not listed on any old category page.
 
 | # | Old slug | Name | Tier | Type | Original categories | Status | New categories | Reason / note |
 | ---: | --- | --- | --- | --- | --- | --- | --- | --- |

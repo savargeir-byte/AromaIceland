@@ -1,12 +1,12 @@
 {
-  "_comment": "Products listed on the old Wix category pages (www.aromaiceland.com/is/<path>, first gallery page as served on 2026-12-08; Wix shows at most 24 items before \"Load more\"). Slugs are product-page URL parts with diacritics removed. Used by scripts/migration/aroma/reconciliation-report.ts.",
+  "_comment": "Products listed on the old Wix category pages (www.aromaiceland.com/is/<path>, all gallery pages: first page served on 2026-12-08, second page (?page=2) on 2026-12-09). Slugs are product-page URL parts with diacritics removed. Used by scripts/migration/aroma/reconciliation-report.ts.",
   "fetchedAt": "2026-12-08",
   "categories": [
     {
       "path": "/services-8",
       "label": "All Poppers",
-      "count": 24,
-      "truncated": true,
+      "count": 33,
+      "truncated": false,
       "products": [
         "climax-by-evrest",
         "everest-ultra-strong-xl",
@@ -31,14 +31,23 @@
         "super-rush-1",
         "iron-fist-black-label",
         "rush-zero",
-        "super-rush-xl-black-label"
+        "super-rush-xl-black-label",
+        "amsterdam-black-label",
+        "amyl-titanium",
+        "fist-2",
+        "gold-rush",
+        "iron-fist",
+        "pig-black",
+        "super-rush",
+        "super-rush-blacklabel",
+        "super-rush-xl-1"
       ]
     },
     {
       "path": "/services-8-1",
       "label": "Sextoys",
-      "count": 24,
-      "truncated": true,
+      "count": 30,
+      "truncated": false,
       "products": [
         "no-flip-holder-15ml-round-bottle",
         "box-for-poppers-bottles-to-travel",
@@ -63,7 +72,13 @@
         "cock-ring-vibrator-1",
         "cock-ring-2-pcs",
         "vibrating-cockring",
-        "cock-ring-vibrator"
+        "cock-ring-vibrator",
+        "butt-plug",
+        "dildo",
+        "double-sided-dildo",
+        "poppers-mask",
+        "prostate-stimulator",
+        "rotating-anal-vibrator"
       ]
     },
     {
