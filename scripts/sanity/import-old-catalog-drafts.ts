@@ -18,11 +18,10 @@
  * Source: content-import/raw/products-inventory.json (old product pages, JSON-LD),
  * categories from content-import/inventory/old-site-categories.json.
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { createClient } from 'next-sanity';
 import { exportBackup } from './import';
-import raw from '../../content-import/raw/products-inventory.json';
 import register from '../../content-import/inventory/source-register.json';
 import oldCats from '../../content-import/inventory/old-site-categories.json';
 import { excludedProducts } from '../migration/aroma/catalog-review';
@@ -51,7 +50,14 @@ const norm = (s: string) =>
 const slugOf = (url: string) => norm(url.split('/product-page/')[1] ?? '');
 const key = (s: string) => s.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'k';
 
-type Raw = (typeof raw)[number];
+/** One old product page from the gitignored raw crawl (read at run time, so builds never depend on it). */
+type Raw = { url: string; sitemapImages: string[]; en?: { ld?: unknown }; is?: { ld?: unknown } };
+const RAW_FILE = path.join(process.cwd(), 'content-import/raw/products-inventory.json');
+
+function loadRaw(): Raw[] {
+  if (!existsSync(RAW_FILE)) throw new Error(`Missing ${RAW_FILE} (gitignored raw crawl; only on the machine that ran the audit).`);
+  return JSON.parse(readFileSync(RAW_FILE, 'utf8')) as Raw[];
+}
 type Group = 'medicine' | 'poppers' | 'spray' | 'inhaler';
 
 function groupOf(tier: string, reason: string): Group {
@@ -88,7 +94,7 @@ function plan() {
   const listedOn = new Map<string, string[]>();
   for (const c of oldCats.categories) for (const s of c.products) listedOn.set(norm(s), [...(listedOn.get(norm(s)) ?? []), c.path]);
 
-  return (raw as Raw[])
+  return loadRaw()
     .map((p) => ({ p, slug: slugOf(p.url), reg: tierOf.get(slugOf(p.url)) }))
     .filter(({ reg }) => reg && reg.tier !== 'A')
     .map(({ p, slug, reg }) => {
