@@ -88,32 +88,32 @@ Branch `feat/v3-imagery`. No merge to `main`, DNS change, production indexing (`
 | C0.1 | Explain why authenticated draft preview shows categories but 0 products | [x] | Root cause: `PRODUCTS_QUERY` kept `approvalStatus == "approved"` in draft mode (only the JS signature gate was skipped). All 112 Sanity products are `pending` (40 lawful + 72 old-catalog drafts), so Sanity returned 0. On the hybrid preview the 40 repository products only fill the 4 published categories; the draft-only categories (All Poppers, Sex Boosters + 7 poppers subcategories) hold only pending Sanity products and showed 0. Verified on the real dataset (drafts perspective: 112 products, 0 with the approved filter). |
 | C0.2 | Fix with safeguards intact | [x] | `PREVIEW_PRODUCT_FILTER` used only when draft mode is on (authenticated, uncached, noindex); archived/hidden still excluded; pending products labelled "Ósamþykkt – aðeins í forskoðun"; sitemap ignores them; public queries unchanged. Unit `tests/unit/draft-preview.test.ts` (neutral fixtures, groq-js) |
 | C0.3 | Verify on the deployed Vercel Preview | [!] | Preview is behind Vercel Authentication; needs the owner's signed-in browser (no Vercel CLI by rule) |
-| C0.4 | Acceptance: bulk publication of eligible records | [ ] | Neutral fixture e2e / Studio mock; eligibility rules unit-tested (`studio-bulk.test.ts`) |
-| C0.5 | Acceptance: category management (create/hide/archive/reorder/parent) | [ ] | Neutral fixtures |
-| C0.6 | Acceptance: sold-out status | [ ] | Close skipped e2e with fixture catalog |
-| C0.7 | Acceptance: sale management (active/scheduled/ended) | [ ] | Close skipped e2e with fixture catalog |
-| C0.8 | Acceptance: category assignments (primary, hidden category removed) | [ ] | Neutral fixtures |
+| C0.4 | Acceptance: bulk publication of eligible records | [x] | Unit-tested on neutral data: `studio-bulk.test.ts` (eligibility: draft with title/slug/image+alt/category/price; legal-excluded never published; per-record succeeded/skipped/failed; Actions API publish with draft revision; revalidation) and `bulk-approval.test.ts` (admin only, server-verified). Live Studio click-through needs the owner session |
+| C0.5 | Acceptance: category management (create/hide/archive/reorder/parent) | [x] | `studio-bulk.test.ts` (tree incl. drafts/hidden, max 2 levels, no cycles, reorder, counts) + site side on the fixture catalog: hidden category resolves but is out of the menu, archived category 404s (`tests/e2e/fixtures.spec.ts`, `tests/unit/e2e-fixtures.test.ts`) |
+| C0.6 | Acceptance: sold-out status | [x] | Fixture `prof-uppseld`: "Uppseld" badge, disabled bag button, sold-out filter (`fixtures.spec.ts`, 9/9 passed) |
+| C0.7 | Acceptance: sale management (active/scheduled/ended) | [x] | Fixtures active / scheduled / ended sale: only the active one shows discount, struck price and is on /tilbod (`fixtures.spec.ts`, `e2e-fixtures.test.ts`) |
+| C0.8 | Acceptance: category assignments (primary, hidden category removed) | [x] | Subcategory product listed under parent, primary category kept, product in archived category loses it (`fixtures.spec.ts`, `e2e-fixtures.test.ts`) |
 | **C1** | **SEO** | | |
-| C1.1 | robots.txt (environment-aware, disallow private/admin) | [ ] | `src/app/robots.ts` exists; move to `seo-indexing.ts` rule |
-| C1.2 | Dynamic sitemap.xml (public only, hreflang, lastModified) | [ ] | Exclude hidden/archived/unpublished/draft categories and pages |
-| C1.3 | Canonical URLs + hreflang + x-default | [ ] | |
-| C1.4 | Open Graph (1200×630) + JSON-LD (Organization/WebSite, BreadcrumbList, Product+Offer) | [ ] | |
-| C1.5 | Existing Wix redirects (92, no chains/loops) test | [ ] | |
-| C1.6 | Search Console readiness (`GOOGLE_SITE_VERIFICATION` via metadata) | [ ] | |
-| C1.7 | Environment-aware indexing; `SITE_INDEXING_APPROVED` unset | [~] | `src/lib/seo-indexing.ts` + next.config header done; tests + docs/SEO.md open |
+| C1.1 | robots.txt (environment-aware, disallow private/admin) | [x] | `robots.ts` uses `isIndexable()` (seo-indexing rule); disallows /studio, /api/, search, bag |
+| C1.2 | Dynamic sitemap.xml (public only, hreflang, lastModified) | [x] | Public only, hreflang + x-default, hidden-from-menu categories and unapproved products excluded; `tests/unit/sitemap.test.ts` |
+| C1.3 | Canonical URLs + hreflang + x-default | [x] | `alternatesFor` / `languageAlternates` (canonical self, is/en/x-default); `tests/unit/seo.test.ts` |
+| C1.4 | Open Graph (1200×630) + JSON-LD (Organization/WebSite, BreadcrumbList, Product+Offer) | [x] | `ogImageFor` 1200×630 Sanity crop around hotspot + generated per-locale card; JSON-LD WebSite/Organization, BreadcrumbList, Product+Offer, FAQPage |
+| C1.5 | Existing Wix redirects (92, no chains/loops) test | [x] | 94 redirects: `tests/unit/redirects.test.ts` (unique, permanent, no chains/loops, destinations exist), `tests/e2e/redirects.spec.ts` (one 308 hop → 200) and **live check on https://aroma-iceland.vercel.app 2026-12-09: 94/94 ok** |
+| C1.6 | Search Console readiness (`GOOGLE_SITE_VERIFICATION` via metadata) | [x] | `GOOGLE_SITE_VERIFICATION` → `metadata.verification.google` in the locale layout (only when well-formed); steps in docs/SEO.md |
+| C1.7 | Environment-aware indexing; `SITE_INDEXING_APPROVED` unset | [x] | `tests/unit/seo-indexing.test.ts` (full matrix, request host); docs/SEO.md. `SITE_INDEXING_APPROVED` unset |
 | **C2** | **Sanity** | | |
 | C2.1 | Webhook verified live | [!] | BLOCKERS V6: Vercel `SANITY_REVALIDATE_SECRET` differs from `.env.local`; 10-min safety net active |
-| C2.2 | Local signed webhook test | [ ] | |
-| C2.3 | Draft-mode fail-closed test (no secret → no draft mode) | [ ] | |
-| C2.4 | Neutral fixture catalog behind `e2e-fixtures-guard.ts`; close the 13 skipped e2e | [ ] | |
+| C2.2 | Local signed webhook test | [x] | `tests/unit/revalidate-route.test.ts`: real handler, locally signed payload → 200 + tags; draft ignored; wrong secret / forged → 401; bad _type → 400; no secret → 503 |
+| C2.3 | Draft-mode fail-closed test (no secret → no draft mode) | [x] | e2e `security.spec.ts`: no secret / forged secret → 401/503, no bypass cookie; draft responses noindex + no-store |
+| C2.4 | Neutral fixture catalog behind `e2e-fixtures-guard.ts`; close the 13 skipped e2e | [x] | `src/lib/content/e2e-fixtures.ts` behind `e2eFixturesEnabled()`; Playwright project `fixtures` (dev server :3419, E2E_FIXTURES=1). The content-dependent skips in offers.spec are covered deterministically there |
 | **C3** | **Visual polish (Midnight Steel, UI/UX Pro Max)** | | |
 | C3.1 | Continue polish; keep animations and customer-editable visual settings | [ ] | |
 | C3.2 | Replace temporary landscape illustrations with authorised photography | [!] | Waiting for authorised photos from the owner |
 | C3.3 | Keep clickable "Powered by Iceveflausnir.is" footer credit | [x] | e2e `footer-credit.spec.ts` |
 | **C4** | **Cloudflare assessment** | | |
-| C4.1 | OpenNext / vinext compatibility (Next 16.5, Studio, auth, images, revalidation, redirects, webhooks) | [ ] | `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` |
-| C4.2 | Free vs Paid comparison, cost | [ ] | |
-| C4.3 | Migration + rollback plan on a separate branch | [ ] | No DNS, no purchases, Vercel stays |
+| C4.1 | OpenNext / vinext compatibility (Next 16.5, Studio, auth, images, revalidation, redirects, webhooks) | [x] | `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` on branch `feat/cloudflare-migration` |
+| C4.2 | Free vs Paid comparison, cost | [x] | Same document, sources quoted 2026-12-09: Workers Free 10 ms CPU, 100k req/day; Paid USD 5/mo; Worker size 64 MiB on both (the earlier 3 MB/10 MB figure was outdated). Vercel Hobby is "personal or non-commercial use" only, Pro USD 20/seat/mo → cost question for the owner |
+| C4.3 | Migration + rollback plan on a separate branch | [x] | Same document: plan + rollback; nothing purchased, no DNS change |
 | **C5** | **Final acceptance** | | |
 | C5.1 | All tests, clean-checkout production build | [ ] | |
 | C5.2 | Lighthouse | [ ] | |

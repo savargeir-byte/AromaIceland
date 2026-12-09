@@ -7,6 +7,7 @@ test.describe('responsive layout', () => {
   test.skip(({ isMobile }) => isMobile, 'viewport widths are set explicitly');
   for (const width of WIDTHS) {
     test(`no horizontal overflow at ${width}px`, async ({ page }) => {
+      test.setTimeout(120_000); // 12 full page loads per width
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/is/vorur/mr-rabbit');
       await page.evaluate(() =>

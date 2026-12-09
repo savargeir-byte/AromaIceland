@@ -21,6 +21,7 @@ const loaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
 
 test.describe('image-led hero and bento (V3)', () => {
   test('every visible bento tile renders a loaded <img> and an HTML title', async ({ page }) => {
+    test.setTimeout(90_000); // waits for every tile photo; the first visit after a build optimises them
     await page.goto('/is');
     const n = await loadTileImages(page);
     expect(n).toBeGreaterThanOrEqual(4);
@@ -41,6 +42,7 @@ test.describe('image-led hero and bento (V3)', () => {
   });
 
   test('hero shows a loaded full-bleed photograph behind an HTML headline', async ({ page }) => {
+    test.setTimeout(60_000);
     await page.goto('/en');
     const img = page.getByTestId('hero-image');
     await expect.poll(() => img.evaluate(loaded), { timeout: 15_000 }).toBe(true);

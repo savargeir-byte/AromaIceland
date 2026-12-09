@@ -18,6 +18,8 @@ const PAGES = [
 test.describe('accessibility (axe-core, WCAG 2.2 A/AA rules + best practices)', () => {
   for (const path of PAGES) {
     test(`no axe violations of any impact: ${path}`, async ({ page }) => {
+      // networkidle on a cold server includes the first image optimisation of every hero photo.
+      test.setTimeout(90_000);
       await page.goto(path, { waitUntil: 'networkidle' });
       // Catalog pages swap their static listing for the URL-aware one on hydration.
       if (/\/(vorur|flokkar)(\/[a-z0-9-]+)?$/.test(path) && !path.includes('/vorur/')) {

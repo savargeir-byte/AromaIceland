@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { isSanityConfigured, productionContentProblems, publicEnv, serverEnv } from '@/lib/env';
 import { withCategoryTree } from './category-tree';
+import { e2eFixturesEnabled } from './e2e-fixtures-guard';
 import { localProvider } from './local-provider';
 import type { Category, ContentProvider, Locale, Product } from './types';
 
@@ -99,6 +100,11 @@ export function hybridProvider(local: ContentProvider, sanity: Pick<ContentProvi
 }
 
 export const getContent = cache(async (): Promise<ContentProvider> => {
+  // End-to-end test runs only (guarded: never on Vercel or the production site); see ./e2e-fixtures-guard.ts.
+  if (e2eFixturesEnabled()) {
+    const { fixtureProvider } = await import('./e2e-fixtures');
+    return withCategoryTree(fixtureProvider(localProvider));
+  }
   const name = selectProviderName({
     contentSource: serverEnv().CONTENT_SOURCE,
     sanityConfigured: isSanityConfigured,

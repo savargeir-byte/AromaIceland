@@ -1,13 +1,20 @@
 # Progress checklist
 
-## HANDOFF 2026-12-09 – continue on the other computer
+## Status 2026-12-09 – preview approval, SEO, Cloudflare readiness (branch `feat/v3-imagery`)
 
-Owner request "PREVIEW APPROVAL, SEO AND CLOUDFLARE READINESS" (P0–P4) is in progress. Branch pushed and preview approved; NOT approved: merge to main, DNS, production launch.
-- P0 done: `feat/v3-imagery` pushed; preview https://aroma-iceland-git-feat-v3-imagery-sendowebmaster-4394s-projects.vercel.app/is is behind Vercel Authentication (owner must confirm build "Ready" in the Vercel dashboard).
-- P1 SEO, WIP: `src/lib/seo-indexing.ts` is the single indexing rule (production env + CONTENT_SOURCE=sanity + VERCEL_ENV not preview + real canonical https host + `SITE_INDEXING_APPROVED=true`); wired into next.config.ts X-Robots-Tag and env.ts (VERCEL_ENV, SITE_INDEXING_APPROVED, GOOGLE_SITE_VERIFICATION). Still to do: robots.ts, sitemap.ts (public content only, hreflang, lastModified), canonical + hreflang + x-default, Sanity SEO fields/OG images 1200x630, JSON-LD (Organization/WebSite, BreadcrumbList, Product+Offer via pricing.ts), GSC verification via metadata.verification, redirect test (92, no chains), docs/SEO.md.
-- P2 Cloudflare: not written yet. Finding so far: @opennextjs/cloudflare 1.20.20 supports next >=16.4.5 (16.5 OK); @sanity/webhook v4 uses WebCrypto. Write docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md from official docs (cite URLs), Free vs Paid limits, cost estimate, migration + rollback plan. No accounts/resources/DNS.
-- P3 acceptance: `src/lib/content/e2e-fixtures-guard.ts` (fixture guard, not yet used). Still to do: neutral fixture catalog behind the guard, close the 13 skipped e2e tests (sold out, sales, hidden/archived categories), Studio bulk/category specs via the offline mock in scripts/studio-screenshots.ts, local signed webhook test, draft-mode fail-closed test, clean-checkout build, full regression.
-- State at handoff: tsc (both configs), eslint, vitest 388/388 pass.
+Not approved and not done: merge to `main`, DNS, production indexing (`SITE_INDEXING_APPROVED` unset). Push goes to `origin` only.
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| S1 | Draft preview showed empty categories | [x] | 83b9691: draft mode listed only approved products; pending products now visible to editors only |
+| S2 | Acceptance: sold out, sales, category assignments, hidden/archived categories | [x] | Neutral fixture catalog `src/lib/content/e2e-fixtures.ts` (guarded, never on Vercel/production); `tests/e2e/fixtures.spec.ts` 9/9, `tests/unit/e2e-fixtures.test.ts` 8/8 |
+| S3 | Acceptance: bulk publication, category management | [x] | `tests/unit/studio-bulk.test.ts`, `bulk-approval.test.ts` (neutral data) |
+| S4 | SEO: robots, sitemap, canonical, hreflang, OG, JSON-LD, GSC verification, single indexing rule | [x] | `docs/SEO.md`; `tests/unit/seo-indexing.test.ts` 16, `sitemap.test.ts`, `seo.test.ts` |
+| S5 | 94 Wix redirects | [x] | `tests/unit/redirects.test.ts` 4, `tests/e2e/redirects.spec.ts` (308 → 200, one hop) |
+| S6 | Webhook signed locally, draft mode fails closed | [x] | `tests/unit/revalidate-route.test.ts` 5; `tests/e2e/security.spec.ts` |
+| S7 | Cloudflare assessment | [x] | `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` on branch `feat/cloudflare-migration` (owner decided 2026-12-09 to migrate to Workers Free) |
+| S8 | Regression | [x] | vitest 425/425, tsc + eslint clean. Playwright on the rebuilt production server (2 workers): 95 passed, 13 skipped (mobile-only/viewport skips and content-dependent offers skips now covered by `fixtures.spec.ts`), 4 failed on the 30 s test timeout only (no assertion failed). Those tests load 12 pages or wait for every photo on a cold image cache; their time budget was raised (90–120 s), assertions unchanged; rerun 13/13 and imagery 18/18 (`--repeat-each=3`). Live: 94/94 Wix redirects on aroma-iceland.vercel.app |
+| S9 | Visual polish (P3), Lighthouse, clean-checkout build (P5) | [ ] | |
 
 ## Category and content audit (2026-12-08, branch `feat/v3-imagery`)
 

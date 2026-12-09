@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { routing, type AppPathname } from '@/i18n/routing';
 import { getContent } from '@/lib/content';
 import type { InternalHref, PageKey } from '@/lib/content/types';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl, languageAlternates } from '@/lib/seo';
 
 const PAGE_ROUTES: { key: PageKey; pathname: AppPathname }[] = [
   { key: 'about', pathname: '/about' },
@@ -16,18 +16,20 @@ const PAGE_ROUTES: { key: PageKey; pathname: AppPathname }[] = [
 ];
 
 function entry(href: InternalHref, lastModified?: string, priority = 0.6): MetadataRoute.Sitemap[number] {
-  const languages = Object.fromEntries(routing.locales.map((l) => [l, absoluteUrl(l, href)]));
   return {
     url: absoluteUrl(routing.defaultLocale, href),
     lastModified: lastModified ? new Date(lastModified) : undefined,
     priority,
-    alternates: { languages },
+    alternates: { languages: languageAlternates(href) },
   };
 }
 
 /**
- * Sitemap with hreflang alternates. Excludes: draft/noindex pages, search, bag.
- * (robots.txt blocks everything outside production anyway.)
+ * Sitemap with hreflang alternates (+ x-default, as on the pages). Lists only public
+ * content: approved pages (legal drafts are left out), published, approved products and
+ * live categories. Excludes noindex documents, categories hidden from the menu, search,
+ * bag, Studio and API routes. It is prerendered without draft-mode cookies, so drafts
+ * never reach it; robots.txt blocks everything outside an approved production anyway.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const content = await getContent();
@@ -42,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry({ pathname: '/' }, undefined, 1),
     entry({ pathname: '/products' }, undefined, 0.9),
     entry({ pathname: '/offers' }, undefined, 0.8),
-    ...categories.filter((c) => !c.seo.noIndex).map((c) => entry({ pathname: '/categories/[slug]', params: { slug: c.slug } }, undefined, 0.8)),
+    ...categories.filter((c) => !c.seo.noIndex && c.showInMenu !== false).map((c) => entry({ pathname: '/categories/[slug]', params: { slug: c.slug } }, undefined, 0.8)),
     ...products
       // previewUnapproved exists only in an editor's draft-mode request; never list it.
       .filter((p) => !p.seo.noIndex && !p.previewUnapproved)

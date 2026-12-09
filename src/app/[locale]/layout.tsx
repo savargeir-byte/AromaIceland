@@ -6,8 +6,8 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing, type Locale } from '@/i18n/routing';
 import { getContent } from '@/lib/content';
-import { siteUrl } from '@/lib/env';
-import { robotsFor, SITE_NAME } from '@/lib/seo';
+import { serverEnv, siteUrl } from '@/lib/env';
+import { googleVerificationToken, robotsFor, SITE_NAME } from '@/lib/seo';
 import { DemoBanner } from '@/components/layout/demo-banner';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
@@ -54,6 +54,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const settings = await (await getContent()).getSiteSettings(locale);
+  // Google Search Console HTML-tag verification (GOOGLE_SITE_VERIFICATION); nothing is rendered when unset.
+  const google = googleVerificationToken(serverEnv().GOOGLE_SITE_VERIFICATION);
   return {
     metadataBase: new URL(siteUrl),
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
@@ -61,6 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     applicationName: SITE_NAME,
     robots: robotsFor(),
     formatDetection: { telephone: false, email: false, address: false },
+    ...(google ? { verification: { google } } : {}),
   };
 }
 
