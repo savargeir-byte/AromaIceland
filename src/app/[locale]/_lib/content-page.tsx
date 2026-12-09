@@ -8,7 +8,8 @@ import type { InternalHref, Page, PageKey } from '@/lib/content/types';
 import { buildMetadata } from '@/lib/seo';
 import { Badge } from '@/components/ui/badge';
 import { DraftNotice } from '@/components/content/draft-notice';
-import { PageBody } from '@/components/content/page-body';
+import { PageBody, bodyHeadings } from '@/components/content/page-body';
+import { PageAside } from '@/components/content/page-aside';
 import { PageHeader } from '@/components/content/page-header';
 import { PageSections } from '@/components/content/page-sections';
 import { resolveLocale, type LocaleParams } from './params';
@@ -19,11 +20,7 @@ type StaticPathname = Extract<InternalHref, { pathname: string; params?: never }
  * Factory for simple CMS-driven pages (about, policies, ...). Draft pages render a
  * prominent "not in effect" notice and are excluded from indexing and the sitemap.
  */
-export function contentPage(
-  key: PageKey,
-  pathname: StaticPathname,
-  extra?: (args: { locale: Locale; page: Page }) => Promise<ReactNode> | ReactNode,
-) {
+export function contentPage(key: PageKey, pathname: StaticPathname, extra?: (args: { locale: Locale; page: Page }) => Promise<ReactNode> | ReactNode) {
   async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
     const locale = await resolveLocale(params);
     const page = await (await getContent()).getPage(locale, key);
@@ -54,14 +51,16 @@ export function contentPage(
           ) : null}
         </PageHeader>
         {page.sections.length > 0 ? <PageSections sections={page.sections} /> : null}
-        <div className="container-page py-14 md:py-20">
-          <div className="max-w-3xl">
-            {draft ? <DraftNotice /> : null}
-            {page.body.length > 0 ? <PageBody blocks={page.body} /> : null}
-            {extra ? await extra({ locale, page }) : null}
-            <p className="mt-16 text-xs text-fg-subtle">
-              {t('legal.updated', { date: format.dateTime(new Date(page.updatedAt), { dateStyle: 'long' }) })}
-            </p>
+        <div className="container-page py-12 md:py-16 xl:py-20">
+          {/* Reading column on the left; on wide screens a sticky aside (contents + help) fills the right. */}
+          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-20">
+            <div className="min-w-0 max-w-[52rem]">
+              {draft ? <DraftNotice /> : null}
+              {page.body.length > 0 ? <PageBody blocks={page.body} /> : null}
+              {extra ? await extra({ locale, page }) : null}
+              <p className="mt-12 text-xs text-fg-subtle">{t('legal.updated', { date: format.dateTime(new Date(page.updatedAt), { dateStyle: 'long' }) })}</p>
+            </div>
+            <PageAside locale={locale} pageKey={key} headings={bodyHeadings(page.body)} />
           </div>
         </div>
       </article>

@@ -134,7 +134,12 @@
   "legal": {
     "draftTitle": "Draft – not in effect",
     "draftBody": "This text has not been reviewed or approved by the owner and has no legal effect.",
-    "updated": "Last updated {date}"
+    "updated": "Last updated {date}",
+    "onThisPage": "On this page",
+    "helpTitle": "Have a question?",
+    "helpBody": "Read the frequently asked questions or get in touch.",
+    "helpContact": "Contact us",
+    "helpFaq": "Frequently asked questions"
   },
   "contact": {
     "unverified": "Contact details (email, phone, address and opening hours) will be shown here once confirmed by the owner.",
@@ -142,7 +147,8 @@
     "phone": "Phone",
     "address": "Address",
     "hours": "Opening hours",
-    "social": "Social media"
+    "social": "Social media",
+    "write": "Send an email"
   },
   "notFound": {
     "eyebrow": "Error 404",

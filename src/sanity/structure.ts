@@ -11,7 +11,6 @@ import { MenuIcon } from '@sanity/icons/Menu';
 import { PackageIcon } from '@sanity/icons/Package';
 import { SplitHorizontalIcon } from '@sanity/icons/SplitHorizontal';
 import { TagIcon } from '@sanity/icons/Tag';
-import { TrolleyIcon } from '@sanity/icons/Trolley';
 import { WrenchIcon } from '@sanity/icons/Wrench';
 import type { ComponentType } from 'react';
 import type { DocumentActionComponent, Template, TemplateItem } from 'sanity';
@@ -97,7 +96,6 @@ export const structure: StructureResolver = (S) =>
         .schemaType('faqItem')
         .child(S.documentTypeList('faqItem').id(STRUCTURE_IDS.faq).title('Algengar spurningar').defaultOrdering([{ field: 'order', direction: 'asc' }])),
       singletonItem(S, 'contactInfo', EnvelopeIcon),
-      singletonItem(S, 'deliveryInfo', TrolleyIcon),
       singletonItem(S, 'siteSettings', CogIcon),
       S.divider(),
       S.listItem()

@@ -104,6 +104,13 @@ async function main() {
       await nav(click, 'Vörur');
       await page.getByPlaceholder(/Leita/).first().waitFor({ timeout: 30_000 });
     });
+    await run('U03', 'Open an existing product editor (Vörur → first product)', '≤ 15 s', async (click) => {
+      await nav(click, 'Vörur');
+      await page.getByPlaceholder(/Leita/).first().waitFor({ timeout: 30_000 });
+      const first = page.getByRole('button', { name: 'Breyta', exact: true }).filter({ visible: true }).first();
+      await click(first);
+      await page.getByText(/Heiti vöru|Myndir|Verð/).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
+    });
     await run('U11', 'Find records missing translations (Þýðingar)', '≤ 10 s', async (click) => {
       await nav(click, 'Þýðingar');
       await page.getByRole('heading', { name: /Þýðingar/ }).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
@@ -130,7 +137,6 @@ async function main() {
   }
 
   const notRun: Result[] = [
-    ['U03', 'Open an existing product editor', 'blocked', 'Dataset has no products until the approved import (BLOCKERS V1/V3)'],
     ['U04', 'Change a basic description', 'manual', 'Writes a draft to a customer record: owner-run session only'],
     ['U05', 'Change an image', 'manual', 'Uploads an asset: owner-run session only'],
     ['U06', 'Save a draft', 'manual', 'Write'],

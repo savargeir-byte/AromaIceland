@@ -8,6 +8,7 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
 import { cn } from '@/lib/cn';
 import { BentoTilt } from './bento-tilt';
+import { desktopSpans } from '@/lib/bento-layout';
 
 const ART_SIZES: Record<BentoTile['size'], string> = {
   feature: 'w-[70%] md:w-[52%]',
@@ -94,7 +95,12 @@ function TileInner({ tile, uid, fullOnPhone }: { tile: BentoTile; uid: string; f
         {tile.description ? (
           <div className="bento-desc">
             <div>
-              <p className={cn('text-sm leading-relaxed text-fg-soft md:text-[0.95rem]', tile.textPlacement.endsWith('center') ? 'mx-auto max-w-sm' : 'max-w-md')}>
+              <p
+                className={cn(
+                  'text-sm leading-relaxed text-fg-soft md:text-[0.95rem]',
+                  tile.textPlacement.endsWith('center') ? 'mx-auto max-w-sm' : 'max-w-md',
+                )}
+              >
                 {tile.description}
               </p>
             </div>
@@ -124,12 +130,22 @@ const isWide = (t: BentoTile | undefined) => t?.size === 'feature' || t?.size ==
 export function BentoSection({ section, id }: { section: HomeSection; id: string }) {
   const tiles = section.tiles ?? [];
   if (tiles.length === 0) return null;
+  const spans = desktopSpans(tiles);
   return (
-    <section aria-labelledby={`${id}-title`} data-section={id} data-bento className="relative isolate py-20 md:py-28" data-lighting={section.lighting ?? 'steel'}>
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_60%_at_80%_0%,var(--l3),transparent_70%)] opacity-70" />
+    <section
+      aria-labelledby={`${id}-title`}
+      data-section={id}
+      data-bento
+      className="relative isolate py-12 md:py-16 xl:py-20"
+      data-lighting={section.lighting ?? 'steel'}
+    >
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_60%_at_80%_0%,var(--l3),transparent_70%)] opacity-70"
+      />
       <div className="container-page">
         <SectionHeading id={`${id}-title`} eyebrow={section.eyebrow} title={section.title} intro={section.intro} />
-        <ul className="bento-grid mt-10 md:mt-14" data-testid="bento-grid">
+        <ul className="bento-grid mt-8 md:mt-12" data-testid="bento-grid">
           {tiles.map((tile, i) => {
             const uid = `${id}-${tile.key}`;
             // On the 2-column phone grid a half-width tile that would sit alone on its row takes the full row.
@@ -148,6 +164,7 @@ export function BentoSection({ section, id }: { section: HomeSection; id: string
                 data-place={tile.textPlacement}
                 data-aspect={tile.aspect}
                 data-full={fullOnPhone ? '' : undefined}
+                data-desk={spans.get(i)}
                 data-has-image={tile.image?.url ? '' : undefined}
               >
                 {tile.href ? (

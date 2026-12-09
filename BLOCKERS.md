@@ -58,8 +58,7 @@ Last updated: 2026-12-07.
   carry nonces (D10 in `DECISIONS.md`).
 - Rich text supports headings, paragraphs, lists and notices, but no inline
   bold, italics or links.
-- `deliveryInfo` singleton is editable but not yet rendered. The delivery page
-  uses the `delivery` page document.
+- ~~`deliveryInfo` singleton is editable but not yet rendered~~ Removed 2026-12-09 (D55): delivery content lives only in the `delivery` page.
 - Search is client-side over the catalog loaded with the page. That is fine
   for hundreds of products, but revisit it for thousands.
 - e2e catalog assertions use the demo catalog, so adapt them once approved

@@ -2,13 +2,27 @@ import { Info, TriangleAlert } from 'lucide-react';
 import type { PortableBlock } from '@/lib/content/types';
 import { cn } from '@/lib/cn';
 
+/** Anchor id of the i-th block when it is a level-2 heading (used by the page's table of contents). */
+export const headingId = (i: number) => `section-${i + 1}`;
+
+/** Level-2 headings of a body, for the "On this page" navigation. */
+export function bodyHeadings(blocks: PortableBlock[]): { id: string; text: string }[] {
+  return blocks.flatMap((b, i) => (b.type === 'heading' && b.level === 2 ? [{ id: headingId(i), text: b.text }] : []));
+}
+
 export function PageBody({ blocks }: { blocks: PortableBlock[] }) {
   return (
     <div className="prose-aroma">
       {blocks.map((b, i) => {
         switch (b.type) {
           case 'heading':
-            return b.level === 2 ? <h2 key={i}>{b.text}</h2> : <h3 key={i}>{b.text}</h3>;
+            return b.level === 2 ? (
+              <h2 key={i} id={headingId(i)}>
+                {b.text}
+              </h2>
+            ) : (
+              <h3 key={i}>{b.text}</h3>
+            );
           case 'paragraph':
             return <p key={i}>{b.text}</p>;
           case 'list':

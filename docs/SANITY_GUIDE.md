@@ -206,7 +206,6 @@ The following singletons have fixed ids equal to their type:
 - `navigation`
 - `homePage`
 - `footer`
-- `deliveryInfo`
 - `contactInfo`
 
 Their actions are limited to `publish`, `discardChanges` and `restore`. They
@@ -572,8 +571,9 @@ read properties of undefined (reading 'config')".
 
 **Content**
 
-- **`deliveryInfo`** is editable but not yet part of `ContentProvider`. The
-  public delivery page uses the `page` document with key `delivery`.
+- The former **`deliveryInfo`** singleton was removed (2026-12-09) because the
+  website never rendered it. Delivery text, fees and cards are edited in one
+  place: the `page` document with key `delivery` (Síður → Afhending).
 - **Rich text** supports H2/H3, paragraphs, bullet lists and notices. It has
   no inline bold, italic or links.
 - **History retention** depends on the plan (check sanity.io/manage → Plan).

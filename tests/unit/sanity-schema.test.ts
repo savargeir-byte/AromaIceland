@@ -146,7 +146,7 @@ describe('schemaTypes', () => {
   it('contains every required document type', () => {
     expect(documentTypes.map((d) => d.name).sort()).toEqual(
       [
-        'announcement', 'category', 'contactInfo', 'deliveryInfo', 'faqItem', 'footer', 'homePage',
+        'announcement', 'category', 'contactInfo', 'faqItem', 'footer', 'homePage',
         'navigation', 'page', 'product', 'siteSettings',
       ].sort(),
     );
@@ -406,9 +406,9 @@ describe('other documents', () => {
 /* -------------------------------------------------------------------------- */
 
 describe('singletons', () => {
-  it('cover site settings, navigation, homepage, footer, delivery and contact info', () => {
+  it('cover site settings, navigation, homepage, footer and contact info (no unused delivery singleton)', () => {
     expect([...SINGLETON_TYPES].sort()).toEqual(
-      ['contactInfo', 'deliveryInfo', 'footer', 'homePage', 'navigation', 'siteSettings'].sort(),
+      ['contactInfo', 'footer', 'homePage', 'navigation', 'siteSettings'].sort(),
     );
     for (const s of SINGLETONS) expect(typeDef(s.type).type).toBe('document');
   });

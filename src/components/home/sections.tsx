@@ -2,16 +2,7 @@ import type { ReactNode } from 'react';
 import { ArrowRight, Globe2, Megaphone, PackageCheck, ShieldCheck, UserCheck } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
-import type {
-  Announcement,
-  Category,
-  FaqItem,
-  HomeSection,
-  HomeSectionType,
-  Product,
-  SectionLayout,
-  SiteSettings,
-} from '@/lib/content/types';
+import type { Announcement, Category, FaqItem, HomeSection, HomeSectionType, Product, SectionLayout, SiteSettings } from '@/lib/content/types';
 import { ButtonLink } from '@/components/ui/button';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { AccentTitle } from '@/components/ui/accent-title';
@@ -25,6 +16,7 @@ import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
 import { isOnSale } from '@/lib/catalog';
 import { BentoSection } from './bento';
+import { BentoTilt } from './bento-tilt';
 import { Reveal } from '@/components/ui/reveal';
 
 export interface HomeData {
@@ -89,7 +81,7 @@ function Wrap({
       aria-labelledby={`${id}-title`}
       data-section={id}
       data-lighting={section.lighting ?? 'steel'}
-      className={cn('relative isolate py-20 md:py-32', tone === 'raised' && 'section-raised', className)}
+      className={cn('relative isolate py-10 md:py-14 xl:py-16', tone === 'raised' && 'section-raised py-14 md:py-20 xl:py-24', className)}
     >
       {tone === 'raised' ? (
         <>
@@ -103,9 +95,24 @@ function Wrap({
 }
 
 /** Image or generated art inside a lit frame (about / delivery / contact). */
-function ArtPanel({ section, uid, className, art = 'flacon' }: { section: HomeSection; uid: string; className?: string; art?: NonNullable<HomeSection['art']> }) {
+function ArtPanel({
+  section,
+  uid,
+  className,
+  art = 'flacon',
+}: {
+  section: HomeSection;
+  uid: string;
+  className?: string;
+  art?: NonNullable<HomeSection['art']>;
+}) {
   return (
-    <div className={cn('relative overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(91_141_184/0.4),0_30px_60px_-30px_rgb(0_0_0/0.9)]', className)}>
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(91_141_184/0.4),0_30px_60px_-30px_rgb(0_0_0/0.9)]',
+        className,
+      )}
+    >
       <ArtBackdrop />
       {section.image?.url ? (
         <ContentImage image={section.image} sizes="(min-width: 1024px) 45vw, 100vw" />
@@ -128,7 +135,7 @@ function ProductsSection({ s, id, list, layout }: { s: HomeSection; id: string; 
         <div className="container-page">
           <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionLink section={s} />} />
         </div>
-        <ul className="rail mt-12 md:mt-14" aria-label={s.title}>
+        <ul className="rail mt-8 md:mt-10" aria-label={s.title}>
           {list.map((p, i) => (
             <Reveal as="li" key={p.id} index={i % 4}>
               <ProductCard product={p} sizes="(min-width: 1024px) 26vw, (min-width: 640px) 40vw, 72vw" />
@@ -144,7 +151,7 @@ function ProductsSection({ s, id, list, layout }: { s: HomeSection; id: string; 
     <Wrap id={id} section={s} tone={s.type === 'newArrivals' ? 'raised' : 'plain'}>
       <div className="container-page">
         <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionLink section={s} />} />
-        <ul className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 md:mt-16 lg:grid-cols-4 lg:gap-6">
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:mt-12 lg:grid-cols-4 lg:gap-6">
           {lead ? (
             <Reveal as="li" className="col-span-2 lg:row-span-2" index={0}>
               <ProductCard product={lead} size="lg" sizes="(min-width: 1024px) 45vw, 100vw" />
@@ -182,7 +189,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
               <Wrap key={s.key} id={id} section={s}>
                 <div className="container-page">
                   <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} action={<SectionLink section={s} />} />
-                  <ul className={cn('mt-12 grid gap-4 sm:gap-6 md:mt-16', cats.length > 2 ? 'grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2')}>
+                  <ul className={cn('mt-8 grid gap-4 sm:gap-6 md:mt-12', cats.length > 2 ? 'grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-2')}>
                     {cats.map((c, i) => (
                       <Reveal as="li" key={c.id} index={i}>
                         <CategoryCard category={c} />
@@ -221,7 +228,10 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                       index={0}
                       className="relative isolate overflow-hidden rounded-[var(--radius-tile)] border border-accent/30 px-6 py-8 md:flex md:items-center md:justify-between md:gap-10 md:px-12 md:py-10"
                     >
-                      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_0%_50%,var(--l1),transparent_70%),linear-gradient(100deg,#121920,#07060d_70%)]" />
+                      <div
+                        aria-hidden
+                        className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_0%_50%,var(--l1),transparent_70%),linear-gradient(100deg,#121920,#07060d_70%)]"
+                      />
                       <div aria-hidden className="grain absolute inset-0 -z-10" />
                       <div className="flex gap-5">
                         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-accent-soft/40 bg-accent/15 text-accent-pale">
@@ -249,7 +259,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
               <Wrap key={s.key} id={id} section={s}>
                 <div
                   className={cn(
-                    'container-page grid items-center gap-12 lg:gap-24',
+                    'container-page grid items-center gap-10 lg:gap-20',
                     layout === 'split' ? 'lg:grid-cols-[1.05fr_1fr]' : 'max-w-4xl text-center',
                   )}
                 >
@@ -277,30 +287,41 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
             );
 
           case 'customerService': {
+            // Service promises are UI microcopy (messages/*.json); heading and intro come from Sanity.
             const points = [
               { icon: PackageCheck, label: t('home.servicePoints.discreet') },
               { icon: UserCheck, label: t('home.servicePoints.adults') },
               { icon: Globe2, label: t('home.servicePoints.languages') },
               { icon: ShieldCheck, label: t('home.servicePoints.privacy') },
             ];
+            const centered = layout === 'centered';
             return (
-              <Wrap key={s.key} id={id} section={s} tone="raised">
-                <div className="container-page">
-                  <SectionHeading
-                    id={`${id}-title`}
-                    eyebrow={s.eyebrow}
-                    title={s.title}
-                    intro={s.intro}
-                    align={layout === 'centered' ? 'center' : 'start'}
-                  />
-                  <ol className="mt-14 grid gap-px overflow-hidden rounded-[var(--radius-tile)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+              <Wrap key={s.key} id={id} section={s} tone="raised" className="overflow-hidden">
+                <div aria-hidden className="service-glow pointer-events-none absolute -z-10" />
+                <div
+                  data-tilt-group
+                  className={cn('container-page grid gap-10', !centered && 'lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center lg:gap-20')}
+                >
+                  <BentoTilt card=".tilt-card" />
+                  <div className={cn('relative', centered && 'mx-auto max-w-3xl text-center')}>
+                    <SectionHeading id={`${id}-title`} eyebrow={s.eyebrow} title={s.title} intro={s.intro} stacked align={centered ? 'center' : 'start'} />
+                    <div aria-hidden className={cn('service-emblem mt-10 hidden lg:flex', centered && 'lg:hidden')}>
+                      <ShieldCheck className="size-10" strokeWidth={1.1} />
+                    </div>
+                  </div>
+                  <ol className={cn('grid gap-3 sm:grid-cols-2 sm:gap-4 lg:gap-5', centered && 'lg:grid-cols-4')}>
                     {points.map(({ icon: Icon, label }, i) => (
-                      <Reveal as="li" key={label} className="group relative bg-ink-900/95 p-7 transition-colors duration-500 hover:bg-ink-800 md:p-9" index={i}>
-                        <span aria-hidden className="font-display text-5xl tracking-[-0.04em] text-accent-soft/50 transition-colors duration-500 group-hover:text-accent-soft">
-                          {String(i + 1).padStart(2, '0')}
-                        </span>
-                        <Icon aria-hidden className="mt-8 size-6 text-accent-soft" strokeWidth={1.3} />
-                        <p className="mt-4 text-[1.05rem] font-medium text-fg">{label}</p>
+                      <Reveal as="li" key={label} index={i}>
+                        <div className="tilt-card info-card service-card relative flex h-full min-h-[11.5rem] flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-ink-900/80 p-6 md:min-h-[13rem] md:p-7">
+                          <span aria-hidden className="service-numeral">
+                            {String(i + 1).padStart(2, '0')}
+                          </span>
+                          <span className="info-card-icon relative inline-flex size-12 items-center justify-center rounded-2xl border border-line-strong bg-ink-800 text-accent-soft">
+                            <Icon aria-hidden className="size-6" strokeWidth={1.4} />
+                          </span>
+                          <p className="relative mt-auto pt-8 text-[1.05rem] font-medium leading-snug text-fg">{label}</p>
+                          <div aria-hidden className="tilt-light" />
+                        </div>
                       </Reveal>
                     ))}
                   </ol>
@@ -309,50 +330,72 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
             );
           }
 
-          case 'delivery':
+          case 'delivery': {
+            const photo = s.image?.url ? s.image : undefined;
+            // Spotlight = an image-led, cinematic card: the section photograph fills the
+            // right of the frame (feathered into the copy side) and drifts slowly with scroll.
+            const imageLed = layout === 'spotlight' && photo;
             return (
               <Wrap key={s.key} id={id} section={s}>
-                <div className="container-page">
-                  <Reveal
-                    index={0}
-                    className="relative isolate grid overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(91_141_184/0.35),0_30px_60px_-30px_rgb(0_0_0/0.9)] md:min-h-[30rem] md:grid-cols-[1.2fr_1fr]"
-                  >
-                    <ArtBackdrop className="-z-10" />
-                    <div aria-hidden className="grain absolute inset-0 -z-10" />
-                    <div className="relative z-[1] flex flex-col justify-center p-8 sm:p-12 md:p-16">
-                      {s.eyebrow ? <p className="eyebrow eyebrow-rule mb-5">{s.eyebrow}</p> : null}
-                      <h2 id={`${id}-title`} className="font-display text-display-lg text-fg">
-                        <AccentTitle text={s.title} />
-                      </h2>
-                      {s.intro ? <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg-muted">{s.intro}</p> : null}
-                      {s.cta ? (
-                        <ButtonLink href={s.cta.href} className="mt-10 self-start" size="lg">
-                          {s.cta.label}
-                        </ButtonLink>
-                      ) : null}
-                    </div>
-                    <div aria-hidden className="relative min-h-[16rem] md:min-h-0">
-                      {s.image?.url ? (
-                        <ContentImage image={s.image} decorative sizes="(min-width: 768px) 45vw, 100vw" />
-                      ) : (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="ambient-float w-[min(80%,22rem)]">
-                            <HeroArtwork motif={s.art ?? 'smoke'} uid={`${id}-art`} />
+                <div className="container-page" data-tilt-group>
+                  <BentoTilt card=".tilt-card" />
+                  <Reveal index={0}>
+                    <div
+                      className={cn(
+                        'tilt-card relative isolate grid overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(91_141_184/0.35),0_30px_60px_-30px_rgb(0_0_0/0.9)]',
+                        imageLed ? 'spotlight md:min-h-[32rem] lg:min-h-[36rem]' : 'md:min-h-[30rem] md:grid-cols-[1.2fr_1fr]',
+                      )}
+                      data-testid={imageLed ? 'delivery-spotlight' : undefined}
+                    >
+                      <ArtBackdrop className="-z-10" />
+                      <div aria-hidden className="grain absolute inset-0 -z-10" />
+                      {imageLed ? (
+                        <div aria-hidden className="spotlight-media">
+                          <div className="photo-drift absolute inset-0">
+                            <ContentImage image={photo} decorative sizes="(min-width: 1408px) 58rem, (min-width: 768px) 66vw, 100vw" />
                           </div>
+                          <div className="spotlight-light" />
+                        </div>
+                      ) : null}
+                      <div className={cn('relative z-[1] flex flex-col justify-center p-8 sm:p-12 md:p-16', imageLed && 'spotlight-copy')}>
+                        {s.eyebrow ? <p className="eyebrow eyebrow-rule mb-5">{s.eyebrow}</p> : null}
+                        <h2 id={`${id}-title`} className="font-display text-display-lg text-fg">
+                          <AccentTitle text={s.title} />
+                        </h2>
+                        {s.intro ? <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg-soft">{s.intro}</p> : null}
+                        {s.cta ? (
+                          <ButtonLink href={s.cta.href} className="mt-10 self-start" size="lg">
+                            {s.cta.label}
+                          </ButtonLink>
+                        ) : null}
+                      </div>
+                      {imageLed ? null : (
+                        <div aria-hidden className="relative min-h-[16rem] md:min-h-0">
+                          {photo ? (
+                            <ContentImage image={photo} decorative sizes="(min-width: 768px) 45vw, 100vw" />
+                          ) : (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <div className="ambient-float w-[min(80%,22rem)]">
+                                <HeroArtwork motif={s.art ?? 'smoke'} uid={`${id}-art`} />
+                              </div>
+                            </div>
+                          )}
                         </div>
                       )}
+                      <div aria-hidden className="tilt-light" />
                     </div>
                   </Reveal>
                 </div>
               </Wrap>
             );
+          }
 
           case 'faq': {
             const faqs = data.faqs.slice(0, s.limit ?? 4);
             if (faqs.length === 0) return null;
             return (
               <Wrap key={s.key} id={id} section={s}>
-                <div className={cn('container-page grid gap-12', layout === 'split' ? 'lg:grid-cols-[1fr_1.4fr] lg:gap-24' : 'max-w-4xl')}>
+                <div className={cn('container-page grid gap-10', layout === 'split' ? 'lg:grid-cols-[1fr_1.4fr] lg:gap-20' : 'max-w-4xl')}>
                   <div className={layout === 'split' ? 'lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start' : undefined}>
                     <SectionHeading
                       id={`${id}-title`}
@@ -374,8 +417,11 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
 
           case 'contact':
             return (
-              <Wrap key={s.key} id={id} section={s} className="overflow-hidden md:py-40">
-                <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[min(64rem,140vw)] -translate-x-1/2 -translate-y-1/2 opacity-70">
+              <Wrap key={s.key} id={id} section={s} className="overflow-hidden py-16 md:py-24 xl:py-28">
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute left-1/2 top-1/2 -z-10 w-[min(64rem,140vw)] -translate-x-1/2 -translate-y-1/2 opacity-70"
+                >
                   <div className="ambient-spin">
                     <HeroArtwork motif={s.art ?? 'halo'} uid={`${id}-art`} />
                   </div>
@@ -388,9 +434,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                     </h2>
                   </div>
                   <div className={layout === 'centered' ? 'mx-auto max-w-xl' : undefined}>
-                    <p className="mt-6 text-lg leading-relaxed text-fg-muted">
-                      {data.settings.contact.verified ? s.intro : t('home.contactUnverified')}
-                    </p>
+                    <p className="mt-6 text-lg leading-relaxed text-fg-muted">{data.settings.contact.verified ? s.intro : t('home.contactUnverified')}</p>
                     {s.cta ? (
                       <ButtonLink href={s.cta.href} className="mt-10" size="lg">
                         {s.cta.label}

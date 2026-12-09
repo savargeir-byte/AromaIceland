@@ -311,7 +311,6 @@ export const SINGLETONS = [
   { type: 'navigation', title: 'Valmynd' },
   { type: 'homePage', title: 'Forsíða' },
   { type: 'footer', title: 'Síðufótur' },
-  { type: 'deliveryInfo', title: 'Afhending' },
   { type: 'contactInfo', title: 'Tengiliðaupplýsingar' },
 ] as const;
 export type SingletonType = (typeof SINGLETONS)[number]['type'];

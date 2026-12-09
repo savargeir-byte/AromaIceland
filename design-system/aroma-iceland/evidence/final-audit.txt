@@ -1,0 +1,433 @@
+UI/UX Pro Max – final visual audit (2026-12-09)
+Skill: ui-ux-pro-max 2.13.0, scripts/search.py. References read: references/quick-reference.md (§1–§6), references/pro-rules.md (pre-delivery checklist).
+
+Searches run (query -> what was taken from it):
+ 1. "hero text readability image overlay" --domain ux  -> contrast-readability; hero copy sits on the quiet (dark) side, never on the photo
+ 2. "parallax layered hero depth" --domain style        -> Parallax Storytelling: 3–5 layers, z-index layering, will-change: transform (deck: ghost backdrop / light / framed photo / dust)
+ 3. "section spacing whitespace rhythm" --domain ux     -> 8 px rhythm; used with MASTER §3 (96–128 px desktop, 64–80 px mobile between sections)
+ 4. "carousel autoplay crossfade" --domain ux           -> no match; rule taken from quick-reference §1 auto-rotation-controls (pause button, stop on focus / reduced motion)
+ 5. "stagger reveal scroll animation" --domain ux       -> "Continuous Animation: infinite animations are distracting" -> the new deck layers have NO new infinite loops (orbit ring and dust are static / pointer-only)
+ 6. "card hover lift depth" --domain ux                 -> Depth Layering, Hover States, Hover vs Tap (hover is decoration only; content reachable by tap/keyboard)
+ 7. "image carousel performance" --stack nextjs         -> next/image, priority only for LCP, sizes; the hero backdrop reuses the card srcset+sizes so the file downloads once
+ 8. "table of contents long form legal" --domain ux     -> Container Width / Truncation; led to the "On this page" aside built from the body h2s
+ 9. "reduced motion" --domain ux                        -> present the final readable state without parallax (fixed: hero copy was invisible under reduced motion)
+10. "content jumping layout shift" --domain ux          -> reserve space: deck has a fixed height, copy stack is one grid cell
+11. "sticky navigation anchor" --domain ux              -> scroll-padding-top already equals header height; aside anchors land below the sticky header
+12. "hero cta" --domain landing                         -> no database match (closest: Hero-Centric Design, Hero + Features + CTA)
+13. "accordion faq" --domain ux                         -> no match; FAQ keeps native <details> (content-pages.md)
+
+Quick-reference rules applied explicitly: color-contrast, focus-states, reduced-motion, auto-rotation-controls, touch-target-size (filter checkboxes/radios 40 px rows, pagination 44 px, mobile filter button 44 px),
+horizontal-scroll, image-optimization, content-jumping, primary-action (one primary CTA per hero scene), blur-purpose (removed the decorative blurred hero backdrop), consistent-help (same help card position on every content page).
+
+================ raw output 1 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** hero text readability image overlay
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Typography
+- **Issue:** Contrast Readability
+- **Platform:** All
+- **Description:** Body text needs good contrast
+- **Do:** Use darker text on light backgrounds
+- **Don't:** Gray text on gray background
+- **Code Example Good:** text-gray-900 on white
+- **Code Example Bad:** text-gray-400 on gray-100
+- **Severity:** High
+
+### Result 2
+- **Category:** Content
+- **Issue:** Number Formatting
+- **Platform:** All
+- **Description:** Format large numbers for readability
+- **Do:** Use thousand separators or abbreviations
+- **Don't:** Long unformatted numbers
+- **Code Example Good:** 1.2K or 1,234
+- **Code Example Bad:** 1234567
+- **Severity:** Low
+
+### Result 3
+- **Category:** Accessibility
+- **Issue:** Alt Text
+- **Platform:** All
+- **Description:** Images need text alternatives
+- **Do:** Descriptive alt text for meaningful images
+- **Don't:** Empty or missing alt attributes
+- **Code Example Good:** alt='Dog playing in park'
+- **Code Example Bad:** alt='' for content images
+- **Severity:** High
+
+
+================ raw output 2 ================
+## UI Pro Max Search Results
+**Domain:** style | **Query:** parallax layered hero depth
+**Source:** styles.csv | **Found:** 1 results
+
+### Result 1
+- **Style ID:** parallax-storytelling
+- **Style Category:** Parallax Storytelling
+- **Aliases:** Parallax
+- **Status:** active
+- **Parent Style ID:** 
+- **Preferred Mode:** auto
+- **Type:** General
+- **Keywords:** Scroll-driven, narrative, layered scrolling, immersive, progressive disclosure, cinematic, scroll-triggered
+- **Primary Colors:** Story-dependent, often gradients and natural colors, section-specific palettes
+- **Effects & Animation:** transform: translateY(scroll), position: fixed/sticky, perspective: 1px, scroll-triggered animations
+- **Best For:** Brand storytelling, product launches, case studies, portfolios, annual reports, marketing campaigns
+- **Light Mode ✓:** supported
+- **Dark Mode ✓:** supported
+- **Performance:** cost:high|drivers:animation,large-images
+- **Accessibility:** risk:high|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion
+- **Framework Compatibility:** custom|locomotive-scroll
+- **Complexity:** High
+- **AI Prompt Keywords:** Design a parallax storytelling page. Use: scroll-driven narrative, layered backgrounds (3-5 layers), fixed/sticky sections, cinematic transitions, progressive disclosure, full-screen chapters, depth perception.
+- **CSS/Technical Keywords:** position: fixed/sticky, transform: translateY(calc()), perspective: 1px, z-index layering, scroll-snap-type, Intersection Observer for triggers, will-change: transform
+- **Implementation Checklist:** ☐ Layers parallax smoothly, ☐ Story flows naturally, ☐ Mobile alternative provided, ☐ Performance optimized, ☐ Skip option available, ☐ Reduced motion fallback
+- **Design System Variables:** --parallax-speed-bg: 0.3, --parallax-speed-mid: 0.6, --parallax-speed-fg: 1, --section-height: 100vh, --transition-duration: 600ms, --perspective: 1px
+
+
+================ raw output 3 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** section spacing whitespace rhythm
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Touch
+- **Issue:** Touch Spacing
+- **Platform:** Mobile
+- **Description:** Adjacent touch targets need adequate spacing
+- **Do:** Minimum 8px gap between touch targets
+- **Don't:** Tightly packed clickable elements
+- **Code Example Good:** gap-2 between buttons
+- **Code Example Bad:** gap-0 or gap-1
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Accessibility
+- **Issue:** Text Reflow and Spacing
+- **Platform:** Web
+- **Description:** Text must remain available at narrow widths zoom and user spacing overrides
+- **Do:** Use fluid sizes content-driven height and unitless line height
+- **Don't:** Clip text in fixed-width or fixed-height boxes
+- **Code Example Good:** .copy { inline-size: min(100%, 65ch); height: auto; line-height: 1.5; }
+- **Code Example Bad:** .copy { width: 900px; height: 40px; overflow: hidden; }
+- **Severity:** Critical
+
+### Result 3
+- **Category:** Navigation
+- **Issue:** Active State
+- **Platform:** All
+- **Description:** Current page/section should be visually indicated
+- **Do:** Highlight active nav item with color/underline
+- **Don't:** No visual feedback on current location
+- **Code Example Good:** text-primary border-b-2
+- **Code Example Bad:** All links same style
+- **Severity:** Medium
+
+
+================ raw output 4 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** carousel autoplay crossfade
+**Source:** ux-guidelines.csv | **Found:** 0 results
+
+No matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back.
+**Closest known terms:** autoplaying, cause
+
+================ raw output 5 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** stagger reveal scroll animation
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Navigation
+- **Issue:** Smooth Scroll
+- **Platform:** Web
+- **Description:** Anchor links should scroll smoothly to target section
+- **Do:** Use scroll-behavior: smooth on html element
+- **Don't:** Jump directly without transition
+- **Code Example Good:** html { scroll-behavior: smooth; }
+- **Code Example Bad:** <a href='#section'> without CSS
+- **Severity:** High
+
+### Result 2
+- **Category:** Responsive
+- **Issue:** Horizontal Scroll
+- **Platform:** Web
+- **Description:** Avoid horizontal scrolling
+- **Do:** Ensure content fits viewport width
+- **Don't:** Content wider than viewport
+- **Code Example Good:** max-w-full overflow-x-hidden
+- **Code Example Bad:** Horizontal scrollbar on mobile
+- **Severity:** High
+
+### Result 3
+- **Category:** Animation
+- **Issue:** Continuous Animation
+- **Platform:** All
+- **Description:** Infinite animations are distracting
+- **Do:** Use for loading indicators only
+- **Don't:** Use for decorative elements
+- **Code Example Good:** animate-spin on loader
+- **Code Example Bad:** animate-bounce on icons
+- **Severity:** Medium
+
+
+================ raw output 6 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** card hover lift depth
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Spatial UI
+- **Issue:** Depth Layering
+- **Platform:** VisionOS
+- **Description:** UI needs Z-depth to separate content from environment
+- **Do:** Use glass material and z-offset
+- **Don't:** Flat opaque panels blocking view
+- **Code Example Good:** .glassBackgroundEffect()
+- **Code Example Bad:** bg-white
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Animation
+- **Issue:** Hover vs Tap
+- **Platform:** All
+- **Description:** Hover effects don't work on touch devices
+- **Do:** Use click/tap for primary interactions
+- **Don't:** Rely only on hover for important actions
+- **Code Example Good:** onClick handler
+- **Code Example Bad:** onMouseEnter only
+- **Severity:** High
+
+### Result 3
+- **Category:** Interaction
+- **Issue:** Hover States
+- **Platform:** Web
+- **Description:** Visual feedback on interactive elements
+- **Do:** Change cursor and add subtle visual change
+- **Don't:** No hover feedback on clickable elements
+- **Code Example Good:** hover:bg-gray-100 cursor-pointer
+- **Code Example Bad:** No hover style
+- **Severity:** Medium
+
+
+================ raw output 7 ================
+## UI Pro Max Stack Guidelines
+**Stack:** nextjs | **Query:** image carousel performance
+**Source:** stacks/nextjs.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Images
+- **Guideline:** Use next/image for optimization
+- **Description:** Automatic image optimization and lazy loading
+- **Do:** <Image> component for all images
+- **Don't:** <img> tags directly
+- **Code Good:** <Image src={} alt={} width={} height={}>
+- **Code Bad:** <img src={}/>
+- **Severity:** High
+- **Docs URL:** https://nextjs.org/docs/app/building-your-application/optimizing/images
+- **Applies To:** nextjs 16.2
+- **Status:** active
+- **Verified At:** 2026-08-13
+
+### Result 2
+- **Category:** Images
+- **Guideline:** Use priority for LCP images
+- **Description:** Mark above-fold images as priority
+- **Do:** priority prop on hero images
+- **Don't:** All images with priority
+- **Code Good:** <Image priority src={hero}/>
+- **Code Bad:** <Image priority/> on every image
+- **Severity:** Medium
+- **Docs URL:** 
+- **Applies To:** nextjs 16.2
+- **Status:** active
+- **Verified At:** 2026-08-13
+
+### Result 3
+- **Category:** Images
+- **Guideline:** Configure remote image domains
+- **Description:** Whitelist external image sources
+- **Do:** remotePatterns in next.config.js
+- **Don't:** Allow all domains
+- **Code Good:** remotePatterns: [{ hostname: 'cdn.example.com' }]
+- **Code Bad:** domains: ['*']
+- **Severity:** High
+- **Docs URL:** https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
+- **Applies To:** nextjs 16.2
+- **Status:** active
+- **Verified At:** 2026-08-13
+
+
+================ raw output 8 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** table of contents long form legal
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Responsive
+- **Issue:** Table Handling
+- **Platform:** Web
+- **Description:** Tables can overflow on mobile
+- **Do:** Use horizontal scroll or card layout
+- **Don't:** Wide tables breaking layout
+- **Code Example Good:** overflow-x-auto wrapper
+- **Code Example Bad:** Table overflows viewport
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Forms
+- **Issue:** Submit Feedback
+- **Platform:** All
+- **Description:** Confirm form submission status
+- **Do:** Show loading then success/error state
+- **Don't:** No feedback after submit
+- **Code Example Good:** Loading -> Success message
+- **Code Example Bad:** Button click with no response
+- **Severity:** High
+
+### Result 3
+- **Category:** Content
+- **Issue:** Truncation
+- **Platform:** All
+- **Description:** Handle long content gracefully
+- **Do:** Truncate with ellipsis and expand option
+- **Don't:** Overflow or broken layout
+- **Code Example Good:** line-clamp-2 with expand
+- **Code Example Bad:** Overflow or cut off
+- **Severity:** Medium
+
+
+================ raw output 9 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** reduced motion
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Animation
+- **Issue:** Reduced Motion
+- **Platform:** All
+- **Description:** Respect user's motion preferences
+- **Do:** Check prefers-reduced-motion media query
+- **Don't:** Ignore accessibility motion settings
+- **Code Example Good:** @media (prefers-reduced-motion: reduce)
+- **Code Example Bad:** No motion query check
+- **Severity:** High
+
+### Result 2
+- **Category:** Animation
+- **Issue:** Excessive Motion
+- **Platform:** All
+- **Description:** Too many animations cause distraction and motion sickness
+- **Do:** Animate 1-2 key elements per view maximum
+- **Don't:** Animate everything that moves
+- **Code Example Good:** Single hero animation
+- **Code Example Bad:** animate-bounce on 5+ elements
+- **Severity:** High
+
+### Result 3
+- **Category:** Accessibility
+- **Issue:** Motion Sensitivity
+- **Platform:** All
+- **Description:** Parallax/Scroll-jacking causes nausea
+- **Do:** Honor prefers-reduced-motion and present the final readable state without parallax or scroll-jacking
+- **Don't:** Force scroll effects
+- **Code Example Good:** @media (prefers-reduced-motion)
+- **Code Example Bad:** ScrollTrigger.create()
+- **Severity:** High
+
+
+================ raw output 10 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** content jumping layout shift
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Layout
+- **Issue:** Content Jumping
+- **Platform:** Web
+- **Description:** Images badges validation text and skeleton replacements can shift nearby content when they update
+- **Do:** Reserve appropriate space or keep async states in a stable content-driven container
+- **Don't:** Insert compact text or media without a layout strategy
+- **Code Example Good:** aspect-ratio for media; stable count slot for badges
+- **Code Example Bad:** Badge insertion pushes toolbar actions
+- **Severity:** High
+
+### Result 2
+- **Category:** Typography
+- **Issue:** Font Loading
+- **Platform:** Web
+- **Description:** Fonts should load without layout shift
+- **Do:** Reserve space with fallback font
+- **Don't:** Layout shift when fonts load
+- **Code Example Good:** font-display: swap + similar fallback
+- **Code Example Bad:** No fallback font
+- **Severity:** Medium
+
+### Result 3
+- **Category:** Layout
+- **Issue:** Container Width
+- **Platform:** Web
+- **Description:** Content too wide is hard to read
+- **Do:** Limit max-width for text content (65-75ch)
+- **Don't:** Let text span full viewport width
+- **Code Example Good:** max-w-prose or max-w-3xl
+- **Code Example Bad:** Full width paragraphs
+- **Severity:** Medium
+
+
+================ raw output 11 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** sticky navigation anchor
+**Source:** ux-guidelines.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Navigation
+- **Issue:** Sticky Navigation
+- **Platform:** Web
+- **Description:** Fixed nav should not obscure content
+- **Do:** Add padding-top to body equal to nav height
+- **Don't:** Let nav overlap first section content
+- **Code Example Good:** pt-20 (if nav is h-20)
+- **Code Example Bad:** No padding compensation
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Navigation
+- **Issue:** Smooth Scroll
+- **Platform:** Web
+- **Description:** Anchor links should scroll smoothly to target section
+- **Do:** Use scroll-behavior: smooth on html element
+- **Don't:** Jump directly without transition
+- **Code Example Good:** html { scroll-behavior: smooth; }
+- **Code Example Bad:** <a href='#section'> without CSS
+- **Severity:** High
+
+### Result 3
+- **Category:** Accessibility
+- **Issue:** Keyboard Navigation
+- **Platform:** Web
+- **Description:** Web users need complete keyboard navigation with visible focus on every operable control
+- **Do:** Keep tab order aligned with visual order and test every action without a pointer
+- **Don't:** Keyboard traps or illogical tab order
+- **Code Example Good:** tabIndex for custom order
+- **Code Example Bad:** Unreachable elements
+- **Severity:** High
+
+
+================ raw output 12 ================
+## UI Pro Max Search Results
+**Domain:** landing | **Query:** hero cta
+**Source:** landing.csv | **Found:** 0 results
+
+No matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back.
+**Closest known terms:** Comparison Table + CTA, Hero + Features + CTA, Hero + Testimonials + CTA, Hero-Centric + Conversion, Hero-Centric + Trust, Hero-Centric Design
+
+================ raw output 13 ================
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** accordion faq
+**Source:** ux-guidelines.csv | **Found:** 0 results
+
+No matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back.
+

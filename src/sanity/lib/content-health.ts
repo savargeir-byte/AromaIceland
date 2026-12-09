@@ -29,7 +29,6 @@ export const CONTENT_TYPES = [
   'navigation',
   'footer',
   'contactInfo',
-  'deliveryInfo',
 ] as const;
 export type ContentType = (typeof CONTENT_TYPES)[number];
 
@@ -44,7 +43,6 @@ export const TYPE_LABELS: Record<string, string> = {
   navigation: 'Valmynd',
   footer: 'Síðufótur',
   contactInfo: 'Tengiliðaupplýsingar',
-  deliveryInfo: 'Afhending',
 };
 
 /** GROQ used by the tools. Always fetched with `perspective: 'raw'` so drafts are included. */
@@ -246,7 +244,6 @@ const SINGLETON_TITLES: Record<string, string> = {
   navigation: 'Valmynd',
   footer: 'Síðufótur',
   contactInfo: 'Tengiliðaupplýsingar',
-  deliveryInfo: 'Afhending',
 };
 
 export function docTitle(doc: SanityDoc | undefined): string {

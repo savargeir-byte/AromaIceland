@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { getContent } from '@/lib/content';
+import { buttonClasses } from '@/components/ui/button';
+import { cn } from '@/lib/cn';
 import { contentPage } from '../_lib/content-page';
 
 /**
@@ -20,24 +21,52 @@ const page = contentPage('contact', '/contact', async ({ locale }) => {
     );
   }
   const rows = [
-    contact.email && { icon: Mail, label: t('email'), value: <a href={`mailto:${contact.email}`}>{contact.email}</a> },
-    contact.phone && { icon: Phone, label: t('phone'), value: <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a> },
-    contact.addressLines?.length && { icon: MapPin, label: t('address'), value: contact.addressLines.join(', ') },
-  ].filter(Boolean) as { icon: typeof Mail; label: string; value: ReactNode }[];
+    contact.email && { key: 'email', icon: Mail, label: t('email'), value: contact.email, href: `mailto:${contact.email}` },
+    contact.phone && { key: 'phone', icon: Phone, label: t('phone'), value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, '')}` },
+    contact.addressLines?.length && { key: 'address', icon: MapPin, label: t('address'), value: contact.addressLines.join(', ') },
+  ].filter(Boolean) as { key: string; icon: typeof Mail; label: string; value: string; href?: string }[];
+  const single = rows.length + (contact.openingHours?.length ? 1 : 0) === 1;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {rows.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="card-surface p-6">
-          <Icon aria-hidden className="size-5 text-accent-soft" strokeWidth={1.4} />
-          <h2 className="mt-4 text-sm text-fg-subtle">{label}</h2>
-          <p className="mt-1 text-fg">{value}</p>
+      {rows.map(({ key, icon: Icon, label, value, href }) => (
+        <div
+          key={key}
+          className={cn(
+            'contact-card info-card relative isolate overflow-hidden rounded-[var(--radius-card)] border border-line-strong p-6 md:p-8',
+            single && 'sm:col-span-2',
+          )}
+          data-testid={`contact-${key}`}
+        >
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-[radial-gradient(70%_90%_at_100%_0%,rgb(91_141_184/0.25),transparent_70%),linear-gradient(160deg,var(--color-ink-700),var(--color-ink-900))]"
+          />
+          <span className="info-card-icon flex size-12 items-center justify-center rounded-2xl border border-line-strong bg-ink-800 text-accent-soft">
+            <Icon aria-hidden className="size-5" strokeWidth={1.4} />
+          </span>
+          <h2 className="eyebrow mt-6">{label}</h2>
+          <p className="mt-2 break-words font-display text-2xl font-semibold tracking-[-0.02em] text-fg md:text-3xl">
+            {href ? (
+              <a href={href} className="underline decoration-accent-soft/0 underline-offset-[6px] transition-colors hover:decoration-accent-soft">
+                {value}
+              </a>
+            ) : (
+              value
+            )}
+          </p>
+          {key === 'email' && href ? (
+            <a href={href} className={buttonClasses('primary', 'md', 'mt-7')}>
+              <Mail aria-hidden className="size-4" />
+              {t('write')}
+            </a>
+          ) : null}
         </div>
       ))}
       {contact.openingHours?.length ? (
-        <div className="card-surface p-6">
+        <div className="card-surface p-6 md:p-8">
           <Clock aria-hidden className="size-5 text-accent-soft" strokeWidth={1.4} />
-          <h2 className="mt-4 text-sm text-fg-subtle">{t('hours')}</h2>
-          <dl className="mt-1 space-y-1 text-fg">
+          <h2 className="eyebrow mt-6">{t('hours')}</h2>
+          <dl className="mt-3 space-y-1 text-fg">
             {contact.openingHours.map((h) => (
               <div key={h.label} className="flex justify-between gap-4">
                 <dt className="text-fg-muted">{h.label}</dt>

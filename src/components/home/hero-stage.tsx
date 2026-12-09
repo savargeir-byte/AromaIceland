@@ -3,11 +3,14 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Pause, Play } from 'lucide-react';
 import type { HeroMotion, LightingPreset } from '@/lib/content/types';
+import { cn } from '@/lib/cn';
 
 export interface StageScene {
   key: string;
   lighting: LightingPreset;
   backdrop: ReactNode;
+  /** Wide screens: the photograph in a floating frame (null without an image). */
+  card: ReactNode;
   layers: ReactNode;
   copy: ReactNode;
 }
@@ -21,7 +24,9 @@ export interface StageScene {
  *  - pauses on the user's request (WCAG 2.2.2), when the hero is off screen,
  *    when the tab is hidden and while keyboard focus is inside the hero,
  *  - never moves anything for `prefers-reduced-motion` (scene 0 stays),
- *  - drives the desktop pointer parallax through two CSS variables.
+ *  - drives the desktop pointer parallax through two CSS variables,
+ *  - on wide screens deals the scene photographs as a small deck: the active
+ *    card in front, the next one waiting behind it, the last one leaving.
  */
 export function HeroStage({
   scenes,
@@ -122,6 +127,8 @@ export function HeroStage({
   }, [playing]);
 
   const go = useCallback((i: number) => setActive(i), []);
+  const deckPos = (i: number) => (i === active ? 'active' : count > 1 && i === (active + 1) % count ? 'next' : 'out');
+  const hasDeck = scenes.some((s) => s.card);
   const showPause = motion.enabled;
 
   return (
@@ -180,15 +187,22 @@ export function HeroStage({
 
       {/* Readability scrims + film grain */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[3]">
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_4%,rgb(3_5_10/0.86)_34%,rgb(3_5_10/0.25)_62%,rgb(3_5_10/0.45)_100%)] md:bg-[linear-gradient(100deg,rgb(3_5_10/0.92)_6%,rgb(3_5_10/0.62)_38%,rgb(3_5_10/0.1)_66%,transparent_80%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_4%,rgb(3_5_10/0.86)_34%,rgb(3_5_10/0.25)_62%,rgb(3_5_10/0.45)_100%)] lg:bg-[linear-gradient(100deg,rgb(3_5_10/0.9)_8%,rgb(3_5_10/0.55)_42%,rgb(3_5_10/0.2)_70%,rgb(3_5_10/0.35)_100%)]" />
         <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-ink-950/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-900 to-transparent" />
         <div className="rule-glow absolute inset-x-0 bottom-0 opacity-50" />
         <div className="grain absolute inset-0" />
       </div>
 
-      {/* Copy: every scene sits in the same grid cell, so the height never jumps */}
-      <div className="container-page relative z-[5] mt-auto pb-24 pt-[calc(var(--header-h)+16rem)] md:pb-28 md:pt-[calc(var(--header-h)+8rem)]">
+      {/* Copy (left) and, on wide screens, the photograph deck (right). Every
+          scene's copy sits in the same grid cell, so the height never jumps. */}
+      <div
+        className={cn(
+          'container-page relative z-[5] mt-auto pb-24 pt-[calc(var(--header-h)+16rem)] md:pb-28 md:pt-[calc(var(--header-h)+12rem)]',
+          hasDeck &&
+            'lg:my-auto lg:grid lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:items-center lg:gap-14 lg:pb-24 lg:pt-[calc(var(--header-h)+3.5rem)] xl:gap-20',
+        )}
+      >
         <div className="hero-copy-stack hero-scroll-out max-w-[44rem]">
           {scenes.map((s, i) => (
             <div key={s.key} className="hero-copy" data-active={i === active || undefined} inert={i !== active}>
@@ -196,12 +210,35 @@ export function HeroStage({
             </div>
           ))}
         </div>
+        {hasDeck ? (
+          <div aria-hidden className="hero-deck">
+            <div className="hero-deck-tilt">
+              <div className="hero-deck-halo" />
+              {scenes.map((s, i) =>
+                s.card ? (
+                  <div key={s.key} className="hero-card" data-pos={deckPos(i)}>
+                    {s.card}
+                    <div className="hero-card-sheen" />
+                  </div>
+                ) : null,
+              )}
+              <div className="hero-dust" />
+            </div>
+          </div>
+        ) : null}
         {children}
       </div>
 
       {/* Controls */}
       {showPause || count > 1 ? (
         <div className="container-page absolute inset-x-0 bottom-6 z-[6] flex items-center justify-end gap-4 md:bottom-8">
+          {count > 1 ? (
+            <p aria-hidden className="mr-1 hidden font-display text-lg tabular-nums text-fg-soft md:block">
+              {String(active + 1).padStart(2, '0')}
+              <span className="mx-2 inline-block h-px w-6 translate-y-[-0.3em] bg-silver/40 align-middle" />
+              <span className="text-fg-subtle">{String(count).padStart(2, '0')}</span>
+            </p>
+          ) : null}
           {count > 1 ? (
             <div role="group" aria-label={labels.scenes} className="flex items-center gap-2">
               {scenes.map((s, i) => (

@@ -79,20 +79,15 @@ function CatalogBody({
     (query.minPrice !== undefined || query.maxPrice !== undefined ? 1 : 0);
 
   const filters = (idPrefix: string) => (
-    <FilterPanel
-      idPrefix={idPrefix}
-      categories={categories}
-      fixedCategory={fixedCategory}
-      query={query}
-      update={update}
-      activeFilters={activeFilters}
-    />
+    <FilterPanel idPrefix={idPrefix} categories={categories} fixedCategory={fixedCategory} query={query} update={update} activeFilters={activeFilters} />
   );
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[15rem_1fr] xl:gap-14">
+    <div className="grid gap-10 lg:grid-cols-[16.5rem_1fr] xl:gap-12">
       <aside className="hidden lg:block" aria-label={t('filters')}>
-        <div className="sticky top-[calc(var(--header-h)+1.5rem)]">{filters('desk')}</div>
+        <div className="filter-panel sticky top-[calc(var(--header-h)+1.5rem)] rounded-[var(--radius-card)] border border-line p-5 xl:p-6">
+          {filters('desk')}
+        </div>
       </aside>
 
       <div className="min-w-0">
@@ -104,15 +99,13 @@ function CatalogBody({
             <button
               type="button"
               onClick={() => dialogRef.current?.showModal()}
-              className={buttonClasses('secondary', 'sm', 'lg:hidden')}
+              className={buttonClasses('secondary', 'md', 'px-5 lg:hidden')}
               aria-haspopup="dialog"
               data-testid="open-filters"
             >
               <SlidersHorizontal aria-hidden className="size-4" />
               {t('showFilters')}
-              {activeFilters > 0 ? (
-                <span className="rounded-full bg-accent-soft px-1.5 text-[0.65rem] font-semibold text-ink-900">{activeFilters}</span>
-              ) : null}
+              {activeFilters > 0 ? <span className="rounded-full bg-accent-soft px-1.5 text-[0.65rem] font-semibold text-ink-900">{activeFilters}</span> : null}
             </button>
             <label htmlFor={sortId} className="sr-only sm:not-sr-only sm:text-sm sm:text-fg-muted">
               {t('sort')}
@@ -145,7 +138,10 @@ function CatalogBody({
               hint={t('emptyHint')}
               action={
                 activeFilters > 0 && update ? (
-                  <Button variant="secondary" onClick={() => update({ category: undefined, availability: undefined, sale: undefined, min: undefined, max: undefined })}>
+                  <Button
+                    variant="secondary"
+                    onClick={() => update({ category: undefined, availability: undefined, sale: undefined, min: undefined, max: undefined })}
+                  >
                     {t('reset')}
                   </Button>
                 ) : null
@@ -154,9 +150,7 @@ function CatalogBody({
           )}
         </div>
 
-        {result.totalPages > 1 ? (
-          <Pagination page={result.page} totalPages={result.totalPages} searchParams={searchParams} />
-        ) : null}
+        {result.totalPages > 1 ? <Pagination page={result.page} totalPages={result.totalPages} searchParams={searchParams} /> : null}
       </div>
 
       <dialog
@@ -218,7 +212,7 @@ function FilterPanel({
       {!fixedCategory ? (
         <fieldset>
           <legend className="eyebrow mb-4 text-fg-muted">{t('category')}</legend>
-          <div className="space-y-1">
+          <div>
             {options.map((c) => {
               const id = `${idPrefix}-cat-${c.slug || 'all'}`;
               const checked = (query.category ?? '') === c.slug;
@@ -234,7 +228,10 @@ function FilterPanel({
                     onChange={() => update?.({ category: c.slug || undefined })}
                     className="size-4 accent-[#5b8db8]"
                   />
-                  <label htmlFor={id} className={cn('cursor-pointer py-1', checked ? 'text-fg' : 'text-fg-muted hover:text-fg')}>
+                  <label
+                    htmlFor={id}
+                    className={cn('flex min-h-10 flex-1 cursor-pointer items-center', checked ? 'font-medium text-fg' : 'text-fg-muted hover:text-fg')}
+                  >
                     {c.title}
                   </label>
                 </div>
@@ -255,12 +252,7 @@ function FilterPanel({
           >
             {t('inStockOnly')}
           </Check>
-          <Check
-            id={`${idPrefix}-sale`}
-            checked={!!query.onSale}
-            disabled={disabled}
-            onChange={(v) => update?.({ sale: v ? '1' : undefined })}
-          >
+          <Check id={`${idPrefix}-sale`} checked={!!query.onSale} disabled={disabled} onChange={(v) => update?.({ sale: v ? '1' : undefined })}>
             {t('onSale')}
           </Check>
         </div>
@@ -340,7 +332,7 @@ function Check({
         onChange={(e) => onChange(e.target.checked)}
         className="size-4 rounded accent-[#5b8db8]"
       />
-      <label htmlFor={id} className="cursor-pointer py-1 text-fg-muted hover:text-fg">
+      <label htmlFor={id} className="flex min-h-10 flex-1 cursor-pointer items-center text-fg-muted hover:text-fg">
         {children}
       </label>
     </div>
@@ -357,7 +349,7 @@ function Pagination({ page, totalPages, searchParams }: { page: number; totalPag
     const qs = sp.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   };
-  const item = 'inline-flex size-10 items-center justify-center rounded-full text-sm transition-colors';
+  const item = 'inline-flex size-11 items-center justify-center rounded-full text-sm transition-colors';
   return (
     <nav aria-label={t('pagination')} className="mt-14 flex items-center justify-center gap-2" data-testid="pagination">
       {page > 1 ? (
@@ -372,7 +364,12 @@ function Pagination({ page, totalPages, searchParams }: { page: number; totalPag
           scroll={false}
           aria-label={t('page', { page: p })}
           aria-current={p === page ? 'page' : undefined}
-          className={cn(item, p === page ? 'bg-accent-strong font-semibold text-white shadow-[0_6px_20px_-8px_rgb(91_141_184/0.8)]' : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg')}
+          className={cn(
+            item,
+            p === page
+              ? 'bg-accent-strong font-semibold text-white shadow-[0_6px_20px_-8px_rgb(91_141_184/0.8)]'
+              : 'text-fg-muted hover:bg-white/[0.06] hover:text-fg',
+          )}
         >
           {p}
         </NextLink>
@@ -396,4 +393,3 @@ export function EmptyState({ title, hint, action }: { title: string; hint: strin
     </div>
   );
 }
-

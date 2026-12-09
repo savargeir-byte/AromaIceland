@@ -134,7 +134,12 @@
   "legal": {
     "draftTitle": "Uppkast – ekki í gildi",
     "draftBody": "Þessi texti hefur ekki verið yfirfarinn eða samþykktur af eiganda og hefur ekkert lagalegt gildi.",
-    "updated": "Síðast uppfært {date}"
+    "updated": "Síðast uppfært {date}",
+    "onThisPage": "Á þessari síðu",
+    "helpTitle": "Ertu með spurningu?",
+    "helpBody": "Skoðaðu algengar spurningar eða hafðu samband.",
+    "helpContact": "Hafa samband",
+    "helpFaq": "Algengar spurningar"
   },
   "contact": {
     "unverified": "Samskiptaupplýsingar (netfang, sími, heimilisfang og opnunartími) verða birtar hér þegar eigandi hefur staðfest þær.",
@@ -142,7 +147,8 @@
     "phone": "Sími",
     "address": "Heimilisfang",
     "hours": "Opnunartími",
-    "social": "Samfélagsmiðlar"
+    "social": "Samfélagsmiðlar",
+    "write": "Senda tölvupóst"
   },
   "notFound": {
     "eyebrow": "Villa 404",

@@ -3,7 +3,6 @@ import { EnvelopeIcon } from '@sanity/icons/Envelope';
 import { HomeIcon } from '@sanity/icons/Home';
 import { MenuIcon } from '@sanity/icons/Menu';
 import { SplitHorizontalIcon } from '@sanity/icons/SplitHorizontal';
-import { TrolleyIcon } from '@sanity/icons/Trolley';
 import { defineArrayMember, defineField, defineType } from 'sanity';
 
 /**
@@ -182,58 +181,9 @@ export const contactInfo = defineType({
   },
 });
 
-/**
- * Structured delivery information (methods, prices, estimates).
- * Not part of the ContentProvider contract yet; the public delivery page is the
- * `page` document with key "delivery". Kept so the owner has one place to
- * maintain shipping facts.
+/*
+ * The former `deliveryInfo` singleton was removed (2026-12-09): the website never
+ * rendered it, so editing it changed nothing. Delivery text, fees and cards live
+ * in one place: the page document with key "delivery" (Síður → Afhending).
  */
-export const deliveryInfo = defineType({
-  name: 'deliveryInfo',
-  title: 'Afhending',
-  type: 'document',
-  icon: TrolleyIcon,
-  fields: [
-    defineField({
-      name: 'methods',
-      title: 'Afhendingarleiðir',
-      description: 'Til viðmiðunar. Textinn á afhendingarsíðunni er í „Síður → Afhending“.',
-      type: 'array',
-      of: [
-        defineArrayMember({
-          type: 'object',
-          name: 'deliveryMethod',
-          title: 'Afhendingarleið',
-          fields: [
-            defineField({ name: 'name', title: 'Heiti', type: 'localeString', validation: (rule) => rule.required().error('Heiti vantar.') }),
-            defineField({ name: 'description', title: 'Lýsing (valfrjálst)', type: 'localeText' }),
-            defineField({
-              name: 'priceIsk',
-              title: 'Verð (kr., valfrjálst)',
-              type: 'number',
-              validation: (rule) => rule.integer().min(0).error('Heil tala, 0 eða hærri.'),
-            }),
-            defineField({ name: 'estimate', title: 'Afhendingartími (valfrjálst)', type: 'localeString' }),
-          ],
-          preview: { select: { title: 'name.is', subtitle: 'estimate.is' } },
-        }),
-      ],
-    }),
-    defineField({
-      name: 'freeShippingThreshold',
-      title: 'Frí sending frá (kr., valfrjálst)',
-      type: 'number',
-      validation: (rule) => rule.integer().min(0).error('Heil tala, 0 eða hærri.'),
-    }),
-    defineField({ name: 'notes', title: 'Athugasemdir (valfrjálst)', type: 'localeText' }),
-  ],
-  preview: {
-    select: { methods: 'methods' },
-    prepare: ({ methods }: { methods?: unknown[] }) => ({
-      title: 'Afhending',
-      subtitle: `${methods?.length ?? 0} afhendingarleiðir`,
-    }),
-  },
-});
-
-export const singletonTypes = [siteSettings, navigation, footer, homePage, contactInfo, deliveryInfo];
+export const singletonTypes = [siteSettings, navigation, footer, homePage, contactInfo];

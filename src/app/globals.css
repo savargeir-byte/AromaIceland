@@ -735,9 +735,7 @@
     animation: fade-up 1s var(--ease-premium) both;
     animation-delay: calc(var(--i, 0) * 120ms + 520ms);
   }
-  .hero[data-playing='false'] *,
-  .hero[data-playing='false'] *::before,
-  .hero[data-playing='false'] *::after {
+  .hero[data-playing='false'] :is(.hero-photo, .hero-float, .hero-light, .hero-mist, .hero-aurora, .hero-progress, .hero-card-media img) {
     animation-play-state: paused !important;
   }
   .hero-progress {
@@ -786,29 +784,169 @@
     }
   }
 
-  /* Portrait photographs (e.g. the owner's original 1199×1312 artwork) on wide
-     screens: a blurred, darkened copy fills the frame and the sharp photograph
-     sits on the right, feathered into the copy side, instead of being upscaled
-     and cropped to a thin band. Phones show the photograph as a normal cover. */
-  .hero-photo-blur {
+  /* Headline: one size for short lines, a smaller one for long lines or a
+     single long Icelandic compound, so nothing overflows at 360 px. */
+  .hero-title {
+    font-size: var(--text-display-2xl);
+    line-height: var(--text-display-2xl--line-height);
+    letter-spacing: var(--text-display-2xl--letter-spacing);
+    overflow-wrap: break-word;
+    text-shadow: 0 4px 40px rgb(0 0 0 / 0.45);
+  }
+  .hero-title[data-length='long'] {
+    font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.4rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  /* ---------------- Wide screens (>= 1024px): layered deck composition ----------------
+     Layers, back to front, with pointer parallax 0.3 / 0.6 / 1.0:
+       1. the scene photograph as a cool duotone ghost (backdrop),
+       2. steel light, aurora and mist (.hero-atmos),
+       3. the colour photograph in a floating, steel-lit frame (.hero-card),
+       4. drifting light dust in front of the frame (.hero-dust).
+     Copy sits on the quiet left side; the frame never covers it. */
+  .hero-deck {
     display: none;
   }
-  @media (min-width: 48rem) {
-    .hero-photo[data-fit='portrait'] .hero-photo-blur {
+  @media (min-width: 64rem) {
+    .hero {
+      min-height: clamp(40rem, 100svh, 58rem);
+    }
+    .hero-photo img {
+      filter: grayscale(1) contrast(1.05) brightness(0.55);
+      opacity: 0.32;
+      -webkit-mask-image: linear-gradient(100deg, transparent 8%, #000 60%);
+      mask-image: linear-gradient(100deg, transparent 8%, #000 60%);
+    }
+    .hero-deck {
       display: block;
-      inset: -8%;
-      width: 116%;
-      height: 116%;
-      filter: blur(32px) saturate(1.15) brightness(0.5);
+      position: relative;
+      height: min(70svh, 42rem);
+      min-height: 26rem;
+      perspective: 1600px;
+    }
+    .hero-deck-tilt {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transform: translate3d(calc(var(--px, 0) * 14px), calc(var(--py, 0) * 10px), 0) rotateY(calc(var(--px, 0) * 3deg))
+        rotateX(calc(var(--py, 0) * -2deg));
+      transition: transform 1.4s var(--ease-premium);
+    }
+    /* Steel light pooled behind the frame, and a fine silver orbit line. */
+    .hero-deck-halo {
+      position: absolute;
+      inset: -14% -18% -10% -8%;
+      border-radius: 50%;
+      background:
+        radial-gradient(closest-side, var(--l1), transparent 72%),
+        radial-gradient(60% 50% at 70% 30%, var(--l2), transparent 70%);
+      opacity: 0.85;
+      transform: translate3d(calc(var(--px, 0) * -6px), calc(var(--py, 0) * -4px), 0);
+      transition: transform 1.4s var(--ease-premium);
+    }
+    .hero-deck-halo::after {
+      content: '';
+      position: absolute;
+      inset: 6% 2% 4% 10%;
+      border-radius: 50%;
+      border: 1px solid rgb(201 214 228 / 0.12);
+      box-shadow: inset 0 0 60px rgb(91 141 184 / 0.08);
+    }
+    .hero-card {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: min(100%, calc(min(70svh, 42rem) * 0.92));
+      border-radius: 1.75rem;
+      overflow: hidden;
+      background: var(--color-ink-800);
+      box-shadow:
+        inset 0 0 0 1px rgb(201 214 228 / 0.16),
+        0 60px 120px -40px rgb(0 0 0 / 0.95),
+        0 40px 100px -50px rgb(91 141 184 / 0.55);
+      transform-origin: 50% 50%;
+      transition:
+        transform 1.6s var(--ease-cinema),
+        opacity 1.3s var(--ease-cinema);
+      will-change: transform, opacity;
+    }
+    /* Steel rim light along the top edge and a vignette inside the frame. */
+    .hero-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgb(219 230 241 / 0.12), transparent 22%),
+        radial-gradient(120% 90% at 50% 40%, transparent 55%, rgb(3 5 10 / 0.55)),
+        linear-gradient(to top, rgb(3 5 10 / 0.5), transparent 35%);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+    }
+    .hero-card[data-pos='active'] {
+      z-index: 2;
+      opacity: 1;
       transform: none;
     }
-    .hero-photo[data-fit='portrait'] .hero-photo-main {
-      inset: 0 0 0 auto;
-      width: min(62%, 64rem);
+    .hero-card[data-pos='next'] {
+      z-index: 1;
+      opacity: 0.62;
+      transform: translate3d(-17%, -4%, -140px) scale(0.86) rotate(-6deg);
+    }
+    .hero-card[data-pos='next']::after {
+      background: linear-gradient(90deg, rgb(5 8 12 / 0.35), rgb(5 8 12 / 0.7));
+    }
+    .hero-card[data-pos='out'] {
+      z-index: 3;
+      opacity: 0;
+      transform: translate3d(7%, 4%, 80px) scale(1.05) rotate(2deg);
+      pointer-events: none;
+    }
+    .hero-card-media {
+      position: absolute;
+      inset: 0;
+    }
+    .hero-card-media img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
       height: 100%;
-      object-position: var(--pos-d, 50% 30%);
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 34%);
-      mask-image: linear-gradient(to right, transparent, #000 34%);
+      max-width: none;
+      object-fit: cover;
+      object-position: var(--pos-d, 50% 35%);
+      transform: scale(1.02);
+    }
+    .hero-card[data-pos='active'] .hero-card-media img {
+      animation: hero-push calc(26s * var(--hero-speed)) ease-in-out infinite alternate;
+    }
+    /* One soft light sweep across the frame each time a scene arrives. */
+    .hero-card-sheen {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(105deg, transparent 35%, rgb(219 230 241 / 0.16) 50%, transparent 65%);
+      transform: translateX(-120%);
+    }
+    .hero-card[data-pos='active'] .hero-card-sheen {
+      animation: card-sheen 2.4s var(--ease-cinema) 0.5s both;
+    }
+    /* Front layer: a few points of cold light that move most with the pointer. */
+    .hero-dust {
+      position: absolute;
+      inset: -8% -10%;
+      z-index: 4;
+      pointer-events: none;
+      background:
+        radial-gradient(2px 2px at 8% 22%, rgb(219 230 241 / 0.7), transparent),
+        radial-gradient(1.5px 1.5px at 18% 78%, rgb(159 211 214 / 0.6), transparent),
+        radial-gradient(2.5px 2.5px at 92% 12%, rgb(219 230 241 / 0.55), transparent),
+        radial-gradient(1.5px 1.5px at 86% 88%, rgb(143 184 222 / 0.7), transparent),
+        radial-gradient(1px 1px at 4% 55%, rgb(219 230 241 / 0.6), transparent),
+        radial-gradient(2px 2px at 97% 52%, rgb(143 184 222 / 0.5), transparent);
+      transform: translate3d(calc(var(--px, 0) * 26px), calc(var(--py, 0) * 18px), 60px);
+      transition: transform 1.2s var(--ease-premium);
     }
   }
 
@@ -902,6 +1040,12 @@
     }
     .bento-tile[data-size='wide'] {
       grid-column: span 4;
+    }
+    .bento-tile[data-size='wide'][data-desk='pair'] {
+      grid-column: span 3;
+    }
+    .bento-tile[data-size='wide'][data-desk='full'] {
+      grid-column: span 6;
     }
     .bento-tile .bento-card {
       height: 100%;
@@ -1462,6 +1606,124 @@
     }
   }
 
+  /* Catalogue filter panel: a quiet lit surface beside the grid. */
+  .filter-panel {
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgb(26 46 70 / 0.45), transparent 70%),
+      rgb(12 18 24 / 0.7);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.05),
+      0 24px 60px -40px rgb(0 0 0 / 0.9);
+  }
+
+  /* ---------------- Home: delivery spotlight (image-led card) ----------------
+     Phones: the photograph is a band on top, fading into the copy below.
+     >= 768px: it fills the right ~64% of the frame, feathered into the copy side. */
+  .spotlight-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+  .spotlight-media img {
+    filter: saturate(0.92) brightness(0.9);
+  }
+  .spotlight-light {
+    position: absolute;
+    inset: -20%;
+    pointer-events: none;
+    background:
+      radial-gradient(40% 45% at 30% 20%, rgb(91 141 184 / 0.3), transparent 70%),
+      radial-gradient(35% 40% at 80% 85%, rgb(159 211 214 / 0.12), transparent 70%);
+    mix-blend-mode: soft-light;
+  }
+  .spotlight-copy {
+    margin-top: -4.5rem;
+  }
+  @media (min-width: 48rem) {
+    .spotlight {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .spotlight-media {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 66%;
+      aspect-ratio: auto;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 34%);
+      mask-image: linear-gradient(to right, transparent, #000 34%);
+    }
+    .spotlight-copy {
+      margin-top: 0;
+      max-width: min(36rem, 52%);
+      text-shadow: 0 2px 24px rgb(5 8 12 / 0.65);
+    }
+  }
+  .tilt-card:hover .spotlight-media .photo-drift img {
+    transform: scale(1.04);
+  }
+
+  /* ---------------- Home: customer service ---------------- */
+  .service-glow {
+    inset: -10% -10% auto auto;
+    width: min(60rem, 90vw);
+    height: 36rem;
+    background: radial-gradient(closest-side, rgb(91 141 184 / 0.18), transparent 75%);
+  }
+  .service-emblem {
+    width: 5.5rem;
+    height: 5.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--color-accent-pale);
+    border: 1px solid rgb(201 214 228 / 0.18);
+    background: radial-gradient(circle at 35% 30%, rgb(91 141 184 / 0.35), rgb(14 30 50 / 0.6) 60%, transparent 75%);
+    box-shadow:
+      0 0 0 10px rgb(91 141 184 / 0.05),
+      0 0 0 22px rgb(91 141 184 / 0.03),
+      0 20px 60px -20px rgb(91 141 184 / 0.6);
+  }
+  .service-card {
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgb(26 46 70 / 0.55), transparent 60%),
+      rgb(5 8 12 / 0.85);
+  }
+  /* Large engraved numeral in the corner of each card. */
+  .service-numeral {
+    position: absolute;
+    top: 0.6rem;
+    right: 1.1rem;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 4.75rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(143 184 222 / 0.28);
+    transition: -webkit-text-stroke-color 0.5s;
+  }
+  .service-card:hover .service-numeral {
+    -webkit-text-stroke-color: rgb(143 184 222 / 0.6);
+  }
+  /* A steel edge light that runs along the top of the card on hover. */
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(143 184 222 / 0.7), transparent);
+    opacity: 0;
+    transform: scaleX(0.3);
+    transition:
+      opacity 0.5s,
+      transform 0.8s var(--ease-premium);
+  }
+  .service-card:hover::before {
+    opacity: 1;
+    transform: none;
+  }
+
   /* ---------------- Scroll reveal ----------------
      <Reveal> renders data-reveal="idle" on the server (visible without JS),
      switches below-the-fold elements to "pending" after mount and to "in"
@@ -1474,7 +1736,7 @@
     transition:
       opacity 1s var(--ease-premium),
       transform 1.1s var(--ease-premium);
-    transition-delay: calc(var(--reveal-i, 0) * 90ms);
+    transition-delay: calc(var(--reveal-i, 0) * 60ms);
   }
 
   /* ---------------- Rail (horizontal product strip) ---------------- */
@@ -1571,6 +1833,14 @@
 @keyframes route-flow {
   to {
     stroke-dashoffset: -32;
+  }
+}
+@keyframes card-sheen {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(120%);
   }
 }
 @keyframes hero-push {
@@ -1734,6 +2004,11 @@
   .hero-mist,
   .hero-photo,
   .hero-scene[data-active] .hero-photo,
+  .hero-word,
+  .hero-rise,
+  .hero-aurora,
+  .hero-card-media img,
+  .hero-card-sheen,
   .bento-motion,
   .bento-fg-float,
   .bento-art,
@@ -1758,6 +2033,9 @@
   }
   .hero-layer,
   .hero-photo img,
+  .hero-deck-tilt,
+  .hero-deck-halo,
+  .hero-dust,
   .bento-card,
   .bento-card .bento-media img,
   .bento-card .bento-fg,

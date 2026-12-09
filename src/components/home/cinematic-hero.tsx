@@ -14,47 +14,63 @@ const BLANK_GIF = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 
 const objectPosition = (img: ImageAsset) => (img.hotspot ? `${img.hotspot.x * 100}% ${img.hotspot.y * 100}%` : undefined);
 
-/**
- * Art-directed full-bleed photograph: a portrait crop for phones, the wide
- * frame from 768px. A <picture> lets the browser download exactly ONE of them.
- * The first scene is the LCP candidate (eager + high priority); later scenes
- * load lazily at low priority.
- */
-function ScenePicture({ scene, first }: { scene: HeroScene; first: boolean }) {
+/** The card's rendered width; the backdrop reuses it so the browser fetches the file once. */
+const CARD_SIZES = '(min-width: 1536px) 40rem, (min-width: 1024px) 42vw, 1px';
+
+function sceneImageProps(scene: HeroScene, first: boolean) {
   const desktop = scene.image;
   if (!desktop?.url) return null;
   const mobile = scene.mobileImage?.url ? scene.mobileImage : desktop;
   const common = {
     alt: '',
-    sizes: '100vw',
     quality: 75,
     loading: first ? ('eager' as const) : ('lazy' as const),
     fetchPriority: first ? ('high' as const) : ('low' as const),
   };
-  const { props: d } = getImageProps({ ...common, src: desktop.url, width: desktop.width ?? 2400, height: desktop.height ?? 1350 });
-  const { props: m } = getImageProps({ ...common, src: mobile.url!, width: mobile.width ?? 1080, height: mobile.height ?? 1440 });
-  const dPos = objectPosition(desktop);
-  const mPos = objectPosition(mobile);
-  // Portrait or square artwork is framed on wide screens rather than cropped (see .hero-photo[data-fit]).
-  const portrait = (desktop.width ?? 16) / (desktop.height ?? 9) < 1.3;
+  const { props: d } = getImageProps({ ...common, sizes: CARD_SIZES, src: desktop.url, width: desktop.width ?? 2400, height: desktop.height ?? 1350 });
+  const { props: m } = getImageProps({ ...common, sizes: '100vw', src: mobile.url!, width: mobile.width ?? 1080, height: mobile.height ?? 1440 });
+  return { d, m, dPos: objectPosition(desktop), mPos: objectPosition(mobile) };
+}
+
+/**
+ * Full-bleed photograph behind the scene. Phones and tablets (< 1024px) see it
+ * sharp, in its mobile crop, with the copy on the lower third. On wide screens
+ * the same frame becomes a quiet steel duotone ghost (the colour photograph is
+ * the floating card), so the copy side stays calm without a muddy blur.
+ * <picture> lets the browser download exactly ONE file per breakpoint; the
+ * wide source shares the card's srcset and sizes, so it is fetched once.
+ */
+function SceneBackdrop({ scene, first }: { scene: HeroScene; first: boolean }) {
+  const p = sceneImageProps(scene, first);
+  if (!p) return null;
+  const { d, m, dPos, mPos } = p;
   return (
-    <div
-      className="hero-photo"
-      data-fit={portrait ? 'portrait' : undefined}
-      style={{ '--pos-d': dPos ?? '50% 50%', '--pos-m': mPos ?? dPos ?? '50% 50%' } as CSSProperties}
-    >
-      {portrait ? (
-        // Same srcset and sizes as the main image, so the browser downloads it once. Phones get a 1px placeholder.
-        <picture>
-          <source media="(max-width: 767px)" srcSet={BLANK_GIF} />
-          <img src={d.src} srcSet={d.srcSet} sizes="62vw" alt="" className="hero-photo-blur" loading={common.loading} />
-        </picture>
-      ) : null}
+    <div className="hero-photo" style={{ '--pos-d': dPos ?? '50% 50%', '--pos-m': mPos ?? dPos ?? '50% 50%' } as CSSProperties}>
       <picture>
-        <source media="(min-width: 768px)" srcSet={d.srcSet} sizes={portrait ? '62vw' : '100vw'} width={d.width} height={d.height} />
-        <source media="(max-width: 767px)" srcSet={m.srcSet} sizes="100vw" width={m.width} height={m.height} />
+        <source media="(min-width: 1024px)" srcSet={d.srcSet} sizes={CARD_SIZES} width={d.width} height={d.height} />
+        <source media="(max-width: 1023px)" srcSet={m.srcSet} sizes="100vw" width={m.width} height={m.height} />
         {/* eslint-disable-next-line jsx-a11y/alt-text -- decorative backdrop, alt="" from getImageProps */}
-        <img {...d} className="hero-photo-main" data-testid={first ? 'hero-image' : undefined} />
+        <img {...m} className="hero-photo-main" data-testid={first ? 'hero-image' : undefined} />
+      </picture>
+    </div>
+  );
+}
+
+/**
+ * Wide screens: the scene photograph in a lit, floating frame (the middle
+ * parallax layer). Phones get a 1px placeholder, so nothing extra downloads.
+ */
+function SceneCard({ scene, first }: { scene: HeroScene; first: boolean }) {
+  const p = sceneImageProps(scene, first);
+  if (!p) return null;
+  const { d, dPos } = p;
+  return (
+    <div className="hero-card-media" style={{ '--pos-d': dPos ?? '50% 35%' } as CSSProperties}>
+      <picture>
+        <source media="(max-width: 1023px)" srcSet={BLANK_GIF} />
+        <source media="(min-width: 1024px)" srcSet={d.srcSet} sizes={CARD_SIZES} width={d.width} height={d.height} />
+        {/* eslint-disable-next-line jsx-a11y/alt-text -- decorative, the scene copy carries the meaning */}
+        <img {...d} />
       </picture>
     </div>
   );
@@ -112,6 +128,12 @@ function SceneLayers({ scene, sceneIndex }: { scene: HeroScene; sceneIndex: numb
   );
 }
 
+/** Long headlines (or one very long Icelandic compound) step down a size so they never overflow. */
+function headlineLength(text: string): 'short' | 'long' {
+  const longest = Math.max(...text.split(/\s+/).map((w) => w.length));
+  return text.length > 30 || longest > 13 ? 'long' : 'short';
+}
+
 function SceneCopy({ scene, index }: { scene: HeroScene; index: number }) {
   const Heading = index === 0 ? 'h1' : 'p';
   return (
@@ -121,10 +143,7 @@ function SceneCopy({ scene, index }: { scene: HeroScene; index: number }) {
           {scene.eyebrow}
         </p>
       ) : null}
-      <Heading
-        id={index === 0 ? 'hero-title' : undefined}
-        className={`font-display text-fg [text-shadow:0_4px_40px_rgb(0_0_0/0.45)] ${scene.headline.length > 30 ? 'text-display-xl' : 'text-display-2xl'}`}
-      >
+      <Heading id={index === 0 ? 'hero-title' : undefined} className="hero-title font-display text-fg" data-length={headlineLength(scene.headline)}>
         <RevealWords text={scene.headline} />
       </Heading>
       <p className="hero-rise mt-6 max-w-xl text-lg leading-relaxed text-fg-soft md:mt-7 md:text-xl" style={{ '--i': 1 } as CSSProperties}>
@@ -164,9 +183,10 @@ export async function CinematicHero({ hero, locale }: { hero: Hero; locale: Loca
     backdrop: (
       <>
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_75%_20%,var(--color-steel),var(--color-ink-950)_70%)]" />
-        <ScenePicture scene={scene} first={i === 0} />
+        <SceneBackdrop scene={scene} first={i === 0} />
       </>
     ),
+    card: scene.image?.url ? <SceneCard scene={scene} first={i === 0} /> : null,
     layers: <SceneLayers scene={scene} sceneIndex={i} />,
     copy: <SceneCopy scene={scene} index={i} />,
   }));

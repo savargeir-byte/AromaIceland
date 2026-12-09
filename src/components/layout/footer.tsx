@@ -24,7 +24,7 @@ export async function Footer({
   const year = new Date().getFullYear();
   const contact = settings.contact;
   return (
-    <footer className="relative isolate mt-24 overflow-hidden border-t border-line bg-ink-950">
+    <footer className="relative isolate overflow-hidden border-t border-line bg-ink-950">
       <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
       <div
         aria-hidden

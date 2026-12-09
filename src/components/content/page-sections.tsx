@@ -62,7 +62,7 @@ function Frame({ children, className }: { children: React.ReactNode; className?:
 function ImageFeature({ s, id }: { s: PageSection; id: string }) {
   const left = s.mediaSide === 'left';
   return (
-    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="relative py-16 md:py-28">
+    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="relative py-10 md:py-14 xl:py-16">
       <BentoTilt card=".tilt-card" />
       <div className="container-page grid items-center gap-10 md:grid-cols-2 lg:gap-20">
         <Reveal index={0} className={cn(left && 'md:order-2')}>
@@ -113,7 +113,7 @@ function Route() {
 function InfoCards({ s, id }: { s: PageSection; id: string }) {
   const cards = s.cards ?? [];
   return (
-    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="section-raised relative isolate overflow-x-clip py-16 md:py-28">
+    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="section-raised relative isolate overflow-x-clip py-12 md:py-20">
       <BentoTilt card=".tilt-card" />
       <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
       <div aria-hidden className="steel-sweep absolute inset-0 -z-10" />
@@ -123,7 +123,7 @@ function InfoCards({ s, id }: { s: PageSection; id: string }) {
           <Body s={s} className="mt-6" />
         </Reveal>
         {s.decoration === 'route' ? <Route /> : null}
-        <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {cards.map((c, i) => {
             const Icon = ICONS[c.icon];
             return (
@@ -189,7 +189,7 @@ function AnimatedMedia({ s, id }: { s: PageSection; id: string }) {
   const { poster } = s.media;
   const ratio = s.media.width && s.media.height ? `${s.media.width} / ${s.media.height}` : '3 / 2';
   return (
-    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="relative py-16 md:py-28">
+    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="relative py-10 md:py-14 xl:py-16">
       <BentoTilt card=".tilt-card" />
       <div className="container-page grid items-center gap-10 md:grid-cols-[1.1fr_1fr] lg:gap-20">
         <Reveal index={1} className={cn(!left && 'md:order-2')}>
@@ -212,13 +212,13 @@ function AnimatedMedia({ s, id }: { s: PageSection; id: string }) {
 function Gallery({ s, id }: { s: PageSection; id: string }) {
   const images = s.images ?? [];
   return (
-    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="relative py-16 md:py-28">
+    <section aria-labelledby={s.title ? id : undefined} data-page-section={s.type} data-tilt-group className="relative py-10 md:py-14 xl:py-16">
       <BentoTilt card=".tilt-card" />
       <div className="container-page">
         <Reveal index={0} className="max-w-3xl">
           <Heading s={s} id={id} />
         </Reveal>
-        <ul className="page-gallery mt-12" data-count={images.length}>
+        <ul className="page-gallery mt-10" data-count={images.length}>
           {images.map((img, i) => (
             <Reveal as="li" key={`${img.url ?? i}-${i}`} index={i}>
               <Frame className="h-full">

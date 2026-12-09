@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { hasLocale } from 'next-intl';
-import { Info } from 'lucide-react';
+import { ArrowUpRight, Info, Truck } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { Link } from '@/i18n/navigation';
 import { getContent } from '@/lib/content';
@@ -65,12 +65,10 @@ const schemaAvailability = {
 export default async function ProductPage({ params }: SlugParams) {
   const { locale, product, content } = await load(params);
   const t = await getTranslations({ locale });
-  const [categories, all] = await Promise.all([content.getCategories(locale), content.getProducts(locale)]);
+  const [categories, all, delivery] = await Promise.all([content.getCategories(locale), content.getProducts(locale), content.getPage(locale, 'delivery')]);
   const productCats = categories.filter((c) => product.categorySlugs.includes(c.slug));
   const primaryCat = productCats[0];
-  const related = all
-    .filter((p) => p.slug !== product.slug && p.categorySlugs.some((c) => product.categorySlugs.includes(c)))
-    .slice(0, 4);
+  const related = all.filter((p) => p.slug !== product.slug && p.categorySlugs.some((c) => product.categorySlugs.includes(c))).slice(0, 4);
 
   return (
     <>
@@ -85,7 +83,10 @@ export default async function ProductPage({ params }: SlugParams) {
         />
       </div>
       <article className="container-page relative isolate grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-14 xl:gap-20" data-lighting="steel">
-        <div aria-hidden className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(91_141_184/0.18),transparent)]" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(91_141_184/0.18),transparent)]"
+        />
         <ProductGallery images={product.images} />
         <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-2">
           <div className="flex flex-wrap gap-2">
@@ -121,6 +122,27 @@ export default async function ProductPage({ params }: SlugParams) {
               <AddToBag slug={product.slug} title={product.title} availability={product.availability} />
             </div>
           </div>
+
+          {/* Delivery summary: title and intro of the delivery page in Sanity, linked to it. */}
+          {delivery ? (
+            <Link
+              href="/delivery"
+              className="group mt-4 flex items-center gap-4 rounded-2xl border border-line bg-white/[0.02] p-4 transition-[border-color,background-color] duration-300 hover:border-accent-soft/50 hover:bg-white/[0.04] sm:p-5"
+              data-testid="delivery-summary"
+            >
+              <span className="info-card-icon inline-flex size-11 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-ink-800 text-accent-soft">
+                <Truck aria-hidden className="size-5" strokeWidth={1.4} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-fg">{delivery.title}</span>
+                {delivery.intro ? <span className="mt-0.5 block text-sm leading-relaxed text-fg-muted">{delivery.intro}</span> : null}
+              </span>
+              <ArrowUpRight
+                aria-hidden
+                className="size-4 shrink-0 text-fg-muted transition-[translate,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+              />
+            </Link>
+          ) : null}
 
           <div className="mt-10 border-t border-line pt-8">
             <h2 className="eyebrow mb-4 text-fg-muted">{t('product.description')}</h2>
@@ -161,7 +183,7 @@ export default async function ProductPage({ params }: SlugParams) {
       </article>
 
       {related.length ? (
-        <section aria-labelledby="related-title" className="section-raised relative mt-6 py-16 md:py-24">
+        <section aria-labelledby="related-title" className="section-raised relative mt-6 py-14 md:py-20">
           <div aria-hidden className="rule-glow absolute inset-x-0 top-0 opacity-70" />
           <div className="container-page">
             <SectionHeading id="related-title" title={t('product.related')} />
