@@ -2,6 +2,7 @@
   "common": {
     "skipToContent": "Fara beint í efni",
     "demoBanner": "Þróunarútgáfa – allt efni, vörur og verð eru sýnishorn. Engar pantanir eru mótteknar.",
+    "previewUnapprovedBadge": "Ósamþykkt – aðeins í forskoðun",
     "demoBadge": "Sýnishorn",
     "demoLabel": "Tilkynning um þróunarútgáfu",
     "draftBadge": "Uppkast",

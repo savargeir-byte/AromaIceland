@@ -101,6 +101,15 @@ const NAV_CHILD_PROJECTION = `{ "label": ${loc('label')}, "link": link${LINK_PRO
 export const APPROVED_PRODUCT_FILTER = `_type == "product" && approvalStatus == "approved" && archived != true && hidden != true && defined(slug.current)`;
 
 /**
+ * Draft preview ONLY (authenticated draft mode, uncached, noindex): the owner reviews
+ * products before approving them, so the approval status is not required here –
+ * otherwise every pending product (and every category holding only pending products)
+ * looks empty in the preview. Archived and hidden products stay out. Pending products
+ * are marked `previewUnapproved` and labelled in the preview. Public reads never use this.
+ */
+export const PREVIEW_PRODUCT_FILTER = `_type == "product" && archived != true && hidden != true && defined(slug.current)`;
+
+/**
  * Categories visitors may see: not archived, not switched off (`visible: false`), and
  * not under a switched-off parent (hiding a category hides its subcategories too).
  * Categories are at most two levels deep (enforced in the Studio), so one parent hop suffices.
@@ -138,6 +147,7 @@ const PRODUCT_PROJECTION = `{
   featured,
   isNew,
   publishedAt,
+  approvalStatus,
   "seo": seo${SEO_PROJECTION},
   ${APPROVAL_PROJECTION('product')}
 }`;
@@ -257,6 +267,8 @@ export const CATEGORIES_QUERY = `*[${PUBLIC_CATEGORY_FILTER}] | order(coalesce(o
 export const CATEGORY_QUERY = `*[${PUBLIC_CATEGORY_FILTER} && slug.current == $slug][0]${CATEGORY_PROJECTION}`;
 export const PRODUCTS_QUERY = `*[${APPROVED_PRODUCT_FILTER}] | order(publishedAt desc)${PRODUCT_PROJECTION}`;
 export const PRODUCT_QUERY = `*[${APPROVED_PRODUCT_FILTER} && slug.current == $slug][0]${PRODUCT_PROJECTION}`;
+export const PREVIEW_PRODUCTS_QUERY = `*[${PREVIEW_PRODUCT_FILTER}] | order(publishedAt desc)${PRODUCT_PROJECTION}`;
+export const PREVIEW_PRODUCT_QUERY = `*[${PREVIEW_PRODUCT_FILTER} && slug.current == $slug][0]${PRODUCT_PROJECTION}`;
 
 export const PAGE_QUERY = `*[_type == "page" && key == $key] | order(_updatedAt desc)[0]{
   key,
@@ -384,6 +396,7 @@ export interface RawProduct {
   featured?: Maybe<boolean>;
   isNew?: Maybe<boolean>;
   publishedAt?: Maybe<string>;
+  approvalStatus?: Maybe<string>;
   seo?: Maybe<RawSeo>;
   approval?: Maybe<Partial<ApprovalRecord>>;
   approvalSource?: Maybe<Record<string, unknown>>;
@@ -704,6 +717,7 @@ export function mapProduct(raw: RawProduct): Product | null {
     .filter((d) => optStr(d?.label) && optStr(d?.value))
     .map((d) => ({ label: str(d.label), value: str(d.value) }));
   if (details.length) product.details = details;
+  if (raw.approvalStatus !== 'approved') product.previewUnapproved = true;
   return product;
 }
 
@@ -1132,8 +1146,8 @@ export const sanityProvider: ContentProvider = {
   },
 
   async getProducts(locale: Locale): Promise<Product[]> {
-    const rows = await sanityFetch<RawProduct[]>(PRODUCTS_QUERY, { locale }, ['product', 'category']);
     const gate = await gateOptions();
+    const rows = await sanityFetch<RawProduct[]>(gate.preview ? PREVIEW_PRODUCTS_QUERY : PRODUCTS_QUERY, { locale }, ['product', 'category']);
     return rows
       .filter((r) => passesApprovalGate('product', r, gate))
       .map(mapProduct)
@@ -1141,8 +1155,9 @@ export const sanityProvider: ContentProvider = {
   },
 
   async getProduct(locale: Locale, slug: string): Promise<Product | null> {
-    const row = await sanityFetch<Maybe<RawProduct>>(PRODUCT_QUERY, { locale, slug }, ['product', 'category']);
-    if (!row || !passesApprovalGate('product', row, await gateOptions())) return null;
+    const gate = await gateOptions();
+    const row = await sanityFetch<Maybe<RawProduct>>(gate.preview ? PREVIEW_PRODUCT_QUERY : PRODUCT_QUERY, { locale, slug }, ['product', 'category']);
+    if (!row || !passesApprovalGate('product', row, gate)) return null;
     return mapProduct(row);
   },
 

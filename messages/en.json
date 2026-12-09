@@ -2,6 +2,7 @@
   "common": {
     "skipToContent": "Skip to content",
     "demoBanner": "Development version – all content, products and prices are demonstration data. No orders are accepted.",
+    "previewUnapprovedBadge": "Not approved – preview only",
     "demoBadge": "Demo",
     "demoLabel": "Development version notice",
     "draftBadge": "Draft",

@@ -335,6 +335,8 @@ export interface Product {
   publishedAt: string;
   /** Demonstration record – never real stock. */
   isDemo: boolean;
+  /** Draft preview only: not approved by the owner yet, so never on the public site. */
+  previewUnapproved?: boolean;
   seo: Seo;
 }
 

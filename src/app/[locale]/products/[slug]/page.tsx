@@ -104,6 +104,7 @@ export default async function ProductPage({ params }: SlugParams) {
         <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-2">
           <div className="flex flex-wrap gap-2">
             {product.isDemo ? <Badge tone="demo">{t('common.demoBadge')}</Badge> : null}
+            {product.previewUnapproved ? <Badge tone="demo">{t('common.previewUnapprovedBadge')}</Badge> : null}
             {isSoldOut(product) ? (
               <Badge tone="soldOut" data-testid="badge-sold-out">
                 {t('product.availability.out_of_stock')}

@@ -44,7 +44,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry({ pathname: '/offers' }, undefined, 0.8),
     ...categories.filter((c) => !c.seo.noIndex).map((c) => entry({ pathname: '/categories/[slug]', params: { slug: c.slug } }, undefined, 0.8)),
     ...products
-      .filter((p) => !p.seo.noIndex)
+      // previewUnapproved exists only in an editor's draft-mode request; never list it.
+      .filter((p) => !p.seo.noIndex && !p.previewUnapproved)
       .map((p) => entry({ pathname: '/products/[slug]', params: { slug: p.slug } }, p.publishedAt, 0.7)),
     ...pages
       .filter((r) => r.page && r.page.status === 'approved' && !r.page.seo.noIndex)

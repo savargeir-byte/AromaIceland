@@ -74,7 +74,7 @@ export function ProductCard({
           ) : null}
         </div>
         {/* Sold out sits apart from the promotional badges (bottom-left), so a narrow card never stacks three pills over the photo. */}
-        {soldOut || product.isDemo ? (
+        {soldOut || product.isDemo || product.previewUnapproved ? (
           <div className="pointer-events-none absolute bottom-0 left-0 z-[1] flex flex-wrap gap-1.5 p-2.5 sm:p-3">
             {soldOut ? (
               <Badge tone="soldOut" data-testid="badge-sold-out">
@@ -82,6 +82,11 @@ export function ProductCard({
               </Badge>
             ) : null}
             {product.isDemo ? <Badge tone="demo">{t('common.demoBadge')}</Badge> : null}
+            {product.previewUnapproved ? (
+              <Badge tone="demo" data-testid="badge-preview-unapproved">
+                {t('common.previewUnapprovedBadge')}
+              </Badge>
+            ) : null}
           </div>
         ) : null}
         <span
