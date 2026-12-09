@@ -51,7 +51,7 @@ const position = (img: ImageAsset) => (img.hotspot ? `${img.hotspot.x * 100}% ${
 function TilePicture({ tile, sizes }: { tile: BentoTile; sizes: string }) {
   const desktop = tile.image!;
   const mobile = tile.mobileImage?.url ? tile.mobileImage : undefined;
-  const common = { alt: '', sizes, quality: 75, loading: 'lazy' as const };
+  const common = { alt: '', sizes, quality: 85, loading: 'lazy' as const };
   const { props: d } = getImageProps({ ...common, src: desktop.url!, width: desktop.width ?? 1600, height: desktop.height ?? 1000 });
   const m = mobile ? getImageProps({ ...common, src: mobile.url!, width: mobile.width ?? 900, height: mobile.height ?? 1125 }).props : undefined;
   const style = {

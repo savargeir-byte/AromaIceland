@@ -180,11 +180,12 @@ export const editorial = {
   fgGlassFlacon: ed('fg-glass-flacon', 600, 900, { is: 'Glerflaska', en: 'Glass flacon' }),
 } satisfies Record<string, LImage>;
 
+/** Bento artwork: `width`/`height` are the original's; the served file is its 2× Lanczos derivative (scripts/imagery/bento.ts). */
 const bt = (name: string, width: number, height: number, alt: Localized, hotspot: { x: number; y: number }): LImage => ({
-  src: `/media/bento/${name}.webp`,
+  src: `/media/bento/${name}-2x.webp`,
   alt,
-  width,
-  height,
+  width: width * 2,
+  height: height * 2,
   hotspot,
 });
 
@@ -404,8 +405,9 @@ export const siteHomeSections: {
         title: { is: 'Tilboð', en: 'Offers' },
         art: 'prism',
         image: bentoImages.offers,
-        // The featured "Tilboð" category: linking it here keeps the automatic category tile out.
-        href: { pathname: '/categories/[slug]', params: { slug: 'tilbod' } },
+        // Every product on an active sale (pricing.ts), not only the ones in the "Tilboð" category.
+        // The tile title matches that featured category, so no automatic category tile is added.
+        href: { pathname: '/offers' },
         size: 'square',
         motion: 'zoom',
         lighting: 'midnight',

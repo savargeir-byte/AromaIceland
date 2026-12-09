@@ -90,17 +90,17 @@ describe('local content integrity', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('the homepage bento shows the seven owner-approved tile images, each linked', async () => {
+  it('the homepage bento shows the seven owner-approved tile images (2× derivatives), each linked', async () => {
     const home = await localProvider.getHomePage('is');
     const tiles = home.sections.find((s) => s.layout === 'bento')!.tiles!;
     expect(tiles.map((t) => [t.key, t.image?.url])).toEqual([
-      ['toys', '/media/bento/01-sex-toys.webp'],
-      ['lubes', '/media/bento/02-lubes.webp'],
-      ['offers', '/media/bento/03-offers.webp'],
-      ['all', '/media/bento/04-all-products.webp'],
-      ['faq', '/media/bento/05-faq.webp'],
-      ['delivery', '/media/bento/06-delivery.webp'],
-      ['about', '/media/bento/07-about.webp'],
+      ['toys', '/media/bento/01-sex-toys-2x.webp'],
+      ['lubes', '/media/bento/02-lubes-2x.webp'],
+      ['offers', '/media/bento/03-offers-2x.webp'],
+      ['all', '/media/bento/04-all-products-2x.webp'],
+      ['faq', '/media/bento/05-faq-2x.webp'],
+      ['delivery', '/media/bento/06-delivery-2x.webp'],
+      ['about', '/media/bento/07-about-2x.webp'],
     ]);
     for (const t of tiles) {
       expect(t.href).toBeTruthy();
@@ -109,7 +109,7 @@ describe('local content integrity', () => {
     }
   });
 
-  it('the featured category rule adds no eighth tile (the Offers tile covers "Tilboð")', async () => {
+  it('the featured category rule adds no eighth tile (the Offers tile, linked to all offers, carries the "Tilboð" title)', async () => {
     const home = await withCategoryTree(localProvider).getHomePage('is');
     const tiles = home.sections.find((s) => s.layout === 'bento')!.tiles!;
     expect(tiles.map((t) => t.key)).toEqual(['toys', 'lubes', 'offers', 'all', 'faq', 'delivery', 'about']);

@@ -122,6 +122,17 @@ describe('home tiles follow the live categories', () => {
     expect(tile.title).toBe('Nýr flokkur');
   });
 
+  it('does not add a featured category tile when a tile already has its title', async () => {
+    const home = await localProvider.getHomePage('is');
+    const tiles = home.sections.flatMap((s) => s.tiles ?? []);
+    const offers = tiles.find((t) => t.key === 'offers')!;
+    expect(offers.href).toEqual({ pathname: '/offers' });
+    const live = [...(await localProvider.getCategories('is')), cat('tilbod-2', 60, { featured: true, title: '  TILBOD ' })];
+    const keys = liveCategoryTiles(home, live).sections.flatMap((s) => s.tiles ?? []).map((t) => t.key);
+    expect(keys).not.toContain('category-tilbod-2');
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
   it('leaves bento sections without category tiles untouched', () => {
     const home = { hero: {} as HomePage['hero'], seo: {}, sections: [{ key: 'b', type: 'bento' as const, visible: true, title: 'B', tiles: [] }] };
     expect(liveCategoryTiles(home, [cat('x', 1, { featured: true })])).toEqual(home);

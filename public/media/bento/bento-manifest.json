@@ -1,0 +1,79 @@
+[
+  {
+    "original": "01-sex-toys.webp",
+    "width": 756,
+    "height": 362,
+    "sha256": "edfea20c6afc21cbcd8a89d127e6746b3224572501dc20a01edd1bce93904faa",
+    "derivative": "01-sex-toys-2x.webp",
+    "derivativeWidth": 1512,
+    "derivativeHeight": 724,
+    "derivativeSha256": "d0eb2d53548ce4ee72330e1738584a820f101b1ce26b8b38ef7cc7468a5820b7",
+    "method": "lanczos3 ×2, webp q90 (interpolation only, no detail added)"
+  },
+  {
+    "original": "02-lubes.webp",
+    "width": 756,
+    "height": 362,
+    "sha256": "daeb0f9270477934abf75c807c93c6a08dbc29eeb17d3c047c738f47b5adf40a",
+    "derivative": "02-lubes-2x.webp",
+    "derivativeWidth": 1512,
+    "derivativeHeight": 724,
+    "derivativeSha256": "57d7e1c4cbb1557e8851a8e63800723e33b8d483a8ba3afeb92a0af9cc73e483",
+    "method": "lanczos3 ×2, webp q90 (interpolation only, no detail added)"
+  },
+  {
+    "original": "03-offers.webp",
+    "width": 495,
+    "height": 224,
+    "sha256": "4674e58b5643185afe931398844067b7e418c1969ffe4428e9f2eb3925f585e1",
+    "derivative": "03-offers-2x.webp",
+    "derivativeWidth": 990,
+    "derivativeHeight": 448,
+    "derivativeSha256": "48982e2b86181c02c2319db6cea027bd7f2470345d38302d48f79ff4fa652345",
+    "method": "lanczos3 ×2, webp q90 (interpolation only, no detail added)"
+  },
+  {
+    "original": "04-all-products.webp",
+    "width": 488,
+    "height": 224,
+    "sha256": "016f40318cea4749ecfadd161c1d10cd55f9ba6487a91ec7e7baf106969d43e3",
+    "derivative": "04-all-products-2x.webp",
+    "derivativeWidth": 976,
+    "derivativeHeight": 448,
+    "derivativeSha256": "7825e2ff8a9840be360876648cff56580496eab51ef10787576cfc0b984ed46c",
+    "method": "lanczos3 ×2, webp q90 (interpolation only, no detail added)"
+  },
+  {
+    "original": "05-faq.webp",
+    "width": 494,
+    "height": 224,
+    "sha256": "89e80115701f0478d805a478dca5b21b34c14b3c3faa445638f4a427ea8a67ec",
+    "derivative": "05-faq-2x.webp",
+    "derivativeWidth": 988,
+    "derivativeHeight": 448,
+    "derivativeSha256": "8f93e8bf633e26aadaed42f7868362723c7d760de73f3a1a81f24ca9b16a45e4",
+    "method": "lanczos3 ×2, webp q90 (interpolation only, no detail added)"
+  },
+  {
+    "original": "06-delivery.webp",
+    "width": 756,
+    "height": 306,
+    "sha256": "424f87bb98d08544b001972a3aab0c926dc8c294a931675a76ae87f5c8f4b525",
+    "derivative": "06-delivery-2x.webp",
+    "derivativeWidth": 1512,
+    "derivativeHeight": 612,
+    "derivativeSha256": "43509be00850415c5232ce808f54f30bd9a93ff28abfb17b2197d4a872a1b3c2",
+    "method": "lanczos3 ×2, webp q90 (interpolation only, no detail added)"
+  },
+  {
+    "original": "07-about.webp",
+    "width": 756,
+    "height": 306,
+    "sha256": "fcef01f564982ad7298d5e0ede32ad791fbcdd0049b9cecee745317678d966a1",
+    "derivative": "07-about-2x.webp",
+    "derivativeWidth": 1512,
+    "derivativeHeight": 612,
+    "derivativeSha256": "1d96fd632594e7026456dcb635a7ae06d8dbcfb8b0ef0e9a610f61bd0b847d20",
+    "method": "lanczos3 ×2, webp q90 (interpolation only, no detail added)"
+  }
+]

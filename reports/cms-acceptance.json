@@ -1,21 +1,21 @@
 {
-  "base": "http://localhost:3419",
-  "ranAt": "2026-12-08T19:05:22.500Z",
-  "passed": 18,
+  "base": "http://localhost:3420",
+  "ranAt": "2026-12-09T22:59:01.971Z",
+  "passed": 24,
   "failed": 0,
-  "blocked": 6,
+  "blocked": 0,
   "checks": [
     {
       "id": "C01",
       "name": "Homepage document exists in Sanity production",
       "pass": true,
-      "detail": "rev 6fFnzlc3GHd9DFCWY0oDI4"
+      "detail": "rev 1VvRRsuhdmih6iNZ9QiE2H"
     },
     {
       "id": "C02",
       "name": "Homepage has upper tiles with images in Sanity",
       "pass": true,
-      "detail": "6 tiles"
+      "detail": "7 tiles"
     },
     {
       "id": "C03",
@@ -47,56 +47,46 @@
     {
       "id": "C08",
       "name": "Valid preview secret enables draft mode",
-      "pass": false,
-      "blocked": true,
-      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
-    },
-    {
-      "id": "C10",
-      "name": "Draft preview shows the reordered tiles",
-      "pass": false,
-      "blocked": true,
-      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
-    },
-    {
-      "id": "C11",
-      "name": "Draft preview shows the replaced tile image",
-      "pass": false,
-      "blocked": true,
-      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
-    },
-    {
-      "id": "C12",
-      "name": "Preview is never indexed or cached",
-      "pass": false,
-      "blocked": true,
-      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
-    },
-    {
-      "id": "C13",
-      "name": "English draft preview renders",
-      "pass": false,
-      "blocked": true,
-      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
-    },
-    {
-      "id": "C14",
-      "name": "Preview exit works",
-      "pass": false,
-      "blocked": true,
-      "detail": "the server has no valid SANITY_API_READ_TOKEN (BLOCKERS V2)"
+      "pass": true,
+      "detail": "HTTP 307"
     },
     {
       "id": "C09",
       "name": "Forged preview secret is refused",
       "pass": true,
-      "detail": "HTTP 503"
+      "detail": "HTTP 401"
+    },
+    {
+      "id": "C10",
+      "name": "Draft preview shows the reordered tiles",
+      "pass": true
+    },
+    {
+      "id": "C11",
+      "name": "Draft preview shows the replaced tile image",
+      "pass": true
+    },
+    {
+      "id": "C12",
+      "name": "Preview is never indexed or cached",
+      "pass": true
+    },
+    {
+      "id": "C13",
+      "name": "English draft preview renders",
+      "pass": true
+    },
+    {
+      "id": "C14",
+      "name": "Preview exit works",
+      "pass": true,
+      "detail": "HTTP 307"
     },
     {
       "id": "C15",
       "name": "Draft discarded; published homepage unchanged",
       "pass": true,
-      "detail": "rev 6fFnzlc3GHd9DFCWY0oDI4"
+      "detail": "rev 1VvRRsuhdmih6iNZ9QiE2H"
     },
     {
       "id": "C16",

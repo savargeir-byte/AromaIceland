@@ -109,10 +109,24 @@ function categoryTile(c: Category): BentoTile {
   };
 }
 
+/** Title for duplicate checks: case, accents and spacing ignored ("Tilboð" = "tilbod"). */
+const titleKey = (title?: string) =>
+  (title ?? '')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ð/g, 'd')
+    .replace(/þ/g, 'th')
+    .replace(/æ/g, 'ae')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 /**
  * Category tiles in the home bento sections follow the live categories: a tile for a
  * hidden/archived category is removed, and every featured ("Valinn flokkur") top-level
- * category without a tile gets one after the existing category tiles.
+ * category without a tile gets one after the existing category tiles. A category counts
+ * as having a tile when a tile links to it or already carries its title (e.g. an "Offers"
+ * tile that links to the all-offers page), so the section never shows the same tile twice.
  */
 export function liveCategoryTiles(home: HomePage, categories: Category[]): HomePage {
   const shown = menuCategories(categories);
@@ -127,7 +141,8 @@ export function liveCategoryTiles(home: HomePage, categories: Category[]): HomeP
         return !slug || shownSlugs.has(slug);
       });
       const linked = new Set(tiles.map((t) => categorySlugOf(t.href)));
-      const extra = featured.filter((c) => !linked.has(c.slug)).map(categoryTile);
+      const titled = new Set(tiles.map((t) => titleKey(t.title)));
+      const extra = featured.filter((c) => !linked.has(c.slug) && !titled.has(titleKey(c.title))).map(categoryTile);
       const at = tiles.findLastIndex((t) => categorySlugOf(t.href)) + 1;
       return { ...s, tiles: [...tiles.slice(0, at), ...extra, ...tiles.slice(at)] };
     }),
