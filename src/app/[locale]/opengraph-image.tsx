@@ -24,13 +24,13 @@ export default async function OpengraphImage({ params }: { params: Promise<{ loc
           flexDirection: 'column',
           justifyContent: 'center',
           alignItems: 'center',
-          background: 'radial-gradient(circle at 30% 20%, #3b1f5f 0%, #110d1b 48%, #07060d 100%)',
-          color: '#f6f3fb',
+          background: 'radial-gradient(circle at 30% 20%, #1a2e46 0%, #0c1218 48%, #05080c 100%)',
+          color: '#f3f6fa',
         }}
       >
         <div style={{ fontSize: 112, letterSpacing: 28, fontWeight: 400 }}>AROMA</div>
-        <div style={{ fontSize: 30, letterSpacing: 22, color: '#a78bfa', marginTop: 8 }}>ICELAND</div>
-        <div style={{ fontSize: 26, color: '#b5abc6', marginTop: 48 }}>{sub}</div>
+        <div style={{ fontSize: 30, letterSpacing: 22, color: '#8fb8de', marginTop: 8 }}>ICELAND</div>
+        <div style={{ fontSize: 26, color: '#aab4c3', marginTop: 48 }}>{sub}</div>
       </div>
     ),
     size,

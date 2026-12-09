@@ -123,9 +123,9 @@ export function ToolPage({
               <Card
                 radius={3}
                 padding={3}
-                style={{ background: `linear-gradient(140deg, ${C.midnight}, ${C.steel})`, border: '1px solid rgba(185,147,253,0.35)' }}
+                style={{ background: `linear-gradient(140deg, ${C.midnight}, ${C.steel})`, border: '1px solid rgba(160,196,230,0.35)' }}
               >
-                <Text size={3} style={{ color: '#ddd6fe' }}>
+                <Text size={3} style={{ color: '#d6e2ee' }}>
                   <Icon />
                 </Text>
               </Card>
@@ -217,9 +217,9 @@ export function EmptyState({ icon: Icon, title, children, action }: { icon: Comp
         <Flex
           align="center"
           justify="center"
-          style={{ width: 56, height: 56, borderRadius: 14, background: C.steel, border: '1px solid rgba(185,147,253,0.35)' }}
+          style={{ width: 56, height: 56, borderRadius: 14, background: C.steel, border: '1px solid rgba(160,196,230,0.35)' }}
         >
-          <Text size={4} style={{ color: '#ddd6fe' }}>
+          <Text size={4} style={{ color: '#d6e2ee' }}>
             <Icon />
           </Text>
         </Flex>
@@ -256,7 +256,7 @@ export function StatCard({
   tone?: 'default' | 'primary' | 'positive' | 'caution' | 'critical';
   onClick?: () => void;
 }) {
-  const accent = { default: '#c4b5fd', primary: C.accentSteel, positive: '#4ADE80', caution: '#FBBF24', critical: '#F87171' }[tone];
+  const accent = { default: '#b8cee4', primary: C.accentSteel, positive: '#4ADE80', caution: '#FBBF24', critical: '#F87171' }[tone];
   return (
     <Card
       as={onClick ? 'button' : 'div'}

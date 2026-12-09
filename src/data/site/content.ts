@@ -313,7 +313,7 @@ export const siteHomeSections: {
       {
         key: 'toys',
         eyebrow: { is: 'Flokkur', en: 'Category' },
-        title: { is: 'Kynlífstæki', en: 'Sex toys' },
+        title: { is: 'Kynlífstæki', en: 'Sex Toys' },
         description: { is: 'Kynlífstæki fyrir fullorðna.', en: 'Sex toys for adults.' },
         art: 'orb',
         image: original.vikingPleasure,

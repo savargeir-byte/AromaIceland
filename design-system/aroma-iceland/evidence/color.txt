@@ -1,0 +1,64 @@
+## UI Pro Max Search Results
+**Domain:** color | **Query:** luxury dark navy premium
+**Source:** colors.csv | **Found:** 3 results
+
+### Result 1
+- **Product Type:** E-commerce Luxury
+- **Primary:** #1C1917
+- **On Primary:** #FFFFFF
+- **Secondary:** #44403C
+- **On Secondary:** #FFFFFF
+- **Accent:** #A16207
+- **On Accent:** #FFFFFF
+- **Background:** #FAFAF9
+- **Foreground:** #0C0A09
+- **Card:** #FFFFFF
+- **Card Foreground:** #0C0A09
+- **Muted:** #E8ECF0
+- **Muted Foreground:** #475569
+- **Border:** #D6D3D1
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #1C1917
+- **Notes:** Premium dark + gold accent [Accent adjusted from #CA8A04]
+
+### Result 2
+- **Product Type:** Luxury/Premium Brand
+- **Primary:** #1C1917
+- **On Primary:** #FFFFFF
+- **Secondary:** #44403C
+- **On Secondary:** #FFFFFF
+- **Accent:** #A16207
+- **On Accent:** #FFFFFF
+- **Background:** #FAFAF9
+- **Foreground:** #0C0A09
+- **Card:** #FFFFFF
+- **Card Foreground:** #0C0A09
+- **Muted:** #E8ECF0
+- **Muted Foreground:** #475569
+- **Border:** #D6D3D1
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #1C1917
+- **Notes:** Premium black + gold accent [Accent adjusted from #CA8A04]
+
+### Result 3
+- **Product Type:** Automotive/Car Dealership
+- **Primary:** #1E293B
+- **On Primary:** #FFFFFF
+- **Secondary:** #334155
+- **On Secondary:** #FFFFFF
+- **Accent:** #DC2626
+- **On Accent:** #FFFFFF
+- **Background:** #F8FAFC
+- **Foreground:** #0F172A
+- **Card:** #FFFFFF
+- **Card Foreground:** #0F172A
+- **Muted:** #E9EDF1
+- **Muted Foreground:** #475569
+- **Border:** #E2E8F0
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #1E293B
+- **Notes:** Premium dark + action red
+

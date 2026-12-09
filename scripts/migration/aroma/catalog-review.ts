@@ -165,7 +165,7 @@ export const candidateCategories: CandidateCategory[] = [
     slug: 'kynlifstaeki',
     oldPath: '/services-8-1',
     sourceTitle: 'Sextoys',
-    title: { is: 'Kynlífstæki', en: 'Sex toys' },
+    title: { is: 'Kynlífstæki', en: 'Sex Toys' },
     // The old category pages have no description text; these are neutral DRAFT descriptions for owner review.
     description: {
       is: 'Kynlífstæki fyrir fullorðna.',
@@ -188,7 +188,7 @@ export const candidateCategories: CandidateCategory[] = [
     slug: 'fyrir-hana',
     oldPath: '/shop',
     sourceTitle: 'For Her',
-    title: { is: 'Fyrir hana', en: 'For her' },
+    title: { is: 'Fyrir hana', en: 'For Her' },
     description: {
       is: 'Vörur fyrir hana.',
       en: 'Products for her.',

@@ -67,6 +67,7 @@
   },
   "catalog": {
     "title": "Allar vörur",
+    "subcategories": "Undirflokkar",
     "intro": "Mikið vöruúrval okkar uppfyllir allar þínar þarfir, hverjar og hvar sem þær eru.",
     "results": "{count, plural, =0 {Engar vörur} one {# vara} other {# vörur}}",
     "resultsHeading": "Niðurstöður",

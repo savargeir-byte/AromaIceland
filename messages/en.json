@@ -67,6 +67,7 @@
   },
   "catalog": {
     "title": "All products",
+    "subcategories": "Subcategories",
     "intro": "Our great selection of products will cover all of your needs, whatever and wherever they may be.",
     "results": "{count, plural, =0 {No products} one {# product} other {# products}}",
     "resultsHeading": "Results",

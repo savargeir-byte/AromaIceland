@@ -14,7 +14,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
   return (
     <section role="alert" className="relative isolate overflow-hidden">
-      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_70%_at_80%_20%,rgb(139_92_246/0.22),transparent_70%)]" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_70%_at_80%_20%,rgb(91_141_184/0.22),transparent_70%)]" />
       <div className="container-page flex min-h-[65svh] flex-col items-start justify-center py-24">
         <h1 className="max-w-2xl font-display text-display-lg text-fg">{t('title')}</h1>
         <p className="mt-5 max-w-lg text-lg text-fg-muted">{t('body')}</p>

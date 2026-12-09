@@ -196,6 +196,8 @@ describe('localized types', () => {
       'notice.text', // inside blockContent, which is already per-locale
       'contactInfo.companyName', 'contactInfo.registrationId', 'contactInfo.phone', 'contactInfo.addressLines',
       'page.approvedBy', 'product.reviewNote',
+      // Read-only record of the category on the old Wix site (historical data, one language).
+      'category.name', 'category.path', 'category.note',
       // Server-signed approval record: technical values written only by /api/approval.
       'approvalRecord.approvedBy', 'approvalRecord.contentHash', 'approvalRecord.signature',
     ]);

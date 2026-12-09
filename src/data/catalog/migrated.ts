@@ -8,7 +8,7 @@ export const migratedCategories: ApprovedCategory[] = [
     "slug": "kynlifstaeki",
     "title": {
       "is": "Kynlífstæki",
-      "en": "Sex toys"
+      "en": "Sex Toys"
     },
     "description": {
       "is": "Kynlífstæki fyrir fullorðna.",
@@ -18,7 +18,7 @@ export const migratedCategories: ApprovedCategory[] = [
       "src": "/media/catalog/drywell-flexible-bending-vibrator-1.webp",
       "alt": {
         "is": "Kynlífstæki",
-        "en": "Sex toys"
+        "en": "Sex Toys"
       },
       "width": 1080,
       "height": 1080
@@ -77,7 +77,7 @@ export const migratedCategories: ApprovedCategory[] = [
     "slug": "fyrir-hana",
     "title": {
       "is": "Fyrir hana",
-      "en": "For her"
+      "en": "For Her"
     },
     "description": {
       "is": "Vörur fyrir hana.",
@@ -87,7 +87,7 @@ export const migratedCategories: ApprovedCategory[] = [
       "src": "/media/catalog/mr-rabbit-1.webp",
       "alt": {
         "is": "Fyrir hana",
-        "en": "For her"
+        "en": "For Her"
       },
       "width": 1080,
       "height": 1080

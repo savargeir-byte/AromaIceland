@@ -1,8 +1,9 @@
 import 'server-only';
 import { cache } from 'react';
 import { isSanityConfigured, productionContentProblems, publicEnv, serverEnv } from '@/lib/env';
+import { withCategoryTree } from './category-tree';
 import { localProvider } from './local-provider';
-import type { ContentProvider } from './types';
+import type { Category, ContentProvider, Locale, Product } from './types';
 
 export type ProviderSelection = {
   contentSource: 'local' | 'sanity';
@@ -54,12 +55,61 @@ export function allowLocalFallback(env: NodeJS.ProcessEnv = process.env): boolea
   return env.NODE_ENV === 'development' && !env.VERCEL;
 }
 
+/**
+ * Repository content with the owner's live catalog structure from Sanity.
+ *
+ * Used when the site runs on repository content (CONTENT_SOURCE=local) but a Sanity
+ * project is configured: categories (names, images, descriptions, order, parents,
+ * visibility, archive) come from the published Sanity documents, and products the
+ * owner has APPROVED in Sanity (signed approval gate) replace or extend the reviewed
+ * repository catalog. Unapproved Sanity products never appear. Every Sanity read
+ * is cached by tag and refreshed by the revalidation webhook, so a published change
+ * shows without a deployment. If Sanity cannot be read, the repository content is used.
+ */
+export function hybridProvider(local: ContentProvider, sanity: Pick<ContentProvider, 'getCategories' | 'getProducts'>, onError?: (method: string, error: unknown) => void): ContentProvider {
+  const categories = cache(async (locale: Locale): Promise<Category[]> => {
+    try {
+      const live = await sanity.getCategories(locale);
+      if (live.length > 0) return live;
+    } catch (error) {
+      onError?.('getCategories', error);
+    }
+    return local.getCategories(locale);
+  });
+  const products = cache(async (locale: Locale): Promise<Product[]> => {
+    const repo = await local.getProducts(locale);
+    let approved: Product[] = [];
+    try {
+      approved = await sanity.getProducts(locale);
+    } catch (error) {
+      onError?.('getProducts', error);
+    }
+    if (approved.length === 0) return repo;
+    const bySlug = new Map(approved.map((p) => [p.slug, p]));
+    return [...repo.map((p) => bySlug.get(p.slug) ?? p), ...approved.filter((p) => !repo.some((r) => r.slug === p.slug))];
+  });
+  return {
+    ...local,
+    name: 'local',
+    getCategories: (locale) => categories(locale),
+    getCategory: async (locale, slug) => (await categories(locale)).find((c) => c.slug === slug) ?? null,
+    getProducts: (locale) => products(locale),
+    getProduct: async (locale, slug) => (await products(locale)).find((p) => p.slug === slug) ?? null,
+  };
+}
+
 export const getContent = cache(async (): Promise<ContentProvider> => {
   const name = selectProviderName({
     contentSource: serverEnv().CONTENT_SOURCE,
     sanityConfigured: isSanityConfigured,
   });
-  if (name === 'local') return localProvider;
+  if (name === 'local') {
+    if (!isSanityConfigured) return withCategoryTree(localProvider);
+    const { sanityProvider } = await import('./sanity-provider');
+    return withCategoryTree(
+      hybridProvider(localProvider, sanityProvider, (method, error) => console.warn(`[content] Sanity ${method} failed, using repository content`, error)),
+    );
+  }
 
   const problems = productionContentProblems(serverEnv(), publicEnv);
   if (problems.length > 0) {
@@ -67,11 +117,12 @@ export const getContent = cache(async (): Promise<ContentProvider> => {
   }
 
   const { sanityProvider } = await import('./sanity-provider');
-  return withFallback(sanityProvider, localProvider, {
-    allowFallback: allowLocalFallback(),
-    onFallback: (method, error) =>
-      console.warn(`[content] Sanity ${method} failed, using local demo content`, error),
-  });
+  return withCategoryTree(
+    withFallback(sanityProvider, localProvider, {
+      allowFallback: allowLocalFallback(),
+      onFallback: (method, error) => console.warn(`[content] Sanity ${method} failed, using local demo content`, error),
+    }),
+  );
 });
 
 export type * from './types';

@@ -1,0 +1,18 @@
+{
+  "_comment": "Wix store collections of www.aromaiceland.com (ids and names from the captured product pages' store data, 2026-12-08). All collections are flat (every childIds list is empty). productCount = distinct captured products carrying the collection id. menuPath = the page in the old header menu, if any. sanity = the category document that carries the collection on the new site; status 'published' = live, 'draft' = created as an unpublished draft because every product in it awaits legal/regulatory verification (publishing is the owner's decision).",
+  "collections": [
+    { "id": "0fd0135b-ff90-7868-4d38-2d00e6fc158b", "name": "Sex Toys", "menuLabel": "Sextoys", "menuPath": "/services-8-1", "productCount": 30, "sanity": "category-kynlifstaeki", "status": "published" },
+    { "id": "8e6fe0b0-ef85-9f2f-61f6-6bbf98e2ed45", "name": "Lubes", "menuLabel": "Lubes", "menuPath": "/services-8-3", "productCount": 12, "sanity": "category-sleipiefni", "status": "published" },
+    { "id": "e112964b-59f4-9ccf-5ccf-09e6308c8847", "name": "Poppers Offers", "menuLabel": "Offers", "menuPath": "/poppers-pack", "productCount": 18, "sanity": "category-tilbod", "status": "published" },
+    { "id": "426047c9-c0d8-b5f5-4aa8-d81a3462977b", "name": "For Her", "productCount": 3, "sanity": "category-fyrir-hana", "status": "published" },
+    { "id": "7463890c-5bc5-ad8b-4903-b70f79c0589b", "name": "All Poppers", "menuLabel": "All Poppers", "menuPath": "/services-8", "productCount": 33, "sanity": "category-all-poppers", "status": "draft" },
+    { "id": "f59494ea-64e0-8df9-ef70-9314e3608eff", "name": "Big Bottles 24 - 30 ml", "homeTile": "BIG BOTTLES", "productCount": 26, "sanity": "category-big-bottles-24-30-ml", "status": "draft" },
+    { "id": "f5c602c4-3312-7ba7-888d-ba332ba98eeb", "name": "Small Bottles 10 - 15 ml", "homeTile": "SMALL BOTTLES", "productCount": 15, "sanity": "category-small-bottles-10-15-ml", "status": "draft" },
+    { "id": "62e8a631-0798-5548-ec4b-3c65c0a1e9e1", "name": "Mixed Poppers", "productCount": 0, "sanity": "category-mixed-poppers", "status": "draft" },
+    { "id": "7c8dbea2-0ffd-52aa-bb19-72a9f83ae098", "name": "Extra Strong", "productCount": 8, "sanity": "category-extra-strong", "status": "draft" },
+    { "id": "41c4cde3-cb92-affa-864c-370f35afb8ea", "name": "Everest Labels", "productCount": 1, "sanity": "category-everest-labels", "status": "draft" },
+    { "id": "394f28ba-e2ea-2eb3-dd40-b6ba9819e7a8", "name": "SALE", "productCount": 1, "sanity": "category-sale", "status": "draft" },
+    { "id": "1d3bf3a1-7544-dafc-993e-3c74a983a633", "name": "Best Seller", "productCount": 10, "sanity": "category-best-seller", "status": "draft" },
+    { "id": "92486aa6-d257-1a86-dfd9-da174bc82dd1", "name": "Sex Boosters", "menuLabel": "Sex Boosters", "menuPath": "/services-8-2", "productCount": 12, "sanity": "category-sex-boosters", "status": "draft" }
+  ]
+}

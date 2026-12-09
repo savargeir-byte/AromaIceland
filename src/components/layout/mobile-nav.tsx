@@ -40,7 +40,7 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
         ref={ref}
         aria-label={label}
         data-testid="mobile-menu"
-        className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,92vw)] max-w-none border-l border-line-strong bg-ink-900 bg-[radial-gradient(90%_45%_at_100%_0%,rgb(59_31_95/0.7),transparent_70%),radial-gradient(80%_40%_at_0%_100%,rgb(34_16_63/0.8),transparent_70%)] p-0 text-fg shadow-[-30px_0_80px_-20px_rgb(0_0_0/0.9)] open:animate-[drawer-in_0.45s_var(--ease-premium)]"
+        className="m-0 ml-auto h-dvh max-h-none w-[min(24rem,92vw)] max-w-none border-l border-line-strong bg-ink-900 bg-[radial-gradient(90%_45%_at_100%_0%,rgb(26_46_70/0.7),transparent_70%),radial-gradient(80%_40%_at_0%_100%,rgb(14_30_50/0.8),transparent_70%)] p-0 text-fg shadow-[-30px_0_80px_-20px_rgb(0_0_0/0.9)] open:animate-[drawer-in_0.45s_var(--ease-premium)]"
         onClick={(e) => {
           if (e.target === ref.current) close();
         }}
@@ -78,6 +78,17 @@ export function MobileNav({ items, label }: { items: NavItem[]; label: string })
                             <Link href={c.href} onClick={close} className="flex min-h-11 items-center rounded-xl px-3 text-[0.95rem] text-fg-muted transition-colors hover:bg-white/[0.05] hover:text-fg">
                               {c.label}
                             </Link>
+                            {c.children?.length ? (
+                              <ul className="ml-3 space-y-0.5 border-l border-line/70 pl-3">
+                                {c.children.map((g) => (
+                                  <li key={g.label}>
+                                    <Link href={g.href} onClick={close} className="flex min-h-11 items-center rounded-xl px-3 text-sm text-fg-subtle transition-colors hover:bg-white/[0.05] hover:text-fg">
+                                      {g.label}
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
                           </li>
                         ))}
                       </ul>

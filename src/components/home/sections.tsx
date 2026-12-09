@@ -64,7 +64,7 @@ function SectionLink({ section }: { section: HomeSection }) {
       className="group inline-flex min-h-11 items-center gap-3 rounded-full text-sm font-semibold text-fg-soft transition-colors hover:text-fg"
     >
       {section.cta.label}
-      <span className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong transition-[background-color,color,border-color,box-shadow] duration-500 group-hover:border-accent-strong group-hover:bg-accent-strong group-hover:text-white group-hover:shadow-[0_0_20px_-4px_rgb(139_92_246/0.8)]">
+      <span className="inline-flex size-9 items-center justify-center rounded-full border border-line-strong transition-[background-color,color,border-color,box-shadow] duration-500 group-hover:border-accent-strong group-hover:bg-accent-strong group-hover:text-white group-hover:shadow-[0_0_20px_-4px_rgb(91_141_184/0.8)]">
         <ArrowRight aria-hidden className="size-4" />
       </span>
     </Link>
@@ -105,7 +105,7 @@ function Wrap({
 /** Image or generated art inside a lit frame (about / delivery / contact). */
 function ArtPanel({ section, uid, className, art = 'flacon' }: { section: HomeSection; uid: string; className?: string; art?: NonNullable<HomeSection['art']> }) {
   return (
-    <div className={cn('relative overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(139_92_246/0.4),0_30px_60px_-30px_rgb(0_0_0/0.9)]', className)}>
+    <div className={cn('relative overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(91_141_184/0.4),0_30px_60px_-30px_rgb(0_0_0/0.9)]', className)}>
       <ArtBackdrop />
       {section.image?.url ? (
         <ContentImage image={section.image} sizes="(min-width: 1024px) 45vw, 100vw" />
@@ -221,7 +221,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                       index={0}
                       className="relative isolate overflow-hidden rounded-[var(--radius-tile)] border border-accent/30 px-6 py-8 md:flex md:items-center md:justify-between md:gap-10 md:px-12 md:py-10"
                     >
-                      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_0%_50%,var(--l1),transparent_70%),linear-gradient(100deg,#17121f,#07060d_70%)]" />
+                      <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(60%_140%_at_0%_50%,var(--l1),transparent_70%),linear-gradient(100deg,#121920,#07060d_70%)]" />
                       <div aria-hidden className="grain absolute inset-0 -z-10" />
                       <div className="flex gap-5">
                         <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-accent-soft/40 bg-accent/15 text-accent-pale">
@@ -315,7 +315,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                 <div className="container-page">
                   <Reveal
                     index={0}
-                    className="relative isolate grid overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(139_92_246/0.35),0_30px_60px_-30px_rgb(0_0_0/0.9)] md:min-h-[30rem] md:grid-cols-[1.2fr_1fr]"
+                    className="relative isolate grid overflow-hidden rounded-[var(--radius-tile)] border border-line-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_50px_100px_-50px_rgb(91_141_184/0.35),0_30px_60px_-30px_rgb(0_0_0/0.9)] md:min-h-[30rem] md:grid-cols-[1.2fr_1fr]"
                   >
                     <ArtBackdrop className="-z-10" />
                     <div aria-hidden className="grain absolute inset-0 -z-10" />

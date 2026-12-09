@@ -6,7 +6,7 @@
  *   npx tsx scripts/migration/aroma/reconciliation-report.ts
  *
  * Inputs (all tracked): content-import/inventory/{source-register,catalog-review,
- * offers,old-site-categories}.json and the catalog-review module.
+ * offers,old-site-categories,wix-collections}.json and the catalog-review module.
  * Output: reports/CATEGORY_CONTENT_RECONCILIATION.md (regenerate, never hand-edit
  * the tables).
  */
@@ -15,6 +15,7 @@ import register from '../../../content-import/inventory/source-register.json';
 import review from '../../../content-import/inventory/catalog-review.json';
 import offers from '../../../content-import/inventory/offers.json';
 import oldCats from '../../../content-import/inventory/old-site-categories.json';
+import wix from '../../../content-import/inventory/wix-collections.json';
 import { candidateProducts, excludedProducts } from './catalog-review';
 
 const OUT = 'reports/CATEGORY_CONTENT_RECONCILIATION.md';
@@ -30,7 +31,7 @@ const catLabel = new Map(oldCats.categories.map((c) => [c.path, c.label]));
 /** Where each original category page lives now (or why it does not). */
 const CATEGORY_DECISION: Record<string, { path?: { is: string; en: string }; decision: string }> = {
   '/services-8': { decision: 'Not published – alkyl-nitrite inhalants awaiting legal verification' },
-  '/services-8-1': { path: { is: '/is/flokkar/kynlifstaeki', en: '/en/categories/kynlifstaeki' }, decision: 'Migrated as "Kynlífstæki / Sex toys" (lawful items); the poppers accessories listed here stay excluded' },
+  '/services-8-1': { path: { is: '/is/flokkar/kynlifstaeki', en: '/en/categories/kynlifstaeki' }, decision: 'Migrated as "Kynlífstæki / Sex Toys" (lawful items); the poppers accessories listed here stay excluded' },
   '/services-8-2': { decision: 'Excluded – prescription medicines; the one poppers product listed here is also excluded' },
   '/services-8-3': { path: { is: '/is/flokkar/sleipiefni', en: '/en/categories/sleipiefni' }, decision: 'Migrated in full as "Sleipiefni / Lubes"' },
   '/poppers-pack': { path: { is: '/is/flokkar/tilbod', en: '/en/categories/tilbod' }, decision: 'Restored as "Tilboð / Offers" with the lawful offers only (§4)' },
@@ -103,6 +104,22 @@ const pageTable = register.pages
     return `| \`${old}\` | ${p.migrationStatus} | ${to ? `${to.en} · ${to.is}` : '–'} | ${cell(p.note ?? '')} |`;
   });
 
+/** Lawful (tier A, approved) products per Wix collection, from the captured product pages. */
+const LAWFUL_IN_COLLECTION: Record<string, number> = { 'Sex Toys': 24, Lubes: 12, 'Poppers Offers': 7, 'For Her': 2 };
+const COLLECTION_NOTE: Record<string, string> = {
+  'Sex Toys': 'the 6 others are poppers accessories (awaiting legal verification)',
+  'Poppers Offers': 'shown as Tilboð / Offers; the 11 others are restricted',
+  'For Her': 'the prescription medicine stays excluded',
+};
+const wixTable = wix.collections.map((c) => {
+  const slug = c.sanity.replace(/^category-/, '');
+  const where = c.status === 'published' ? `Published \`${slug}\`` : `Unpublished draft \`drafts.${c.sanity}\``;
+  const origin =
+    [c.menuLabel && `menu "${c.menuLabel}"`, 'homeTile' in c && c.homeTile && `home tile "${c.homeTile}"`].filter(Boolean).join(', ') || 'filter / hidden';
+  const note = COLLECTION_NOTE[c.name] ?? (c.status === 'draft' ? 'all products await legal/regulatory verification' : '');
+  return `| ${c.name} | ${origin} | ${c.productCount} | ${LAWFUL_IN_COLLECTION[c.name] ?? 0} | ${where} | ${note} |`;
+});
+
 const offerExcluded = rows.filter((r) => r.tier !== 'A' && (listedOn.get(norm(r.slug)) ?? []).includes('/poppers-pack'));
 
 const md = `# Category and content reconciliation
@@ -135,7 +152,7 @@ sold only for inhaling poppers and therefore follow the poppers decision.
 | Home \`/\` · \`/is\` | \`/en\` · \`/is\` | Migrated (welcome text, delivery summary, service notes; poppers promotion not migrated) |
 | Shop \`/shop\` | Vörur \`/is/vorur\` · Products \`/en/products\` | Migrated – approved products only |
 | All Poppers \`/services-8\` | – | **Awaiting legal verification** (alkyl nitrites) |
-| Sextoys \`/services-8-1\` | Kynlífstæki \`/is/flokkar/kynlifstaeki\` · Sex toys \`/en/categories/kynlifstaeki\` | Migrated |
+| Sextoys \`/services-8-1\` | Kynlífstæki \`/is/flokkar/kynlifstaeki\` · Sex Toys \`/en/categories/kynlifstaeki\` | Migrated |
 | Lubes \`/services-8-3\` | Sleipiefni \`/is/flokkar/sleipiefni\` · Lubes \`/en/categories/sleipiefni\` | Migrated |
 | Sex Boosters \`/services-8-2\` | – | **Excluded** – prescription medicines (Medicinal Products Act) |
 | Offers \`/poppers-pack\` | Tilboð \`/is/flokkar/tilbod\` · Offers \`/en/categories/tilbod\` | **Restored** – lawful offers only (§4) |
@@ -159,18 +176,16 @@ ${catTable.join('\n')}
 
 ### Wix store collections (product \`categoryIds\` on the captured product pages)
 
-The Wix store had 12 flat collections (no sub-collections: every \`childIds\` list is empty). Only the five menu
-pages above were in the navigation; the others were filters or hidden collections. Counts are products.
+The Wix store had ${wix.collections.length} flat collections (no sub-collections: every \`childIds\` list is empty).
+**Every collection exists in Sanity under its original name** (\`content-import/inventory/wix-collections.json\`,
+written by \`scripts/sanity/restore-wix-categories.ts\`). Each document carries a read-only "source" record with
+the old name, path and product count. Collections with lawful products are published. Collections whose products
+all await verification are **unpublished drafts**: the owner sees them in the Studio, but they never appear on
+the website. Publishing, renaming or nesting them under a parent is the owner's decision.
 
-| Wix collection | Products | Lawful (approved) | New site |
-| --- | ---: | ---: | --- |
-| Sex Toys | 30 | 24 | Kynlífstæki / Sex toys (the 6 others are poppers accessories – awaiting legal verification) |
-| Lubes | 12 | 12 | Sleipiefni / Lubes |
-| Poppers Offers | 18 | 7 | Tilboð / Offers |
-| For Her | 3 | 2 | **Restored** as Fyrir hana / For her (\`/is/flokkar/fyrir-hana\`); the prescription medicine stays excluded |
-| All Poppers, Small Bottles, Big Bottles, Mixed Poppers, Extra Strong, Everest Labels, SALE | 1–33 | 0 | Awaiting legal verification (alkyl nitrites only) |
-| Best Seller | 10 | 0 | Not created – only poppers and prescription medicines |
-| Sex Boosters | 12 | 0 | Excluded – prescription medicines and a delay spray |
+| Wix collection | Original placement | Products | Lawful (approved) | In Sanity | Note |
+| --- | --- | ---: | ---: | --- | --- |
+${wixTable.join('\n')}
 
 ### Categories awaiting legal or regulatory verification
 
@@ -181,8 +196,9 @@ pages above were in the navigation; the others were filters or hidden collection
 | Delay / numbing sprays | ${byGroup.spray ?? 0} | Confirmation from Lyfjastofnun whether the products are medicinal products |
 | Sex Boosters (PDE5 inhibitors) | ${byGroup.medicine ?? 0} | Prescription medicines – cannot be sold by a general web shop; excluded unless the business becomes a licensed pharmacy |
 
-These categories are deliberately **not** created in Sanity, so they cannot be published by accident.
-If verification is obtained, the owner adds a category document and approves products one by one (§6).
+Their categories already exist in Sanity as unpublished drafts. Drafts are private and never reach the website.
+The restricted product records are not in the dataset. If verification is obtained, the owner publishes the category
+and imports and approves the products one by one (§6). No code change is needed.
 
 ## 4. Offers (restored)
 
@@ -210,6 +226,14 @@ provenance in \`content-import/inventory/image-register.json\`); product photos 
 ## 6. Category management in Sanity
 
 - **Category** documents: title (is/en), slug, description, card image, hero image (desktop and mobile), featured flag, order, SEO.
+- **Hierarchy:** optional parent category (two levels).
+  - Subcategories appear indented under their parent in the desktop menu, the mobile menu and the catalogue filters, and as chips on the parent page.
+  - A product in a subcategory is automatically listed on the parent page.
+- **Visibility:**
+  - "Sýna í valmynd" hides a category from menus and filters; its page stays reachable.
+  - "Í geymslu" archives it, removing it from the website without deleting it.
+  - Unpublished drafts never appear.
+- **No redeploy:** published category and product changes reach the live site within seconds through the Sanity webhook (\`/api/revalidate\`, tag-based).
 - **Products** reference any number of categories; a product appears in every category it references.
 - **Navigation** items can link to any category; homepage sections (category bento, offers, featured) are added, reordered or hidden in the Studio.
 - Offers are driven by \`salePrice\` (lower than \`price\`) plus the "tilbod" category.
@@ -226,7 +250,20 @@ untranslated English, which the new site does not repeat.
 
 ${review.inconsistencies.map((x) => `- \`${x.slug}\`: ${x.note}`).join('\n')}
 
-## 9. All ${rows.length} product records
+## 9. Remaining differences from the original site
+
+| Difference | Why | Owner action |
+| --- | --- | --- |
+| Poppers collections (All Poppers, bottle sizes, Mixed, Extra Strong, Everest Labels, SALE) are not on the website | ${byGroup.poppers ?? 0} alkyl-nitrite products await legal verification | Obtain a legal opinion, then publish the drafts |
+| Sex Boosters and Best Seller are not on the website | Prescription medicines / poppers only | Regulatory confirmation (§3) |
+| Homepage tiles "SMALL BOTTLES / BIG BOTTLES" | Poppers bottle-size filters | Follows the poppers decision |
+| ${byGroup.inhaler ?? 0} inhaler accessories and ${byGroup.spray ?? 0} delay sprays are not listed | They follow the poppers / medicinal-product decisions | As above |
+| No newsletter sign-up or contact form | No customer data collection in this phase | Choose a provider later |
+| No online ordering or checkout | No live ordering in this phase | Later phase |
+| Footer phone number and payment methods are not shown | The old site had conflicting values | Confirm them (BLOCKERS V12) |
+| About, Delivery and legal pages are drafts | The text needs owner review | Review and publish in the Studio |
+
+## 10. All ${rows.length} product records
 
 "Original categories" lists the category pages where the product appeared; "–" means it was not on the
 first gallery page of any category (All Poppers and Sextoys show 24 items before "Load more").
