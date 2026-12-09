@@ -166,8 +166,11 @@ Read-only snapshot written by \`scripts/sanity/production-snapshot.ts\` (\`repor
 
 **Why the website still shows the ${snapshot.inventory.lawful} lawful products:** the preview reads products from the
 repository until a Sanity product is approved and signed by the owner in the Studio (publication safeguard).
-Categories, pages, FAQ, homepage and navigation are already read from Sanity. Approving a product in the Studio
-makes Sanity its source without a redeploy.
+Approving a product in the Studio makes Sanity its source without a redeploy. The deployment runs with
+\`CONTENT_SOURCE=local\` plus Sanity (hybrid): **categories** (names, descriptions, images, order, parents, menu
+visibility, archive) are read from Sanity, and the menu links, filters and home tiles follow them. Homepage text,
+general pages and the menu's fixed entries are still read from the repository until the owner approves the 40
+products and Vercel is switched to \`CONTENT_SOURCE=sanity\` (BLOCKERS V8).
 
 | Sanity category | Title IS / EN | Status | Parent | Menu | Products |
 | --- | --- | --- | --- | --- | ---: |
