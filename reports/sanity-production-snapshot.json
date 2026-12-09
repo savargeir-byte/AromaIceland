@@ -3,9 +3,9 @@
   "takenAt": "2026-12-09",
   "products": {
     "total": 40,
-    "drafts": 0,
+    "drafts": 72,
     "byApproval": {
-      "pending": 40
+      "pending": 112
     },
     "signed": 0,
     "withoutCategory": []
@@ -23,7 +23,8 @@
       "hidden": false,
       "archived": false,
       "order": 1,
-      "products": 28
+      "products": 28,
+      "productDrafts": 6
     },
     {
       "id": "category-sleipiefni",
@@ -37,7 +38,8 @@
       "hidden": false,
       "archived": false,
       "order": 2,
-      "products": 14
+      "products": 14,
+      "productDrafts": 0
     },
     {
       "id": "category-tilbod",
@@ -51,7 +53,8 @@
       "hidden": false,
       "archived": false,
       "order": 3,
-      "products": 7
+      "products": 7,
+      "productDrafts": 11
     },
     {
       "id": "category-fyrir-hana",
@@ -65,7 +68,8 @@
       "hidden": false,
       "archived": false,
       "order": 4,
-      "products": 2
+      "products": 2,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-all-poppers",
@@ -79,7 +83,8 @@
       "hidden": false,
       "archived": false,
       "order": 20,
-      "products": 0
+      "products": 0,
+      "productDrafts": 49
     },
     {
       "id": "drafts.category-big-bottles-24-30-ml",
@@ -93,7 +98,8 @@
       "hidden": false,
       "archived": false,
       "order": 21,
-      "products": 0
+      "products": 0,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-small-bottles-10-15-ml",
@@ -107,7 +113,8 @@
       "hidden": false,
       "archived": false,
       "order": 22,
-      "products": 0
+      "products": 0,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-mixed-poppers",
@@ -121,7 +128,8 @@
       "hidden": false,
       "archived": false,
       "order": 23,
-      "products": 0
+      "products": 0,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-extra-strong",
@@ -135,7 +143,8 @@
       "hidden": false,
       "archived": false,
       "order": 24,
-      "products": 0
+      "products": 0,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-everest-labels",
@@ -149,7 +158,8 @@
       "hidden": false,
       "archived": false,
       "order": 25,
-      "products": 0
+      "products": 0,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-sale",
@@ -163,7 +173,8 @@
       "hidden": false,
       "archived": false,
       "order": 26,
-      "products": 0
+      "products": 0,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-best-seller",
@@ -177,7 +188,8 @@
       "hidden": false,
       "archived": false,
       "order": 27,
-      "products": 0
+      "products": 0,
+      "productDrafts": 0
     },
     {
       "id": "drafts.category-sex-boosters",
@@ -191,14 +203,17 @@
       "hidden": false,
       "archived": false,
       "order": 28,
-      "products": 0
+      "products": 0,
+      "productDrafts": 15
     }
   ],
   "inventory": {
     "records": 112,
     "lawful": 40,
     "lawfulMissingFromSanity": [],
-    "restrictedInSanity": []
+    "restrictedPublished": [],
+    "restrictedDrafts": 72,
+    "restrictedMissingFromSanity": []
   },
   "content": {
     "faq": 3,

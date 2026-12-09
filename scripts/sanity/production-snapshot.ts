@@ -35,7 +35,8 @@ async function main() {
         "parent": parent->slug.current, "hidden": showInMenu == false, archived, order }`,
     ),
     client.fetch<Product[]>(
-      `*[_type == "product"] { _id, "slug": slug.current, "categories": coalesce(categories[]->slug.current, []),
+      // Category refs by id: a weak ref to a draft-only category does not dereference.
+      `*[_type == "product"] { _id, "slug": slug.current, "categories": coalesce(categories[]._ref, []),
         "approval": approvalStatus, "signed": defined(approval.signature) }`,
     ),
     client.fetch<Record<string, number>>(
@@ -44,8 +45,12 @@ async function main() {
     ),
   ]);
 
+  const slugById = new Map(categories.map((c) => [c._id.replace(/^drafts\./, ''), c.slug]));
+  for (const p of products) p.categories = p.categories.map((id) => slugById.get(id)).filter((s): s is string => !!s);
   const tierOf = new Map(register.products.map((p) => [oldSlug(p.url), p.tier]));
   const inSanity = new Set(products.map((p) => norm(p.slug)));
+  const publishedSlugs = new Set(products.filter((p) => !p._id.startsWith('drafts.')).map((p) => norm(p.slug)));
+  const restricted = [...tierOf].filter(([s, t]) => t !== 'A' && inSanity.has(s)).map(([s]) => s);
   const lawful = [...tierOf].filter(([, t]) => t === 'A').map(([s]) => s);
 
   const snapshot = {
@@ -67,13 +72,17 @@ async function main() {
       hidden: !!c.hidden,
       archived: !!c.archived,
       order: c.order ?? null,
-      products: products.filter((p) => p.categories.includes(c.slug)).length,
+      products: products.filter((p) => !p._id.startsWith('drafts.') && p.categories.includes(c.slug)).length,
+      productDrafts: products.filter((p) => p._id.startsWith('drafts.') && p.categories.includes(c.slug)).length,
     })),
     inventory: {
       records: tierOf.size,
       lawful: lawful.length,
       lawfulMissingFromSanity: lawful.filter((s) => !inSanity.has(s)),
-      restrictedInSanity: [...tierOf].filter(([s, t]) => t !== 'A' && inSanity.has(s)).map(([s]) => s),
+      // Tier R/U records: imported as unpublished drafts at the owner's request (2026-12-09); none may be published.
+      restrictedPublished: restricted.filter((s) => publishedSlugs.has(s)),
+      restrictedDrafts: restricted.filter((s) => !publishedSlugs.has(s)).length,
+      restrictedMissingFromSanity: [...tierOf].filter(([s, t]) => t !== 'A' && !inSanity.has(s)).map(([s]) => s),
     },
     content: counts,
   };
