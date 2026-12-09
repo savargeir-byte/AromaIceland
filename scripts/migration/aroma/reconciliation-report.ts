@@ -17,6 +17,7 @@ import offers from '../../../content-import/inventory/offers.json';
 import oldCats from '../../../content-import/inventory/old-site-categories.json';
 import wix from '../../../content-import/inventory/wix-collections.json';
 import snapshot from '../../../reports/sanity-production-snapshot.json';
+import draftLog from '../../../reports/sanity-old-catalog-drafts-log.json';
 import { candidateProducts, excludedProducts } from './catalog-review';
 
 const OUT = 'reports/CATEGORY_CONTENT_RECONCILIATION.md';
@@ -65,7 +66,8 @@ const rows = register.products.map((p, i) => {
   const group = groupOf(ex?.reason, p.tier);
   const newSlug = cand?.slug;
   const offer = newSlug ? offerBySlug.get(newSlug) : undefined;
-  const newCats = cand ? [...cand.categories, ...(offer ? [offers.category] : [])] : [];
+  const draft = draftLog.created.find((d) => d.slug === oldSlug(p.url));
+  const newCats = cand ? [...cand.categories, ...(offer ? [offers.category] : [])] : (draft?.categories ?? []).map((id) => id.replace(/^category-/, ''));
   return {
     n: i + 1,
     slug: oldSlug(p.url),
@@ -73,13 +75,13 @@ const rows = register.products.map((p, i) => {
     tier: p.tier,
     group,
     old: (listedOn.get(slug) ?? []).map((path) => catLabel.get(path)!).join(', ') || '–',
-    status: p.tier === 'A' ? (offer ? 'Published (preview) + Offer' : 'Published (preview)') : 'Excluded',
+    status: p.tier === 'A' ? (offer ? 'Published (preview) + Offer' : 'Published (preview)') : draft ? 'Not on site · Sanity draft (unpublished)' : 'Excluded',
     where: p.tier === 'A' ? `/is/vorur/${newSlug} · /en/products/${newSlug}` : '–',
     newCats: newCats.join(', ') || '–',
     reason:
       p.tier === 'A'
         ? `Lawful; owner approval in Sanity still pending${cand?.categorySource === 'inferred' ? '; category inferred from product type' : ''}${offer ? `; offer ${offer.salePriceIsk} kr. (was ${offer.regularPriceIsk} kr.)` : ''}`
-        : (ex?.reason ?? p.reason ?? ''),
+        : `${(ex?.reason ?? p.reason ?? '').replace(/; not migrated( pending legal review)?\.$/, '.')}${draft ? ' Imported as an unpublished, unapproved draft at the owner’s request; publishing is the owner’s decision.' : ''}`,
   };
 });
 
@@ -124,7 +126,7 @@ const wixTable = wix.collections.map((c) => {
 const inferred = rows.filter((r) => r.tier === 'A' && candidates.get(norm(r.slug))?.categorySource === 'inferred');
 const sanityCatTable = snapshot.categories.map(
   (c) =>
-    `| \`${c.slug}\` | ${c.title.is ?? '–'} / ${c.title.en ?? '–'} | ${c.status === 'published' ? 'Published' : 'Unpublished draft'} | ${c.parent ?? '–'} | ${c.hidden ? 'hidden' : 'shown'} | ${c.products} |`,
+    `| \`${c.slug}\` | ${c.title.is ?? '–'} / ${c.title.en ?? '–'} | ${c.status === 'published' ? 'Published' : 'Unpublished draft'} | ${c.parent ?? '–'} | ${c.hidden ? 'hidden' : 'shown'} | ${c.products} | ${c.productDrafts} |`,
 );
 
 const offerExcluded = rows.filter((r) => r.tier !== 'A' && (listedOn.get(norm(r.slug)) ?? []).includes('/poppers-pack'));
@@ -142,7 +144,7 @@ ${rows.length} product records are listed below with their new location or the r
 
 | Group | Records | On the new site |
 | --- | ---: | --- |
-${(Object.keys(GROUP_LABEL) as Group[]).map((g) => `| ${GROUP_LABEL[g]} | ${byGroup[g] ?? 0} | ${g === 'lawful' ? 'Published on the preview (owner approval pending in Sanity)' : 'Not published – awaiting legal/regulatory verification'} |`).join('\n')}
+${(Object.keys(GROUP_LABEL) as Group[]).map((g) => `| ${GROUP_LABEL[g]} | ${byGroup[g] ?? 0} | ${g === 'lawful' ? 'Published on the preview (owner approval pending in Sanity)' : 'Not published – unpublished draft in Sanity, awaiting the owner’s decision'} |`).join('\n')}
 | **Total** | **${rows.length}** | ${review.counts.A} published · ${review.counts.R + review.counts.U} excluded |
 
 Tiers: **A** lawful (${review.counts.A}) · **R** regulated medicine (${review.counts.R}) · **U** legally uncertain (${review.counts.U}).
@@ -160,7 +162,8 @@ Read-only snapshot written by \`scripts/sanity/production-snapshot.ts\` (\`repor
 | --- | --- |
 | Product documents in Sanity | ${snapshot.products.total} published documents, ${snapshot.products.drafts} drafts |
 | Lawful records (tier A) missing from Sanity | ${snapshot.inventory.lawfulMissingFromSanity.length ? snapshot.inventory.lawfulMissingFromSanity.join(', ') : `**none** (all ${snapshot.inventory.lawful} present)`} |
-| Restricted records (tier R/U) in Sanity | ${snapshot.inventory.restrictedInSanity.length ? snapshot.inventory.restrictedInSanity.join(', ') : '**none** (safeguard intact)'} |
+| Restricted records (tier R/U) published in Sanity | ${snapshot.inventory.restrictedPublished.length ? snapshot.inventory.restrictedPublished.join(', ') : '**none** (safeguard intact)'} |
+| Restricted records (tier R/U) as unpublished drafts | ${snapshot.inventory.restrictedDrafts} of ${review.counts.R + review.counts.U}${snapshot.inventory.restrictedMissingFromSanity.length ? ` (missing: ${snapshot.inventory.restrictedMissingFromSanity.join(', ')})` : ''}. Imported from the old site at the owner's request (\`scripts/sanity/import-old-catalog-drafts.ts\`); pending, unsigned and private, so they appear nowhere on the website. Publishing and approving them is the owner's decision in the Studio. |
 | Products without a category | ${snapshot.products.withoutCategory.length || 'none'} |
 | Owner approval | ${Object.entries(snapshot.products.byApproval).map(([k, v]) => `${v} ${k}`).join(', ')}; ${snapshot.products.signed} signed |
 
@@ -172,8 +175,8 @@ visibility, archive) are read from Sanity, and the menu links, filters and home 
 general pages and the menu's fixed entries are still read from the repository until the owner approves the 40
 products and Vercel is switched to \`CONTENT_SOURCE=sanity\` (BLOCKERS V8).
 
-| Sanity category | Title IS / EN | Status | Parent | Menu | Products |
-| --- | --- | --- | --- | --- | ---: |
+| Sanity category | Title IS / EN | Status | Parent | Menu | Published products | Draft products (old catalog) |
+| --- | --- | --- | --- | --- | ---: | ---: |
 ${sanityCatTable.join('\n')}
 
 The Sanity counts are higher than the lawful products the old category pages listed (Kynlífstæki 28 vs 24,
