@@ -1,0 +1,45 @@
+{
+  "importedAt": "2026-12-08T23:57:18.589Z",
+  "target": "iwtlvc0i/production",
+  "backup": "reports/backups/production-2026-12-08T23-57-16-936Z.ndjson",
+  "createdDrafts": [
+    "drafts.category-all-poppers",
+    "drafts.category-big-bottles-24-30-ml",
+    "drafts.category-small-bottles-10-15-ml",
+    "drafts.category-mixed-poppers",
+    "drafts.category-extra-strong",
+    "drafts.category-everest-labels",
+    "drafts.category-sale",
+    "drafts.category-best-seller",
+    "drafts.category-sex-boosters"
+  ],
+  "patched": [
+    {
+      "id": "category-kynlifstaeki",
+      "changes": [
+        "source record",
+        "English title \"Sex toys\" → original \"Sex Toys\""
+      ]
+    },
+    {
+      "id": "category-sleipiefni",
+      "changes": [
+        "source record"
+      ]
+    },
+    {
+      "id": "category-tilbod",
+      "changes": [
+        "source record"
+      ]
+    },
+    {
+      "id": "category-fyrir-hana",
+      "changes": [
+        "source record",
+        "English title \"For her\" → original \"For Her\""
+      ]
+    }
+  ],
+  "skipped": []
+}

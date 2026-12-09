@@ -101,7 +101,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     formats: ['image/avif', 'image/webp'],
-    remotePatterns: [new URL('https://cdn.sanity.io/images/**')],
+    // Sanity CDN images carry query parameters (auto=format, w, q, crop), so `search`
+    // is left open; the path is limited to this project's images.
+    remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io', pathname: `/images/${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'iwtlvc0i'}/**` }],
     qualities: [60, 75, 85],
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },

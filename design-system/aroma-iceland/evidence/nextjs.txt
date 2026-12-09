@@ -1,0 +1,46 @@
+## UI Pro Max Stack Guidelines
+**Stack:** nextjs | **Query:** image carousel performance
+**Source:** stacks/nextjs.csv | **Found:** 3 results
+
+### Result 1
+- **Category:** Images
+- **Guideline:** Use next/image for optimization
+- **Description:** Automatic image optimization and lazy loading
+- **Do:** <Image> component for all images
+- **Don't:** <img> tags directly
+- **Code Good:** <Image src={} alt={} width={} height={}>
+- **Code Bad:** <img src={}/>
+- **Severity:** High
+- **Docs URL:** https://nextjs.org/docs/app/building-your-application/optimizing/images
+- **Applies To:** nextjs 16.2
+- **Status:** active
+- **Verified At:** 2026-08-13
+
+### Result 2
+- **Category:** Images
+- **Guideline:** Use priority for LCP images
+- **Description:** Mark above-fold images as priority
+- **Do:** priority prop on hero images
+- **Don't:** All images with priority
+- **Code Good:** <Image priority src={hero}/>
+- **Code Bad:** <Image priority/> on every image
+- **Severity:** Medium
+- **Docs URL:** 
+- **Applies To:** nextjs 16.2
+- **Status:** active
+- **Verified At:** 2026-08-13
+
+### Result 3
+- **Category:** Images
+- **Guideline:** Configure remote image domains
+- **Description:** Whitelist external image sources
+- **Do:** remotePatterns in next.config.js
+- **Don't:** Allow all domains
+- **Code Good:** remotePatterns: [{ hostname: 'cdn.example.com' }]
+- **Code Bad:** domains: ['*']
+- **Severity:** High
+- **Docs URL:** https://nextjs.org/docs/app/api-reference/components/image#remotepatterns
+- **Applies To:** nextjs 16.2
+- **Status:** active
+- **Verified At:** 2026-08-13
+

@@ -25,7 +25,7 @@ export function SearchDialog() {
       <dialog
         ref={ref}
         aria-label={t('search')}
-        className="m-0 mx-auto mt-[12vh] w-[min(44rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-[1.75rem] border border-line-strong bg-ink-800 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(59_31_95/0.6),transparent_60%)] p-0 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_120px_-30px_rgb(139_92_246/0.4)] open:animate-[dialog-in_0.4s_var(--ease-premium)]"
+        className="m-0 mx-auto mt-[12vh] w-[min(44rem,calc(100%-2rem))] max-w-none overflow-hidden rounded-[1.75rem] border border-line-strong bg-ink-800 bg-[radial-gradient(80%_120%_at_0%_0%,rgb(26_46_70/0.6),transparent_60%)] p-0 text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_40px_120px_-30px_rgb(91_141_184/0.4)] open:animate-[dialog-in_0.4s_var(--ease-premium)]"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}

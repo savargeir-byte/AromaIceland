@@ -28,3 +28,32 @@ export function isUnpublishedId(id: unknown): boolean {
 export function tagsForWebhook(type: string): string[] {
   return TAGGED_TYPES.has(type) ? [type] : ['sanity'];
 }
+
+/** Label for the webhook key derived from APPROVAL_SIGNING_SECRET (bump to rotate). */
+export const DERIVED_WEBHOOK_KEY_LABEL = 'aroma-iceland:sanity-webhook:v1';
+
+/** Strips whitespace and one pair of surrounding quotes (a common copy-paste slip in env dashboards). */
+export function normalizeSecret(value: string): string {
+  const v = value.trim();
+  return /^(['"]).*\1$/.test(v) ? v.slice(1, -1).trim() : v;
+}
+
+/**
+ * Secrets accepted for the webhook signature, in order:
+ *  1. SANITY_REVALIDATE_SECRET.
+ *  2. A key derived from APPROVAL_SIGNING_SECRET (HMAC-SHA256 with a fixed label),
+ *     so a deployment whose SANITY_REVALIDATE_SECRET drifted from the webhook's can
+ *     still be verified with configuration it already has – no new credential.
+ *     Rotating APPROVAL_SIGNING_SECRET rotates this key too (and revokes approvals).
+ */
+export function webhookSecrets(
+  env: { SANITY_REVALIDATE_SECRET: string; APPROVAL_SIGNING_SECRET: string },
+  derive: (secret: string, label: string) => string,
+): string[] {
+  const keys: string[] = [];
+  const primary = normalizeSecret(env.SANITY_REVALIDATE_SECRET);
+  if (primary) keys.push(primary);
+  const approval = normalizeSecret(env.APPROVAL_SIGNING_SECRET);
+  if (approval.length >= 32) keys.push(derive(approval, DERIVED_WEBHOOK_KEY_LABEL));
+  return keys;
+}

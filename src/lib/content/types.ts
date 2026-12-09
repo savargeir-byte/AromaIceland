@@ -72,6 +72,8 @@ export interface NavItem {
   label: string;
   href: InternalHref;
   children?: NavItem[];
+  /** The children are the live category tree (filled in from the categories, not stored on the item). */
+  categoryMenu?: boolean;
 }
 
 export interface FooterColumn {
@@ -260,6 +262,10 @@ export interface Category {
   heroMobileImage?: ImageAsset;
   featured: boolean;
   order: number;
+  /** Slug of the parent category; undefined for a top-level category. */
+  parentSlug?: string;
+  /** False hides the category from menus and filters (the page itself still resolves). */
+  showInMenu?: boolean;
   seo: Seo;
 }
 

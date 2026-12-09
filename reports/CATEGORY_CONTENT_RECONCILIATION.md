@@ -32,7 +32,7 @@ sold only for inhaling poppers and therefore follow the poppers decision.
 | Home `/` · `/is` | `/en` · `/is` | Migrated (welcome text, delivery summary, service notes; poppers promotion not migrated) |
 | Shop `/shop` | Vörur `/is/vorur` · Products `/en/products` | Migrated – approved products only |
 | All Poppers `/services-8` | – | **Awaiting legal verification** (alkyl nitrites) |
-| Sextoys `/services-8-1` | Kynlífstæki `/is/flokkar/kynlifstaeki` · Sex toys `/en/categories/kynlifstaeki` | Migrated |
+| Sextoys `/services-8-1` | Kynlífstæki `/is/flokkar/kynlifstaeki` · Sex Toys `/en/categories/kynlifstaeki` | Migrated |
 | Lubes `/services-8-3` | Sleipiefni `/is/flokkar/sleipiefni` · Lubes `/en/categories/sleipiefni` | Migrated |
 | Sex Boosters `/services-8-2` | – | **Excluded** – prescription medicines (Medicinal Products Act) |
 | Offers `/poppers-pack` | Tilboð `/is/flokkar/tilbod` · Offers `/en/categories/tilbod` | **Restored** – lawful offers only (§4) |
@@ -53,25 +53,35 @@ Counts are products listed on each page ("+" = first gallery page only, Wix show
 | Category | Old path | Listed | A | R | U | Decision |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | All Poppers | `/services-8` | 24+ | 0 | 0 | 24 | Not published – alkyl-nitrite inhalants awaiting legal verification |
-| Sextoys | `/services-8-1` | 24+ | 19 | 0 | 5 | Migrated as "Kynlífstæki / Sex toys" (lawful items); the poppers accessories listed here stay excluded |
+| Sextoys | `/services-8-1` | 24+ | 19 | 0 | 5 | Migrated as "Kynlífstæki / Sex Toys" (lawful items); the poppers accessories listed here stay excluded |
 | Sex Boosters | `/services-8-2` | 12 | 0 | 11 | 1 | Excluded – prescription medicines; the one poppers product listed here is also excluded |
 | Lubes | `/services-8-3` | 12 | 12 | 0 | 0 | Migrated in full as "Sleipiefni / Lubes" |
 | Offers | `/poppers-pack` | 18 | 7 | 8 | 3 | Restored as "Tilboð / Offers" with the lawful offers only (§4) |
 
 ### Wix store collections (product `categoryIds` on the captured product pages)
 
-The Wix store had 12 flat collections (no sub-collections: every `childIds` list is empty). Only the five menu
-pages above were in the navigation; the others were filters or hidden collections. Counts are products.
+The Wix store had 13 flat collections (no sub-collections: every `childIds` list is empty).
+**Every collection exists in Sanity under its original name** (`content-import/inventory/wix-collections.json`,
+written by `scripts/sanity/restore-wix-categories.ts`). Each document carries a read-only "source" record with
+the old name, path and product count. Collections with lawful products are published. Collections whose products
+all await verification are **unpublished drafts**: the owner sees them in the Studio, but they never appear on
+the website. Publishing, renaming or nesting them under a parent is the owner's decision.
 
-| Wix collection | Products | Lawful (approved) | New site |
-| --- | ---: | ---: | --- |
-| Sex Toys | 30 | 24 | Kynlífstæki / Sex toys (the 6 others are poppers accessories – awaiting legal verification) |
-| Lubes | 12 | 12 | Sleipiefni / Lubes |
-| Poppers Offers | 18 | 7 | Tilboð / Offers |
-| For Her | 3 | 2 | **Restored** as Fyrir hana / For her (`/is/flokkar/fyrir-hana`); the prescription medicine stays excluded |
-| All Poppers, Small Bottles, Big Bottles, Mixed Poppers, Extra Strong, Everest Labels, SALE | 1–33 | 0 | Awaiting legal verification (alkyl nitrites only) |
-| Best Seller | 10 | 0 | Not created – only poppers and prescription medicines |
-| Sex Boosters | 12 | 0 | Excluded – prescription medicines and a delay spray |
+| Wix collection | Original placement | Products | Lawful (approved) | In Sanity | Note |
+| --- | --- | ---: | ---: | --- | --- |
+| Sex Toys | menu "Sextoys" | 30 | 24 | Published `kynlifstaeki` | the 6 others are poppers accessories (awaiting legal verification) |
+| Lubes | menu "Lubes" | 12 | 12 | Published `sleipiefni` |  |
+| Poppers Offers | menu "Offers" | 18 | 7 | Published `tilbod` | shown as Tilboð / Offers; the 11 others are restricted |
+| For Her | filter / hidden | 3 | 2 | Published `fyrir-hana` | the prescription medicine stays excluded |
+| All Poppers | menu "All Poppers" | 33 | 0 | Unpublished draft `drafts.category-all-poppers` | all products await legal/regulatory verification |
+| Big Bottles 24 - 30 ml | home tile "BIG BOTTLES" | 26 | 0 | Unpublished draft `drafts.category-big-bottles-24-30-ml` | all products await legal/regulatory verification |
+| Small Bottles 10 - 15 ml | home tile "SMALL BOTTLES" | 15 | 0 | Unpublished draft `drafts.category-small-bottles-10-15-ml` | all products await legal/regulatory verification |
+| Mixed Poppers | filter / hidden | 0 | 0 | Unpublished draft `drafts.category-mixed-poppers` | all products await legal/regulatory verification |
+| Extra Strong | filter / hidden | 8 | 0 | Unpublished draft `drafts.category-extra-strong` | all products await legal/regulatory verification |
+| Everest Labels | filter / hidden | 1 | 0 | Unpublished draft `drafts.category-everest-labels` | all products await legal/regulatory verification |
+| SALE | filter / hidden | 1 | 0 | Unpublished draft `drafts.category-sale` | all products await legal/regulatory verification |
+| Best Seller | filter / hidden | 10 | 0 | Unpublished draft `drafts.category-best-seller` | all products await legal/regulatory verification |
+| Sex Boosters | menu "Sex Boosters" | 12 | 0 | Unpublished draft `drafts.category-sex-boosters` | all products await legal/regulatory verification |
 
 ### Categories awaiting legal or regulatory verification
 
@@ -82,8 +92,9 @@ pages above were in the navigation; the others were filters or hidden collection
 | Delay / numbing sprays | 2 | Confirmation from Lyfjastofnun whether the products are medicinal products |
 | Sex Boosters (PDE5 inhibitors) | 14 | Prescription medicines – cannot be sold by a general web shop; excluded unless the business becomes a licensed pharmacy |
 
-These categories are deliberately **not** created in Sanity, so they cannot be published by accident.
-If verification is obtained, the owner adds a category document and approves products one by one (§6).
+Their categories already exist in Sanity as unpublished drafts. Drafts are private and never reach the website.
+The restricted product records are not in the dataset. If verification is obtained, the owner publishes the category
+and imports and approves the products one by one (§6). No code change is needed.
 
 ## 4. Offers (restored)
 
@@ -127,6 +138,14 @@ provenance in `content-import/inventory/image-register.json`); product photos co
 ## 6. Category management in Sanity
 
 - **Category** documents: title (is/en), slug, description, card image, hero image (desktop and mobile), featured flag, order, SEO.
+- **Hierarchy:** optional parent category (two levels).
+  - Subcategories appear indented under their parent in the desktop menu, the mobile menu and the catalogue filters, and as chips on the parent page.
+  - A product in a subcategory is automatically listed on the parent page.
+- **Visibility:**
+  - "Sýna í valmynd" hides a category from menus and filters; its page stays reachable.
+  - "Í geymslu" archives it, removing it from the website without deleting it.
+  - Unpublished drafts never appear.
+- **No redeploy:** published category and product changes reach the live site within seconds through the Sanity webhook (`/api/revalidate`, tag-based).
 - **Products** reference any number of categories; a product appears in every category it references.
 - **Navigation** items can link to any category; homepage sections (category bento, offers, featured) are added, reordered or hidden in the Studio.
 - Offers are driven by `salePrice` (lower than `price`) plus the "tilbod" category.
@@ -149,7 +168,20 @@ untranslated English, which the new site does not repeat.
 - `drywell-thin-lubricated-condom`: Listed under both "Sextoys" and "Lubes" on the old site.
 - `swiss-navy-waterbased-lubricant-1`: Listed under both "Sextoys" and "Lubes" on the old site.
 
-## 9. All 112 product records
+## 9. Remaining differences from the original site
+
+| Difference | Why | Owner action |
+| --- | --- | --- |
+| Poppers collections (All Poppers, bottle sizes, Mixed, Extra Strong, Everest Labels, SALE) are not on the website | 48 alkyl-nitrite products await legal verification | Obtain a legal opinion, then publish the drafts |
+| Sex Boosters and Best Seller are not on the website | Prescription medicines / poppers only | Regulatory confirmation (§3) |
+| Homepage tiles "SMALL BOTTLES / BIG BOTTLES" | Poppers bottle-size filters | Follows the poppers decision |
+| 8 inhaler accessories and 2 delay sprays are not listed | They follow the poppers / medicinal-product decisions | As above |
+| No newsletter sign-up or contact form | No customer data collection in this phase | Choose a provider later |
+| No online ordering or checkout | No live ordering in this phase | Later phase |
+| Footer phone number and payment methods are not shown | The old site had conflicting values | Confirm them (BLOCKERS V12) |
+| About, Delivery and legal pages are drafts | The text needs owner review | Review and publish in the Studio |
+
+## 10. All 112 product records
 
 "Original categories" lists the category pages where the product appeared; "–" means it was not on the
 first gallery page of any category (All Poppers and Sextoys show 24 items before "Load more").

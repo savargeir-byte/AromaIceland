@@ -133,6 +133,8 @@ const CATEGORY_PROJECTION = `{
   "heroMobileImage": heroMobileImage${IMAGE_PROJECTION},
   featured,
   order,
+  "parentSlug": parent->slug.current,
+  showInMenu,
   "seo": seo${SEO_PROJECTION}
 }`;
 
@@ -160,15 +162,10 @@ export const NAVIGATION_QUERY = `{
     "main": main[]{
       "label": ${loc('label')},
       "link": link${LINK_PROJECTION},
-      // The "Categories" item lists every category unless the editor picked children by hand,
+      // The "Categories" item lists the live category tree unless the editor picked children by hand,
       // so a category created in the Studio appears in the menu without editing the navigation.
-      "children": select(
-        count(children) > 0 => children[]${NAV_CHILD_PROJECTION},
-        _key == "Categories" => *[_type == "category" && defined(slug.current) && !(_id in path("drafts.**"))] | order(coalesce(order, 9999) asc, title.is asc){
-          "label": ${loc('title')},
-          "link": { "kind": "category", "categorySlug": slug.current }
-        }
-      )
+      "categoryMenu": _key == "Categories" && coalesce(count(children), 0) == 0,
+      "children": children[]${NAV_CHILD_PROJECTION}
     }
   },
   "footer": *[_id == "footer"][0]{
@@ -231,8 +228,8 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
   "seo": seo${SEO_PROJECTION}
 }`;
 
-export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)] | order(coalesce(order, 9999) asc, title.is asc)${CATEGORY_PROJECTION}`;
-export const CATEGORY_QUERY = `*[_type == "category" && slug.current == $slug][0]${CATEGORY_PROJECTION}`;
+export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current) && archived != true] | order(coalesce(order, 9999) asc, title.is asc)${CATEGORY_PROJECTION}`;
+export const CATEGORY_QUERY = `*[_type == "category" && slug.current == $slug && archived != true][0]${CATEGORY_PROJECTION}`;
 export const PRODUCTS_QUERY = `*[${APPROVED_PRODUCT_FILTER}] | order(publishedAt desc)${PRODUCT_PROJECTION}`;
 export const PRODUCT_QUERY = `*[${APPROVED_PRODUCT_FILTER} && slug.current == $slug][0]${PRODUCT_PROJECTION}`;
 
@@ -318,6 +315,7 @@ export interface RawNavItem {
   label?: Maybe<string>;
   link?: Maybe<RawLink>;
   children?: Maybe<RawNavItem[]>;
+  categoryMenu?: Maybe<boolean>;
 }
 export interface RawContact {
   verified?: Maybe<boolean>;
@@ -371,6 +369,8 @@ export interface RawCategory {
   heroMobileImage?: Maybe<SanityImageResult>;
   featured?: Maybe<boolean>;
   order?: Maybe<number>;
+  parentSlug?: Maybe<string>;
+  showInMenu?: Maybe<boolean>;
   seo?: Maybe<RawSeo>;
 }
 export interface RawPage {
@@ -680,6 +680,8 @@ export function mapCategory(raw: RawCategory): Category | null {
     ...optional('heroMobileImage', toImageAsset(raw.heroMobileImage, title)),
     featured: Boolean(raw.featured),
     order: typeof raw.order === 'number' ? raw.order : 9999,
+    ...optional('parentSlug', optStr(raw.parentSlug) || undefined),
+    ...(raw.showInMenu === false ? { showInMenu: false } : {}),
     seo: mapSeo(raw.seo),
   };
 }
@@ -768,6 +770,7 @@ export function mapNavItems(items: Maybe<RawNavItem[]>): NavItem[] {
     const nav: NavItem = { label, href };
     const children = mapNavItems(item.children);
     if (children.length) nav.children = children;
+    if (item.categoryMenu === true) nav.categoryMenu = true;
     out.push(nav);
   }
   return out;

@@ -5,6 +5,8 @@ import { hasLocale } from 'next-intl';
 import { routing } from '@/i18n/routing';
 import { getContent } from '@/lib/content';
 import { buildMetadata } from '@/lib/seo';
+import { Link } from '@/i18n/navigation';
+import { categoryTree, menuCategories } from '@/lib/content/category-tree';
 import { Catalog } from '@/components/catalog/catalog';
 import { PageHeader } from '@/components/content/page-header';
 import { PageSections } from '@/components/content/page-sections';
@@ -61,17 +63,36 @@ export default async function CategoryPage({ params }: SlugParams) {
         },
       ]
     : [];
+  const parent = category.parentSlug ? categories.find((c) => c.slug === category.parentSlug) : undefined;
+  const subcategories = categoryTree(menuCategories(categories)).find((n) => n.slug === category.slug)?.children ?? [];
   return (
     <>
       <PageHeader
         locale={locale}
-        crumbs={[{ label: t('title'), href: { pathname: '/products' } }, { label: category.title }]}
+        crumbs={[
+          { label: t('title'), href: { pathname: '/products' } },
+          ...(parent ? [{ label: parent.title, href: { pathname: '/categories/[slug]' as const, params: { slug: parent.slug } } }] : []),
+          { label: category.title },
+        ]}
         eyebrow={t('category')}
         title={category.title}
         intro={category.description}
         hero={category.heroImage ? { image: category.heroImage, mobileImage: category.heroMobileImage } : undefined}
       />
       <div className="container-page py-12 md:py-16">
+        {subcategories.length ? (
+          <nav aria-label={t('subcategories')} className="mb-10 flex flex-wrap gap-2" data-testid="subcategories">
+            {subcategories.map((c) => (
+              <Link
+                key={c.slug}
+                href={{ pathname: '/categories/[slug]', params: { slug: c.slug } }}
+                className="inline-flex min-h-11 items-center rounded-full border border-line px-5 text-sm text-fg-muted transition-colors hover:border-accent-soft/60 hover:text-fg"
+              >
+                {c.title}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
         <Catalog products={products} categories={categories} fixedCategory={category.slug} />
       </div>
       {deliveryBand.length ? <PageSections sections={deliveryBand} /> : null}

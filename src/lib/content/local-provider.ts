@@ -208,17 +208,9 @@ export const localProvider: ContentProvider = {
   },
 
   async getNavigation(locale) {
-    const categories = categoriesFor(locale);
     return {
-      main: siteNavigation.main.map((i) => {
-        const item = nav(i, locale);
-        // The "Categories" entry lists the active catalog's categories.
-        if (i.label.en !== 'Categories') return item;
-        return {
-          ...item,
-          children: categories.map((c) => ({ label: c.title, href: { pathname: '/categories/[slug]', params: { slug: c.slug } } })),
-        };
-      }),
+      // The "Categories" entry is filled with the live category tree (see withCategoryTree).
+      main: siteNavigation.main.map((i) => (i.label.en === 'Categories' ? { ...nav(i, locale), categoryMenu: true } : nav(i, locale))),
       footer: siteNavigation.footer.map((col) => ({
         title: t(col.title, locale),
         links: col.links.map((l) => nav(l, locale)),

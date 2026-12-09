@@ -23,7 +23,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
         'sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter,box-shadow] duration-500 ease-[var(--ease-premium)]',
         scrolled
           ? 'border-line bg-ink-900/85 shadow-[0_18px_40px_-24px_rgb(0_0_0/0.95)] backdrop-blur-xl backdrop-saturate-150'
-          : 'border-transparent bg-[linear-gradient(to_bottom,rgb(4_3_9/0.7),rgb(4_3_9/0))]',
+          : 'border-transparent bg-[linear-gradient(to_bottom,rgb(3_5_10/0.7),rgb(3_5_10/0))]',
       )}
     >
       {children}

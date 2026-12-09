@@ -22,7 +22,9 @@ export function activeNavIndex(items: NavItem[], pathname: string, slug?: string
   const direct = items.findIndex(
     (i) => !i.children?.length && (matches(i.href, pathname, slug) || (i.href.pathname === '/products' && pathname.startsWith('/products/'))),
   );
-  return direct >= 0 ? direct : items.findIndex((i) => i.children?.some((c) => matches(c.href, pathname, slug)));
+  return direct >= 0
+    ? direct
+    : items.findIndex((i) => i.children?.some((c) => matches(c.href, pathname, slug) || c.children?.some((g) => matches(g.href, pathname, slug))));
 }
 
 const linkCls =
@@ -31,7 +33,7 @@ const linkCls =
   'hover:text-fg hover:after:scale-x-100';
 
 const state = (active: boolean) =>
-  active ? 'text-fg after:scale-x-100 after:shadow-[0_0_12px_rgb(167_139_250/0.8)]' : 'text-fg-muted after:scale-x-0';
+  active ? 'text-fg after:scale-x-100 after:shadow-[0_0_12px_rgb(143_184_222/0.8)]' : 'text-fg-muted after:scale-x-0';
 
 function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
   const [open, setOpen] = useState(false);
@@ -74,10 +76,10 @@ function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
         {item.label}
         <ChevronDown aria-hidden className={cn('size-3.5 transition-transform duration-300', open && 'rotate-180')} />
       </button>
-      <div id={id} hidden={!open} className="absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-2">
+      <div id={id} hidden={!open} className="absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-2 [&>ul]:max-h-[70vh] [&>ul]:overflow-y-auto">
         <ul
           aria-label={t('submenu', { label: item.label })}
-          className="card-surface overflow-hidden p-1.5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(167_139_250/0.08)] motion-safe:animate-[dialog-in_0.25s_var(--ease-premium)]"
+          className="card-surface overflow-hidden p-1.5 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.9),0_0_0_1px_rgb(143_184_222/0.08)] motion-safe:animate-[dialog-in_0.25s_var(--ease-premium)]"
         >
           {item.children?.map((c) => {
             const current = matches(c.href, pathname, params.slug);
@@ -94,6 +96,29 @@ function Dropdown({ item, active }: { item: NavItem; active: boolean }) {
                 >
                   {c.label}
                 </Link>
+                {c.children?.length ? (
+                  // Subcategories, indented under their parent.
+                  <ul className="mb-1 ml-4 border-l border-line pl-2">
+                    {c.children.map((g) => {
+                      const sub = matches(g.href, pathname, params.slug);
+                      return (
+                        <li key={g.label}>
+                          <Link
+                            href={g.href}
+                            onClick={() => setOpen(false)}
+                            aria-current={sub ? 'page' : undefined}
+                            className={cn(
+                              'block rounded-lg px-3 py-2 text-[0.82rem] transition-colors hover:bg-white/[0.06] hover:text-fg',
+                              sub ? 'bg-accent/10 text-fg' : 'text-fg-subtle',
+                            )}
+                          >
+                            {g.label}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : null}
               </li>
             );
           })}

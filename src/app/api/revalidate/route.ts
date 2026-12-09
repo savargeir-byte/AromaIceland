@@ -1,8 +1,9 @@
+import { createHmac } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import type { NextRequest } from 'next/server';
 import { parseBody } from 'next-sanity/webhook';
 import { serverEnv } from '@/lib/env';
-import { isUnpublishedId, tagsForWebhook } from '@/lib/revalidate';
+import { isUnpublishedId, tagsForWebhook, webhookSecrets } from '@/lib/revalidate';
 
 /**
  * Sanity webhook → on-demand revalidation.
@@ -12,7 +13,8 @@ import { isUnpublishedId, tagsForWebhook } from '@/lib/revalidate';
  *   Method:     POST, Trigger on create / update / delete
  *   Filter:     !(_id in path("drafts.**"))   (published changes only)
  *   Projection: {_type, _id}
- *   Secret:     same value as SANITY_REVALIDATE_SECRET
+ *   Secret:     SANITY_REVALIDATE_SECRET, or the key derived from
+ *               APPROVAL_SIGNING_SECRET (scripts/sanity/webhook-key.ts)
  *
  * Responses: 503 secret not configured · 401 bad signature · 400 bad payload ·
  * 200 { revalidated: true, tags }.
@@ -22,20 +24,27 @@ type WebhookPayload = { _type?: unknown; _id?: unknown };
 
 const TYPE_PATTERN = /^[A-Za-z0-9_.-]{1,100}$/;
 
+const derive = (secret: string, label: string) => createHmac('sha256', secret).update(label).digest('base64url');
+
 export async function POST(req: NextRequest) {
-  const secret = serverEnv().SANITY_REVALIDATE_SECRET;
-  if (!secret) {
+  const secrets = webhookSecrets(serverEnv(), derive);
+  if (secrets.length === 0) {
     return Response.json({ revalidated: false, message: 'Revalidation secret is not configured' }, { status: 503 });
   }
 
-  let parsed: Awaited<ReturnType<typeof parseBody<WebhookPayload>>>;
+  let parsed: Awaited<ReturnType<typeof parseBody<WebhookPayload>>> | null = null;
   try {
-    parsed = await parseBody<WebhookPayload>(req, secret);
+    for (const secret of secrets) {
+      // Each attempt reads its own copy of the body; the consistency wait follows below, once.
+      const attempt = await parseBody<WebhookPayload>(req.clone() as NextRequest, secret, false);
+      parsed = attempt;
+      if (attempt.isValidSignature === true) break;
+    }
   } catch {
     return Response.json({ revalidated: false, message: 'Invalid request body' }, { status: 400 });
   }
 
-  if (parsed.isValidSignature !== true) {
+  if (parsed?.isValidSignature !== true) {
     return Response.json({ revalidated: false, message: 'Invalid signature' }, { status: 401 });
   }
 
@@ -48,6 +57,9 @@ export async function POST(req: NextRequest) {
   if (isUnpublishedId(parsed.body?._id)) {
     return Response.json({ revalidated: false, message: 'Draft change ignored' });
   }
+
+  // Wait for Content Lake eventual consistency so the refreshed pages read the new content.
+  await new Promise((resolve) => setTimeout(resolve, 3000));
 
   // Targeted: only pages that read this document type are refreshed.
   // `expire: 0`: the next request fetches fresh content instead of serving

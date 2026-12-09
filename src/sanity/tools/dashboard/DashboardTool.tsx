@@ -177,10 +177,10 @@ function QuickActionCard({ action }: { action: QuickAction }) {
               borderRadius: 10,
               flexShrink: 0,
               background: featured ? 'rgba(155,96,250,0.22)' : C.steel,
-              border: '1px solid rgba(185,147,253,0.35)',
+              border: '1px solid rgba(160,196,230,0.35)',
             }}
           >
-            <Text size={3} style={{ color: '#ddd6fe' }}>
+            <Text size={3} style={{ color: '#d6e2ee' }}>
               <action.icon />
             </Text>
           </Flex>

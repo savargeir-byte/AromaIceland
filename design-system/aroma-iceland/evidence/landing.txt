@@ -1,0 +1,6 @@
+## UI Pro Max Search Results
+**Domain:** landing | **Query:** storytelling hero
+**Source:** landing.csv | **Found:** 0 results
+
+No matches. This is not a match with an empty value -- the query did not hit the database. Retry with broader/different keywords before falling back to general defaults, and say explicitly that no database match was found if you do fall back.
+**Closest known terms:** Storytelling + Data, Storytelling + Trust, Storytelling-Driven, Data-Dense + Storytelling, Hero + Features + CTA, Hero + Testimonials + CTA

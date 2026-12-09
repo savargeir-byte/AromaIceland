@@ -10,7 +10,7 @@ import dynamic from 'next/dynamic';
 const Studio = dynamic(() => import('./StudioClient').then((m) => m.StudioClient), {
   ssr: false,
   loading: () => (
-    <p style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem', margin: 0, minHeight: '100vh', background: '#0B1017', color: '#f6f3fb' }}>
+    <p style={{ fontFamily: 'system-ui, sans-serif', padding: '2rem', margin: 0, minHeight: '100vh', background: '#0B1017', color: '#f3f6fa' }}>
       Hleð vefstjórn…
     </p>
   ),
