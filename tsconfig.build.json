@@ -1,0 +1,18 @@
+{
+  "//": "Production type check used by `next build` (next.config.ts typescript.tsconfigPath). Covers only the deployed application. Migration/dev scripts and tests are checked by tsconfig.json via `npm run typecheck`, so the build never depends on local, git-ignored migration data.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": ".next/cache/tsconfig.build.tsbuildinfo"
+  },
+  "include": [
+    "next-env.d.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "next.config.ts",
+    "sanity.config.ts",
+    "sanity.cli.ts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next", "scripts", "tests", "reports", "content-import", "playwright-report", "test-results"]
+}
