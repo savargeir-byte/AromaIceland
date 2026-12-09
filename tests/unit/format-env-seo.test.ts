@@ -58,6 +58,7 @@ describe('environment validation', () => {
     // Full matrix: tests/unit/seo-indexing.test.ts.
     expect(indexingAllowed({ ...real, ownerApproved: '' })).toBe(false);
     expect(indexingAllowed({ ...real, vercelEnv: 'preview' })).toBe(false);
+    expect(indexingAllowed({ ...real, deployEnv: 'preview' })).toBe(false);
     // Demonstration content is never indexable, even on production.
     expect(indexingAllowed({ ...real, contentSource: 'local' })).toBe(false);
     expect(indexingAllowed({ ...real, sanityProjectId: '' })).toBe(false);

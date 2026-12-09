@@ -28,8 +28,8 @@ export const normalizeSlug = (s: string): string => {
     .toLowerCase();
 };
 
-export const LEGAL_EXCLUDED_SLUGS: readonly string[] = [
-  // Tier R – prescription medicines (PDE5 inhibitors)
+/** Tier R – prescription medicines (PDE5 inhibitors). */
+const TIER_R_SLUGS: readonly string[] = [
   'cenforce-200-pack-of-10',
   'cenforce-200-1-pc-tablet',
   'vidalista-60-pack-of-10',
@@ -44,7 +44,11 @@ export const LEGAL_EXCLUDED_SLUGS: readonly string[] = [
   'cobra-120-pack-of-5',
   'sildalist-120-pack-of-6',
   'sildalist-120-1-pc-tablet',
-  // Tier U – alkyl-nitrite inhalants
+];
+
+/** Tier U – alkyl-nitrite inhalants, numbing / delay sprays and inhaling accessories. */
+const TIER_U_SLUGS: readonly string[] = [
+  // alkyl-nitrite inhalants
   'iron-fist-starlight-small',
   'super-rush-blacklabel',
   'fist-2',
@@ -93,10 +97,10 @@ export const LEGAL_EXCLUDED_SLUGS: readonly string[] = [
   'rush-imperial-gold',
   'pig-black',
   'amsterdam-ultra-strong',
-  // Tier U – numbing / delay sprays
+  // numbing / delay sprays
   'stay-hard-delay-spray',
   'deep-throat-spray-50ml',
-  // Tier U – inhaling accessories
+  // inhaling accessories
   'no-flip-holder-24ml-square-bottles',
   'no-flip-holder-15ml-round-bottle',
   'poppers-sniffer-cap-small',
@@ -107,7 +111,16 @@ export const LEGAL_EXCLUDED_SLUGS: readonly string[] = [
   'box-for-poppers-bottles-to-travel',
 ];
 
+export const LEGAL_EXCLUDED_SLUGS: readonly string[] = [...TIER_R_SLUGS, ...TIER_U_SLUGS];
+
 const EXCLUDED = new Set(LEGAL_EXCLUDED_SLUGS.map(normalizeSlug));
+const TIER_R = new Set(TIER_R_SLUGS.map(normalizeSlug));
+
+/** Why the migration flagged the product (BLOCKERS V13). Flagged for review, not decided: the owner decides. */
+export const LEGAL_TIER_REASONS = {
+  R: 'Lyfseðilsskylt lyf (PDE5-hemill); sala í vefverslun háð lyfjalögum',
+  U: 'Lagaleg staða óljós (poppers, deyfisprey eða aukahlutir fyrir innöndun)',
+} as const;
 
 /**
  * True when a product is on the legal-exclusion list. Matched by slug AND by
@@ -119,4 +132,12 @@ export function isLegallyExcluded(product: { id?: string; slug?: string }): bool
   const id = product.id?.replace(/^drafts\./, '');
   if (id?.startsWith('product-') && EXCLUDED.has(normalizeSlug(id.slice('product-'.length)))) return true;
   return false;
+}
+
+/** 'R' or 'U' for a product on the legal-exclusion list, otherwise undefined. */
+export function legalExclusionTier(product: { id?: string; slug?: string }): 'R' | 'U' | undefined {
+  if (!isLegallyExcluded(product)) return undefined;
+  const id = product.id?.replace(/^drafts\./, '');
+  const keys = [product.slug, id?.startsWith('product-') ? id.slice('product-'.length) : undefined];
+  return keys.some((k) => k && TIER_R.has(normalizeSlug(k))) ? 'R' : 'U';
 }

@@ -92,7 +92,7 @@ changed until launch day.
       sitemap and in `<head>`.
 - [ ] Canonical URLs use the production domain.
 - [ ] Open Graph images render. Each locale has a generated
-      `/<locale>/opengraph-image`. Product images come from Sanity once real
+      `/og/default-<locale>.png`. Product images come from Sanity once real
       photos exist.
 - [ ] Structured data: Organization and WebSite on the homepage;
       BreadcrumbList on product pages, plus Product, which is emitted **only for

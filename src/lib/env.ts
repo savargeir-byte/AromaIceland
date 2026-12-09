@@ -40,6 +40,8 @@ const serverSchema = z.object({
   APPROVAL_SIGNING_SECRET: z.string().default(''),
   /** Set by Vercel: production | preview | development. Previews are never indexable. */
   VERCEL_ENV: z.string().default(''),
+  /** Host-neutral equivalent of VERCEL_ENV (set in wrangler.jsonc on Cloudflare). */
+  DEPLOY_ENV: z.string().default(''),
   /** Owner's explicit launch switch for search-engine indexing ("true"). Not set anywhere until launch. */
   SITE_INDEXING_APPROVED: z.string().default(''),
   /** Google Search Console HTML-tag verification token (optional; see docs/SEO.md). */
@@ -72,6 +74,7 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     SANITY_REVALIDATE_SECRET: source.SANITY_REVALIDATE_SECRET ?? '',
     APPROVAL_SIGNING_SECRET: source.APPROVAL_SIGNING_SECRET ?? '',
     VERCEL_ENV: source.VERCEL_ENV ?? '',
+    DEPLOY_ENV: source.DEPLOY_ENV ?? '',
     SITE_INDEXING_APPROVED: source.SITE_INDEXING_APPROVED ?? '',
     GOOGLE_SITE_VERIFICATION: source.GOOGLE_SITE_VERIFICATION ?? '',
   });
@@ -127,6 +130,7 @@ export function indexingAllowed(a: {
   contentSource: string;
   sanityProjectId: string;
   vercelEnv: string;
+  deployEnv?: string;
   siteUrl: string;
   ownerApproved: string;
 }): boolean {
@@ -135,6 +139,7 @@ export function indexingAllowed(a: {
     CONTENT_SOURCE: a.contentSource,
     NEXT_PUBLIC_SANITY_PROJECT_ID: a.sanityProjectId,
     VERCEL_ENV: a.vercelEnv,
+    DEPLOY_ENV: a.deployEnv,
     NEXT_PUBLIC_SITE_URL: a.siteUrl,
     SITE_INDEXING_APPROVED: a.ownerApproved,
   }).allowed;
@@ -149,6 +154,7 @@ export function currentIndexing(): IndexingDecision {
     NEXT_PUBLIC_SANITY_PROJECT_ID: publicEnv.NEXT_PUBLIC_SANITY_PROJECT_ID,
     CONTENT_SOURCE: server.CONTENT_SOURCE,
     VERCEL_ENV: server.VERCEL_ENV,
+    DEPLOY_ENV: server.DEPLOY_ENV,
     SITE_INDEXING_APPROVED: server.SITE_INDEXING_APPROVED,
   });
 }

@@ -23,8 +23,10 @@ describe('indexing decision', () => {
     ['preview site env', { NEXT_PUBLIC_SITE_ENV: 'preview' }, 'site-env'],
     ['demonstration content', { CONTENT_SOURCE: 'local' }, 'content-source'],
     ['no Sanity project', { NEXT_PUBLIC_SANITY_PROJECT_ID: '' }, 'sanity-project'],
-    ['Vercel preview with production env copied', { VERCEL_ENV: 'preview' }, 'vercel-env'],
-    ['Vercel development', { VERCEL_ENV: 'development' }, 'vercel-env'],
+    ['Vercel preview with production env copied', { VERCEL_ENV: 'preview' }, 'deploy-env'],
+    ['Vercel development', { VERCEL_ENV: 'development' }, 'deploy-env'],
+    ['Cloudflare preview with production env copied', { DEPLOY_ENV: 'preview' }, 'deploy-env'],
+    ['Cloudflare development', { DEPLOY_ENV: 'development' }, 'deploy-env'],
     ['vercel.app host', { NEXT_PUBLIC_SITE_URL: 'https://aroma-iceland.vercel.app' }, 'site-url'],
     ['workers.dev host', { NEXT_PUBLIC_SITE_URL: 'https://aroma.workers.dev' }, 'site-url'],
     ['http', { NEXT_PUBLIC_SITE_URL: 'http://aromaiceland.com' }, 'site-url'],
@@ -37,7 +39,7 @@ describe('indexing decision', () => {
 
   it('the Vercel preview of this project is blocked on several independent grounds', () => {
     const d = indexingDecision({ NEXT_PUBLIC_SITE_ENV: 'preview', CONTENT_SOURCE: 'local', NEXT_PUBLIC_SANITY_PROJECT_ID: 'iwtlvc0i', VERCEL_ENV: 'preview', NEXT_PUBLIC_SITE_URL: 'https://aroma-iceland.vercel.app' });
-    expect(d.blockers).toEqual(['site-env', 'content-source', 'vercel-env', 'site-url', 'owner-approval']);
+    expect(d.blockers).toEqual(['site-env', 'content-source', 'deploy-env', 'site-url', 'owner-approval']);
   });
 });
 

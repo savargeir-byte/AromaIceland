@@ -72,9 +72,12 @@ export function ogImageFor(image: ImageAsset | undefined, fallbackAlt: string): 
   return { url: url.toString(), ...OG_IMAGE_SIZE, alt };
 }
 
-/** The generated per-locale default card (src/app/[locale]/opengraph-image.tsx). */
+/**
+ * The per-locale default card, a static PNG in public/og/ (rendered once, so no image
+ * generation runs on the server; keeps the Cloudflare Worker small and within its CPU limit).
+ */
 export function defaultOgImage(locale: Locale) {
-  return { url: `${siteUrl}/${locale}/opengraph-image`, ...OG_IMAGE_SIZE, alt: SITE_NAME };
+  return { url: `${siteUrl}/og/default-${locale}.png`, ...OG_IMAGE_SIZE, alt: SITE_NAME };
 }
 
 export function buildMetadata({

@@ -1,0 +1,43 @@
+{
+  // Cloudflare Workers deployment (OpenNext). Workers Free only: no R2, no paid add-ons.
+  // Resource ids are filled in once the customer-owned Cloudflare account exists
+  // (docs/CLOUDFLARE_DEPLOYMENT.md). Secrets are never stored here: `wrangler secret bulk`.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aroma-iceland",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  "services": [
+    // Self-reference used by the cache and the revalidation queue.
+    { "binding": "WORKER_SELF_REFERENCE", "service": "aroma-iceland" }
+  ],
+  "kv_namespaces": [
+    // ISR pages + Sanity data cache.
+    { "binding": "NEXT_INC_CACHE_KV", "id": "00000000000000000000000000000000" }
+  ],
+  "d1_databases": [
+    // revalidateTag() timestamps (Sanity webhook).
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // Public, non-secret runtime values. NEXT_PUBLIC_* are inlined at build time from the
+  // build environment; these keep server-side reads consistent with the build.
+  "vars": {
+    "NEXT_PUBLIC_SITE_ENV": "preview",
+    // Same as the Vercel Preview: repository catalog + approved Sanity products. Switching to
+    // "sanity" (Sanity only) is an owner decision (docs/DEPLOYMENT_VERCEL.md), same build variable.
+    "CONTENT_SOURCE": "local",
+    // Host-neutral VERCEL_ENV (src/lib/seo-indexing.ts): a preview is never indexable.
+    "DEPLOY_ENV": "preview"
+  }
+}

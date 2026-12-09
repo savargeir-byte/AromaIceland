@@ -1018,8 +1018,15 @@ export function mapAnnouncement(raw: RawAnnouncement): Announcement | null {
  * starts or ends, so pages re-render – and re-evaluate isSaleActive – at most
  * SAFETY_NET_SECONDS later. Reads go through the Sanity
  * CDN, so the extra requests stay far inside the Free plan.
+ * CONTENT_SAFETY_NET_SECONDS (60–86400, default 600) lets a host with a write
+ * quota on its cache (Cloudflare Workers KV Free: 1,000 writes/day) re-render
+ * less often; see docs/CLOUDFLARE_DEPLOYMENT.md before changing it.
  */
-const SAFETY_NET_SECONDS = 600;
+export function safetyNetSeconds(raw: string | undefined = process.env.CONTENT_SAFETY_NET_SECONDS): number {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 60 && n <= 86_400 ? n : 600;
+}
+const SAFETY_NET_SECONDS = safetyNetSeconds();
 
 /** Draft mode is only available inside a request; build-time calls (generateStaticParams) return false. */
 async function isDraftMode(): Promise<boolean> {

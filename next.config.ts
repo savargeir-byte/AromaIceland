@@ -129,6 +129,11 @@ const nextConfig: NextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'cdn.sanity.io', pathname: `/images/${process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'iwtlvc0i'}/**` }],
     qualities: [60, 75, 85],
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Cloudflare Workers have no image optimiser: scripts/cf-build.mjs sets IMAGE_LOADER=cdn so
+    // Sanity's image CDN and pre-built local variants do the resizing (src/lib/image-loader.ts).
+    ...(process.env.IMAGE_LOADER === 'cdn'
+      ? { loader: 'custom' as const, loaderFile: './src/lib/image-loader.ts', deviceSizes: [640, 828, 1080, 1280, 1920], imageSizes: [96, 256, 384] }
+      : {}),
   },
   async headers() {
     return [

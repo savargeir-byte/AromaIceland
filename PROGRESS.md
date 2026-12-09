@@ -1,5 +1,21 @@
 # Progress checklist
 
+## Status 2026-12-09 – P0 catalog reconciliation + Cloudflare migration (branch `feat/cloudflare-migration`)
+
+Handover is **not** ready. Not done: merge to `main`, DNS, indexing, Vercel cancellation.
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| P0-a | 112 products / 13 collections reconciled source → Sanity → website | [x] | `reports/catalog-reconciliation.json`: 40 shown, 72 documented restriction, 0 technical, 0 missing |
+| P0-b | Lost category memberships restored in Sanity (45 drafts, refs only, backup first) | [x] | `scripts/sanity/catalog-reconcile.ts --write` |
+| P0-c | Studio shows why each record is not on the website | [x] | `src/sanity/lib/site-visibility.ts` + test |
+| P0-d | Acceptance tests (reconciliation + category navigation) | [x] | `tests/unit/catalog-reconciliation.test.ts`, `tests/e2e/catalog.spec.ts` |
+| P0-e | Owner/legal decision on 72 restricted records | [!] | BLOCKERS V13 (MASTER_TODO_V2 P0.8) |
+| CF-1 | OpenNext build, bundle 2,032 KiB gzip, no secrets in bundle check, CONTENT_SOURCE guard | [x] | `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` |
+| CF-2 | Local Worker e2e (serial): catalog 16, a11y 12, responsive+bag 10 passed | [x] | same |
+| CF-4 | Vercel path regression (`npm run build`, `next start`, full Playwright `--workers=1`) | [x] | 101 passed, 13 skipped (viewport skips), 0 failed; vitest 441/441, tsc + eslint clean, secret scan passed |
+| CF-3 | Deploy to workers.dev, CPU and KV measurements | [!] | Needs the customer's Cloudflare account and token |
+
 ## Status 2026-12-09 – preview approval, SEO, Cloudflare readiness (branch `feat/v3-imagery`)
 
 Not approved and not done: merge to `main`, DNS, production indexing (`SITE_INDEXING_APPROVED` unset). Push goes to `origin` only.

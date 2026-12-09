@@ -17,6 +17,11 @@
  *
  * Source: content-import/raw/products-inventory.json (old product pages, JSON-LD),
  * categories from content-import/inventory/old-site-categories.json.
+ *
+ * Known gap: categories come from the five menu pages only, not from each product's
+ * Wix `categoryIds`, so collections such as Best Seller or Big Bottles were left
+ * without members. Run scripts/sanity/catalog-reconcile.ts --write after this script;
+ * it adds the missing original memberships (done for the 2026-12-09 import).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';

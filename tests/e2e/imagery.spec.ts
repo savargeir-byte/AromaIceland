@@ -67,8 +67,9 @@ test.describe('image-led hero and bento (V3)', () => {
       const requested: { name: string; w: string }[] = [];
       page.on('request', (r) => {
         const url = decodeURIComponent(r.url());
-        const m = url.match(/\/media\/original\/([a-z0-9-]+)\.webp(?:&w=(\d+))?/);
-        if (m) requested.push({ name: m[1]!, w: m[2] ?? 'orig' });
+        // Next optimiser (/_next/image?url=…&w=N) or the Cloudflare loader's variants (/_img/N/…).
+        const m = url.match(/(?:\/_img\/(\d+))?\/media\/original\/([a-z0-9-]+)\.webp(?:&w=(\d+))?/);
+        if (m) requested.push({ name: m[2]!, w: m[1] ?? m[3] ?? 'orig' });
       });
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/is');
@@ -85,15 +86,17 @@ test.describe('image-led hero and bento (V3)', () => {
         await expect.poll(() => tiles.nth(i).evaluate(loaded), { timeout: 15_000 }).toBe(true);
         const src = await tiles.nth(i).evaluate((img: HTMLImageElement) => img.currentSrc);
         // A tile shows either a bundled original photograph or an image the owner uploaded in
-        // Sanity (this project's CDN), both through the Next image optimizer.
-        expect(src).toMatch(/media(%2F|\/)original|cdn\.sanity\.io%2Fimages%2Fiwtlvc0i%2F/);
-        if (!/media(%2F|\/)original/.test(src)) expect(src).toContain('/_next/image?');
+        // Sanity (this project's CDN), resized by the Next optimizer (Vercel, next start) or,
+        // on Cloudflare, by Sanity's image CDN itself (src/lib/image-loader.ts).
+        expect(src).toMatch(/media(%2F|\/)original|cdn\.sanity\.io(%2F|\/)images(%2F|\/)iwtlvc0i(%2F|\/)/);
+        if (!/media(%2F|\/)original/.test(src)) expect(src).toMatch(/\/_next\/image\?|^https:\/\/cdn\.sanity\.io\/images\/iwtlvc0i\/.*[?&]w=\d+/);
         tileSrcs.push(decodeURIComponent(src));
       }
       // The blurred backdrop reuses the hero's srcset (desktop) and is a 1px placeholder on phones,
       // so the hero file is fetched at one width. A bento tile may show the same photograph at its own size.
-      const tileWidths = new Set(tileSrcs.filter((s) => s.includes(`/${heroName}.webp`)).map((s) => s.match(/&w=(\d+)/)?.[1]));
-      const heroW = decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc)).match(/&w=(\d+)/)?.[1] ?? 'orig';
+      const widthOf = (s: string) => s.match(/&w=(\d+)|\/_img\/(\d+)\//)?.slice(1).find(Boolean);
+      const tileWidths = new Set(tileSrcs.filter((s) => s.includes(`/${heroName}.webp`)).map(widthOf));
+      const heroW = widthOf(decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc))) ?? 'orig';
       const heroWidths = new Set(requested.filter((r) => r.name === heroName && (r.w === heroW || !tileWidths.has(r.w))).map((r) => r.w));
       expect([...heroWidths], `${heroName} requested at ${[...heroWidths].join(', ')}`).toEqual([heroW]);
       expect(requested.length).toBeGreaterThan(0);

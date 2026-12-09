@@ -11,7 +11,7 @@ How search engines see the site, and the one switch that lets them in.
 | 1 | `NEXT_PUBLIC_SITE_ENV=production` | `site-env` |
 | 2 | `CONTENT_SOURCE=sanity` (demonstration/repository content is never indexed) | `content-source` |
 | 3 | `NEXT_PUBLIC_SANITY_PROJECT_ID` set | `sanity-project` |
-| 4 | `VERCEL_ENV` is not `preview`/`development` | `vercel-env` |
+| 4 | `VERCEL_ENV` (Vercel) and `DEPLOY_ENV` (Cloudflare, any other host) are not `preview`/`development` | `deploy-env` |
 | 5 | `NEXT_PUBLIC_SITE_URL` is https on a real domain (not localhost, an IP, `*.vercel.app`, `*.workers.dev`, …) | `site-url` |
 | 6 | `SITE_INDEXING_APPROVED=true` — **the owner's launch switch** | `owner-approval` |
 
@@ -45,7 +45,7 @@ Each entry has `is`, `en` and `x-default` (Icelandic) alternates. The sitemap is
 
 - a self-referencing canonical in its own locale;
 - hreflang `is`, `en` and `x-default` → Icelandic;
-- Open Graph and Twitter `summary_large_image` with locale `is_IS`/`en_GB`. Sanity images are cropped server-side to 1200 × 630 around the editor's hotspot; without an image the generated per-locale card (`src/app/[locale]/opengraph-image.tsx`) is used.
+- Open Graph and Twitter `summary_large_image` with locale `is_IS`/`en_GB`. Sanity images are cropped server-side to 1200 × 630 around the editor's hotspot; without an image the static per-locale card (`public/og/default-<locale>.png`) is used.
 
 JSON-LD (`src/lib/json-ld.ts`, `src/components/ui/json-ld.tsx`): Organization/WebSite on the home page, BreadcrumbList, Product + Offer on product pages (price from `pricing.ts`, so an ended sale is never announced), FAQPage on the FAQ.
 

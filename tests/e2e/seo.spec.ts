@@ -9,7 +9,11 @@ test.describe('technical SEO', () => {
     await expect(head.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute('href', /\/is\/vorur\/drywell-flexible-bending-vibrator$/);
     await expect(head.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'en_GB');
     await expect(head.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
-    await expect(head.locator('meta[property="og:image"]').first()).toHaveAttribute('content', /opengraph-image/);
+    const ogImage = head.locator('meta[property="og:image"]').first();
+    await expect(ogImage).toHaveAttribute('content', /\/og\/default-en\.png$/);
+    const card = await page.request.get(new URL((await ogImage.getAttribute('content'))!).pathname);
+    expect(card.status()).toBe(200);
+    expect(card.headers()['content-type']).toBe('image/png');
     await expect(page).toHaveTitle('Drywell Flexible Bending Vibrator · Aroma Iceland');
   });
 

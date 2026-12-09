@@ -9,8 +9,9 @@
  * A deployment may be indexed only when ALL of these hold:
  *  1. NEXT_PUBLIC_SITE_ENV=production
  *  2. CONTENT_SOURCE=sanity and a Sanity project id (demonstration content is never indexed)
- *  3. VERCEL_ENV is not `preview` / `development` (a Vercel preview stays noindex even if
- *     someone copies NEXT_PUBLIC_SITE_ENV=production onto it)
+ *  3. The host's deployment environment is not `preview` / `development`: VERCEL_ENV on
+ *     Vercel, DEPLOY_ENV anywhere else (Cloudflare sets it in wrangler.jsonc). A preview
+ *     stays noindex even if someone copies NEXT_PUBLIC_SITE_ENV=production onto it.
  *  4. NEXT_PUBLIC_SITE_URL is an https URL on a real domain (not localhost, an IP address
  *     or a platform preview host such as *.vercel.app / *.workers.dev)
  *  5. SITE_INDEXING_APPROVED=true: the owner's explicit launch switch (server-only)
@@ -30,12 +31,14 @@ export interface IndexingEnv {
   NEXT_PUBLIC_SANITY_PROJECT_ID?: string;
   CONTENT_SOURCE?: string;
   VERCEL_ENV?: string;
+  /** Host-neutral deployment environment (production | preview | development). */
+  DEPLOY_ENV?: string;
   SITE_INDEXING_APPROVED?: string;
   /** Accept process.env directly (other variables are ignored). */
   [key: string]: string | undefined;
 }
 
-export type IndexingBlocker = 'site-env' | 'content-source' | 'sanity-project' | 'vercel-env' | 'site-url' | 'owner-approval';
+export type IndexingBlocker = 'site-env' | 'content-source' | 'sanity-project' | 'deploy-env' | 'site-url' | 'owner-approval';
 
 export interface IndexingDecision {
   /** True only when every condition holds. Request-level host checks still apply. */
@@ -70,7 +73,7 @@ export function indexingDecision(env: IndexingEnv): IndexingDecision {
   if (env.NEXT_PUBLIC_SITE_ENV !== 'production') blockers.push('site-env');
   if (env.CONTENT_SOURCE !== 'sanity') blockers.push('content-source');
   if (!env.NEXT_PUBLIC_SANITY_PROJECT_ID) blockers.push('sanity-project');
-  if (env.VERCEL_ENV === 'preview' || env.VERCEL_ENV === 'development') blockers.push('vercel-env');
+  if ([env.VERCEL_ENV, env.DEPLOY_ENV].some((e) => e === 'preview' || e === 'development')) blockers.push('deploy-env');
   if (!canonicalHost) blockers.push('site-url');
   if (env.SITE_INDEXING_APPROVED?.trim().toLowerCase() !== 'true') blockers.push('owner-approval');
   return { allowed: blockers.length === 0, blockers, canonicalHost };

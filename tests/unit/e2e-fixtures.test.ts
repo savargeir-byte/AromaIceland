@@ -14,6 +14,8 @@ describe('fixture guard (never served to visitors)', () => {
     expect(e2eFixturesEnabled({ ...on, E2E_FIXTURES: 'true' })).toBe(false);
     expect(e2eFixturesEnabled({ ...on, VERCEL: '1' })).toBe(false);
     expect(e2eFixturesEnabled({ ...on, VERCEL_ENV: 'preview' })).toBe(false);
+    expect(e2eFixturesEnabled({ ...on, DEPLOY_ENV: 'preview' })).toBe(false);
+    expect(e2eFixturesEnabled({ ...on, WORKERS_CI: '1' })).toBe(false);
     expect(e2eFixturesEnabled({ ...on, NEXT_PUBLIC_SITE_ENV: 'production' })).toBe(false);
   });
   it('a production build needs the explicit CI_E2E marker', () => {
