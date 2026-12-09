@@ -82,7 +82,10 @@ test.describe('image-led hero and bento (V3)', () => {
       for (let i = 0; i < (await tiles.count()); i++) {
         await expect.poll(() => tiles.nth(i).evaluate(loaded), { timeout: 15_000 }).toBe(true);
         const src = await tiles.nth(i).evaluate((img: HTMLImageElement) => img.currentSrc);
-        expect(src).toMatch(/media(%2F|\/)original/);
+        // A tile shows either a bundled original photograph or an image the owner uploaded in
+        // Sanity (this project's CDN), both through the Next image optimizer.
+        expect(src).toMatch(/media(%2F|\/)original|cdn\.sanity\.io%2Fimages%2Fiwtlvc0i%2F/);
+        if (!/media(%2F|\/)original/.test(src)) expect(src).toContain('/_next/image?');
         tileSrcs.push(decodeURIComponent(src));
       }
       // The blurred backdrop reuses the hero's srcset (desktop) and is a 1px placeholder on phones,

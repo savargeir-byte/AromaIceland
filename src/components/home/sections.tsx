@@ -18,6 +18,7 @@ import { isOnSale } from '@/lib/catalog';
 import { BentoSection } from './bento';
 import { BentoTilt } from './bento-tilt';
 import { Reveal } from '@/components/ui/reveal';
+import { SectionBackdrop, sectionVisual } from './section-backdrop';
 
 export interface HomeData {
   products: Product[];
@@ -76,19 +77,24 @@ function Wrap({
   tone?: 'plain' | 'raised';
   className?: string;
 }) {
+  const look = sectionVisual(section);
   return (
     <section
       aria-labelledby={`${id}-title`}
       data-section={id}
       data-lighting={section.lighting ?? 'steel'}
-      className={cn('relative isolate py-10 md:py-14 xl:py-16', tone === 'raised' && 'section-raised py-14 md:py-20 xl:py-24', className)}
+      className={cn('home-section relative isolate py-10 md:py-14 xl:py-16', tone === 'raised' && 'section-raised py-14 md:py-20 xl:py-24', className)}
+      {...look.attrs}
+      style={look.style}
     >
       {tone === 'raised' ? (
         <>
-          <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
-          <div aria-hidden className="absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_0%,var(--l3),transparent_70%)] opacity-60" />
+          <div aria-hidden className="deco rule-glow absolute inset-x-0 top-0" />
+          <div aria-hidden className="deco absolute inset-0 -z-10 bg-[radial-gradient(50%_60%_at_85%_0%,var(--l3),transparent_70%)] opacity-60" />
         </>
       ) : null}
+      {/* The raised tone already carries the steel light; other treatments layer on top. */}
+      {tone === 'raised' && look.background === 'steel' ? null : <SectionBackdrop section={section} background={look.background} />}
       {children}
     </section>
   );
@@ -255,17 +261,51 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
           }
 
           case 'about':
+            if (layout === 'split') {
+              // Editorial collage (P04): the photograph bleeds off the left edge of the
+              // screen, an offset silver frame sits behind it and the copy overlaps it on
+              // a dark glass plate. Phones: full-bleed photo, copy plate rising over it.
+              return (
+                <Wrap key={s.key} id={id} section={s} className="overflow-x-clip">
+                  <div className="container-page about-collage">
+                    <div className="about-media">
+                      <div aria-hidden className="deco about-frame" />
+                      <div className="photo-drift-wrap absolute inset-0">
+                        <ArtPanel section={s} uid={`${id}-art`} className="about-photo h-full w-full" />
+                      </div>
+                      {s.eyebrow ? (
+                        <p aria-hidden className="deco about-mark">
+                          {s.eyebrow}
+                        </p>
+                      ) : null}
+                    </div>
+                    <Reveal index={1} className="about-copy">
+                      {s.eyebrow ? <p className="eyebrow eyebrow-rule mb-5">{s.eyebrow}</p> : null}
+                      <h2 id={`${id}-title`} className="font-display text-display-xl text-fg">
+                        <AccentTitle text={s.title} />
+                      </h2>
+                      <div className="mt-8 space-y-5 text-lg leading-relaxed text-fg-muted">
+                        {s.body?.map((p, i) => (
+                          <p key={i} className={i === 0 ? 'text-xl text-fg-soft' : undefined}>
+                            {p}
+                          </p>
+                        ))}
+                      </div>
+                      {s.cta ? (
+                        <ButtonLink href={s.cta.href} variant="secondary" size="lg" className="mt-10">
+                          {s.cta.label}
+                        </ButtonLink>
+                      ) : null}
+                    </Reveal>
+                  </div>
+                </Wrap>
+              );
+            }
             return (
               <Wrap key={s.key} id={id} section={s}>
-                <div
-                  className={cn(
-                    'container-page grid items-center gap-10 lg:gap-20',
-                    layout === 'split' ? 'lg:grid-cols-[1.05fr_1fr]' : 'max-w-4xl text-center',
-                  )}
-                >
-                  {layout === 'split' ? <ArtPanel section={s} uid={`${id}-art`} className="aspect-[4/5] max-lg:order-2 lg:aspect-[5/6]" /> : null}
+                <div className="container-page grid max-w-4xl items-center gap-10 text-center lg:gap-20">
                   <Reveal index={1}>
-                    {s.eyebrow ? <p className={cn('eyebrow mb-5', layout === 'split' && 'eyebrow-rule')}>{s.eyebrow}</p> : null}
+                    {s.eyebrow ? <p className="eyebrow mb-5">{s.eyebrow}</p> : null}
                     <h2 id={`${id}-title`} className="font-display text-display-xl text-fg">
                       <AccentTitle text={s.title} />
                     </h2>
@@ -335,6 +375,51 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
             // Spotlight = an image-led, cinematic card: the section photograph fills the
             // right of the frame (feathered into the copy side) and drifts slowly with scroll.
             const imageLed = layout === 'spotlight' && photo;
+            if (imageLed) {
+              // Full-bleed photography band (P04): no box. The photograph fills the right
+              // of the screen behind a diagonal, silver-edged cut and drifts with scroll;
+              // the copy sits on the dark side. Phones: photo band on top, cut on the diagonal.
+              const look = sectionVisual(s);
+              return (
+                <section
+                  key={s.key}
+                  aria-labelledby={`${id}-title`}
+                  data-section={id}
+                  data-lighting={s.lighting ?? 'steel'}
+                  className="home-section delivery-band relative isolate overflow-hidden"
+                  data-testid="delivery-spotlight"
+                  {...look.attrs}
+                  style={look.style}
+                >
+                  <SectionBackdrop section={{ ...s, image: undefined }} background={look.background === 'photo' ? 'none' : look.background} />
+                  <div aria-hidden className="delivery-band-media">
+                    <div className="delivery-band-inner">
+                      <div className="photo-drift absolute inset-0">
+                        <ContentImage image={photo} decorative sizes="(min-width: 768px) 64vw, 100vw" className="object-[50%_22%]" />
+                      </div>
+                      <div className="spotlight-light" />
+                      <div className="light-shafts" />
+                    </div>
+                  </div>
+                  <div aria-hidden className="deco rule-glow absolute inset-x-0 top-0 opacity-60" />
+                  <div aria-hidden className="deco rule-glow absolute inset-x-0 bottom-0 opacity-60" />
+                  <div className="container-page relative z-[1] flex flex-col justify-center pb-16 md:min-h-[36rem] md:py-24 lg:min-h-[40rem]">
+                    <Reveal index={0} className="delivery-band-copy">
+                      {s.eyebrow ? <p className="eyebrow eyebrow-rule mb-5">{s.eyebrow}</p> : null}
+                      <h2 id={`${id}-title`} className="font-display text-display-xl text-fg">
+                        <AccentTitle text={s.title} />
+                      </h2>
+                      {s.intro ? <p className="mt-6 max-w-xl text-lg leading-relaxed text-fg-soft">{s.intro}</p> : null}
+                      {s.cta ? (
+                        <ButtonLink href={s.cta.href} className="mt-10 self-start" size="lg">
+                          {s.cta.label}
+                        </ButtonLink>
+                      ) : null}
+                    </Reveal>
+                  </div>
+                </section>
+              );
+            }
             return (
               <Wrap key={s.key} id={id} section={s}>
                 <div className="container-page" data-tilt-group>
@@ -445,23 +530,30 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
               </Wrap>
             );
 
-          case 'imageBand':
+          case 'imageBand': {
             // Edge-to-edge lifestyle photograph between sections (no image, no band).
             if (!s.image?.url) return null;
+            const look = sectionVisual(s);
             return (
               <section
                 key={s.key}
                 aria-labelledby={`${id}-title`}
                 data-section={id}
                 data-lighting={s.lighting ?? 'midnight'}
-                className="image-band relative isolate overflow-hidden"
+                className="home-section image-band relative isolate overflow-hidden"
+                {...look.attrs}
+                style={look.style}
               >
                 <div className="image-band-media absolute -z-10">
                   <ArtDirectedImage image={s.image} mobileImage={s.mobileImage} sizes="100vw" decorative />
                 </div>
                 <div aria-hidden className="image-band-scrim absolute inset-0 -z-10" />
-                <div aria-hidden className="steel-sweep absolute inset-0 -z-10 opacity-70" />
-                <div aria-hidden className="rule-glow absolute inset-x-0 top-0 opacity-60" />
+                <div aria-hidden className="deco steel-sweep absolute inset-0 -z-10 opacity-70" />
+                {look.background === 'none' || look.background === 'photo' ? null : (
+                  <SectionBackdrop section={s} background={look.background === 'steel' ? 'shafts' : look.background} />
+                )}
+                <div aria-hidden className="deco rule-glow absolute inset-x-0 top-0 opacity-60" />
+                <div aria-hidden className="deco image-band-glint" />
                 <div className="container-page flex min-h-[28rem] flex-col justify-end py-16 md:min-h-[42rem] md:py-24">
                   <Reveal index={0} className="max-w-2xl">
                     {s.eyebrow ? <p className="eyebrow eyebrow-rule mb-5">{s.eyebrow}</p> : null}
@@ -478,6 +570,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
                 </div>
               </section>
             );
+          }
 
           default:
             return null;

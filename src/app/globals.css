@@ -8,34 +8,43 @@
    Text stays near-white for maximum contrast.
    Rules and rationale: design-system/aroma-iceland/MASTER.md
 
-   Contrast (WCAG 2.2, on ink-900 #05080c / ink-800 #0c1218 / ink-700 #121920):
-     fg        #f3f6fa  ≥ 17:1
-     fg-soft   #d3dbe5  ≥ 12:1   body copy over photographs
-     fg-muted  #aab4c3  ≥ 8.5:1  secondary text
-     fg-subtle #94a0b2  ≥ 6.7:1  tertiary text, captions
-     accent-soft #8fb8de ≥ 8.5:1 text accent, links, focus rings
-   accent #5b8db8 is for fills, borders and glows only; white text sits on
-   accent-strong #2f5d8a (6.9:1) or the primary gradient.
+   WOW polish (v4): a richer, more expressive Midnight Steel – deeper
+   surfaces (#06080D / #0E141B / #131A22), steel #1F3A5F and midnight
+   #10263F washes, cobalt #3B82F6 and sky #60A5FA used as LIGHT (glows,
+   rims, shafts – never small text) and a brighter silver highlight.
+
+   Contrast (WCAG 2.2, worst case on ink-700 #131A22; measured, see
+   design-system/aroma-iceland/evidence/WOW_POLISH.md):
+     fg          #f3f7fb  ≥ 16:1
+     fg-soft     #d3dbe5  ≥ 12:1   body copy over photographs
+     fg-muted    #aab4c3  ≥ 8.4:1  secondary text
+     fg-subtle   #94a0b2  ≥ 6.6:1  tertiary text, captions
+     accent-soft #93c0ee  ≥ 9.2:1  text accent, links, focus rings
+     sky         #60a5fa  ≥ 6.9:1  (large display accents only)
+   accent #3b82f6 is for fills, borders and glows only; white text sits on
+   accent-strong #2a5d9f (6.6:1) or the primary gradient (≥ 4.9:1).
    ------------------------------------------------------------------ */
 @theme {
   /* Colour – surfaces */
-  --color-ink-950: #03050a;
-  --color-ink-900: #05080c; /* main background */
-  --color-ink-800: #0c1218; /* secondary background */
-  --color-ink-700: #121920; /* cards */
+  --color-ink-950: #030509;
+  --color-ink-900: #06080d; /* main background */
+  --color-ink-800: #0e141b; /* secondary background */
+  --color-ink-700: #131a22; /* cards */
   --color-ink-600: #19222d;
   --color-ink-500: #233140;
   --color-line: rgb(150 175 200 / 0.16);
   --color-line-strong: rgb(150 175 200 / 0.28);
 
   /* Colour – steel accents */
-  --color-steel: #1a2e46; /* steel blue: deep fills, washes */
-  --color-midnight: #0e1e32; /* midnight blue: section tints */
-  --color-accent: #5b8db8; /* fills, borders, glows (not small text) */
-  --color-accent-strong: #2f5d8a; /* fills under small white text */
-  --color-accent-soft: #8fb8de; /* accent steel: text accent, focus */
+  --color-steel: #1f3a5f; /* steel blue: deep fills, washes */
+  --color-midnight: #10263f; /* midnight blue: section tints */
+  --color-accent: #3b82f6; /* cobalt: fills, borders, glows (not small text) */
+  --color-accent-strong: #2a5d9f; /* fills under small white text */
+  --color-accent-soft: #93c0ee; /* accent steel: text accent, focus */
   --color-accent-pale: #dbe6f1; /* display accent (solid fallback of the steel gradient) */
-  --color-accent-glow: rgb(143 184 222 / 0.22);
+  --color-accent-glow: rgb(96 165 250 / 0.24);
+  --color-sky: #60a5fa; /* bright steel light: rims, shafts, large display accents */
+  --color-silver-bright: #e9f0f8; /* specular highlight on edges and reflections */
 
   /* Colour – Icelandic landscape tones (small accents, never body text) */
   --color-silver: #c9d6e4; /* metallic rules, numerals */
@@ -45,7 +54,7 @@
   --color-ember: #c8643b; /* one lava spark per view */
 
   /* Colour – text */
-  --color-fg: #f3f6fa;
+  --color-fg: #f3f7fb;
   --color-fg-soft: #d3dbe5;
   --color-fg-muted: #aab4c3;
   --color-fg-subtle: #94a0b2;
@@ -107,7 +116,7 @@
 @property --l1 {
   syntax: '<color>';
   inherits: true;
-  initial-value: rgb(91 141 184 / 0.42);
+  initial-value: rgb(70 130 205 / 0.44);
 }
 @property --l2 {
   syntax: '<color>';
@@ -117,7 +126,7 @@
 @property --l3 {
   syntax: '<color>';
   inherits: true;
-  initial-value: rgb(26 46 70 / 0.72);
+  initial-value: rgb(31 58 95 / 0.72);
 }
 
 /* ------------------------------------------------------------------
@@ -149,8 +158,9 @@
     overflow-x: clip;
     /* Ambient steel light on every page (static, fixed). */
     background:
-      radial-gradient(60rem 40rem at 100% -10%, rgb(26 46 70 / 0.32), transparent 70%),
-      radial-gradient(50rem 40rem at -10% 60%, rgb(14 30 50 / 0.38), transparent 70%),
+      radial-gradient(60rem 40rem at 100% -10%, rgb(31 58 95 / 0.36), transparent 70%),
+      radial-gradient(50rem 40rem at -10% 60%, rgb(16 38 63 / 0.42), transparent 70%),
+      radial-gradient(40rem 30rem at 60% 110%, rgb(59 130 246 / 0.06), transparent 70%),
       var(--color-ink-900);
     background-attachment: fixed;
   }
@@ -347,12 +357,12 @@
     isolation: isolate;
     overflow: hidden;
     color: #fff;
-    background: linear-gradient(180deg, #3f6f9c 0%, #366592 50%, #2f5d8a 100%);
+    background: linear-gradient(180deg, #3a72b8 0%, #2a5d9f 52%, #1f4a85 100%);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
       inset 0 -1px 0 rgb(0 0 0 / 0.25),
-      0 0 0 1px rgb(143 184 222 / 0.35),
-      0 12px 32px -12px rgb(91 141 184 / 0.75);
+      0 0 0 1px rgb(147 192 238 / 0.38),
+      0 12px 32px -12px rgb(59 130 246 / 0.7);
   }
   .btn-primary::after {
     content: '';
@@ -367,8 +377,8 @@
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.32),
       inset 0 -1px 0 rgb(0 0 0 / 0.25),
-      0 0 0 1px rgb(160 196 230 / 0.6),
-      0 18px 44px -12px rgb(91 141 184 / 0.9);
+      0 0 0 1px rgb(147 192 238 / 0.65),
+      0 18px 44px -12px rgb(59 130 246 / 0.85);
     transform: translateY(-1px);
   }
   .btn-primary:is(:hover, :focus-visible)::after {
@@ -423,14 +433,14 @@
   /* Lighting presets: shared by hero scenes, bento tiles and sections.
      Legacy V2 names are aliased so stored content never renders unlit. */
   :is([data-lighting='steel'], [data-lighting='amethyst']) {
-    --l1: rgb(91 141 184 / 0.42);
-    --l2: rgb(201 214 228 / 0.2);
-    --l3: rgb(26 46 70 / 0.72);
+    --l1: rgb(70 130 205 / 0.44);
+    --l2: rgb(214 226 240 / 0.2);
+    --l3: rgb(31 58 95 / 0.72);
   }
   [data-lighting='midnight'] {
-    --l1: rgb(47 93 138 / 0.5);
-    --l2: rgb(143 184 222 / 0.14);
-    --l3: rgb(14 30 50 / 0.82);
+    --l1: rgb(42 93 159 / 0.52);
+    --l2: rgb(147 192 238 / 0.15);
+    --l3: rgb(16 38 63 / 0.85);
   }
   :is([data-lighting='graphite'], [data-lighting='dusk']) {
     --l1: rgb(112 128 150 / 0.36);
@@ -438,7 +448,7 @@
     --l3: rgb(35 49 64 / 0.72);
   }
   :is([data-lighting='cobalt'], [data-lighting='nebula']) {
-    --l1: rgb(63 111 156 / 0.55);
+    --l1: rgb(59 130 246 / 0.46);
     --l2: rgb(159 211 214 / 0.16);
     --l3: rgb(26 46 70 / 0.78);
   }
@@ -468,7 +478,10 @@
 
   /* ---------------- Cinematic hero ---------------- */
   .hero {
-    --hero-speed: 1;
+    /* Owner speed (Hreyfing → Hraði) × owner intensity (Útlit og hreyfing → Hreyfing). */
+    --speed-base: 1;
+    --intensity-slow: 1;
+    --hero-speed: calc(var(--speed-base) * var(--intensity-slow));
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -476,10 +489,16 @@
     min-height: min(54rem, 100svh);
   }
   .hero[data-speed='slow'] {
-    --hero-speed: 1.6;
+    --speed-base: 1.6;
   }
   .hero[data-speed='lively'] {
-    --hero-speed: 0.65;
+    --speed-base: 0.65;
+  }
+  .hero[data-intensity='subtle'] {
+    --intensity-slow: 1.8;
+  }
+  .hero[data-intensity='expressive'] {
+    --intensity-slow: 0.7;
   }
 
   .hero-scene {
@@ -1279,27 +1298,29 @@
     background: var(--color-accent-soft);
     box-shadow: 0 0 10px var(--color-accent-soft);
   }
+  /* The description is always visible (never hover-only information): two
+     lines on compact tiles, the full sentence on hover/focus and on wide tiles. */
   .bento-desc {
     display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition:
-      grid-template-rows 0.6s var(--ease-premium),
-      opacity 0.6s;
+    grid-template-rows: 1fr;
+    opacity: 0.92;
+    transition: opacity 0.6s;
   }
   .bento-desc > * {
     overflow: hidden;
   }
-  .bento-tile:is([data-size='feature'], [data-size='wide']) .bento-desc,
-  .bento-card:is(:hover, :focus-visible) .bento-desc {
-    grid-template-rows: 1fr;
-    opacity: 1;
+  .bento-desc p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
-  @media (hover: none) {
-    .bento-desc {
-      grid-template-rows: 1fr;
-      opacity: 1;
-    }
+  .bento-tile:is([data-size='feature'], [data-size='wide']) .bento-desc p,
+  .bento-card:is(:hover, :focus-visible) .bento-desc p {
+    -webkit-line-clamp: 4;
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-desc {
+    opacity: 1;
   }
   .bento-arrow {
     position: absolute;
@@ -1730,7 +1751,7 @@
      once they scroll into view. Only the "in" step is animated. */
   [data-reveal='pending'] {
     opacity: 0;
-    transform: translateY(32px);
+    transform: translateY(var(--reveal-y, 32px));
   }
   [data-reveal='in'] {
     transition:
@@ -2075,4 +2096,942 @@
 }
 @keyframes hero-lift {
   to { transform: translate3d(0, -12%, 0); opacity: 0; }
+}
+
+/* ==================================================================
+   WOW POLISH (v4) – expressive Midnight Steel
+   Rules, UI/UX Pro Max sources and measurements:
+   design-system/aroma-iceland/MASTER.md §8 and evidence/WOW_POLISH.md.
+   Everything below animates transform/opacity only, pauses with the hero,
+   scales with the owner's animation intensity (data-intensity) and is
+   switched off by prefers-reduced-motion (block at the end).
+   ================================================================== */
+@layer components {
+  /* ---------------- Light shafts (hero, bands, page headers) ---------------- */
+  .light-shafts {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .light-shafts::before,
+  .light-shafts::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: 44%;
+    width: 30%;
+    height: 180%;
+    transform-origin: 50% 0;
+    transform: rotate(24deg);
+    background: linear-gradient(90deg, transparent, rgb(147 192 238 / 0.06) 26%, rgb(233 240 248 / 0.12) 50%, rgb(147 192 238 / 0.05) 74%, transparent);
+    filter: blur(14px);
+    animation: shaft-sway 19s ease-in-out infinite alternate;
+  }
+  .light-shafts::after {
+    left: 66%;
+    width: 13%;
+    opacity: 0.85;
+    animation-duration: 27s;
+    animation-delay: -9s;
+  }
+  [data-intensity='subtle'] .light-shafts::before,
+  [data-intensity='subtle'] .light-shafts::after {
+    animation-duration: 40s;
+  }
+  [data-intensity='expressive'] .light-shafts::before,
+  [data-intensity='expressive'] .light-shafts::after {
+    animation-duration: 11s;
+  }
+  [data-intensity='expressive'] .light-shafts {
+    filter: brightness(1.35);
+  }
+
+  /* Rotating specular light used for animated edges (transform-only: a large
+     conic square spins under a 1–1.5px ring mask). */
+  .spec-ring {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+    border-radius: inherit;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+
+  /* ---------------- Hero additions ---------------- */
+  .hero-shafts {
+    opacity: 1;
+  }
+  .hero-shafts::before {
+    background: linear-gradient(90deg, transparent, rgb(147 192 238 / 0.1) 26%, rgb(233 240 248 / 0.2) 50%, rgb(147 192 238 / 0.08) 74%, transparent);
+  }
+  @media (min-width: 64rem) {
+    /* The ghost of the photograph behind the copy: a touch brighter and cooler. */
+    .hero-photo img {
+      opacity: 0.4;
+    }
+    /* The waiting scene is a small satellite frame overlapping the deck's
+       lower-left corner – in front of the main photograph, on its own
+       parallax plane – and grows into place on the next scene change. */
+    .hero-card[data-pos='next'] {
+      z-index: 4;
+      opacity: 1;
+      transform: translate3d(calc(-36% + var(--px, 0) * 22px), calc(31% + var(--py, 0) * 16px), 90px) scale(0.36) rotate(-5deg);
+      box-shadow:
+        inset 0 0 0 2px rgb(233 240 248 / 0.28),
+        0 50px 90px -30px rgb(0 0 0 / 0.95),
+        0 30px 80px -40px rgb(59 130 246 / 0.6);
+    }
+    .hero-card[data-pos='next']::after {
+      background:
+        linear-gradient(180deg, rgb(219 230 241 / 0.14), transparent 30%),
+        linear-gradient(to top, rgb(3 5 9 / 0.45), transparent 40%);
+    }
+  }
+  /* Hero background treatment (Studio: Aðalmynd → Bakgrunnur). */
+  .hero[data-bg='aurora'] .hero-shafts,
+  .hero[data-bg='steel'] .hero-shafts,
+  .hero[data-bg='none'] .hero-shafts,
+  .hero:is([data-bg='shafts'], [data-bg='steel'], [data-bg='none']) :is(.hero-aurora, .hero-mist) {
+    display: none;
+  }
+  .hero[data-bg='steel'] .hero-light {
+    animation: none;
+  }
+  .hero[data-bg='none'] .hero-atmos {
+    display: none;
+  }
+  .hero[data-intensity='subtle'] .hero-aurora {
+    opacity: 0.38;
+  }
+  .hero[data-intensity='expressive'] .hero-aurora {
+    opacity: 0.72;
+  }
+  /* Hero composition (Studio: Aðalmynd → Útlitssnið). */
+  .hero[data-visual='minimal'] :is(.hero-atmos, .hero-layers, .hero-dust, .hero-frame) {
+    display: none;
+  }
+  .hero[data-visual='minimal'] .hero-scene[data-active] .hero-photo {
+    animation: none;
+  }
+  @media (min-width: 64rem) {
+    .hero:is([data-visual='immersive'], [data-visual='minimal']) .hero-photo img {
+      filter: saturate(0.95) brightness(0.82);
+      opacity: 1;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+  }
+
+  /* Phones and tablets: a fine silver frame inset from the screen edges. */
+  .hero-frame {
+    position: absolute;
+    inset: calc(var(--header-h) + 0.5rem) 0.6rem 0.6rem;
+    border: 1px solid rgb(201 214 228 / 0.13);
+    border-radius: 1.35rem;
+    box-shadow: inset 0 0 80px rgb(3 5 9 / 0.35);
+  }
+  .hero-frame::before {
+    /* a short specular highlight on the frame's top edge */
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 12%;
+    width: 38%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(233 240 248 / 0.7), transparent);
+  }
+  @media (min-width: 64rem) {
+    .hero-frame {
+      display: none;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    /* Silver orbit ring with a light that travels around it. */
+    .hero-deck-ring {
+      inset: -7% -12% -6% 0%;
+      padding: 1px;
+      border-radius: 50%;
+      opacity: 0.9;
+    }
+    .hero-deck-ring,
+    .hero-card-rim {
+      position: absolute;
+      overflow: hidden;
+      pointer-events: none;
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+    }
+    .hero-deck-ring::before {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      background: conic-gradient(from 0deg, transparent 0 60%, rgb(147 192 238 / 0.35) 70%, rgb(233 240 248 / 0.85) 76%, rgb(96 165 250 / 0.4) 80%, transparent 88%);
+      animation: spin calc(30s * var(--hero-speed)) linear infinite;
+    }
+    /* Animated rim light around the active photograph. */
+    .hero-card-rim {
+      inset: 0;
+      z-index: 3;
+      padding: 1.5px;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 1.2s var(--ease-cinema);
+    }
+    .hero-card[data-pos='active'] .hero-card-rim {
+      opacity: 1;
+    }
+    .hero-card-rim::before {
+      content: '';
+      position: absolute;
+      inset: -60%;
+      background: conic-gradient(from 90deg, transparent 0 66%, rgb(147 192 238 / 0.3) 76%, rgb(233 240 248 / 0.95) 84%, rgb(96 165 250 / 0.55) 89%, transparent 95%);
+      animation: spin calc(14s * var(--hero-speed)) linear infinite;
+    }
+    /* A pool of steel light and a travelling glint under the deck (the "floor"). */
+    .hero-floor {
+      position: absolute;
+      left: 6%;
+      right: -8%;
+      bottom: -10%;
+      height: 16%;
+      pointer-events: none;
+      background: radial-gradient(50% 50% at 60% 30%, var(--l1), transparent 72%);
+      opacity: 0.75;
+    }
+    .hero-floor::after {
+      content: '';
+      position: absolute;
+      left: 8%;
+      right: 0;
+      top: 26%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgb(233 240 248 / 0.7) 50%, transparent);
+      animation: glint calc(10s * var(--hero-speed)) ease-in-out infinite alternate;
+    }
+    /* The photograph's reflection on that floor (Chromium/WebKit; harmless elsewhere). */
+    @supports (-webkit-box-reflect: below 0px) {
+      .hero-card[data-pos='active'] {
+        -webkit-box-reflect: below 18px linear-gradient(transparent 78%, rgb(0 0 0 / 0.2));
+      }
+    }
+  }
+  .hero[data-playing='false'] .hero-deck-ring::before,
+  .hero[data-playing='false'] .hero-card-rim::before,
+  .hero[data-playing='false'] .hero-floor::after,
+  .hero[data-playing='false'] .light-shafts::before,
+  .hero[data-playing='false'] .light-shafts::after {
+    animation-play-state: paused;
+  }
+
+  /* Independent scroll depth: the backdrop sinks (0.3), the light drifts
+     (0.6), the copy lifts (1.0) and the deck and floating objects rise
+     fastest – each layer moves at its own speed as the hero leaves. */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero:not([data-intensity='off']) .hero-atmos {
+        animation: atmos-drift linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+      .hero:not([data-intensity='off']) .hero-deck {
+        animation: deck-rise linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+      .hero:not([data-intensity='off']) .hero-layers {
+        animation: layers-rise linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+      .hero[data-intensity='off'] :is(.hero-backdrop, .hero-scroll-out) {
+        animation: none;
+      }
+    }
+  }
+
+  /* ---------------- Bento: per-tile treatments, edge light, spotlight ---------------- */
+  .bento-edge {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    padding: 1.5px;
+    border-radius: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s;
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+  }
+  .bento-edge::before {
+    content: '';
+    position: absolute;
+    inset: -80%;
+    background: conic-gradient(from 0deg, transparent 0 58%, rgb(147 192 238 / 0.45) 70%, rgb(233 240 248 / 0.95) 79%, rgb(96 165 250 / 0.6) 85%, transparent 93%);
+    animation: spin 4.5s linear infinite paused;
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-edge {
+    opacity: 1;
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-edge::before {
+    animation-play-state: running;
+  }
+  /* A crisp spotlight that follows the pointer (centre on keyboard focus). */
+  .bento-spot {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: radial-gradient(17rem circle at var(--mx, 50%) var(--my, 38%), rgb(233 240 248 / 0.17), rgb(147 192 238 / 0.06) 42%, transparent 70%);
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-spot {
+    opacity: 1;
+  }
+  /* Tile index: a small engraved chip… */
+  .bento-index {
+    position: absolute;
+    z-index: 3;
+    top: clamp(0.85rem, 1.6vw, 1.35rem);
+    left: clamp(0.85rem, 1.6vw, 1.35rem);
+    display: inline-flex;
+    align-items: center;
+    height: 1.75rem;
+    padding-inline: 0.6rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    background: rgb(6 8 13 / 0.42);
+    color: rgb(233 240 248 / 0.82);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(8px);
+    transition:
+      transform 0.6s var(--ease-premium),
+      color 0.5s,
+      -webkit-text-stroke-color 0.5s;
+  }
+  .bento-tile[data-place='top-left'] .bento-index {
+    top: auto;
+    bottom: clamp(0.85rem, 1.6vw, 1.35rem);
+  }
+  /* …or, on "numeral" tiles, a large outlined serif numeral. */
+  .bento-tile[data-treatment='numeral'] .bento-index {
+    top: 0.15rem;
+    left: 0.85rem;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    backdrop-filter: none;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(4.5rem, 8vw, 8rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(233 240 248 / 0.42);
+  }
+  .bento-tile[data-treatment='numeral'] .bento-card:is(:hover, :focus-visible) .bento-index {
+    transform: translateY(-4px);
+    -webkit-text-stroke-color: rgb(147 192 238 / 0.9);
+  }
+  /* Steel duotone: colour returns on hover/focus (touch screens always see colour). */
+  @media (hover: hover) {
+    .bento-tile[data-treatment='duotone'] .bento-media img {
+      filter: grayscale(1) contrast(1.06) brightness(0.82);
+    }
+    .bento-tile[data-treatment='duotone'] .bento-media::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, rgb(59 130 246 / 0.45), rgb(16 38 63 / 0.75));
+      mix-blend-mode: color;
+      transition: opacity 0.8s;
+    }
+    .bento-tile[data-treatment='duotone'] .bento-card:is(:hover, :focus-visible) .bento-media img {
+      filter: grayscale(0) brightness(1);
+    }
+    .bento-tile[data-treatment='duotone'] .bento-card:is(:hover, :focus-visible) .bento-media::after {
+      opacity: 0;
+    }
+  }
+  /* Frosted caption plate. */
+  .bento-tile[data-treatment='glass']:is([data-place='bottom-left'], [data-place='bottom-center']) .bento-text {
+    flex: 0 0 auto;
+    margin: auto 0.6rem 0.6rem;
+    width: calc(100% - 1.2rem);
+    padding: clamp(0.85rem, 1.5vw, 1.35rem);
+    border-radius: calc(var(--radius-tile) - 0.45rem);
+    border: 1px solid rgb(233 240 248 / 0.12);
+    background: linear-gradient(180deg, rgb(19 26 34 / 0.5), rgb(6 8 13 / 0.74));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    backdrop-filter: blur(14px) saturate(1.15);
+  }
+  /* Feature tile: the largest title, a sky rule above it and a stronger light. */
+  .bento-tile[data-treatment='feature'] .bento-title {
+    font-size: clamp(2.2rem, 1.2rem + 2.6vw, 4rem);
+  }
+  .bento-tile[data-treatment='feature'] .bento-text::before {
+    content: '';
+    width: 3.25rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-sky), rgb(233 240 248 / 0.5), transparent);
+    transform-origin: left;
+    transition: transform 0.7s var(--ease-premium);
+  }
+  .bento-tile[data-treatment='feature'] .bento-card:is(:hover, :focus-visible) .bento-text::before {
+    transform: scaleX(1.8);
+  }
+  .bento-tile[data-treatment='feature'] .bento-light {
+    opacity: 0.8;
+  }
+  /* Entrance: tiles rise out of depth one after another (bento only). */
+  [data-bento] .bento-tile[data-reveal='pending'] {
+    transform: perspective(1200px) translateY(var(--reveal-y, 32px)) rotateX(9deg) scale(0.96);
+    transform-origin: 50% 100%;
+  }
+  [data-bento] .bento-tile[data-reveal='in'] {
+    transition-delay: calc(var(--reveal-i, 0) * 70ms);
+  }
+  /* Phones: a staggered two-column composition, not a stacked desktop grid. */
+  @media (max-width: 39.99rem) {
+    .bento-tile[data-col='1'] {
+      margin-top: 1.75rem;
+    }
+    .bento-tile[data-treatment='numeral'] .bento-index {
+      font-size: 3.6rem;
+    }
+  }
+
+  /* ---------------- Section backdrops (Studio: Útlit → Bakgrunnur) ---------------- */
+  .sb {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .sb-steel {
+    background:
+      radial-gradient(50% 60% at 85% 0%, var(--l3), transparent 70%),
+      radial-gradient(40% 50% at 0% 100%, rgb(59 130 246 / 0.08), transparent 70%);
+  }
+  .sb-aurora-band {
+    position: absolute;
+    inset: -35% -25% auto -25%;
+    height: 85%;
+    opacity: 0.45;
+    filter: blur(60px) saturate(1.15);
+    background: conic-gradient(from 200deg at 50% 60%, transparent 0deg, var(--l1) 50deg, rgb(159 211 214 / 0.2) 95deg, transparent 160deg);
+    animation: aurora-sway 36s ease-in-out infinite alternate;
+  }
+  .sb-grain {
+    background: radial-gradient(120% 80% at 50% 0%, rgb(31 58 95 / 0.25), transparent 60%);
+  }
+  .sb-grain .grain {
+    opacity: 0.09;
+  }
+  .sb-photo-media {
+    position: absolute;
+    inset: -8% 0;
+  }
+  .sb-photo-media img {
+    filter: grayscale(0.3) saturate(0.85) brightness(0.55);
+  }
+  .sb-photo-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--color-ink-900) 0%, rgb(6 8 13 / 0.8) 16%, rgb(6 8 13 / 0.84) 84%, var(--color-ink-900) 100%);
+  }
+
+  /* ---------------- Home: about collage (editorial overlap) ---------------- */
+  .about-collage {
+    --gutter: clamp(1.25rem, 4.5vw, 3.5rem);
+    --bleed: max(var(--gutter), calc((100vw - 90rem) / 2 + var(--gutter)));
+    position: relative;
+    display: grid;
+  }
+  .about-media {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 4 / 4.6;
+    margin-inline: calc(-1 * var(--gutter));
+  }
+  .about-media .about-photo {
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .about-frame,
+  .about-mark {
+    display: none;
+  }
+  .about-copy {
+    position: relative;
+    z-index: 2;
+    margin-top: -5.5rem;
+    padding: 1.75rem 1.5rem 2rem;
+    border-radius: var(--radius-tile);
+    border: 1px solid var(--color-line-strong);
+    background: linear-gradient(180deg, rgb(19 26 34 / 0.88), rgb(6 8 13 / 0.94));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      0 40px 80px -40px rgb(0 0 0 / 0.9),
+      0 30px 80px -50px rgb(59 130 246 / 0.35);
+    backdrop-filter: blur(16px);
+  }
+  .about-copy[data-reveal='pending'] {
+    transform: translate3d(0, var(--reveal-y, 32px), 0);
+  }
+  @media (min-width: 64rem) {
+    .about-collage {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      align-items: center;
+    }
+    .about-media {
+      grid-area: 1 / 1;
+      aspect-ratio: auto;
+      height: clamp(34rem, 46vw, 44rem);
+      margin-inline: 0;
+      margin-left: calc(-1 * var(--bleed));
+    }
+    .about-media .about-photo {
+      border-radius: 0 var(--radius-tile) var(--radius-tile) 0;
+      border-left: 0;
+      border-right: 1px solid var(--color-line-strong);
+    }
+    .about-frame {
+      display: block;
+      position: absolute;
+      z-index: -1;
+      top: 2.5rem;
+      bottom: -2.5rem;
+      left: var(--bleed);
+      right: -2.5rem;
+      border: 1px solid rgb(201 214 228 / 0.2);
+      border-radius: var(--radius-tile);
+      background: radial-gradient(80% 60% at 100% 100%, rgb(59 130 246 / 0.12), transparent 70%);
+    }
+    .about-mark {
+      display: block;
+      position: absolute;
+      z-index: 2;
+      left: calc(var(--bleed) + 1.5rem);
+      bottom: 1.75rem;
+      writing-mode: vertical-rl;
+      rotate: 180deg;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.42em;
+      text-transform: uppercase;
+      color: var(--color-fg);
+      text-shadow: 0 1px 12px rgb(0 0 0 / 0.8);
+      white-space: nowrap;
+    }
+    .about-copy {
+      grid-area: 1 / 2;
+      margin: 0 0 0 -7rem;
+      padding: 3rem 3rem 3.25rem;
+    }
+    .about-copy[data-reveal='pending'] {
+      transform: translate3d(48px, 0, 0);
+    }
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .home-section:not([data-intensity='off']) .about-media .photo-drift-wrap {
+        animation: about-drift linear both;
+        animation-timeline: view();
+      }
+    }
+  }
+
+  /* ---------------- Home: delivery as a full-bleed diagonal photo band ---------------- */
+  .delivery-band {
+    background:
+      radial-gradient(60% 80% at 0% 50%, rgb(16 38 63 / 0.55), transparent 70%),
+      var(--color-ink-900);
+  }
+  .delivery-band-media {
+    position: relative;
+    aspect-ratio: 4 / 3.3;
+    clip-path: polygon(0 0, 100% 0, 100% 84%, 0 100%);
+    background: linear-gradient(90deg, rgb(233 240 248 / 0.75), rgb(96 165 250 / 0.45) 55%, rgb(233 240 248 / 0.2));
+  }
+  .delivery-band-inner {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, 100% calc(84% - 2px), 0 calc(100% - 2px));
+  }
+  .delivery-band-inner img {
+    filter: saturate(0.92) brightness(0.9);
+  }
+  .delivery-band-inner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(6 8 13 / 0.55), transparent 45%);
+  }
+  .delivery-band-copy {
+    margin-top: -2rem;
+  }
+  .delivery-band-copy[data-reveal='pending'] {
+    transform: translate3d(0, var(--reveal-y, 32px), 0);
+  }
+  @media (min-width: 48rem) {
+    .delivery-band-media {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 64%;
+      aspect-ratio: auto;
+      clip-path: polygon(20% 0, 100% 0, 100% 100%, 0 100%);
+      background: linear-gradient(180deg, rgb(233 240 248 / 0.8), rgb(96 165 250 / 0.5) 55%, rgb(233 240 248 / 0.15));
+    }
+    .delivery-band-inner {
+      clip-path: polygon(calc(20% + 2px) 0, 100% 0, 100% 100%, 2px 100%);
+    }
+    .delivery-band-inner::after {
+      background: linear-gradient(90deg, rgb(6 8 13 / 0.7), transparent 42%);
+    }
+    .delivery-band-copy {
+      margin-top: 0;
+      max-width: min(34rem, 40%);
+      text-shadow: 0 2px 24px rgb(6 8 13 / 0.7);
+    }
+    .delivery-band-copy[data-reveal='pending'] {
+      transform: translate3d(-48px, 0, 0);
+    }
+  }
+
+  /* ---------------- Image band: a travelling glint on its lower edge ---------------- */
+  .image-band-glint {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    overflow: hidden;
+  }
+  .image-band-glint::after {
+    content: '';
+    position: absolute;
+    inset: 0 40% 0 0;
+    background: linear-gradient(90deg, transparent, rgb(233 240 248 / 0.75), transparent);
+    animation: glint 12s ease-in-out infinite alternate;
+  }
+
+  /* ---------------- Page header (content, delivery, category pages) ---------------- */
+  .page-hero-scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      linear-gradient(to bottom, rgb(6 8 13 / 0.6), transparent 24%),
+      linear-gradient(to top, var(--color-ink-900) 2%, rgb(6 8 13 / 0.55) 30%, transparent 55%);
+  }
+  .page-hero-shafts {
+    z-index: -1;
+    opacity: 0.85;
+  }
+  .page-hero-title {
+    font-size: clamp(2.6rem, 1.3rem + 4.4vw, 5.4rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-shadow: 0 4px 40px rgb(0 0 0 / 0.5);
+  }
+  .page-hero-rule {
+    width: 5.5rem;
+    height: 2px;
+    margin-top: 1.6rem;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--color-sky), rgb(233 240 248 / 0.6), transparent);
+    transform-origin: left;
+    animation: rule-draw 1.4s var(--ease-premium) 0.5s both;
+  }
+  /* Phones: a tall cover photograph with the title rising over its lower third. */
+  .page-hero .page-hero-media {
+    aspect-ratio: 4 / 4.5;
+    -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  }
+  .page-hero--art .page-hero-media {
+    aspect-ratio: 4 / 3;
+  }
+  .page-hero .page-hero-body {
+    margin-top: -8.5rem;
+  }
+  .page-hero--art .page-hero-body {
+    margin-top: -6rem;
+  }
+  @media (min-width: 48rem) {
+    .page-hero {
+      min-height: clamp(34rem, 50vw, 46rem);
+    }
+    /* A wide photo plane (≈ 3/4 of the header) feathered into the dark copy
+       side: the authorized photographs have subjects in the centre, so the
+       title never sits on a face. */
+    .page-hero .page-hero-media {
+      inset: 0 0 0 auto;
+      width: min(78%, 86rem);
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 34%), linear-gradient(to top, transparent, #000 18%);
+      mask-image: linear-gradient(to right, transparent, #000 34%), linear-gradient(to top, transparent, #000 18%);
+      -webkit-mask-composite: source-in;
+      mask-composite: intersect;
+    }
+    .page-hero--art .page-hero-media {
+      width: 100%;
+      -webkit-mask-image: linear-gradient(to top, transparent, #000 18%);
+      mask-image: linear-gradient(to top, transparent, #000 18%);
+    }
+    .page-hero .page-hero-body,
+    .page-hero--art .page-hero-body {
+      margin-top: 0;
+    }
+    .page-hero-scrim {
+      background:
+        linear-gradient(95deg, rgb(6 8 13 / 0.9) 0%, rgb(6 8 13 / 0.55) 30%, rgb(6 8 13 / 0.08) 56%, transparent 100%),
+        linear-gradient(to bottom, rgb(6 8 13 / 0.55), transparent 24%),
+        linear-gradient(to top, var(--color-ink-900), transparent 28%);
+    }
+    .page-hero .page-hero-text {
+      max-width: min(46rem, 58%);
+    }
+  }
+  .landscape-aurora {
+    animation: aurora-sway 40s ease-in-out infinite alternate;
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+  }
+  .landscape-mist {
+    animation: mist-a 46s ease-in-out infinite alternate;
+  }
+
+  /* ---------------- Micro-interactions ---------------- */
+  /* Secondary buttons get the same sweeping sheen as primary ones. */
+  .btn-secondary {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .btn-secondary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 30%, rgb(233 240 248 / 0.16) 48%, transparent 64%);
+    transform: translateX(-110%);
+    transition: transform 0.9s var(--ease-premium);
+  }
+  .btn-secondary:is(:hover, :focus-visible)::after {
+    transform: translateX(110%);
+  }
+  /* Text links: an underline that draws in from the left. */
+  .link-sweep,
+  .prose-aroma a {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: 0 calc(100% - 0.35em);
+    background-repeat: no-repeat;
+    background-size: 0% 1px;
+    transition:
+      background-size 0.5s var(--ease-premium),
+      color 0.3s;
+  }
+  .prose-aroma a {
+    background-position: 0 100%;
+    background-size: 100% 1px;
+    color: var(--color-accent-soft);
+  }
+  .link-sweep:is(:hover, :focus-visible) {
+    background-size: 100% 1px;
+  }
+  .prose-aroma a:is(:hover, :focus-visible) {
+    color: var(--color-fg);
+    background-size: 100% 2px;
+  }
+  /* Nav: active/hover glow on the underline. */
+  .nav-link:hover::after {
+    box-shadow: 0 0 12px rgb(147 192 238 / 0.7);
+  }
+  /* Form focus: the ring blooms out instead of snapping on. */
+  .field:focus-visible {
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.4),
+      0 0 0 3px rgb(96 165 250 / 0.28),
+      0 0 28px -6px rgb(59 130 246 / 0.55);
+  }
+  /* Cards with a lift get a short press response on touch. */
+  .tilt-card:active,
+  .bento-card:active {
+    --lift: -2px;
+  }
+}
+
+/* Owner presets that must beat Tailwind utilities (spacing, heading size). */
+@layer utilities {
+  /* About collage: the photograph bleeds off the screen edge, so it loses its frame there. */
+  .about-media .about-photo {
+    border-radius: 0;
+    border-inline-width: 0;
+  }
+  @media (min-width: 64rem) {
+    .about-media .about-photo {
+      border-radius: 0 var(--radius-tile) var(--radius-tile) 0;
+      border-right-width: 1px;
+    }
+  }
+  .home-section[data-visual='editorial'] {
+    padding-block: clamp(4.5rem, 9vw, 9rem);
+  }
+  .home-section[data-visual='editorial'] h2.text-display-lg {
+    font-size: var(--text-display-xl);
+    line-height: var(--text-display-xl--line-height);
+    letter-spacing: var(--text-display-xl--letter-spacing);
+  }
+  .home-section[data-visual='editorial'] .eyebrow-rule::before {
+    width: 4rem;
+  }
+  .home-section[data-visual='immersive'] {
+    padding-block: clamp(5rem, 10vw, 10rem);
+  }
+  .home-section[data-visual='immersive']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(70% 90% at 50% 0%, var(--l1), transparent 70%);
+    opacity: 0.45;
+  }
+  .home-section[data-visual='minimal'] :is(.deco, .sb, .ambient-float, .ambient-spin, .light-shafts, .tilt-light) {
+    display: none;
+  }
+  .home-section[data-visual='minimal'] .display-accent {
+    animation: none;
+  }
+  /* Animation intensity: subtle = small, slow; expressive = larger travel; off = still. */
+  [data-intensity='subtle'] {
+    --reveal-y: 14px;
+  }
+  [data-intensity='expressive'] {
+    --reveal-y: 56px;
+  }
+  [data-intensity='off'] [data-reveal='pending'] {
+    opacity: 1;
+    transform: none;
+  }
+  [data-intensity='off'] :is(.sb-aurora-band, .steel-sweep, .ambient-float, .ambient-spin, .photo-drift, .image-band-media, .bento-motion, .bento-fg-float, .hero-photo, .hero-float, .hero-light, .hero-mist, .hero-aurora, .hero-card-media img, .display-accent),
+  [data-intensity='off'] .light-shafts::before,
+  [data-intensity='off'] .light-shafts::after,
+  [data-intensity='off'] .hero-deck-ring::before,
+  [data-intensity='off'] .hero-card-rim::before,
+  [data-intensity='off'] .hero-floor::after,
+  [data-intensity='off'] .image-band-glint::after {
+    animation: none !important;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shaft-sway {
+  from {
+    transform: translate3d(-6%, 0, 0) rotate(21deg);
+    opacity: 0.5;
+  }
+  to {
+    transform: translate3d(9%, 0, 0) rotate(28deg);
+    opacity: 1;
+  }
+}
+@keyframes glint {
+  from {
+    transform: translateX(-45%) scaleX(0.6);
+    opacity: 0.3;
+  }
+  to {
+    transform: translateX(75%) scaleX(1);
+    opacity: 1;
+  }
+}
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes atmos-drift {
+  to {
+    transform: translate3d(0, 10%, 0);
+  }
+}
+@keyframes deck-rise {
+  to {
+    transform: translate3d(0, -16%, 0);
+  }
+}
+@keyframes layers-rise {
+  to {
+    transform: translate3d(0, -26%, 0);
+  }
+}
+@keyframes about-drift {
+  from {
+    transform: translate3d(0, 4%, 0);
+  }
+  to {
+    transform: translate3d(0, -4%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .light-shafts::before,
+  .light-shafts::after,
+  .hero-deck-ring::before,
+  .hero-card-rim::before,
+  .hero-floor::after,
+  .bento-edge::before,
+  .image-band-glint::after,
+  .sb-aurora-band,
+  .landscape-aurora,
+  .landscape-mist,
+  .page-hero-rule,
+  .hero-atmos,
+  .hero-deck,
+  .hero-layers,
+  .about-media .photo-drift-wrap {
+    animation: none !important;
+  }
+  .hero-card[data-pos='active'] {
+    -webkit-box-reflect: unset;
+  }
+  .btn-secondary::after {
+    display: none;
+  }
+  .bento-tile .bento-index {
+    transform: none !important;
+  }
 }

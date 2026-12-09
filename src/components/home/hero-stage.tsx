@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Pause, Play } from 'lucide-react';
-import type { HeroMotion, LightingPreset } from '@/lib/content/types';
+import type { HeroMotion, HeroVisual, LightingPreset } from '@/lib/content/types';
+import { DEFAULT_HERO_VISUAL, intensityFactor } from '@/lib/content/presets';
 import { cn } from '@/lib/cn';
 
 export interface StageScene {
@@ -26,17 +27,21 @@ export interface StageScene {
  *  - never moves anything for `prefers-reduced-motion` (scene 0 stays),
  *  - drives the desktop pointer parallax through two CSS variables,
  *  - on wide screens deals the scene photographs as a small deck: the active
- *    card in front, the next one waiting behind it, the last one leaving.
+ *    card in front, the next one waiting behind it, the last one leaving,
+ *  - scales the pointer parallax by the owner's animation intensity (Studio:
+ *    Aðalmynd → Útlit og hreyfing); `off` attaches no pointer listener at all.
  */
 export function HeroStage({
   scenes,
   motion,
   labels,
   video,
+  visual = DEFAULT_HERO_VISUAL,
   children,
 }: {
   scenes: StageScene[];
   motion: HeroMotion;
+  visual?: HeroVisual;
   labels: { pause: string; play: string; scenes: string; scene: string[] };
   video?: { src: string; poster?: string };
   children?: ReactNode;
@@ -51,6 +56,7 @@ export function HeroStage({
   const [reduced, setReduced] = useState(false);
 
   const count = scenes.length;
+  const parallax = visual.preset === 'minimal' ? 0 : intensityFactor(visual.intensity);
   const playing = motion.enabled && !userPaused && inView && pageVisible && !reduced;
   const rotating = playing && !focusInside && count > 1;
 
@@ -97,14 +103,14 @@ export function HeroStage({
   // Desktop pointer parallax (fine pointers only), throttled to one write per frame.
   useEffect(() => {
     const el = root.current;
-    if (!el || !playing || !window.matchMedia('(pointer: fine)').matches) return;
+    if (!el || !playing || parallax === 0 || !window.matchMedia('(pointer: fine)').matches) return;
     let frame = 0;
     let x = 0;
     let y = 0;
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      x = ((e.clientX - r.left) / r.width - 0.5) * 2;
-      y = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      x = ((e.clientX - r.left) / r.width - 0.5) * 2 * parallax;
+      y = ((e.clientY - r.top) / r.height - 0.5) * 2 * parallax;
       if (!frame)
         frame = requestAnimationFrame(() => {
           frame = 0;
@@ -124,11 +130,11 @@ export function HeroStage({
       el.removeEventListener('pointerleave', onLeave);
       onLeave();
     };
-  }, [playing]);
+  }, [playing, parallax]);
 
   const go = useCallback((i: number) => setActive(i), []);
   const deckPos = (i: number) => (i === active ? 'active' : count > 1 && i === (active + 1) % count ? 'next' : 'out');
-  const hasDeck = scenes.some((s) => s.card);
+  const hasDeck = visual.preset === 'deck' && scenes.some((s) => s.card);
   const showPause = motion.enabled;
 
   return (
@@ -141,6 +147,9 @@ export function HeroStage({
       data-speed={motion.speed}
       data-preset={motion.preset}
       data-static={motion.enabled ? undefined : 'true'}
+      data-visual={visual.preset}
+      data-intensity={visual.intensity}
+      data-bg={visual.background}
       onFocus={() => setFocusInside(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusInside(false);
@@ -176,6 +185,7 @@ export function HeroStage({
         <div className="hero-aurora" />
         <div className="hero-mist hero-mist--1" />
         <div className="hero-mist hero-mist--2" />
+        <div className="light-shafts hero-shafts" />
       </div>
 
       {/* Floating layers per scene */}
@@ -192,6 +202,8 @@ export function HeroStage({
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-900 to-transparent" />
         <div className="rule-glow absolute inset-x-0 bottom-0 opacity-50" />
         <div className="grain absolute inset-0" />
+        {/* Phones and tablets: a fine silver frame inset from the edges (magazine-cover framing). */}
+        <div className="hero-frame" />
       </div>
 
       {/* Copy (left) and, on wide screens, the photograph deck (right). Every
@@ -214,11 +226,14 @@ export function HeroStage({
           <div aria-hidden className="hero-deck">
             <div className="hero-deck-tilt">
               <div className="hero-deck-halo" />
+              <div className="hero-deck-ring" />
+              <div className="hero-floor" />
               {scenes.map((s, i) =>
                 s.card ? (
                   <div key={s.key} className="hero-card" data-pos={deckPos(i)}>
                     {s.card}
                     <div className="hero-card-sheen" />
+                    <div className="hero-card-rim" />
                   </div>
                 ) : null,
               )}

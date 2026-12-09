@@ -1,0 +1,181 @@
+{
+  "base": "http://localhost:3417",
+  "set": "bulk",
+  "takenAt": "2026-12-09T13:41:41.143Z",
+  "results": [
+    {
+      "name": "bulk-catalog-grid-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-catalog-grid-desktop.jpg"
+    },
+    {
+      "name": "bulk-catalog-grid-mobile",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-catalog-grid-mobile.jpg"
+    },
+    {
+      "name": "bulk-catalog-table-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-catalog-table-desktop.jpg"
+    },
+    {
+      "name": "bulk-catalog-table-mobile",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-catalog-table-mobile.jpg"
+    },
+    {
+      "name": "bulk-catalog-filters-desktop",
+      "url": "/studio/vorur?drafts=1",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-catalog-filters-desktop.jpg"
+    },
+    {
+      "name": "bulk-confirm-publish-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-confirm-publish-desktop.jpg"
+    },
+    {
+      "name": "bulk-confirm-publish-mobile",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-confirm-publish-mobile.jpg"
+    },
+    {
+      "name": "bulk-confirm-category-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-confirm-category-desktop.jpg"
+    },
+    {
+      "name": "bulk-confirm-approve-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-confirm-approve-desktop.jpg"
+    },
+    {
+      "name": "bulk-results-desktop",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Failed to load resource: the server responded with a status of 409 (Conflict)"
+      ],
+      "file": "reports/screenshots/studio-bulk/bulk-results-desktop.jpg"
+    },
+    {
+      "name": "bulk-results-mobile",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Failed to load resource: the server responded with a status of 409 (Conflict)"
+      ],
+      "file": "reports/screenshots/studio-bulk/bulk-results-mobile.jpg"
+    },
+    {
+      "name": "bulk-categories-desktop",
+      "url": "/studio/flokkar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-categories-desktop.jpg"
+    },
+    {
+      "name": "bulk-categories-mobile",
+      "url": "/studio/flokkar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-categories-mobile.jpg"
+    },
+    {
+      "name": "bulk-category-create-desktop",
+      "url": "/studio/flokkar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-category-create-desktop.jpg"
+    },
+    {
+      "name": "bulk-dashboard-desktop",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/studio-bulk/bulk-dashboard-desktop.jpg"
+    },
+    {
+      "name": "bulk-editor-categories-desktop",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3417/_next/static/chunks/node_modules_sanity_lib_UpsellDialog-8o8FN52i_1od-sn674dx7z.js:2579:85\n    at Ar"
+      ],
+      "file": "reports/screenshots/studio-bulk/bulk-editor-categories-desktop.jpg"
+    },
+    {
+      "name": "bulk-editor-categories-mobile",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3417/_next/static/chunks/node_modules_sanity_lib_UpsellDialog-8o8FN52i_1od-sn674dx7z.js:2579:85\n    at Ar"
+      ],
+      "file": "reports/screenshots/studio-bulk/bulk-editor-categories-mobile.jpg"
+    },
+    {
+      "name": "bulk-editor-pricing-desktop",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3417/_next/static/chunks/node_modules_sanity_lib_UpsellDialog-8o8FN52i_1od-sn674dx7z.js:2579:85\n    at Ar"
+      ],
+      "file": "reports/screenshots/studio-bulk/bulk-editor-pricing-desktop.jpg"
+    },
+    {
+      "name": "bulk-editor-pricing-mobile",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3417/_next/static/chunks/node_modules_sanity_lib_UpsellDialog-8o8FN52i_1od-sn674dx7z.js:2579:85\n    at Ar"
+      ],
+      "file": "reports/screenshots/studio-bulk/bulk-editor-pricing-mobile.jpg"
+    },
+    {
+      "name": "bulk-editor-review-desktop",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3417/_next/static/chunks/node_modules_sanity_lib_UpsellDialog-8o8FN52i_1od-sn674dx7z.js:2579:85\n    at Ar"
+      ],
+      "file": "reports/screenshots/studio-bulk/bulk-editor-review-desktop.jpg"
+    }
+  ]
+}

@@ -43,7 +43,8 @@ export function contentPage(key: PageKey, pathname: StaticPathname, extra?: (arg
     const draft = page.status === 'draft';
     return (
       <article>
-        <PageHeader locale={locale} crumbs={[{ label: page.title }]} title={page.title} intro={page.intro} hero={page.hero}>
+        {/* Pages without an authorized photograph yet get the drawn Icelandic landscape header (no invented photo). */}
+        <PageHeader locale={locale} crumbs={[{ label: page.title }]} title={page.title} intro={page.intro} hero={page.hero} landscape={!page.hero?.image.url}>
           {draft ? (
             <div className="mt-6">
               <Badge tone="warning">{t('common.draftBadge')}</Badge>

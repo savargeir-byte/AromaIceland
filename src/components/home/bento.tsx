@@ -8,7 +8,20 @@ import { SectionHeading } from '@/components/ui/section-heading';
 import { Reveal } from '@/components/ui/reveal';
 import { cn } from '@/lib/cn';
 import { BentoTilt } from './bento-tilt';
-import { desktopSpans } from '@/lib/bento-layout';
+import { desktopSpans, phoneColumns, phoneFullRow } from '@/lib/bento-layout';
+import { SectionBackdrop, sectionVisual } from './section-backdrop';
+
+/**
+ * Each tile gets its own treatment so the grid never reads as eight copies of
+ * one card (P08): the feature tile leads with a lit glass caption; the others
+ * cycle through plain, steel duotone (colour returns on hover/focus), a large
+ * engraved numeral and a frosted caption plate. Purely visual – every tile
+ * keeps the same link, title and always-visible text.
+ */
+const TREATMENTS = ['plain', 'duotone', 'numeral', 'glass'] as const;
+export type TileTreatment = (typeof TREATMENTS)[number] | 'feature';
+export const tileTreatment = (tile: Pick<BentoTile, 'size'>, index: number): TileTreatment =>
+  tile.size === 'feature' ? 'feature' : TREATMENTS[index % TREATMENTS.length]!;
 
 const ART_SIZES: Record<BentoTile['size'], string> = {
   feature: 'w-[70%] md:w-[52%]',
@@ -65,11 +78,12 @@ function TileForeground({ image }: { image: ImageAsset }) {
   );
 }
 
-function TileInner({ tile, uid, fullOnPhone }: { tile: BentoTile; uid: string; fullOnPhone: boolean }) {
+function TileInner({ tile, uid, fullOnPhone, index }: { tile: BentoTile; uid: string; fullOnPhone: boolean; index: number }) {
   const big = tile.size === 'feature';
   const hasImage = Boolean(tile.image?.url);
   return (
     <>
+      <span aria-hidden className="bento-edge" />
       <div aria-hidden className="bento-media">
         {hasImage ? (
           <div className="bento-motion">
@@ -89,6 +103,10 @@ function TileInner({ tile, uid, fullOnPhone }: { tile: BentoTile; uid: string; f
       {tile.foreground?.url ? <TileForeground image={tile.foreground} /> : null}
       <div aria-hidden className="bento-light" />
       <div aria-hidden className="bento-scrim" />
+      <div aria-hidden className="bento-spot" />
+      <span aria-hidden className="bento-index">
+        {String(index + 1).padStart(2, '0')}
+      </span>
       <div className="bento-text">
         {tile.eyebrow ? <p className="bento-chip">{tile.eyebrow}</p> : null}
         <h3 className={cn('bento-title', big ? 'text-display-lg' : 'text-[clamp(1.3rem,0.95rem+1.1vw,2rem)]')}>{tile.title}</h3>
@@ -116,8 +134,6 @@ function TileInner({ tile, uid, fullOnPhone }: { tile: BentoTile; uid: string; f
   );
 }
 
-const isWide = (t: BentoTile | undefined) => t?.size === 'feature' || t?.size === 'wide';
-
 /**
  * Image-led bento tiles (V3): an asymmetric editorial grid built from size
  * presets. Each tile is ONE link (keyboard reachable, focus = hover state) with
@@ -131,31 +147,38 @@ export function BentoSection({ section, id }: { section: HomeSection; id: string
   const tiles = section.tiles ?? [];
   if (tiles.length === 0) return null;
   const spans = desktopSpans(tiles);
+  const look = sectionVisual(section);
+  const fullOnPhone = phoneFullRow(tiles);
+  // Phone column of each half-width tile: the right column is staggered down (mobile-only composition).
+  const phoneCol = phoneColumns(tiles, fullOnPhone);
   return (
     <section
       aria-labelledby={`${id}-title`}
       data-section={id}
       data-bento
-      className="relative isolate py-12 md:py-16 xl:py-20"
+      className="home-section relative isolate py-12 md:py-16 xl:py-20"
       data-lighting={section.lighting ?? 'steel'}
+      {...look.attrs}
+      style={look.style}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_60%_at_80%_0%,var(--l3),transparent_70%)] opacity-70"
-      />
+      {look.background === 'steel' ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[70%] bg-[radial-gradient(60%_60%_at_80%_0%,var(--l3),transparent_70%)] opacity-70"
+        />
+      ) : (
+        <SectionBackdrop section={section} background={look.background} />
+      )}
       <div className="container-page">
         <SectionHeading id={`${id}-title`} eyebrow={section.eyebrow} title={section.title} intro={section.intro} />
         <ul className="bento-grid mt-8 md:mt-12" data-testid="bento-grid">
           {tiles.map((tile, i) => {
             const uid = `${id}-${tile.key}`;
-            // On the 2-column phone grid a half-width tile that would sit alone on its row takes the full row.
-            const half = !isWide(tile);
-            const fullOnPhone = half && isWide(tiles[i - 1]) && (i === tiles.length - 1 || isWide(tiles[i + 1]));
             return (
               <Reveal
                 as="li"
                 key={tile.key}
-                index={i % 3}
+                index={i}
                 className="bento-tile"
                 data-size={tile.size}
                 data-motion={tile.motion}
@@ -163,17 +186,19 @@ export function BentoSection({ section, id }: { section: HomeSection; id: string
                 data-overlay={tile.overlay}
                 data-place={tile.textPlacement}
                 data-aspect={tile.aspect}
-                data-full={fullOnPhone ? '' : undefined}
+                data-full={fullOnPhone[i] ? '' : undefined}
+                data-col={phoneCol[i] === undefined ? undefined : String(phoneCol[i])}
                 data-desk={spans.get(i)}
                 data-has-image={tile.image?.url ? '' : undefined}
+                data-treatment={tileTreatment(tile, i)}
               >
                 {tile.href ? (
                   <Link href={tile.href} className="bento-card" data-testid="bento-tile">
-                    <TileInner tile={tile} uid={uid} fullOnPhone={fullOnPhone} />
+                    <TileInner tile={tile} uid={uid} fullOnPhone={Boolean(fullOnPhone[i])} index={i} />
                   </Link>
                 ) : (
                   <div className="bento-card" data-testid="bento-tile">
-                    <TileInner tile={tile} uid={uid} fullOnPhone={fullOnPhone} />
+                    <TileInner tile={tile} uid={uid} fullOnPhone={Boolean(fullOnPhone[i])} index={i} />
                   </div>
                 )}
               </Reveal>

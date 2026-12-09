@@ -247,7 +247,7 @@ export const LEGAL_PAGE_KEYS: readonly PageKey[] = ['terms', 'privacy', 'cookies
 export const AVAILABILITY_OPTIONS = [
   { value: 'in_stock', title: 'Til á lager' },
   { value: 'low_stock', title: 'Fá eintök eftir' },
-  { value: 'out_of_stock', title: 'Uppselt' },
+  { value: 'out_of_stock', title: 'Uppseld' },
   { value: 'preorder', title: 'Forpöntun' },
 ] as const satisfies readonly { value: Availability; title: string }[];
 const availabilityExhaustive: Exhaustive<Availability, (typeof AVAILABILITY_OPTIONS)[number]['value']> = true;
@@ -265,6 +265,7 @@ export type StaticPathname = Exclude<InternalHref, { params: unknown }>['pathnam
 export const STATIC_ROUTES = [
   { value: '/', title: 'Forsíða' },
   { value: '/products', title: 'Allar vörur' },
+  { value: '/offers', title: 'Tilboð (allar vörur á virku tilboði)' },
   { value: '/search', title: 'Leit' },
   { value: '/about', title: 'Um okkur' },
   { value: '/contact', title: 'Hafa samband' },

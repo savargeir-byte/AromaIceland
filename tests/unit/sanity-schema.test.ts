@@ -649,6 +649,8 @@ describe('products, categories, sections, announcements', () => {
       limit: 4,
       // an unset layout resolves to the type's default preset
       layout: 'split',
+      // documents saved before the WOW-polish look fields get the default look
+      visual: { preset: 'signature', intensity: 'standard', background: 'auto' },
     });
     expect(mapHomeSection({ _key: 'k2', type: 'carousel', title: 'x' })).toBeNull();
   });

@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight, PackageSearch, SlidersHorizontal, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Category, Product } from '@/lib/content/types';
-import { parseCatalogQuery, queryCatalog, SORT_OPTIONS, type CatalogQuery } from '@/lib/catalog';
+import { AVAILABILITY_FILTERS, parseCatalogQuery, queryCatalog, SORT_OPTIONS, type AvailabilityFilter, type CatalogQuery } from '@/lib/catalog';
 import { categoryTree, menuCategories, type CategoryNode } from '@/lib/content/category-tree';
 import { Button, buttonClasses } from '@/components/ui/button';
 import { ProductGrid } from './product-card';
@@ -19,6 +19,8 @@ interface CatalogProps {
   categories: Category[];
   /** When set (category page), the category filter is fixed and hidden. */
   fixedCategory?: string;
+  /** Offers page: every product is already on sale, so the sale filter is hidden. */
+  saleOnly?: boolean;
 }
 
 /**
@@ -61,6 +63,7 @@ function CatalogBody({
   products,
   categories,
   fixedCategory,
+  saleOnly,
   query,
   update,
   pending = false,
@@ -74,12 +77,12 @@ function CatalogBody({
   const sortId = useId();
   const activeFilters =
     (query.category && !fixedCategory ? 1 : 0) +
-    (query.availability === 'in_stock' ? 1 : 0) +
+    (query.availability && query.availability !== 'all' ? 1 : 0) +
     (query.onSale ? 1 : 0) +
     (query.minPrice !== undefined || query.maxPrice !== undefined ? 1 : 0);
 
   const filters = (idPrefix: string) => (
-    <FilterPanel idPrefix={idPrefix} categories={categories} fixedCategory={fixedCategory} query={query} update={update} activeFilters={activeFilters} />
+    <FilterPanel idPrefix={idPrefix} categories={categories} fixedCategory={fixedCategory} saleOnly={saleOnly} query={query} update={update} activeFilters={activeFilters} />
   );
 
   return (
@@ -186,10 +189,17 @@ function CatalogBody({
   );
 }
 
+const AVAILABILITY_LABEL: Record<AvailabilityFilter, 'availabilityAll' | 'inStock' | 'soldOut'> = {
+  all: 'availabilityAll',
+  in_stock: 'inStock',
+  out_of_stock: 'soldOut',
+};
+
 function FilterPanel({
   idPrefix,
   categories,
   fixedCategory,
+  saleOnly,
   query,
   update,
   activeFilters,
@@ -197,6 +207,7 @@ function FilterPanel({
   idPrefix: string;
   categories: Category[];
   fixedCategory?: string;
+  saleOnly?: boolean;
   query: CatalogQuery;
   update?: Update;
   activeFilters: number;
@@ -243,20 +254,43 @@ function FilterPanel({
 
       <fieldset>
         <legend className="eyebrow mb-4 text-fg-muted">{t('availability')}</legend>
-        <div className="space-y-2">
-          <Check
-            id={`${idPrefix}-stock`}
-            checked={query.availability === 'in_stock'}
-            disabled={disabled}
-            onChange={(v) => update?.({ availability: v ? 'in_stock' : undefined })}
-          >
-            {t('inStockOnly')}
-          </Check>
+        <div>
+          {AVAILABILITY_FILTERS.map((value) => {
+            const id = `${idPrefix}-availability-${value}`;
+            const checked = (query.availability ?? 'all') === value;
+            return (
+              <div key={id} className="flex items-center gap-3">
+                <input
+                  id={id}
+                  type="radio"
+                  name={`${idPrefix}-availability`}
+                  value={value}
+                  checked={checked}
+                  disabled={disabled}
+                  onChange={() => update?.({ availability: value === 'all' ? undefined : value })}
+                  className="size-4 accent-[#5b8db8]"
+                  data-testid={`filter-availability-${value}`}
+                />
+                <label
+                  htmlFor={id}
+                  className={cn('flex min-h-10 flex-1 cursor-pointer items-center', checked ? 'font-medium text-fg' : 'text-fg-muted hover:text-fg')}
+                >
+                  {t(AVAILABILITY_LABEL[value])}
+                </label>
+              </div>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      {!saleOnly ? (
+        <fieldset>
+          <legend className="eyebrow mb-4 text-fg-muted">{t('sale')}</legend>
           <Check id={`${idPrefix}-sale`} checked={!!query.onSale} disabled={disabled} onChange={(v) => update?.({ sale: v ? '1' : undefined })}>
             {t('onSale')}
           </Check>
-        </div>
-      </fieldset>
+        </fieldset>
+      ) : null}
 
       <fieldset>
         <legend className="eyebrow mb-4 text-fg-muted">{t('price')}</legend>

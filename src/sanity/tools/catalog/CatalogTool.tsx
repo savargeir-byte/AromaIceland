@@ -1,5 +1,4 @@
 import { AddIcon } from '@sanity/icons/Add';
-import { ArchiveIcon } from '@sanity/icons/Archive';
 import { EditIcon } from '@sanity/icons/Edit';
 import { EyeOpenIcon } from '@sanity/icons/EyeOpen';
 import { PackageIcon } from '@sanity/icons/Package';
@@ -7,29 +6,41 @@ import { ResetIcon } from '@sanity/icons/Reset';
 import { SearchIcon } from '@sanity/icons/Search';
 import { ThLargeIcon } from '@sanity/icons/ThLarge';
 import { ThListIcon } from '@sanity/icons/ThList';
-import { Box, Button, Card, Checkbox, Dialog, Flex, Grid, Inline, Select, Stack, Text, TextInput } from '@sanity/ui';
+import { Badge, Box, Button, Card, Checkbox, Flex, Grid, Select, Stack, Text, TextInput } from '@sanity/ui';
 import { useToast } from '@sanity/ui/toast';
 import { useMemo, useState } from 'react';
-import { useClient, useCurrentUser } from 'sanity';
-import { apiVersion, dataset, projectId } from '../../env';
+import { useCurrentUser } from 'sanity';
+import { dataset, projectId } from '../../env';
+import {
+  clearSelection,
+  pageSelectionState,
+  pruneSelection,
+  publishProblems,
+  selectAllMatching,
+  selectPage,
+  toggleSelection,
+  unselectPage,
+  type Selection,
+} from '../../lib/bulk-ops';
+import { buildCategoryInfos, buildCategoryTree, withSubcategories, type CategoryInfo } from '../../lib/category-admin';
 import {
   assetRefToUrl,
+  AVAILABILITY_LABELS,
   buildCatalogItems,
-  docTitle,
   filterCatalog,
   formatDate,
   formatIsk,
   groupDocuments,
-  latest,
   paginate,
   type CatalogFilters,
   type CatalogItem,
   type CatalogStatusFilter,
 } from '../../lib/content-health';
-import { bulkApprovalEligibility } from '../../lib/bulk-approval';
+import { LEGAL_EXCLUSION_REASON } from '../../lib/legal-exclusions';
 import { isAdministrator } from '../../schemaTypes/helpers';
-import { BulkApproveBar } from './BulkApprove';
+import { MIDNIGHT_STEEL as C } from '../../theme';
 import { ApprovalBadge, EmptyState, ErrorNotice, Loading, PublicationBadge, ToolPage, Thumb, useContentDocs, useStudioNav } from '../shared';
+import { BulkDialog, BulkToolbar, type ToolbarAction } from './BulkActions';
 
 const PER_PAGE = 24;
 
@@ -42,47 +53,70 @@ const STATUS_OPTIONS: { value: CatalogStatusFilter; title: string }[] = [
   { value: 'archived', title: 'Í geymslu' },
 ];
 
-function initialFilters(): CatalogFilters {
+type FlagKey = 'inStock' | 'soldOut' | 'onSale' | 'drafts' | 'published' | 'archived' | 'hidden' | 'missingImage' | 'missingTranslation';
+const FLAGS: { key: FlagKey; label: string }[] = [
+  { key: 'inStock', label: 'Til á lager' },
+  { key: 'soldOut', label: 'Uppseldar' },
+  { key: 'onSale', label: 'Á tilboði' },
+  { key: 'drafts', label: 'Drög' },
+  { key: 'published', label: 'Birtar' },
+  { key: 'archived', label: 'Í geymslu' },
+  { key: 'hidden', label: 'Faldar' },
+  { key: 'missingImage', label: 'Vantar myndir' },
+  { key: 'missingTranslation', label: 'Vantar þýðingar' },
+];
+
+interface UiFilters extends CatalogFilters {
+  /** Top-level category (includes its subcategories). */
+  parentCategoryId?: string;
+}
+
+function initialFilters(): UiFilters {
   if (typeof window === 'undefined') return { status: 'all' };
   const q = new URLSearchParams(window.location.search);
   const status = q.get('status') as CatalogStatusFilter | null;
-  return {
-    status: status && STATUS_OPTIONS.some((s) => s.value === status) ? status : 'all',
-    missingImage: q.get('missingImage') === '1',
-    missingTranslation: q.get('missingTranslation') === '1',
-  };
+  const f: UiFilters = { status: status && STATUS_OPTIONS.some((s) => s.value === status) ? status : 'all' };
+  for (const { key } of FLAGS) if (q.get(key) === '1') f[key] = true;
+  return f;
 }
 
 export function CatalogTool() {
   const { state, reload } = useContentDocs();
   const nav = useStudioNav();
-  const client = useClient({ apiVersion });
   const toast = useToast();
-  const [filters, setFilters] = useState<CatalogFilters>(initialFilters);
+  const isAdmin = isAdministrator(useCurrentUser());
+  const [filters, setFilters] = useState<UiFilters>(initialFilters);
   const [view, setView] = useState<'grid' | 'table'>('grid');
   const [page, setPage] = useState(1);
-  const [archiveTarget, setArchiveTarget] = useState<CatalogItem | null>(null);
-  const [busy, setBusy] = useState(false);
-  // Bulk approval: administrators only (the server re-verifies every request).
-  const isAdmin = isAdministrator(useCurrentUser());
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
+  const [selection, setSelection] = useState<Selection>(clearSelection);
+  const [dialog, setDialog] = useState<ToolbarAction | null>(null);
 
   const { items, categories } = useMemo(() => {
-    if (state.status !== 'ready') return { items: [] as CatalogItem[], categories: [] as { id: string; title: string }[] };
+    if (state.status !== 'ready') return { items: [] as CatalogItem[], categories: [] as CategoryInfo[] };
     const entries = groupDocuments(state.data);
-    const cats = entries
-      .filter((e) => e.type === 'category')
-      .map((e) => ({ id: e.id, title: docTitle(latest(e)) }))
-      .sort((a, b) => a.title.localeCompare(b.title, 'is'));
+    const cats = buildCategoryInfos(entries);
     const names = new Map(cats.map((c) => [c.id, c.title]));
     const list = buildCatalogItems(entries, names).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
     return { items: list, categories: cats };
   }, [state]);
 
-  const filtered = useMemo(() => filterCatalog(items, filters), [items, filters]);
+  const tree = useMemo(() => buildCategoryTree(categories), [categories]);
+  const subcategories = useMemo(
+    () => (filters.parentCategoryId ? categories.filter((c) => c.parentId === filters.parentCategoryId) : []),
+    [categories, filters.parentCategoryId],
+  );
+
+  const effective: CatalogFilters = useMemo(() => {
+    const { parentCategoryId, ...rest } = filters;
+    return { ...rest, ...(parentCategoryId && !rest.categoryId ? { categoryScope: withSubcategories(categories, parentCategoryId) } : {}) };
+  }, [filters, categories]);
+  const filtered = useMemo(() => filterCatalog(items, effective), [items, effective]);
   const paged = paginate(filtered, page, PER_PAGE);
-  // Any filter change starts again on page 1.
-  const set = (patch: Partial<CatalogFilters>) => {
+  // Only products that still exist count (one deleted elsewhere simply drops out).
+  const selectedItems = useMemo(() => items.filter((i) => selection.has(i.id)), [items, selection]);
+  const pageState = pageSelectionState(selection, paged.items);
+
+  const set = (patch: Partial<UiFilters>) => {
     setFilters((f) => ({ ...f, ...patch }));
     setPage(1);
   };
@@ -90,68 +124,38 @@ export function CatalogTool() {
     setFilters({ status: 'all' });
     setPage(1);
   };
-  const selectedItems = items.filter((i) => selectedIds.has(i.id) && bulkApprovalEligibility(i).ok);
-  const toggleSelected = (id: string) =>
-    setSelectedIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  const selectPage = () => setSelectedIds((prev) => new Set([...prev, ...paged.items.filter((i) => bulkApprovalEligibility(i).ok).map((i) => i.id)]));
-  const selectBox = (item: CatalogItem) => {
-    const eligibility = bulkApprovalEligibility(item);
-    return (
-      <Checkbox
-        checked={eligibility.ok && selectedIds.has(item.id)}
-        disabled={!eligibility.ok}
-        title={eligibility.ok ? 'Velja til samþykkis' : eligibility.reason}
-        aria-label={eligibility.ok ? `Velja ${item.title} til samþykkis` : `${item.title}: ${eligibility.reason}`}
-        onChange={() => toggleSelected(item.id)}
-      />
-    );
-  };
-  const anyFilter = Boolean(filters.search || filters.categoryId || (filters.status && filters.status !== 'all') || filters.missingImage || filters.missingTranslation);
+  const anyFilter = Boolean(
+    filters.search || filters.parentCategoryId || filters.categoryId || (filters.status && filters.status !== 'all') || FLAGS.some((f) => filters[f.key]),
+  );
 
-  const thumb = (item: CatalogItem) => assetRefToUrl(item.imageRef, projectId, dataset, 400);
   const sitePath = (item: CatalogItem) => (item.slug ? `/is/vorur/${item.slug}` : undefined);
-
   const openPreview = (item: CatalogItem) => {
     const path = sitePath(item);
     if (!path) {
       toast.push({ status: 'warning', title: 'Vöruna vantar vefslóð', description: 'Opnaðu vöruna og smelltu á „Generate“ við Vefslóð.' });
       return;
     }
-    if (item.approval === 'approved' && item.publication !== 'draft') window.open(path, '_blank', 'noopener');
+    if (item.approval === 'approved' && item.publication !== 'draft' && !item.hidden && !item.archived) window.open(path, '_blank', 'noopener');
     else nav.preview(path);
   };
 
-  const setArchived = async (item: CatalogItem, archived: boolean) => {
-    setBusy(true);
-    try {
-      const tx = client.transaction();
-      if (item.publication !== 'draft') tx.patch(item.id, (p) => p.set({ archived }));
-      if (item.draftId) tx.patch(item.draftId, (p) => p.set({ archived }));
-      await tx.commit();
-      toast.push({
-        status: 'success',
-        title: archived ? 'Varan er komin í geymslu' : 'Varan er tekin úr geymslu',
-        description: archived ? 'Hún er falin á vefnum. Þú getur tekið hana úr geymslu hvenær sem er.' : 'Hún birtist aftur ef samþykki hennar er enn í gildi.',
-      });
-      void reload();
-    } catch (err) {
-      toast.push({ status: 'error', title: 'Ekki tókst að breyta vörunni', description: err instanceof Error ? err.message : String(err) });
-    } finally {
-      setBusy(false);
-      setArchiveTarget(null);
-    }
-  };
+  const toggle = (id: string) => setSelection((s) => toggleSelection(s, id));
+  const togglePage = () => setSelection((s) => (pageState === 'all' ? unselectPage(s, paged.items) : selectPage(s, paged.items)));
+
+  const selectBox = (item: CatalogItem) => (
+    <Checkbox
+      checked={selection.has(item.id)}
+      onChange={() => toggle(item.id)}
+      aria-label={`Velja ${item.title}`}
+      style={{ width: 20, height: 20 }}
+    />
+  );
 
   return (
     <ToolPage
       icon={PackageIcon}
       title="Vörur"
-      description={state.status === 'ready' ? `${items.length} vörur · ${filtered.length} birtast með núverandi síu` : 'Allar vörur á einum stað.'}
+      description={state.status === 'ready' ? `${items.length} vörur · ${filtered.length} passa við síur` : 'Allar vörur á einum stað.'}
       actions={
         <>
           <Button icon={AddIcon} text="Ný vara" tone="primary" onClick={() => nav.create('product')} />
@@ -167,7 +171,7 @@ export function CatalogTool() {
     >
       <Card padding={[3, 4]} radius={4} border>
         <Stack gap={3}>
-          <Grid gridTemplateColumns={[1, 1, 3]} gap={3}>
+          <Grid gridTemplateColumns={[1, 1, 2, 4]} gap={3}>
             <TextInput
               icon={SearchIcon}
               placeholder="Leita að heiti, vefslóð eða flokki…"
@@ -177,11 +181,31 @@ export function CatalogTool() {
               onClear={() => set({ search: '' })}
               aria-label="Leita að vöru"
             />
-            <Select value={filters.categoryId ?? ''} onChange={(e) => set({ categoryId: e.currentTarget.value || undefined })} aria-label="Sía eftir flokki">
+            <Select
+              value={filters.parentCategoryId ?? ''}
+              onChange={(e) => set({ parentCategoryId: e.currentTarget.value || undefined, categoryId: undefined })}
+              aria-label="Sía eftir flokki"
+            >
               <option value="">Allir flokkar</option>
-              {categories.map((c) => (
+              {tree.map((n) => (
+                <option key={n.category.id} value={n.category.id}>
+                  {n.category.title}
+                  {n.category.hidden ? ' (falinn)' : ''}
+                  {n.children.length ? ` (+${n.children.length} undirfl.)` : ''}
+                </option>
+              ))}
+            </Select>
+            <Select
+              value={filters.categoryId ?? ''}
+              onChange={(e) => set({ categoryId: e.currentTarget.value || undefined })}
+              aria-label="Sía eftir undirflokki"
+              disabled={subcategories.length === 0}
+            >
+              <option value="">{subcategories.length ? 'Allir undirflokkar' : 'Engir undirflokkar'}</option>
+              {subcategories.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.title}
+                  {c.hidden ? ' (falinn)' : ''}
                 </option>
               ))}
             </Select>
@@ -193,29 +217,45 @@ export function CatalogTool() {
               ))}
             </Select>
           </Grid>
-          <Flex gap={4} align="center" wrap="wrap">
-            <Flex as="label" gap={2} align="center" style={{ cursor: 'pointer' }}>
-              <Checkbox checked={Boolean(filters.missingTranslation)} onChange={(e) => set({ missingTranslation: e.currentTarget.checked })} />
-              <Text size={1}>Vantar þýðingu</Text>
-            </Flex>
-            <Flex as="label" gap={2} align="center" style={{ cursor: 'pointer' }}>
-              <Checkbox checked={Boolean(filters.missingImage)} onChange={(e) => set({ missingImage: e.currentTarget.checked })} />
-              <Text size={1}>Vantar mynd</Text>
-            </Flex>
-            {anyFilter ? <Button icon={ResetIcon} text="Hreinsa síur" mode="bleed" fontSize={1} padding={2} onClick={resetFilters} /> : null}
+          <Flex gap={2} align="center" wrap="wrap" role="group" aria-label="Fleiri síur">
+            {FLAGS.map((f) => {
+              const on = Boolean(filters[f.key]);
+              return (
+                <Flex
+                  key={f.key}
+                  as="label"
+                  gap={2}
+                  align="center"
+                  style={{
+                    cursor: 'pointer',
+                    minHeight: 36,
+                    padding: '6px 12px',
+                    borderRadius: 999,
+                    border: `1px solid ${on ? C.accentSteel : C.borderStrong}`,
+                    background: on ? 'rgba(143,184,222,0.16)' : 'transparent',
+                  }}
+                >
+                  <Checkbox checked={on} onChange={(e) => set({ [f.key]: e.currentTarget.checked || undefined })} />
+                  <Text size={1}>{f.label}</Text>
+                </Flex>
+              );
+            })}
+            {anyFilter ? <Button icon={ResetIcon} text="Hreinsa síur" mode="bleed" fontSize={1} padding={3} onClick={resetFilters} /> : null}
           </Flex>
         </Stack>
       </Card>
 
-      {isAdmin && state.status === 'ready' && items.length > 0 ? (
-        <BulkApproveBar
+      {state.status === 'ready' && items.length > 0 ? (
+        <BulkToolbar
           selected={selectedItems}
-          onClear={() => setSelectedIds(new Set())}
-          onSelectPage={selectPage}
-          onDone={() => {
-            setSelectedIds(new Set());
-            void reload();
-          }}
+          pageCount={paged.items.length}
+          pageAllSelected={pageState === 'all'}
+          matchingCount={filtered.length}
+          isAdmin={isAdmin}
+          onSelectPage={() => setSelection((s) => selectPage(s, paged.items))}
+          onSelectAllMatching={() => setSelection(selectAllMatching(filtered))}
+          onClear={() => setSelection(clearSelection())}
+          onAction={setDialog}
         />
       ) : null}
 
@@ -224,8 +264,7 @@ export function CatalogTool() {
 
       {state.status === 'ready' && items.length === 0 ? (
         <EmptyState icon={PackageIcon} title="Engar vörur enn" action={<Button icon={AddIcon} text="Búa til fyrstu vöruna" tone="primary" onClick={() => nav.create('product')} />}>
-          Hér birtast allar vörur með mynd, verði og stöðu. Ný vara bíður samþykkis stjórnanda áður en hún birtist á
-          vefnum.
+          Hér birtast allar vörur með mynd, verði og stöðu. Ný vara bíður samþykkis stjórnanda áður en hún birtist á vefnum.
         </EmptyState>
       ) : null}
 
@@ -236,66 +275,92 @@ export function CatalogTool() {
       ) : null}
 
       {paged.items.length > 0 && view === 'grid' ? (
-        <Grid gridTemplateColumns={[1, 2, 3, 4]} gap={3}>
-          {paged.items.map((item) => (
-            <Card key={item.id} radius={3} border overflow="hidden" shadow={1}>
-              <Box style={{ position: 'relative', aspectRatio: '1 / 1', background: '#05080c' }}>
-                <Thumb src={thumb(item)} alt={item.title} size="100%" radius={0} />
-                <Box style={{ position: 'absolute', top: 8, left: 8 }}>
-                  <Inline gap={1}>
-                    <ApprovalBadge state={item.approval} />
-                  </Inline>
-                </Box>
-                {isAdmin ? (
-                  <Card padding={2} radius={2} style={{ position: 'absolute', top: 6, right: 6 }}>
+        <Grid gridTemplateColumns={[1, 1, 2, 3, 4]} gap={3}>
+          {paged.items.map((item) => {
+            const selected = selection.has(item.id);
+            return (
+              <Card
+                key={item.id}
+                radius={3}
+                overflow="hidden"
+                shadow={1}
+                style={{ border: selected ? `2px solid ${C.accentSteel}` : `1px solid ${C.borderStrong}`, background: C.card }}
+              >
+                <Box style={{ position: 'relative', aspectRatio: '1 / 1', background: C.bgDeep }}>
+                  <Thumb src={assetRefToUrl(item.imageRef, projectId, dataset, 400)} alt={item.title} size="100%" radius={0} />
+                  <Flex
+                    as="label"
+                    align="center"
+                    justify="center"
+                    style={{
+                      position: 'absolute',
+                      top: 6,
+                      left: 6,
+                      width: 40,
+                      height: 40,
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                      background: 'rgba(8,13,20,0.82)',
+                      border: `1px solid ${C.borderStrong}`,
+                    }}
+                  >
                     {selectBox(item)}
-                  </Card>
-                ) : null}
-              </Box>
-              <Stack gap={3} padding={3}>
-                <Text weight="semibold" size={1} textOverflow="ellipsis">
-                  {item.title}
-                </Text>
-                <Text size={0} muted textOverflow="ellipsis">
-                  {item.categoryNames.join(', ') || 'Enginn flokkur'}
-                </Text>
-                <Flex justify="space-between" align="center" gap={2} wrap="wrap">
-                  <Text size={1} weight="semibold">
-                    {item.salePrice !== undefined ? `${formatIsk(item.salePrice)} (tilboð)` : formatIsk(item.price)}
+                  </Flex>
+                  <Flex gap={1} wrap="wrap" justify="flex-end" style={{ position: 'absolute', top: 8, right: 8, left: 54 }}>
+                    {item.sale.active ? (
+                      <Badge tone="critical" padding={2} fontSize={0}>
+                        Tilboð{item.sale.percent ? ` −${item.sale.percent}%` : ''}
+                      </Badge>
+                    ) : null}
+                    {item.availability === 'out_of_stock' ? (
+                      <Badge tone="caution" padding={2} fontSize={0}>
+                        Uppseld
+                      </Badge>
+                    ) : null}
+                  </Flex>
+                </Box>
+                <Stack gap={3} padding={3}>
+                  <Text weight="semibold" size={1} textOverflow="ellipsis" title={item.title}>
+                    {item.title}
                   </Text>
-                  <PublicationBadge state={item.publication} />
-                </Flex>
-                <IssueLine item={item} />
-                <Text size={0} muted>
-                  Breytt {formatDate(item.updatedAt)}
-                </Text>
-                <Flex gap={2}>
-                  <Button icon={EditIcon} text="Breyta" tone="primary" mode="ghost" fontSize={1} padding={2} style={{ flex: 1 }} onClick={() => nav.edit(item.id, 'product')} />
-                  <Button icon={EyeOpenIcon} mode="ghost" fontSize={1} padding={2} title="Forskoða" aria-label={`Forskoða ${item.title}`} onClick={() => openPreview(item)} />
-                  <Button
-                    icon={item.archived ? ResetIcon : ArchiveIcon}
-                    mode="ghost"
-                    fontSize={1}
-                    padding={2}
-                    title={item.archived ? 'Taka úr geymslu' : 'Setja í geymslu'}
-                    aria-label={item.archived ? `Taka ${item.title} úr geymslu` : `Setja ${item.title} í geymslu`}
-                    disabled={busy}
-                    onClick={() => (item.archived ? void setArchived(item, false) : setArchiveTarget(item))}
-                  />
-                </Flex>
-              </Stack>
-            </Card>
-          ))}
+                  <CategoryLine item={item} />
+                  <PriceLine item={item} />
+                  <Flex gap={1} wrap="wrap">
+                    <PublicationBadge state={item.publication} />
+                    <ApprovalBadge state={item.approval} />
+                    <FlagBadges item={item} />
+                  </Flex>
+                  <IssueLine item={item} />
+                  <Text size={0} muted>
+                    {AVAILABILITY_LABELS[item.availability ?? ''] ?? 'Framboð óskráð'} · Breytt {formatDate(item.updatedAt)}
+                  </Text>
+                  <Flex gap={2}>
+                    <Button icon={EditIcon} text="Breyta" tone="primary" mode="ghost" fontSize={1} padding={3} style={{ flex: 1 }} onClick={() => nav.edit(item.id, 'product')} />
+                    <Button icon={EyeOpenIcon} mode="ghost" fontSize={1} padding={3} title="Forskoða" aria-label={`Forskoða ${item.title}`} onClick={() => openPreview(item)} />
+                  </Flex>
+                </Stack>
+              </Card>
+            );
+          })}
         </Grid>
       ) : null}
 
       {paged.items.length > 0 && view === 'table' ? (
         <Card radius={3} border style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 760 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 1180 }}>
+            <caption style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>Vörulisti</caption>
             <thead>
               <tr>
-                {[...(isAdmin ? ['Velja'] : []), '', 'Heiti', 'Flokkur', 'Verð', 'Birting', 'Samþykki', 'Breytt', ''].map((h, i) => (
-                  <th key={i} style={{ textAlign: 'left', padding: '10px 12px', borderBottom: '1px solid var(--card-border-color)' }}>
+                <th scope="col" style={TH}>
+                  <Checkbox
+                    checked={pageState === 'all'}
+                    indeterminate={pageState === 'some'}
+                    onChange={togglePage}
+                    aria-label={pageState === 'all' ? 'Afvelja allar á síðunni' : 'Velja allar á síðunni'}
+                  />
+                </th>
+                {['Mynd', 'Heiti', 'Flokkar', 'Verð', 'Framboð', 'Tilboð', 'Birting', 'Samþykki', 'Breytt', 'Aðgerðir'].map((h) => (
+                  <th key={h} scope="col" style={TH}>
                     <Text size={1} weight="semibold" muted>
                       {h}
                     </Text>
@@ -305,53 +370,54 @@ export function CatalogTool() {
             </thead>
             <tbody>
               {paged.items.map((item) => (
-                <tr key={item.id} style={{ borderBottom: '1px solid var(--card-border-color)' }}>
-                  {isAdmin ? <td style={{ padding: '8px 12px', width: 48 }}>{selectBox(item)}</td> : null}
-                  <td style={{ padding: '8px 12px', width: 56 }}>
+                <tr key={item.id} style={{ borderBottom: `1px solid ${C.border}`, background: selection.has(item.id) ? 'rgba(143,184,222,0.08)' : undefined }}>
+                  <td style={{ ...TD, width: 44 }}>{selectBox(item)}</td>
+                  <td style={{ ...TD, width: 56 }}>
                     <Thumb src={assetRefToUrl(item.imageRef, projectId, dataset, 96)} alt={item.title} size={44} />
                   </td>
-                  <td style={{ padding: '8px 12px', maxWidth: 280 }}>
+                  <td style={{ ...TD, maxWidth: 260 }}>
                     <Stack gap={2}>
-                      <Text size={1} weight="semibold" textOverflow="ellipsis">
+                      <Text size={1} weight="semibold" textOverflow="ellipsis" title={item.title}>
                         {item.title}
                       </Text>
+                      <Flex gap={1} wrap="wrap">
+                        <FlagBadges item={item} />
+                      </Flex>
                       <IssueLine item={item} />
                     </Stack>
                   </td>
-                  <td style={{ padding: '8px 12px' }}>
-                    <Text size={1} muted>
-                      {item.categoryNames.join(', ') || '–'}
+                  <td style={{ ...TD, maxWidth: 200 }}>
+                    <CategoryLine item={item} />
+                  </td>
+                  <td style={{ ...TD, whiteSpace: 'nowrap' }}>
+                    <PriceLine item={item} compact />
+                  </td>
+                  <td style={{ ...TD, whiteSpace: 'nowrap' }}>
+                    <Badge tone={item.availability === 'out_of_stock' ? 'caution' : item.availability === 'in_stock' ? 'positive' : 'default'} padding={2} fontSize={0}>
+                      {AVAILABILITY_LABELS[item.availability ?? ''] ?? 'Óskráð'}
+                    </Badge>
+                  </td>
+                  <td style={{ ...TD, maxWidth: 170 }}>
+                    <Text size={1} style={{ color: item.sale.active ? '#FCA5A5' : C.silver }}>
+                      {item.sale.label}
                     </Text>
                   </td>
-                  <td style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>
-                    <Text size={1}>{formatIsk(item.salePrice ?? item.price)}</Text>
-                  </td>
-                  <td style={{ padding: '8px 12px' }}>
+                  <td style={{ ...TD, whiteSpace: 'nowrap' }}>
                     <PublicationBadge state={item.publication} />
                   </td>
-                  <td style={{ padding: '8px 12px' }}>
+                  <td style={{ ...TD, whiteSpace: 'nowrap' }}>
                     <ApprovalBadge state={item.approval} />
                   </td>
-                  <td style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>
+                  <td style={{ ...TD, whiteSpace: 'nowrap' }}>
                     <Text size={1} muted>
                       {formatDate(item.updatedAt)}
                     </Text>
                   </td>
-                  <td style={{ padding: '8px 12px', whiteSpace: 'nowrap' }}>
-                    <Inline gap={1}>
+                  <td style={{ ...TD, whiteSpace: 'nowrap' }}>
+                    <Flex gap={1}>
                       <Button icon={EditIcon} text="Breyta" mode="ghost" fontSize={1} padding={2} onClick={() => nav.edit(item.id, 'product')} />
                       <Button icon={EyeOpenIcon} mode="bleed" fontSize={1} padding={2} aria-label={`Forskoða ${item.title}`} title="Forskoða" onClick={() => openPreview(item)} />
-                      <Button
-                        icon={item.archived ? ResetIcon : ArchiveIcon}
-                        mode="bleed"
-                        fontSize={1}
-                        padding={2}
-                        disabled={busy}
-                        title={item.archived ? 'Taka úr geymslu' : 'Setja í geymslu'}
-                        aria-label={item.archived ? `Taka ${item.title} úr geymslu` : `Setja ${item.title} í geymslu`}
-                        onClick={() => (item.archived ? void setArchived(item, false) : setArchiveTarget(item))}
-                      />
-                    </Inline>
+                    </Flex>
                   </td>
                 </tr>
               ))}
@@ -362,52 +428,127 @@ export function CatalogTool() {
 
       {paged.pages > 1 ? (
         <Flex justify="center" align="center" gap={3}>
-          <Button text="Fyrri" mode="ghost" disabled={paged.page <= 1} onClick={() => setPage(paged.page - 1)} />
+          <Button text="Fyrri" mode="ghost" padding={3} disabled={paged.page <= 1} onClick={() => setPage(paged.page - 1)} />
           <Text size={1} muted>
             Síða {paged.page} af {paged.pages}
           </Text>
-          <Button text="Næsta" mode="ghost" disabled={paged.page >= paged.pages} onClick={() => setPage(paged.page + 1)} />
+          <Button text="Næsta" mode="ghost" padding={3} disabled={paged.page >= paged.pages} onClick={() => setPage(paged.page + 1)} />
         </Flex>
       ) : null}
 
-      {archiveTarget ? (
-        <Dialog
-          id="archive-dialog"
-          header="Setja vöru í geymslu?"
-          onClose={() => setArchiveTarget(null)}
-          width={1}
-          footer={
-            <Flex gap={2} justify="flex-end" padding={3}>
-              <Button text="Hætta við" mode="ghost" onClick={() => setArchiveTarget(null)} />
-              <Button icon={ArchiveIcon} text="Setja í geymslu" tone="critical" disabled={busy} onClick={() => void setArchived(archiveTarget, true)} />
-            </Flex>
-          }
-        >
-          <Box padding={4}>
-            <Stack gap={3}>
-              <Text>
-                <strong>{archiveTarget.title}</strong> verður falin á vefnum strax.
-              </Text>
-              <Text size={1} muted>
-                Engu er eytt: myndir, texti og saga vörunnar haldast. Þú getur tekið hana úr geymslu hvenær sem er.
-              </Text>
-            </Stack>
-          </Box>
-        </Dialog>
+      {dialog ? (
+        <BulkDialog
+          action={dialog}
+          selected={selectedItems}
+          categories={categories}
+          isAdmin={isAdmin}
+          onClose={() => setDialog(null)}
+          onFinished={(summary) => {
+            // Keep only what did not succeed selected, so it can be fixed and retried.
+            const ok = new Set(summary.results.filter((r) => r.status === 'succeeded').map((r) => r.id));
+            setSelection((s) => pruneSelection(new Set([...s].filter((id) => !ok.has(id))), items));
+            void reload();
+          }}
+        />
       ) : null}
     </ToolPage>
+  );
+}
+
+const TH = { textAlign: 'left', padding: '10px 12px', borderBottom: `1px solid ${C.borderStrong}`, whiteSpace: 'nowrap' } as const;
+const TD = { padding: '8px 12px', verticalAlign: 'middle' } as const;
+
+function CategoryLine({ item }: { item: CatalogItem }) {
+  if (!item.categoryNames.length) {
+    return (
+      <Text size={1} style={{ color: '#FBBF24' }}>
+        Enginn flokkur
+      </Text>
+    );
+  }
+  const primaryIndex = item.primaryCategoryId ? item.categoryIds.indexOf(item.primaryCategoryId) : -1;
+  return (
+    <Text size={1} muted textOverflow="ellipsis" title={item.categoryNames.join(', ')}>
+      {item.categoryNames.map((name, i) => (
+        <span key={`${name}-${i}`}>
+          {i ? ', ' : ''}
+          {i === primaryIndex ? <strong style={{ color: C.text }}>{name}</strong> : name}
+        </span>
+      ))}
+    </Text>
+  );
+}
+
+function PriceLine({ item, compact }: { item: CatalogItem; compact?: boolean }) {
+  if (item.sale.active && item.salePrice !== undefined) {
+    return (
+      <Flex gap={2} align="baseline" wrap="wrap">
+        <Text size={1} weight="semibold" style={{ color: '#FCA5A5' }}>
+          {formatIsk(item.salePrice)}
+        </Text>
+        <Text size={compact ? 0 : 1} muted style={{ textDecoration: 'line-through' }}>
+          {formatIsk(item.price)}
+        </Text>
+        {item.sale.percent ? (
+          <Text size={0} style={{ color: '#FCA5A5' }}>
+            −{item.sale.percent}%
+          </Text>
+        ) : null}
+      </Flex>
+    );
+  }
+  return (
+    <Text size={1} weight="semibold" style={{ color: item.price === undefined ? '#FBBF24' : undefined }}>
+      {item.price === undefined ? 'Verð vantar' : formatIsk(item.price)}
+    </Text>
+  );
+}
+
+function FlagBadges({ item }: { item: CatalogItem }) {
+  return (
+    <>
+      {item.legalExcluded ? (
+        <Badge tone="caution" padding={2} fontSize={0} title="Vara af gamla vefnum sem lögfræðingur og eigandi þurfa að staðfesta. Hún er aldrei birt eða samþykkt í fjöldaaðgerðum.">
+          {LEGAL_EXCLUSION_REASON}
+        </Badge>
+      ) : null}
+      {item.hidden ? (
+        <Badge tone="default" padding={2} fontSize={0}>
+          Falin á vefnum
+        </Badge>
+      ) : null}
+      {item.archived ? (
+        <Badge tone="default" padding={2} fontSize={0}>
+          Í geymslu
+        </Badge>
+      ) : null}
+      {item.isNew ? (
+        <Badge tone="primary" padding={2} fontSize={0}>
+          Ný vara
+        </Badge>
+      ) : null}
+      {item.featured ? (
+        <Badge tone="primary" padding={2} fontSize={0}>
+          Valin á forsíðu
+        </Badge>
+      ) : null}
+    </>
   );
 }
 
 function IssueLine({ item }: { item: CatalogItem }) {
   const issues: string[] = [];
   if (item.imageCount === 0) issues.push('Vantar mynd');
+  else if (item.imagesWithAlt === 0) issues.push('Vantar lýsingu á mynd');
   if (item.translationGaps > 0) issues.push('Vantar þýðingu');
-  if (item.needsReview) issues.push('Þarf yfirferð');
-  if (!item.slug) issues.push('Vantar vefslóð');
+  if (item.needsReview && !item.legalExcluded) issues.push('Þarf yfirferð');
+  if (item.publication !== 'published' && !item.legalExcluded) {
+    const missing = publishProblems(item).filter((m) => m !== 'mynd' && m !== 'lýsingu á mynd');
+    if (missing.length) issues.push(`Ekki hægt að birta: vantar ${missing.join(', ')}`);
+  }
   if (!issues.length) return null;
   return (
-    <Text size={0} style={{ color: '#FBBF24' }}>
+    <Text size={0} style={{ color: '#FBBF24', lineHeight: 1.5 }}>
       {issues.join(' · ')}
     </Text>
   );

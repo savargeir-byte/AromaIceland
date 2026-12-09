@@ -2,7 +2,8 @@ import { useTranslations } from 'next-intl';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import type { Product } from '@/lib/content/types';
-import { isOnSale } from '@/lib/catalog';
+import { isOnSale, isSoldOut } from '@/lib/catalog';
+import { discountPercent } from '@/lib/content/pricing';
 import { Badge } from '@/components/ui/badge';
 import { ContentImage } from '@/components/ui/content-image';
 import { Price } from '@/components/ui/price';
@@ -13,6 +14,10 @@ import { cn } from '@/lib/cn';
  * a cool light "gallery plate" inside a dark steel card (lit top edge, keyline)
  * instead of being cropped into the dark UI. Badges are solid so they stay
  * legible on any photograph. Hover and keyboard focus share the same lift.
+ *
+ * `product.salePrice` is only present while the sale is active (the catalog rules
+ * resolve dates and the "Á tilboði" switch on the server), so the sale badge,
+ * the discount and the struck-through price never outlive the offer.
  */
 export function ProductCard({
   product,
@@ -29,7 +34,9 @@ export function ProductCard({
 }) {
   const t = useTranslations();
   const image = product.images[0];
-  const soldOut = product.availability === 'out_of_stock';
+  const soldOut = isSoldOut(product);
+  const sale = isOnSale(product);
+  const percent = sale ? discountPercent(product.price, product.salePrice) : 0;
   return (
     <article
       className={cn(
@@ -55,14 +62,27 @@ export function ProductCard({
           />
         ) : null}
         <div className="pointer-events-none absolute inset-x-0 top-0 z-[1] flex flex-wrap gap-1.5 p-2.5 sm:p-3">
-          {isOnSale(product) ? <Badge tone="sale">{t('product.sale')}</Badge> : null}
-          {product.isNew ? <Badge tone="solid">{t('product.new')}</Badge> : null}
-          {soldOut ? <Badge tone="solid">{t('product.availability.out_of_stock')}</Badge> : null}
+          {sale ? (
+            <Badge tone="sale" data-testid="badge-sale">
+              {percent > 0 ? t('product.saleDiscount', { percent }) : t('product.sale')}
+            </Badge>
+          ) : null}
+          {product.isNew ? (
+            <Badge tone="solid" data-testid="badge-new">
+              {t('product.new')}
+            </Badge>
+          ) : null}
         </div>
-        {product.isDemo ? (
-          <Badge tone="demo" className="pointer-events-none absolute bottom-3 left-3 z-[1]">
-            {t('common.demoBadge')}
-          </Badge>
+        {/* Sold out sits apart from the promotional badges (bottom-left), so a narrow card never stacks three pills over the photo. */}
+        {soldOut || product.isDemo ? (
+          <div className="pointer-events-none absolute bottom-0 left-0 z-[1] flex flex-wrap gap-1.5 p-2.5 sm:p-3">
+            {soldOut ? (
+              <Badge tone="soldOut" data-testid="badge-sold-out">
+                {t('product.availability.out_of_stock')}
+              </Badge>
+            ) : null}
+            {product.isDemo ? <Badge tone="demo">{t('common.demoBadge')}</Badge> : null}
+          </div>
         ) : null}
         <span
           aria-hidden
@@ -83,7 +103,7 @@ export function ProductCard({
           </h3>
           <p className="mt-1 line-clamp-1 text-sm text-fg-muted">{product.shortDescription}</p>
         </div>
-        <Price price={product.price} salePrice={product.salePrice} className="mt-auto border-t border-line pt-3" />
+        <Price price={product.price} salePrice={product.salePrice} className={cn('mt-auto border-t border-line pt-3', soldOut && 'opacity-70')} />
       </div>
     </article>
   );

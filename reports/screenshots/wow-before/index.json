@@ -1,0 +1,66 @@
+{
+  "base": "http://localhost:3417",
+  "takenAt": "2026-12-09T13:36:38.243Z",
+  "results": [
+    {
+      "file": "reports/screenshots/wow-before/home-desktop.jpg",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/home-mobile.jpg",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/content-about-desktop.jpg",
+      "url": "/is/um-okkur",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/content-about-mobile.jpg",
+      "url": "/is/um-okkur",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/delivery-desktop.jpg",
+      "url": "/is/afhending",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/delivery-mobile.jpg",
+      "url": "/is/afhending",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/category-desktop.jpg",
+      "url": "/is/flokkar/kynlifstaeki",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/category-mobile.jpg",
+      "url": "/is/flokkar/kynlifstaeki",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/product-desktop.jpg",
+      "url": "/is/vorur/swiss-navy-chocolate-bliss-lube",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-before/product-mobile.jpg",
+      "url": "/is/vorur/swiss-navy-chocolate-bliss-lube",
+      "status": 200,
+      "overflowPx": 0
+    }
+  ]
+}

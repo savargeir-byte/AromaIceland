@@ -52,11 +52,11 @@ test.describe('catalog', () => {
     await expect(page.getByTestId('result-count')).toHaveText('40 vörur');
   });
 
-  for (const { path, h1, count, menu, old } of [
-    { path: '/is/flokkar/tilbod', h1: 'Tilboð', count: '7 vörur', menu: 'Tilboð', old: '/is/poppers-pack' },
-    { path: '/en/categories/tilbod', h1: 'Offers', count: '7 products', menu: 'Offers', old: '/poppers-pack' },
+  for (const { path, h1, count, old } of [
+    { path: '/is/flokkar/tilbod', h1: 'Tilboð', count: '7 vörur', old: '/is/poppers-pack' },
+    { path: '/en/categories/tilbod', h1: 'Offers', count: '7 products', old: '/poppers-pack' },
   ]) {
-    test(`restored offers page ${path}: offer prices, menu state and old URL`, async ({ page, isMobile }) => {
+    test(`restored offers category ${path}: offer prices and old URL`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(h1);
       await expect(page.getByTestId('result-count')).toHaveCount(1);
@@ -65,11 +65,7 @@ test.describe('catalog', () => {
       const cards = page.getByTestId('product-card');
       await expect(cards).toHaveCount(7);
       for (let i = 0; i < 7; i++) await expect(cards.nth(i).locator('s, del')).toHaveCount(1);
-      if (!isMobile) {
-        // The top-level item, not the same link inside the Categories dropdown.
-        const nav = page.getByRole('banner').getByRole('navigation').first().locator(':scope > ul > li > a');
-        await expect(nav.and(page.locator('[aria-current="page"]'))).toHaveText(menu);
-      }
+      // (The menu's "Offers" entry now opens the automatic offers page – see offers.spec.ts.)
       await page.goto(old);
       await expect(page).toHaveURL(new RegExp(`${path}$`));
     });
@@ -78,6 +74,8 @@ test.describe('catalog', () => {
   test('category page is pre-filtered and invalid category 404s', async ({ page }) => {
     await page.goto('/en/categories/sleipiefni');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lubes');
+    // The static fallback is swapped for the URL-aware listing on hydration; wait for one.
+    await expect(page.getByTestId('result-count')).toHaveCount(1);
     await expect(page.getByTestId('result-count')).toHaveText('14 products');
     const res = await page.goto('/en/categories/does-not-exist');
     expect(res?.status()).toBe(404);

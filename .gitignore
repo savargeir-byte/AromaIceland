@@ -49,3 +49,6 @@ reports/lighthouse/raw/
 *.tar.gz
 tmp-*.log
 tmp-*.err
+
+# Playwright MCP browser session logs
+.playwright-mcp/

@@ -1,0 +1,78 @@
+{
+  "base": "http://localhost:3417",
+  "takenAt": "2026-12-09T14:02:37.216Z",
+  "results": [
+    {
+      "file": "reports/screenshots/wow-after/home-desktop.jpg",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/home-mobile.jpg",
+      "url": "/is",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/content-about-desktop.jpg",
+      "url": "/is/um-okkur",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/content-about-mobile.jpg",
+      "url": "/is/um-okkur",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/delivery-desktop.jpg",
+      "url": "/is/afhending",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/delivery-mobile.jpg",
+      "url": "/is/afhending",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/category-desktop.jpg",
+      "url": "/is/flokkar/kynlifstaeki",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/category-mobile.jpg",
+      "url": "/is/flokkar/kynlifstaeki",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/product-desktop.jpg",
+      "url": "/is/vorur/swiss-navy-chocolate-bliss-lube",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/product-mobile.jpg",
+      "url": "/is/vorur/swiss-navy-chocolate-bliss-lube",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/legal-terms-desktop.jpg",
+      "url": "/is/skilmalar",
+      "status": 200,
+      "overflowPx": 0
+    },
+    {
+      "file": "reports/screenshots/wow-after/legal-terms-mobile.jpg",
+      "url": "/is/skilmalar",
+      "status": 200,
+      "overflowPx": 0
+    }
+  ]
+}

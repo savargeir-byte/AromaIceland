@@ -284,3 +284,37 @@ as a dry run by default; `--write` takes a backup first.
 - New `content-pages.spec.ts`: 6 tests.
 - New unit tests: `sanity-visuals.test.ts` (4) and the seed and import tests
   for videos and page sections.
+
+## 10. Product/category management, bulk tools, sales and WOW polish (2026-12-09)
+
+Branch `feat/v3-imagery`, not pushed or deployed. Nothing was written to Sanity by agents or tests.
+
+### 10.1 Delivered
+- **Product editor**: 7 tabs in order (Almennar upplýsingar, Vöruflokkar, Verð og lagerstaða, Myndir, Íslenska og enska, SEO, Birting og yfirferð). New fields: `primaryCategory`, `onSale`, `saleStart`, `saleEnd`, `hidden`. Category picker with ★ primary and "Nýr flokkur", pricing preview, one-click "Uppseld".
+- **Categories**: `visible` field, parent validation (no self/cycles, max 2 levels), new **Flokkar** Studio tool (tree, counts, reorder, hide/show, new draft category/subcategory).
+- **Bulk toolbar** in Vörur: select one / page / all matching filters; Birta valdar, Samþykkja valdar (admins), Taka úr birtingu, Fela/Sýna, Setja í geymslu/Endurheimta, Merkja uppselda/til á lager, Breyta flokki. Confirmation with skip reasons and approval-loss warnings, per-product results, revalidation via `/api/studio-revalidate`. The 72 legally pending old-catalog products can only be unpublished, archived or hidden.
+- **Sales**: shared rules in `src/lib/content/pricing.ts` (start inclusive, end exclusive), sale badge with %, strikethrough, "Tilboðið gildir til …", automatic `/is/tilbod` + `/en/offers` listing active sales; expiry visible within ≤10 min (ISR safety net). Approval hash now also covers `primaryCategory`, `onSale`, `saleStart`, `saleEnd`; existing approvals remain valid.
+- **Developer credit** "Powered by Iceveflausnir.is" in the footer (new tab, `noopener noreferrer`).
+- **WOW polish**: layered hero with parallax and animated light, bento tilt/spotlight/zoom/stagger, section backdrops, photographic content/delivery headers (SVG landscape fallback), mobile-specific compositions, no new animation libraries. Sanity fields on hero and home sections: Útlitssnið, Hreyfing, Bakgrunnur (safe defaults). Evidence: `design-system/aroma-iceland/evidence/WOW_POLISH.md`.
+
+### 10.2 Verification (actual results)
+| Check | Result |
+| --- | --- |
+| `tsc --noEmit` (all code) and `-p tsconfig.build.json` (app) | 0 errors |
+| ESLint (whole repo) | 0 errors |
+| Vitest | 27 files, 388/388 passed |
+| `npm run build` | passed (126 pages) |
+| Playwright, full suite, production server, Edge, desktop + mobile | 89 passed, 0 failed, 13 skipped (sold-out and other data-dependent checks: the real catalog has no sold-out products) |
+| Lighthouse home (dev server) mobile before/after | Perf 90/89, A11y 100/100, BP 100/100, SEO 69/69 (noindex), CLS 0 |
+| Lighthouse home (dev server) desktop before/after | Perf 96/96, A11y 100/100, BP 100/100, SEO 69/69, CLS 0 |
+
+Notes: the imagery e2e check was updated to accept tile images the owner uploaded in Sanity (this project's CDN via `/_next/image`) besides bundled originals. Screenshots: `reports/screenshots/wow-{before,after}/`, `reports/screenshots/studio-bulk/`, `reports/screenshots/catalog-v3/`; recordings `reports/recordings/wow/`.
+
+### 10.3 Production build fix (P0, deployed)
+Vercel builds of `main` failed with TS2307 because a migration script imported git-ignored raw data. Fixed in `2dbc82c` (pushed to `main` on request): `next build` type-checks only the app via `tsconfig.build.json`; the script reads the raw file at run time. Verified in a clean checkout (before: TS2307 reproduced; after: tsc, eslint, 265 unit tests, build all pass). After the push the live site served a new build (200, noindex kept).
+
+### 10.4 Open owner items
+1. Studio: point the nav "Tilboð" item and the home Offers button at the route "Tilboð (allar vörur á virku tilboði)" (they still point at the `tilbod` category).
+2. Try one bulk action on a test product against real data before launch (only tested with fakes).
+3. Upload licensed Icelandic landscape/lifestyle photos for page heroes and section images (BLOCKERS V14).
+4. Webhook (V6), local preview token, and the live-update measurement (H8) as before.

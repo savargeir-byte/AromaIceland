@@ -24,9 +24,38 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
 export type ApprovableType = 'product' | 'page';
 
-/** Fields whose change requires renewed approval. Stock flags, ordering and featuring do not. */
+/**
+ * Fields whose change requires renewed approval: what the product IS and what it
+ * COSTS (text, slug, images, categories incl. the primary one, price and the whole
+ * sale – price, switch and window – and SEO).
+ *
+ * Operational flags are deliberately NOT included, so the owner can change them
+ * without re-approval: `availability` (in stock / sold out), `isNew`, `featured`,
+ * `hidden` and `archived` (both can only REMOVE a product from the site),
+ * `publishedAt` (sort order) and the review note.
+ *
+ * Fields added later stay backwards compatible: canonicalJson drops null/undefined,
+ * so documents without the new fields hash exactly as before and existing
+ * approvals stay valid until one of the fields is actually set.
+ * Mirrored by APPROVAL_PROJECTION in src/lib/content/sanity-provider.ts.
+ */
 export const SUBSTANTIVE_FIELDS: Record<ApprovableType, readonly string[]> = {
-  product: ['title', 'slug', 'shortDescription', 'description', 'categories', 'details', 'price', 'salePrice', 'images', 'seo'],
+  product: [
+    'title',
+    'slug',
+    'shortDescription',
+    'description',
+    'categories',
+    'primaryCategory',
+    'details',
+    'price',
+    'salePrice',
+    'onSale',
+    'saleStart',
+    'saleEnd',
+    'images',
+    'seo',
+  ],
   page: ['key', 'title', 'intro', 'body', 'isLegal', 'seo'],
 };
 
@@ -68,6 +97,10 @@ export function canonicalJson(value: unknown): string {
 export function pickSubstantive(type: ApprovableType, doc: Record<string, unknown>): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   for (const f of SUBSTANTIVE_FIELDS[type]) out[f] = doc[f];
+  // An unset sale switch means "on" (offers entered before the switch existed keep
+  // working), so `onSale: true` is the same content as no value: hash them alike.
+  // Switching it on explicitly therefore keeps an approval; switching it OFF changes it.
+  if (type === 'product' && out.onSale === true) delete out.onSale;
   return out;
 }
 

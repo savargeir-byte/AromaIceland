@@ -49,8 +49,11 @@ describe('restored offers', () => {
       const home = await localProvider.getHomePage(locale);
       const section = home.sections.find((s) => s.type === 'offers');
       expect(section?.visible).toBe(true);
+      // The menu's "Offers" entry is the automatic offers page (every product with an ACTIVE sale);
+      // the "tilbod" category stays available as an ordinary, editor-managed category.
       const nav = await withCategoryTree(localProvider).getNavigation(locale);
-      expect(nav.main.some((i) => 'params' in i.href && i.href.params?.slug === 'tilbod')).toBe(true);
+      expect(nav.main.find((i) => i.label === (locale === 'is' ? 'Tilboð' : 'Offers'))?.href).toEqual({ pathname: '/offers' });
+      expect(section?.cta?.href).toEqual({ pathname: '/offers' });
       const cat = await localProvider.getCategory(locale, 'tilbod');
       expect(cat?.title).toBe(locale === 'is' ? 'Tilboð' : 'Offers');
       expect(cat?.heroImage?.url).toMatch(/\/media\/original\//);
@@ -121,11 +124,12 @@ describe('Sanity offers import plan (never overwrites owner edits)', () => {
 });
 
 describe('menu highlight', () => {
-  it('a direct "Offers" link wins over the Categories dropdown that also lists it', async () => {
+  it('the "Offers" link is active on the offers page; category pages highlight the Categories dropdown', async () => {
     const { activeNavIndex } = await import('@/components/layout/desktop-nav');
     const { main } = await withCategoryTree(localProvider).getNavigation('is');
     const idx = (label: string) => main.findIndex((i) => i.label === label);
-    expect(activeNavIndex(main, '/categories/[slug]', 'tilbod')).toBe(idx('Tilboð'));
+    expect(activeNavIndex(main, '/offers')).toBe(idx('Tilboð'));
+    expect(activeNavIndex(main, '/categories/[slug]', 'tilbod')).toBe(idx('Flokkar'));
     expect(activeNavIndex(main, '/categories/[slug]', 'sleipiefni')).toBe(idx('Flokkar'));
     expect(activeNavIndex(main, '/products/[slug]', 'mr-rabbit')).toBe(main.findIndex((i) => i.href.pathname === '/products'));
   });
@@ -135,7 +139,7 @@ describe('menu highlight on prerendered localized routes', () => {
   it('also matches the internal path that usePathname returns while prerendering', async () => {
     const { activeNavIndex } = await import('@/components/layout/desktop-nav');
     const { main } = await withCategoryTree(localProvider).getNavigation('is');
-    expect(activeNavIndex(main, '/categories/tilbod')).toBe(main.findIndex((i) => i.label === 'Tilboð'));
+    expect(activeNavIndex(main, '/offers')).toBe(main.findIndex((i) => i.label === 'Tilboð'));
     expect(activeNavIndex(main, '/categories/kynlifstaeki')).toBe(main.findIndex((i) => i.label === 'Flokkar'));
     expect(activeNavIndex(main, '/products/mr-rabbit')).toBe(main.findIndex((i) => i.href.pathname === '/products'));
   });

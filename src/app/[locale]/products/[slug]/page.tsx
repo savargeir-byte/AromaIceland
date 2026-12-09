@@ -7,7 +7,9 @@ import { routing } from '@/i18n/routing';
 import { Link } from '@/i18n/navigation';
 import { getContent } from '@/lib/content';
 import { absoluteUrl, buildMetadata } from '@/lib/seo';
-import { effectivePrice } from '@/lib/catalog';
+import { effectivePrice, isOnSale, isSoldOut } from '@/lib/catalog';
+import { primaryCategoryOf } from '@/lib/content/category-tree';
+import { discountPercent } from '@/lib/content/pricing';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Badge } from '@/components/ui/badge';
 import { Price } from '@/components/ui/price';
@@ -67,7 +69,14 @@ export default async function ProductPage({ params }: SlugParams) {
   const t = await getTranslations({ locale });
   const [categories, all, delivery] = await Promise.all([content.getCategories(locale), content.getProducts(locale), content.getPage(locale, 'delivery')]);
   const productCats = categories.filter((c) => product.categorySlugs.includes(c.slug));
-  const primaryCat = productCats[0];
+  const primaryCat = primaryCategoryOf(product, productCats);
+  const sale = isOnSale(product);
+  const percent = sale ? discountPercent(product.price, product.salePrice) : 0;
+  // Only shown while the sale is active (salePrice is resolved on the server); Iceland keeps UTC all year.
+  const saleEnds =
+    sale && product.saleEnd
+      ? new Intl.DateTimeFormat(locale === 'is' ? 'is-IS' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Atlantic/Reykjavik' }).format(new Date(product.saleEnd))
+      : undefined;
   const related = all.filter((p) => p.slug !== product.slug && p.categorySlugs.some((c) => product.categorySlugs.includes(c))).slice(0, 4);
 
   return (
@@ -82,7 +91,11 @@ export default async function ProductPage({ params }: SlugParams) {
           ]}
         />
       </div>
-      <article className="container-page relative isolate grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-14 xl:gap-20" data-lighting="steel">
+      <article
+        className="container-page relative isolate grid gap-10 py-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-14 xl:gap-20"
+        data-lighting="steel"
+        data-testid="product-detail"
+      >
         <div
           aria-hidden
           className="pointer-events-none absolute left-0 top-0 -z-10 h-[40rem] w-[60%] bg-[radial-gradient(closest-side,rgb(91_141_184/0.18),transparent)]"
@@ -91,8 +104,21 @@ export default async function ProductPage({ params }: SlugParams) {
         <div className="min-w-0 lg:sticky lg:top-[calc(var(--header-h)+2rem)] lg:self-start lg:pt-2">
           <div className="flex flex-wrap gap-2">
             {product.isDemo ? <Badge tone="demo">{t('common.demoBadge')}</Badge> : null}
-            {product.isNew ? <Badge tone="accent">{t('product.new')}</Badge> : null}
-            {product.salePrice !== undefined && product.salePrice < product.price ? <Badge tone="sale">{t('product.sale')}</Badge> : null}
+            {isSoldOut(product) ? (
+              <Badge tone="soldOut" data-testid="badge-sold-out">
+                {t('product.availability.out_of_stock')}
+              </Badge>
+            ) : null}
+            {sale ? (
+              <Badge tone="sale" data-testid="badge-sale">
+                {percent > 0 ? t('product.saleDiscount', { percent }) : t('product.sale')}
+              </Badge>
+            ) : null}
+            {product.isNew ? (
+              <Badge tone="accent" data-testid="badge-new">
+                {t('product.new')}
+              </Badge>
+            ) : null}
           </div>
           <h1 className="mt-5 font-display text-display-lg text-fg">{product.title}</h1>
           <p className="mt-4 text-lg leading-relaxed text-fg-muted">{product.shortDescription}</p>
@@ -100,7 +126,7 @@ export default async function ProductPage({ params }: SlugParams) {
           {/* Buy box: price and availability, then the single primary action. */}
           <div className="card-surface mt-8 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-              <Price price={product.price} salePrice={product.salePrice} size="lg" />
+              <Price price={product.price} salePrice={product.salePrice} size="lg" showDiscount />
               <p
                 className={cn(
                   'inline-flex items-center gap-2 rounded-full border border-line-strong bg-white/[0.03] px-3 py-1.5 text-sm font-medium',
@@ -112,6 +138,11 @@ export default async function ProductPage({ params }: SlugParams) {
                 {t(`product.availability.${product.availability}`)}
               </p>
             </div>
+            {saleEnds ? (
+              <p className="mt-3 text-sm text-fg-muted" data-testid="sale-ends">
+                {t('product.saleEnds', { date: saleEnds })}
+              </p>
+            ) : null}
             {product.isDemo ? (
               <p role="note" className="mt-5 flex gap-3 rounded-2xl border border-line bg-white/[0.02] p-4 text-sm text-fg-muted" data-testid="demo-notice">
                 <Info aria-hidden className="mt-0.5 size-4 shrink-0 text-accent-soft" />

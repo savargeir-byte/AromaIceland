@@ -3,10 +3,12 @@ import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { ImagesIcon } from '@sanity/icons/Images';
 import { PackageIcon } from '@sanity/icons/Package';
 import { SearchIcon } from '@sanity/icons/Search';
+import { TagIcon } from '@sanity/icons/Tag';
 import { TranslateIcon } from '@sanity/icons/Translate';
 import type { Tool } from 'sanity';
 import { isAdministrator } from '../schemaTypes/helpers';
 import { CatalogTool } from './catalog/CatalogTool';
+import { CategoryTool } from './categories/CategoryTool';
 import { DashboardTool } from './dashboard/DashboardTool';
 import { HelpTool } from './help/HelpTool';
 import { MediaTool } from './media/MediaTool';
@@ -17,6 +19,7 @@ import { TranslationsTool } from './translations/TranslationsTool';
 export const ownerTools = {
   yfirlit: { name: 'yfirlit', title: 'Yfirlit', icon: DashboardIcon, component: DashboardTool },
   vorur: { name: 'vorur', title: 'Vörur', icon: PackageIcon, component: CatalogTool },
+  flokkar: { name: 'flokkar', title: 'Flokkar', icon: TagIcon, component: CategoryTool },
   myndasafn: { name: 'myndasafn', title: 'Myndasafn', icon: ImagesIcon, component: MediaTool },
   thydingar: { name: 'thydingar', title: 'Þýðingar', icon: TranslateIcon, component: TranslationsTool },
   seo: { name: 'seo', title: 'SEO', icon: SearchIcon, component: SeoTool },
@@ -27,7 +30,7 @@ export const ownerTools = {
 export const ADMIN_ONLY_TOOLS: ReadonlySet<string> = new Set(['vision', 'releases']);
 
 /** Navbar order: Yfirlit first so it is the landing screen. */
-export const TOOL_ORDER = ['yfirlit', 'vorur', 'efni', 'myndasafn', 'thydingar', 'seo', 'forskodun', 'hjalp'] as const;
+export const TOOL_ORDER = ['yfirlit', 'vorur', 'flokkar', 'efni', 'myndasafn', 'thydingar', 'seo', 'forskodun', 'hjalp'] as const;
 
 /**
  * Compose the final tool list from the plugin tools (structure "efni",

@@ -1,0 +1,27 @@
+## UI Pro Max Search Results
+**Domain:** style | **Query:** immersive dark parallax layered
+**Source:** styles.csv | **Found:** 1 results
+
+### Result 1
+- **Style ID:** parallax-storytelling
+- **Style Category:** Parallax Storytelling
+- **Aliases:** Parallax
+- **Status:** active
+- **Parent Style ID:** 
+- **Preferred Mode:** auto
+- **Type:** General
+- **Keywords:** Scroll-driven, narrative, layered scrolling, immersive, progressive disclosure, cinematic, scroll-triggered
+- **Primary Colors:** Story-dependent, often gradients and natural colors, section-specific palettes
+- **Effects & Animation:** transform: translateY(scroll), position: fixed/sticky, perspective: 1px, scroll-triggered animations
+- **Best For:** Brand storytelling, product launches, case studies, portfolios, annual reports, marketing campaigns
+- **Light Mode ✓:** supported
+- **Dark Mode ✓:** supported
+- **Performance:** cost:high|drivers:animation,large-images
+- **Accessibility:** risk:high|requires:contrast-text-4.5,keyboard,visible-focus,reduced-motion
+- **Framework Compatibility:** custom|locomotive-scroll
+- **Complexity:** High
+- **AI Prompt Keywords:** Design a parallax storytelling page. Use: scroll-driven narrative, layered backgrounds (3-5 layers), fixed/sticky sections, cinematic transitions, progressive disclosure, full-screen chapters, depth perception.
+- **CSS/Technical Keywords:** position: fixed/sticky, transform: translateY(calc()), perspective: 1px, z-index layering, scroll-snap-type, Intersection Observer for triggers, will-change: transform
+- **Implementation Checklist:** ☐ Layers parallax smoothly, ☐ Story flows naturally, ☐ Mobile alternative provided, ☐ Performance optimized, ☐ Skip option available, ☐ Reduced motion fallback
+- **Design System Variables:** --parallax-speed-bg: 0.3, --parallax-speed-mid: 0.6, --parallax-speed-fg: 1, --section-height: 100vh, --transition-duration: 600ms, --perspective: 1px
+

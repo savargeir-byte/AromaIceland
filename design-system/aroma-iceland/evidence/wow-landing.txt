@@ -1,0 +1,34 @@
+## UI Pro Max Search Results
+**Domain:** landing | **Query:** immersive hero photography
+**Source:** landing.csv | **Found:** 3 results
+
+### Result 1
+- **Pattern ID:** immersive-interactive-experience
+- **Pattern Name:** Immersive/Interactive Experience
+- **Aliases:** Immersive + Feature-Rich|Immersive + Interactive
+- **Keywords:** immersive, interactive, experience, 3d, animation, immersive/interactive experience
+- **Section Order:** Full-screen interactive element > Guided product tour > Key benefits revealed > CTA after completion
+- **Primary CTA Placement:** After interaction complete + Skip option for impatient users
+- **Color Strategy:** Immersive experience colors. Dark background for focus. Highlight interactive elements.
+- **Conversion Optimization:** Measure engagement for the specific audience and device mix. Performance trade-off. Provide skip option. Mobile fallback essential. Provide skip, keyboard, reduced-motion, and non-3D fallback paths. Pause animation when offscreen/hidden and preserve the completed final state when reduced motion is e...
+
+### Result 2
+- **Pattern ID:** horizontal-scroll-journey
+- **Pattern Name:** Horizontal Scroll Journey
+- **Aliases:** 
+- **Keywords:** horizontal, scroll, journey, gallery, storytelling, panoramic, storytelling-driven
+- **Section Order:** Intro (Vertical) > The Journey (Horizontal Track) > Detail Reveal > Vertical Footer
+- **Primary CTA Placement:** Floating Sticky CTA or End of Horizontal Track
+- **Color Strategy:** Continuous palette transition. Chapter colors. Progress bar #000000.
+- **Conversion Optimization:** Immersive product discovery. High engagement. Keep navigation visible. Preserve a normal vertical navigation path and disable scroll-jacking under reduced motion. Pause effects when offscreen/hidden and render every chapter in its final vertical reading state under reduced motion.
+
+### Result 3
+- **Pattern ID:** scroll-triggered-storytelling
+- **Pattern Name:** Scroll-Triggered Storytelling
+- **Aliases:** Storytelling + Data|Storytelling + Feature-Rich|Storytelling + Hero-Centric|Storytelling-Driven|Storytelling-Driven + Feature-Rich|Storytelling-Driven + Hero|Storytelling-Driven + Hero-Centric
+- **Keywords:** storytelling, scroll, narrative, story, immersive
+- **Section Order:** Intro hook > Chapter 1 (problem) > Chapter 2 (journey) > Chapter 3 (solution) > Climax CTA
+- **Primary CTA Placement:** End of each chapter (mini) + Final climax CTA
+- **Color Strategy:** Progressive reveal. Each chapter has distinct color. Building intensity.
+- **Conversion Optimization:** Keep the narrative understandable without scroll-driven effects. Use progress indicator. Mobile: simplify animations. Keep DOM reading order complete; disable parallax and scroll-scrub under reduced motion. Pause scroll animation when offscreen or hidden and render each chapter in its final readable...
+

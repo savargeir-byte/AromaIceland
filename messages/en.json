@@ -44,7 +44,6 @@
   "product": {
     "addToBag": "Add to bag",
     "addedToBag": "{title} was added to your bag",
-    "unavailable": "Unavailable",
     "availability": {
       "in_stock": "In stock",
       "low_stock": "Only a few left",
@@ -63,7 +62,10 @@
     "quantity": "Quantity",
     "gallery": "Gallery",
     "showImage": "Show image {index} of {total}",
-    "categories": "Categories"
+    "categories": "Categories",
+    "saleDiscount": "Sale −{percent}%",
+    "discountLabel": "{percent}% off",
+    "saleEnds": "Offer ends {date}"
   },
   "catalog": {
     "title": "All products",
@@ -84,8 +86,11 @@
     "category": "Category",
     "allCategories": "All categories",
     "availability": "Availability",
-    "inStockOnly": "Available products only",
-    "onSale": "On sale only",
+    "availabilityAll": "All",
+    "inStock": "In stock",
+    "soldOut": "Sold out",
+    "sale": "Offers",
+    "onSale": "On sale",
     "price": "Price (ISK)",
     "priceMin": "Minimum",
     "priceMax": "Maximum",
@@ -98,6 +103,13 @@
     "next": "Next page",
     "page": "Page {page}",
     "pageOf": "Page {page} of {total}"
+  },
+  "offers": {
+    "title": "Offers",
+    "intro": "Every product on offer right now. The list updates by itself when offers start and end.",
+    "empty": "No offers right now",
+    "emptyHint": "Check back soon or browse the full range.",
+    "browseAll": "Browse all products"
   },
   "search": {
     "title": "Search",

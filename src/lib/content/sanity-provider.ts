@@ -5,7 +5,15 @@ import { getSanityClient, getSanityPreviewClient } from '@/sanity/client';
 import { isProduction, serverEnv } from '@/lib/env';
 import { verifyApproval, type ApprovableType, type ApprovalRecord } from '@/lib/approval/approval';
 import { toImageAsset, type SanityImageResult } from '@/sanity/image';
-import { normalizeAspect, normalizeLighting, normalizeOverlay, normalizeTextPlacement } from './presets';
+import {
+  normalizeAspect,
+  normalizeHeroVisual,
+  normalizeLighting,
+  normalizeOverlay,
+  normalizeSectionVisual,
+  normalizeTextPlacement,
+} from './presets';
+import { isValidSalePrice } from './pricing';
 import {
   BENTO_TILE_SIZES,
   HERO_ART_OPTIONS,
@@ -71,8 +79,8 @@ export const IMAGE_PROJECTION = `{
 export const LINK_PROJECTION = `{
   kind,
   route,
-  "productSlug": select(product->approvalStatus == "approved" && product->archived != true => product->slug.current),
-  "categorySlug": category->slug.current
+  "productSlug": select(product->approvalStatus == "approved" && product->archived != true && product->hidden != true => product->slug.current),
+  "categorySlug": select(category->archived != true && category->visible != false => category->slug.current)
 }`;
 
 export const CTA_PROJECTION = `{ "label": ${loc('label')}, "link": link${LINK_PROJECTION}, variant }`;
@@ -87,10 +95,17 @@ export const SEO_PROJECTION = `{
 const NAV_CHILD_PROJECTION = `{ "label": ${loc('label')}, "link": link${LINK_PROJECTION} }`;
 
 /**
- * Only products an administrator has approved – and that the owner has not
- * archived ("Í geymslu") – are ever visible on the site.
+ * Only products an administrator has approved – and that the owner has neither
+ * archived ("Í geymslu") nor hidden ("Falin á vefnum") – are ever visible on the site.
  */
-export const APPROVED_PRODUCT_FILTER = `_type == "product" && approvalStatus == "approved" && archived != true && defined(slug.current)`;
+export const APPROVED_PRODUCT_FILTER = `_type == "product" && approvalStatus == "approved" && archived != true && hidden != true && defined(slug.current)`;
+
+/**
+ * Categories visitors may see: not archived, not switched off (`visible: false`), and
+ * not under a switched-off parent (hiding a category hides its subcategories too).
+ * Categories are at most two levels deep (enforced in the Studio), so one parent hop suffices.
+ */
+export const PUBLIC_CATEGORY_FILTER = `_type == "category" && defined(slug.current) && archived != true && visible != false && parent->visible != false`;
 
 /**
  * Raw (unresolved, all-locale) substantive fields + the signed approval record,
@@ -100,7 +115,7 @@ export const APPROVED_PRODUCT_FILTER = `_type == "product" && approvalStatus == 
 export const APPROVAL_PROJECTION = (type: ApprovableType) =>
   type === 'product'
     ? `"approval": approval{contentHash, approvedBy, approvedAt, signature},
-  "approvalSource": { title, slug, shortDescription, description, categories, details, price, salePrice, images, seo }`
+  "approvalSource": { title, slug, shortDescription, description, categories, primaryCategory, details, price, salePrice, onSale, saleStart, saleEnd, images, seo }`
     : `"approval": approval{contentHash, approvedBy, approvedAt, signature},
   "approvalSource": { key, title, intro, body, isLegal, seo }`;
 
@@ -112,8 +127,12 @@ const PRODUCT_PROJECTION = `{
   "description": ${loc('description')},
   price,
   salePrice,
+  onSale,
+  saleStart,
+  saleEnd,
   availability,
   "categorySlugs": categories[]->slug.current,
+  "primaryCategorySlug": primaryCategory->slug.current,
   "images": images[]${IMAGE_PROJECTION},
   "details": details[]{ "label": ${loc('label')}, "value": ${loc('value')} },
   featured,
@@ -189,7 +208,10 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
       lighting
     },
     "motion": motion{ enabled, preset, speed, sceneDuration },
-    "video": video{ "src": file.asset->url, "poster": poster${IMAGE_PROJECTION} }
+    "video": video{ "src": file.asset->url, "poster": poster${IMAGE_PROJECTION} },
+    visualPreset,
+    animationIntensity,
+    backgroundTreatment
   },
   "sections": sections[]{
     _key,
@@ -206,6 +228,9 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
     "image": image${IMAGE_PROJECTION},
     "mobileImage": mobileImage${IMAGE_PROJECTION},
     art,
+    visualPreset,
+    animationIntensity,
+    backgroundTreatment,
     "tiles": tiles[]{
       _key,
       "eyebrow": ${loc('eyebrow')},
@@ -228,8 +253,8 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
   "seo": seo${SEO_PROJECTION}
 }`;
 
-export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current) && archived != true] | order(coalesce(order, 9999) asc, title.is asc)${CATEGORY_PROJECTION}`;
-export const CATEGORY_QUERY = `*[_type == "category" && slug.current == $slug && archived != true][0]${CATEGORY_PROJECTION}`;
+export const CATEGORIES_QUERY = `*[${PUBLIC_CATEGORY_FILTER}] | order(coalesce(order, 9999) asc, title.is asc)${CATEGORY_PROJECTION}`;
+export const CATEGORY_QUERY = `*[${PUBLIC_CATEGORY_FILTER} && slug.current == $slug][0]${CATEGORY_PROJECTION}`;
 export const PRODUCTS_QUERY = `*[${APPROVED_PRODUCT_FILTER}] | order(publishedAt desc)${PRODUCT_PROJECTION}`;
 export const PRODUCT_QUERY = `*[${APPROVED_PRODUCT_FILTER} && slug.current == $slug][0]${PRODUCT_PROJECTION}`;
 
@@ -348,8 +373,12 @@ export interface RawProduct {
   description?: Maybe<string>;
   price?: Maybe<number>;
   salePrice?: Maybe<number>;
+  onSale?: Maybe<boolean>;
+  saleStart?: Maybe<string>;
+  saleEnd?: Maybe<string>;
   availability?: Maybe<string>;
   categorySlugs?: Maybe<Maybe<string>[]>;
+  primaryCategorySlug?: Maybe<string>;
   images?: Maybe<Maybe<SanityImageResult>[]>;
   details?: Maybe<{ label?: Maybe<string>; value?: Maybe<string> }[]>;
   featured?: Maybe<boolean>;
@@ -432,6 +461,9 @@ export interface RawHomeSection {
   mobileImage?: Maybe<SanityImageResult>;
   art?: Maybe<string>;
   tiles?: Maybe<RawBentoTile[]>;
+  visualPreset?: Maybe<string>;
+  animationIntensity?: Maybe<string>;
+  backgroundTreatment?: Maybe<string>;
 }
 export interface RawBentoTile {
   _key: string;
@@ -476,6 +508,9 @@ export interface RawHero {
   scenes?: Maybe<RawHeroScene[]>;
   motion?: Maybe<{ enabled?: Maybe<boolean>; preset?: Maybe<string>; speed?: Maybe<string>; sceneDuration?: Maybe<number> }>;
   video?: Maybe<{ src?: Maybe<string>; poster?: Maybe<SanityImageResult> }>;
+  visualPreset?: Maybe<string>;
+  animationIntensity?: Maybe<string>;
+  backgroundTreatment?: Maybe<string>;
 }
 export interface RawAnnouncement {
   _id: string;
@@ -622,10 +657,13 @@ export function resolvePageStatus(raw: Pick<RawPage, 'isLegal' | 'status' | 'app
   return raw.status === 'approved' && optStr(raw.approvedBy) && optStr(raw.approvedAt) ? 'approved' : 'draft';
 }
 
-/** Sale price is only kept when it is a whole number strictly lower than the price. */
+/**
+ * Sale price is only kept when it is a whole number above 0 and strictly lower than the price.
+ * Whether the sale is active NOW (switch and dates) is decided at render time by
+ * `publicProduct` (category-tree.ts) with `isSaleActive` (pricing.ts).
+ */
 export function normalizeSalePrice(price: number, salePrice: Maybe<number>): number | undefined {
-  if (typeof salePrice !== 'number' || !Number.isInteger(salePrice) || salePrice < 0) return undefined;
-  return salePrice < price ? salePrice : undefined;
+  return isValidSalePrice(price, salePrice) ? (salePrice as number) : undefined;
 }
 
 const AVAILABILITY_VALUES: readonly Availability[] = ['in_stock', 'low_stock', 'out_of_stock', 'preorder'];
@@ -657,6 +695,11 @@ export function mapProduct(raw: RawProduct): Product | null {
   };
   const salePrice = normalizeSalePrice(price, raw.salePrice);
   if (salePrice !== undefined) product.salePrice = salePrice;
+  if (typeof raw.onSale === 'boolean') product.onSale = raw.onSale;
+  if (optStr(raw.saleStart)) product.saleStart = str(raw.saleStart);
+  if (optStr(raw.saleEnd)) product.saleEnd = str(raw.saleEnd);
+  const primary = optStr(raw.primaryCategorySlug);
+  if (primary && product.categorySlugs.includes(primary)) product.primaryCategorySlug = primary;
   const details = (raw.details ?? [])
     .filter((d) => optStr(d?.label) && optStr(d?.value))
     .map((d) => ({ label: str(d.label), value: str(d.value) }));
@@ -803,6 +846,7 @@ export function mapHomeSection(raw: RawHomeSection): HomeSection | null {
   if (mobileImage) section.mobileImage = mobileImage;
   const art = pickPreset(HERO_ART_OPTIONS, raw.art);
   if (art) section.art = art;
+  section.visual = normalizeSectionVisual(raw);
   if (section.type === 'bento') {
     const tiles = (raw.tiles ?? []).map(mapBentoTile).filter((t): t is BentoTile => t !== null);
     // A bento section without any usable tile renders nothing – drop it.
@@ -884,7 +928,7 @@ export function mapHeroScene(raw: RawHeroScene): HeroScene | null {
 export function mapHero(raw: Maybe<RawHero>): Hero | null {
   const scenes = (raw?.scenes ?? []).map(mapHeroScene).filter((s): s is HeroScene => s !== null);
   if (scenes.length === 0) return null;
-  const hero: Hero = { scenes, motion: mapHeroMotion(raw?.motion) };
+  const hero: Hero = { scenes, motion: mapHeroMotion(raw?.motion), visual: normalizeHeroVisual(raw) };
   const src = optStr(raw?.video?.src);
   if (src) {
     const poster = toImageAsset(raw?.video?.poster);
@@ -955,7 +999,10 @@ export function mapAnnouncement(raw: RawAnnouncement): Announcement | null {
  * Cached fetch: invalidated on demand by the Sanity webhook (/api/revalidate)
  * through the `sanity` tag and per-type tags. SAFETY_NET_SECONDS is a fallback
  * so a published change still appears (within minutes, without a redeploy) when
- * the webhook is misconfigured or a delivery fails. Reads go through the Sanity
+ * the webhook is misconfigured or a delivery fails. It also bounds how long a
+ * scheduled sale (saleStart / saleEnd) can lag: no document changes when a sale
+ * starts or ends, so pages re-render – and re-evaluate isSaleActive – at most
+ * SAFETY_NET_SECONDS later. Reads go through the Sanity
  * CDN, so the extra requests stay far inside the Free plan.
  */
 const SAFETY_NET_SECONDS = 600;

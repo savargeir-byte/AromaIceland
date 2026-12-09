@@ -1,4 +1,4 @@
-import type { Availability, Product, SearchDocument } from '@/lib/content/types';
+import type { Product, SearchDocument } from '@/lib/content/types';
 
 export const SORT_OPTIONS = ['featured', 'newest', 'price-asc', 'price-desc', 'name'] as const;
 export type SortOption = (typeof SORT_OPTIONS)[number];
@@ -6,7 +6,8 @@ export const PAGE_SIZE = 9;
 
 export interface CatalogQuery {
   category?: string;
-  availability?: 'in_stock' | 'all';
+  /** 'in_stock' = can be ordered (anything but sold out); 'out_of_stock' = sold out ("Uppseld"). */
+  availability?: AvailabilityFilter;
   onSale?: boolean;
   minPrice?: number;
   maxPrice?: number;
@@ -14,13 +15,20 @@ export interface CatalogQuery {
   page: number;
 }
 
+export const AVAILABILITY_FILTERS = ['all', 'in_stock', 'out_of_stock'] as const;
+export type AvailabilityFilter = (typeof AVAILABILITY_FILTERS)[number];
+
+/**
+ * Products reaching the UI carry `salePrice` only while their sale is active
+ * (publicProduct in src/lib/content/category-tree.ts), so these helpers need no clock.
+ */
 export const effectivePrice = (p: Pick<Product, 'price' | 'salePrice'>) =>
   p.salePrice !== undefined && p.salePrice < p.price ? p.salePrice : p.price;
 
 export const isOnSale = (p: Pick<Product, 'price' | 'salePrice'>) =>
   p.salePrice !== undefined && p.salePrice < p.price;
 
-const PURCHASABLE: Availability[] = ['in_stock', 'low_stock', 'preorder'];
+export const isSoldOut = (p: Pick<Product, 'availability'>) => p.availability === 'out_of_stock';
 
 /** Parse URL search params defensively; any invalid value falls back to a default. */
 export function parseCatalogQuery(params: URLSearchParams | Record<string, string | string[] | undefined>): CatalogQuery {
@@ -38,7 +46,7 @@ export function parseCatalogQuery(params: URLSearchParams | Record<string, strin
   const category = get('category');
   return {
     category: category && /^[a-z0-9-]{1,80}$/.test(category) ? category : undefined,
-    availability: get('availability') === 'in_stock' ? 'in_stock' : 'all',
+    availability: (AVAILABILITY_FILTERS as readonly string[]).includes(get('availability') ?? '') ? (get('availability') as AvailabilityFilter) : 'all',
     onSale: get('sale') === '1',
     minPrice: int(get('min')),
     maxPrice: int(get('max')),
@@ -50,7 +58,8 @@ export function parseCatalogQuery(params: URLSearchParams | Record<string, strin
 export function filterProducts(products: Product[], q: CatalogQuery): Product[] {
   return products.filter((p) => {
     if (q.category && !p.categorySlugs.includes(q.category)) return false;
-    if (q.availability === 'in_stock' && !PURCHASABLE.includes(p.availability)) return false;
+    if (q.availability === 'in_stock' && isSoldOut(p)) return false;
+    if (q.availability === 'out_of_stock' && !isSoldOut(p)) return false;
     if (q.onSale && !isOnSale(p)) return false;
     const price = effectivePrice(p);
     if (q.minPrice !== undefined && price < q.minPrice) return false;

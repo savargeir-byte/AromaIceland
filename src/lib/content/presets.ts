@@ -1,4 +1,17 @@
-import type { LightingPreset, OverlayStrength, TextPlacement, TileAspect } from './types';
+import type {
+  AnimationIntensity,
+  BackgroundTreatment,
+  HeroBackground,
+  HeroVisual,
+  HeroVisualPreset,
+  HomeSectionType,
+  LightingPreset,
+  OverlayStrength,
+  SectionVisual,
+  TextPlacement,
+  TileAspect,
+  VisualPreset,
+} from './types';
 
 export const LIGHTING_PRESETS: readonly LightingPreset[] = ['steel', 'midnight', 'graphite', 'cobalt'];
 export const OVERLAY_STRENGTHS: readonly OverlayStrength[] = ['soft', 'medium', 'strong'];
@@ -26,3 +39,115 @@ function pick<T extends string>(list: readonly T[], value: unknown, fallback: T)
 export const normalizeOverlay = (v: unknown): OverlayStrength => pick(OVERLAY_STRENGTHS, v, 'medium');
 export const normalizeTextPlacement = (v: unknown): TextPlacement => pick(TEXT_PLACEMENTS, v, 'bottom-left');
 export const normalizeAspect = (v: unknown): TileAspect => pick(TILE_ASPECTS, v, 'auto');
+
+/* -------------------------------------------------------------------------- */
+/* Home visuals (hero + home sections): preset, animation intensity, background */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Every option list carries its Icelandic Studio label, so the schema
+ * (src/sanity/schemaTypes/objects/home.ts) and the website share ONE closed
+ * list. Unknown or missing stored values always fall back to the first entry,
+ * which is the look the site had before these fields existed.
+ */
+type Option<T extends string> = { value: T; title: string };
+
+export const SECTION_VISUAL_PRESETS = [
+  { value: 'signature', title: 'Einkenni – sjálfgefið útlit hlutans' },
+  { value: 'editorial', title: 'Ritstjórn – ósamhverft, mikið loft, stórt letur' },
+  { value: 'immersive', title: 'Umlykjandi – sterkari lýsing og mynd yfir alla breidd' },
+  { value: 'minimal', title: 'Látlaust – kyrrt og hreint, engin skrautlög' },
+] as const satisfies readonly Option<VisualPreset>[];
+
+export const HERO_VISUAL_PRESETS = [
+  { value: 'deck', title: 'Myndastokkur – mynd í fljótandi, upplýstum ramma (sjálfgefið)' },
+  { value: 'immersive', title: 'Umlykjandi – myndin fyllir allan skjáinn' },
+  { value: 'minimal', title: 'Látlaust – kyrr mynd, engin ljósaáhrif' },
+] as const satisfies readonly Option<HeroVisualPreset>[];
+
+export const ANIMATION_INTENSITIES = [
+  { value: 'standard', title: 'Venjuleg (sjálfgefið)' },
+  { value: 'subtle', title: 'Lítil' },
+  { value: 'expressive', title: 'Mikil' },
+  { value: 'off', title: 'Engin hreyfing' },
+] as const satisfies readonly Option<AnimationIntensity>[];
+
+export const SECTION_BACKGROUNDS = [
+  { value: 'auto', title: 'Sjálfvirkt – eftir tegund hlutans (sjálfgefið)' },
+  { value: 'steel', title: 'Stálblátt ljós' },
+  { value: 'aurora', title: 'Norðurljós' },
+  { value: 'shafts', title: 'Ljósgeislar' },
+  { value: 'grain', title: 'Filmukorn á dökkum grunni' },
+  { value: 'photo', title: 'Mynd hlutans (dempuð í bakgrunni)' },
+  { value: 'none', title: 'Enginn – hreinn dökkur grunnur' },
+] as const satisfies readonly Option<BackgroundTreatment>[];
+
+export const HERO_BACKGROUNDS = [
+  { value: 'auto', title: 'Sjálfvirkt – norðurljós, mistur og ljósgeislar (sjálfgefið)' },
+  { value: 'aurora', title: 'Norðurljós og mistur' },
+  { value: 'shafts', title: 'Ljósgeislar' },
+  { value: 'steel', title: 'Stálblátt ljós, kyrrt' },
+  { value: 'none', title: 'Engin ljósaáhrif' },
+] as const satisfies readonly Option<HeroBackground>[];
+
+const values = <T extends string>(list: readonly Option<T>[]): readonly T[] => list.map((o) => o.value);
+
+export const normalizeSectionPreset = (v: unknown): VisualPreset => pick(values(SECTION_VISUAL_PRESETS), v, 'signature');
+export const normalizeHeroPreset = (v: unknown): HeroVisualPreset => pick(values(HERO_VISUAL_PRESETS), v, 'deck');
+export const normalizeIntensity = (v: unknown): AnimationIntensity => pick(values(ANIMATION_INTENSITIES), v, 'standard');
+export const normalizeSectionBackground = (v: unknown): BackgroundTreatment => pick(values(SECTION_BACKGROUNDS), v, 'auto');
+export const normalizeHeroBackground = (v: unknown): HeroBackground => pick(values(HERO_BACKGROUNDS), v, 'auto');
+
+export const DEFAULT_SECTION_VISUAL: SectionVisual = { preset: 'signature', intensity: 'standard', background: 'auto' };
+export const DEFAULT_HERO_VISUAL: HeroVisual = { preset: 'deck', intensity: 'standard', background: 'auto' };
+
+type RawVisual = { visualPreset?: unknown; animationIntensity?: unknown; backgroundTreatment?: unknown } | null | undefined;
+
+/** Stored section fields (any shape) → a complete, valid SectionVisual. */
+export function normalizeSectionVisual(raw: RawVisual | Partial<SectionVisual>): SectionVisual {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  return {
+    preset: normalizeSectionPreset(r.visualPreset ?? r.preset),
+    intensity: normalizeIntensity(r.animationIntensity ?? r.intensity),
+    background: normalizeSectionBackground(r.backgroundTreatment ?? r.background),
+  };
+}
+
+/** Stored hero fields (any shape) → a complete, valid HeroVisual. */
+export function normalizeHeroVisual(raw: RawVisual | Partial<HeroVisual>): HeroVisual {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  return {
+    preset: normalizeHeroPreset(r.visualPreset ?? r.preset),
+    intensity: normalizeIntensity(r.animationIntensity ?? r.intensity),
+    background: normalizeHeroBackground(r.backgroundTreatment ?? r.background),
+  };
+}
+
+/** Motion multiplier written to `--motion-k` (0 = still). Reduced motion always wins in CSS. */
+export function intensityFactor(i: AnimationIntensity): number {
+  return { off: 0, subtle: 0.5, standard: 1, expressive: 1.6 }[i];
+}
+
+/** The background each section type gets for `auto` (the look before these fields existed). */
+const AUTO_BACKGROUND: Partial<Record<HomeSectionType, Exclude<BackgroundTreatment, 'auto' | 'photo'>>> = {
+  customerService: 'steel',
+  newArrivals: 'steel',
+  bento: 'steel',
+  contact: 'aurora',
+  imageBand: 'shafts',
+};
+
+/**
+ * The treatment that is actually drawn. `auto` resolves per section type;
+ * `photo` needs a section image and otherwise falls back like `auto`.
+ * Image-led types (image band) already show their photograph, so `photo` is a no-op there.
+ */
+export function resolveSectionBackground(
+  type: HomeSectionType,
+  background: BackgroundTreatment,
+  hasImage: boolean,
+): Exclude<BackgroundTreatment, 'auto'> {
+  if (background === 'photo') return hasImage && type !== 'imageBand' ? 'photo' : (AUTO_BACKGROUND[type] ?? 'none');
+  if (background === 'auto') return AUTO_BACKGROUND[type] ?? 'none';
+  return background;
+}

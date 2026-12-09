@@ -9,6 +9,8 @@
  */
 
 import { summarizeHomeMedia } from './home-media';
+import { isLegallyExcluded } from './legal-exclusions';
+import { saleView, type SaleView } from './pricing-view';
 
 export type SanityDoc = {
   _id: string;
@@ -214,8 +216,8 @@ export function publicationState(entry: DocEntry): PublicationState {
 
 export const PUBLICATION_LABELS: Record<PublicationState, string> = {
   published: 'Birt',
-  changed: 'Óbirtar breytingar',
-  draft: 'Drög – ekki birt',
+  changed: 'Birt með óbirtum breytingum',
+  draft: 'Drög',
 };
 
 export const updatedAt = (entry: DocEntry): string => {
@@ -274,8 +276,16 @@ type ProductDoc = SanityDoc & {
   approval?: { approvedAt?: string; signature?: string };
   images?: unknown[];
   categories?: { _ref?: string }[];
+  primaryCategory?: { _ref?: string };
   price?: number;
   salePrice?: number;
+  onSale?: boolean;
+  saleStart?: string;
+  saleEnd?: string;
+  availability?: string;
+  isNew?: boolean;
+  featured?: boolean;
+  hidden?: boolean;
   slug?: { current?: string };
 };
 
@@ -315,6 +325,19 @@ export const imageCount = (doc: SanityDoc | undefined) => {
   return Array.isArray(images) ? images.filter((img) => (img as { asset?: unknown })?.asset).length : 0;
 };
 
+/** Images that have an asset AND an Icelandic (or plain) alt text. */
+export const imagesWithAlt = (doc: SanityDoc | undefined) => {
+  const images = (doc as ProductDoc | undefined)?.images;
+  if (!Array.isArray(images)) return 0;
+  return images.filter((img) => {
+    const i = img as { asset?: unknown; alt?: unknown };
+    if (!i?.asset) return false;
+    if (typeof i.alt === 'string') return i.alt.trim() !== '';
+    const alt = i.alt as { is?: unknown } | undefined;
+    return typeof alt?.is === 'string' && alt.is.trim() !== '';
+  }).length;
+};
+
 /** First image's asset reference id, e.g. "image-abc-800x600-jpg". */
 export function firstImageRef(doc: SanityDoc | undefined): string | undefined {
   const images = (doc as ProductDoc | undefined)?.images;
@@ -330,49 +353,96 @@ export function assetRefToUrl(ref: string | undefined, projectId: string, datase
   return `https://cdn.sanity.io/images/${projectId}/${dataset}/${m[1]}-${m[2]}.${m[3]}?w=${size}&h=${size}&fit=crop&auto=format`;
 }
 
+export const AVAILABILITY_LABELS: Record<string, string> = {
+  in_stock: 'Til á lager',
+  low_stock: 'Fá eintök eftir',
+  out_of_stock: 'Uppseld',
+  preorder: 'Forpöntun',
+};
+
 export interface CatalogItem {
   id: string;
   draftId?: string;
+  /** `_rev` of the draft / published document when the list was loaded (publish uses it to refuse stale data). */
+  draftRev?: string;
+  publishedRev?: string;
+  hasPublished: boolean;
   title: string;
+  /** False when the Icelandic title is empty (`title` then holds a placeholder). */
+  hasTitle: boolean;
   titleEn?: string;
   slug?: string;
   categoryIds: string[];
   categoryNames: string[];
+  primaryCategoryId?: string;
   price?: number;
   salePrice?: number;
+  onSale?: boolean;
+  saleStart?: string;
+  saleEnd?: string;
+  /** Sale status right now (from the website's own pricing rules). */
+  sale: SaleView;
+  availability?: string;
+  isNew: boolean;
+  featured: boolean;
+  hidden: boolean;
   publication: PublicationState;
   approval: ApprovalState;
   needsReview: boolean;
   archived: boolean;
+  /** On the legal-exclusion list (tier R/U): never published or approved from bulk tools. */
+  legalExcluded: boolean;
   imageRef?: string;
   imageCount: number;
+  imagesWithAlt: number;
   translationGaps: number;
   updatedAt: string;
 }
 
-export function buildCatalogItems(entries: DocEntry[], categoryNames: Map<string, string>): CatalogItem[] {
+export function buildCatalogItems(entries: DocEntry[], categoryNames: Map<string, string>, now: Date = new Date()): CatalogItem[] {
   return entries
     .filter((e) => e.type === 'product')
     .map((entry) => {
       const doc = latest(entry) as ProductDoc;
-      const categoryIds = (doc.categories ?? []).map((c) => c?._ref).filter((r): r is string => Boolean(r));
+      const categoryIds = (doc.categories ?? []).map((c) => c?._ref?.replace(/^drafts\./, '')).filter((r): r is string => Boolean(r));
       const title = doc.title as { is?: string; en?: string } | undefined;
+      const price = typeof doc.price === 'number' ? doc.price : undefined;
+      const salePrice = typeof doc.salePrice === 'number' ? doc.salePrice : undefined;
+      const slug = doc.slug?.current;
+      const saleFields = {
+        ...(price !== undefined ? { price } : {}),
+        ...(salePrice !== undefined ? { salePrice } : {}),
+        ...(typeof doc.onSale === 'boolean' ? { onSale: doc.onSale } : {}),
+        ...(typeof doc.saleStart === 'string' ? { saleStart: doc.saleStart } : {}),
+        ...(typeof doc.saleEnd === 'string' ? { saleEnd: doc.saleEnd } : {}),
+      };
       return {
         id: entry.id,
         draftId: entry.draft?._id,
+        draftRev: typeof entry.draft?._rev === 'string' ? entry.draft._rev : undefined,
+        publishedRev: typeof entry.published?._rev === 'string' ? entry.published._rev : undefined,
+        hasPublished: Boolean(entry.published),
         title: docTitle(doc),
+        hasTitle: Boolean(localized(doc.title)),
         titleEn: typeof title?.en === 'string' ? title.en : undefined,
-        slug: doc.slug?.current,
+        slug,
         categoryIds,
         categoryNames: categoryIds.map((id) => categoryNames.get(id) ?? 'Óþekktur flokkur'),
-        price: typeof doc.price === 'number' ? doc.price : undefined,
-        salePrice: typeof doc.salePrice === 'number' ? doc.salePrice : undefined,
+        primaryCategoryId: doc.primaryCategory?._ref?.replace(/^drafts\./, ''),
+        ...saleFields,
+        sale: saleView(saleFields, now),
+        availability: typeof doc.availability === 'string' ? doc.availability : undefined,
+        isNew: doc.isNew === true,
+        featured: doc.featured === true,
+        hidden: doc.hidden === true,
         publication: publicationState(entry),
         approval: approvalState(doc),
         needsReview: needsReview(entry),
         archived: Boolean(doc.archived),
+        legalExcluded: isLegallyExcluded({ id: entry.id, ...(slug ? { slug } : {}) }),
         imageRef: firstImageRef(doc),
         imageCount: imageCount(doc),
+        imagesWithAlt: imagesWithAlt(doc),
         translationGaps: findTranslationGaps(doc).length,
         updatedAt: updatedAt(entry),
       };
@@ -383,10 +453,27 @@ export type CatalogStatusFilter = 'all' | 'live' | 'review' | 'draft' | 'rejecte
 
 export interface CatalogFilters {
   search?: string;
+  /** Exact category (a subcategory, or a top-level category itself). */
   categoryId?: string;
+  /** Any of these categories (a top-level category together with its subcategories). */
+  categoryScope?: string[];
   status?: CatalogStatusFilter;
   missingTranslation?: boolean;
   missingImage?: boolean;
+  /** "Til á lager" */
+  inStock?: boolean;
+  /** "Uppseldar" */
+  soldOut?: boolean;
+  /** "Á tilboði" – sale active right now. */
+  onSale?: boolean;
+  /** "Drög" – has an unpublished draft (new or changed). */
+  drafts?: boolean;
+  /** "Birtar" – has a published version. */
+  published?: boolean;
+  /** "Í geymslu" */
+  archived?: boolean;
+  /** "Faldar" – hidden on the website. */
+  hidden?: boolean;
 }
 
 /** Lower-case, strip accents and spell out ð/þ/æ so 'hafnad' finds 'Hafnað'. */
@@ -404,8 +491,16 @@ export function filterCatalog(items: CatalogItem[], f: CatalogFilters): CatalogI
   return items.filter((item) => {
     if (q && !fold([item.title, item.titleEn ?? '', item.slug ?? '', ...item.categoryNames].join(' ')).includes(q)) return false;
     if (f.categoryId && !item.categoryIds.includes(f.categoryId)) return false;
+    if (f.categoryScope?.length && !item.categoryIds.some((c) => f.categoryScope!.includes(c))) return false;
     if (f.missingTranslation && item.translationGaps === 0) return false;
     if (f.missingImage && item.imageCount > 0) return false;
+    if (f.inStock && item.availability !== 'in_stock') return false;
+    if (f.soldOut && item.availability !== 'out_of_stock') return false;
+    if (f.onSale && !item.sale.active) return false;
+    if (f.drafts && item.publication === 'published') return false;
+    if (f.published && !item.hasPublished) return false;
+    if (f.archived && !item.archived) return false;
+    if (f.hidden && !item.hidden) return false;
     switch (f.status ?? 'all') {
       case 'live':
         return item.approval === 'approved' && item.publication !== 'draft';

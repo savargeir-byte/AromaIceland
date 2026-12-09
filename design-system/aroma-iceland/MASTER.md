@@ -1,6 +1,7 @@
 # Aroma Iceland — Design System (MASTER)
 
-Status: active · Direction: **Midnight Steel** · Applies to every public page; page files in `pages/` override it.
+Status: active · Direction: **Midnight Steel (v4, expressive)** · Applies to every public page; page files in `pages/` override it.
+Last update: 2026-12-09, "FINAL VISUAL WOW POLISH" (§8 and `evidence/WOW_POLISH.md`).
 Source of truth for tokens: `src/app/globals.css` (`@theme`). This document explains them and sets the rules.
 
 ## How this was produced (UI/UX Pro Max)
@@ -18,6 +19,12 @@ The raw output is kept in `evidence/`:
 | UX | `"parallax animation reduced motion" --domain ux` | Motion and reduced-motion rules |
 | Landing | `"storytelling hero" --domain landing` | **No database match.** The closest terms were "Storytelling-Driven" and "Hero + Features + CTA". The hero rules below come from the style results instead. |
 | Stack | `"image carousel performance" --stack nextjs` | next/image, priority, sizes |
+| WOW: style | `"immersive dark parallax layered" --domain style` | Parallax Storytelling: 3–5 layers at 0.3 / 0.6 / 1.0, mobile alternative, reduced-motion fallback (`evidence/wow-style.txt`) |
+| WOW: bento | `"bento grid hover spotlight" --domain style` | Bento Box Grid + Editorial Grid/Magazine (asymmetry, large images) (`evidence/wow-bento.txt`) |
+| WOW: UX | `"hover only content touch"`, `"parallax reduced motion"`, `"focus state micro interaction button"` --domain ux | Hover vs Tap (High), Motion Sensitivity (High), Excessive Motion: 1–2 key elements per view (High), Focus States (High) (`evidence/wow-ux-*.txt`) |
+| WOW: motion | `"scroll reveal stagger" --domain gsap` | Small offsets, stagger ≤ 40–70 ms, never hide content without a no-JS fallback (`evidence/wow-gsap.txt`); applied in CSS, no GSAP |
+| WOW: landing | `"immersive hero photography" --domain landing` | Immersive/Interactive Experience, Scroll-Triggered Storytelling (`evidence/wow-landing.txt`) |
+| WOW: stack | `"image priority lcp layout shift" --stack nextjs` | priority only on the LCP image, width/height or fill on every image (`evidence/wow-nextjs.txt`) |
 
 **Why the generator output was rejected.** The generator proposed "Liquid Glass" on a light background (#FAFAF9) with a gold accent (#A16207).
 The brief fixes the direction as Midnight Steel: deep navy, charcoal, steel blue, silver and Icelandic landscape tones.
@@ -28,25 +35,30 @@ Per the skill's own rule, unverified generator output is not persisted. Only the
 
 | Token | Value | Role | Contrast |
 | --- | --- | --- | --- |
-| `ink-950` | `#03050a` | page edges, footer base | – |
-| `ink-900` | `#05080c` | main background (charcoal-navy) | – |
-| `ink-800` | `#0c1218` | alternate section background | – |
-| `ink-700` | `#121920` | cards, panels | – |
+| `ink-950` | `#030509` | page edges, footer base | – |
+| `ink-900` | `#06080d` | main background (charcoal-navy) | – |
+| `ink-800` | `#0e141b` | alternate section background | – |
+| `ink-700` | `#131a22` | cards, panels | – |
 | `ink-600` / `ink-500` | `#19222d` / `#233140` | raised surfaces, inputs | – |
-| `midnight` | `#0e1e32` | midnight-blue section tint | – |
-| `steel` | `#1a2e46` | deep steel fills, washes | – |
-| `accent` | `#5b8db8` | steel-blue fills, borders, glows (never small text) | – |
-| `accent-strong` | `#2f5d8a` | fill under white text | white 6.9:1 |
-| `accent-soft` | `#8fb8de` | text accent, links, focus ring | 8.5:1 on ink-700 |
+| `midnight` | `#10263f` | midnight-blue section tint | – |
+| `steel` | `#1f3a5f` | deep steel fills, washes | – |
+| `accent` | `#3b82f6` | cobalt light: fills, borders, glows (never small text) | – |
+| `accent-strong` | `#2a5d9f` | fill under white text | white 6.6:1 |
+| `accent-soft` | `#93c0ee` | text accent, links, focus ring | 9.2:1 on ink-700 |
+| `sky` | `#60a5fa` | bright steel light: rims, shafts, large display accents only | 6.9:1 on ink-700 |
+| `silver-bright` | `#e9f0f8` | specular highlights on edges and reflections (decorative) | – |
 | `accent-pale` | `#dbe6f1` | display accent, silver highlight | – |
 | `silver` | `#c9d6e4` | metallic rule lines, numerals | 12:1 |
 | `glacier` | `#9fd3d6` | Icelandic glacier-ice highlight (sparingly) | 10.8:1 |
 | `moss` | `#7e9a6b` | Icelandic moss (decorative only) | – |
 | `ember` | `#c8643b` | lava ember: one warm spark per view, never text | – |
-| `fg` | `#f3f6fa` | headings, primary text | 18.5:1 |
-| `fg-soft` | `#d3dbe5` | body copy over photographs | 12.7:1 |
-| `fg-muted` | `#aab4c3` | secondary text | 8.5:1 |
-| `fg-subtle` | `#94a0b2` | captions, tertiary | 6.7:1 |
+| `fg` | `#f3f7fb` | headings, primary text | 16.3:1 (ink-700) – 18.6:1 (ink-900) |
+| `fg-soft` | `#d3dbe5` | body copy over photographs | 12.5:1 – 14.3:1 |
+| `fg-muted` | `#aab4c3` | secondary text | 8.4:1 – 9.6:1 |
+| `fg-subtle` | `#94a0b2` | captions, tertiary | 6.6:1 – 7.6:1 |
+
+Contrast values are measured (WCAG 2.x relative luminance) on ink-700 / ink-900; the full table is in
+`evidence/WOW_POLISH.md`. The primary button gradient (`#3a72b8 → #2a5d9f → #1f4a85`) keeps white text at ≥ 4.9:1.
 
 Rules:
 
@@ -96,11 +108,19 @@ Rules:
 - `prefers-reduced-motion: reduce` disables parallax, push-in, crossfade autoplay and staggering. Content is shown immediately.
 - Auto-advancing content (the hero scenes) has a visible pause/play button and stops on hover, focus and reduced motion.
 - Hover is never the only way to reach content. Touch devices get the same content without hover.
+- **Owner intensity** (Studio, hero and every home section: *Hreyfing*): `off` = still (no ambient loops, no parallax,
+  no reveal travel), `subtle` = half the tilt/parallax, 14 px reveals, slower light, `standard` = this table,
+  `expressive` = 1.5× tilt/parallax, 56 px reveals, faster and brighter light. Reduced motion overrides all four.
+- Continuous loops (light shafts, orbit light, rim light, glint) are **transform-only** (a rotating/translating layer
+  under a static mask) and pause with the hero pause button and when off screen.
 
 ## 6. Components
 
 - **Buttons:** pill shape, 44 px minimum height. Primary is a steel gradient with white text (≥ 6.9:1). Secondary is an outline with a silver hairline.
 - **Cards:** `card-surface` (ink-700 with a hairline border). On hover they lift by `translateY(-4px)`, the image zooms to 1.04 and a steel edge-light appears.
+- **Micro-interactions (v4):** buttons sweep a sheen on hover/focus (primary and secondary) and press to 0.97;
+  text links draw a 1 px underline from the left (`.link-sweep`, prose links); nav items get a soft pill and a glowing
+  underline that grows from the centre; form fields bloom a cobalt focus glow; lifted cards drop to −2 px on press.
 - **Focus:** a 2 px `accent-soft` ring with a 2 px offset on every interactive element.
 - **Touch targets:** at least 44 × 44 px, with at least 8 px between targets.
 - **Empty and loading states:** an icon, one sentence and a recovery action. Skeletons match the final layout, so there is no layout shift (CLS).
@@ -117,3 +137,34 @@ Rules:
 - [ ] One primary CTA per view.
 - [ ] Icons are SVG (lucide), never emoji.
 - [ ] Noindex stays on until launch approval.
+
+## 8. Expressive layer (WOW polish, v4 – 2026-12-09)
+
+What makes v4 more expressive than v3, and the rules that keep it premium:
+
+1. **Layered light, not flat colour.** Every hero, band and page header stacks: photograph → steel/aurora light →
+   light shafts (two blurred diagonal beams, `.light-shafts`, screen blend) → grain → scrim. Shafts and aurora are
+   light only: they never carry text and never sit between text and its scrim.
+2. **Break the box.** At least one section per page leaves the container: the About collage bleeds its photograph off
+   the screen edge with an offset silver frame and an overlapping glass copy plate; the home delivery section is a
+   full-bleed band with a diagonal, silver-edged photo cut; image bands stay full-bleed.
+3. **Depth in the hero.** Four planes move independently on scroll (backdrop sinks, light drifts, copy lifts,
+   deck and floating objects rise fastest) and with the pointer. The waiting scene is a small **satellite frame**
+   overlapping the main photograph's corner; on a scene change it grows into place. A rim light travels around the
+   active frame, a light circles the orbit ring, and the frame is reflected on a lit "floor".
+4. **No two neighbours alike (P08).** Bento tiles rotate treatments (feature / plain / steel duotone / engraved
+   numeral / frosted glass); section reveals differ (bento rises out of depth, About slides in from the side,
+   delivery from the other side, the rest fade up).
+5. **Mobile is composed, not stacked.** Phones get: a framed hero cover (inset silver frame), a staggered
+   two-column bento (right column offset 28 px; a lone half tile takes the full row), the About photo full-bleed
+   with the copy plate rising over it, a diagonal-cut delivery band, and cover-style page headers with the title over
+   the photo's lower third.
+6. **Owner control without code.** Hero and every home section have *Útlitssnið* (visual preset), *Hreyfing*
+   (animation intensity) and *Bakgrunnur* (background treatment): closed lists in `src/lib/content/presets.ts`;
+   unknown or missing values fall back to the v3 look.
+7. **Imagery rule.** Only owner-authorized photographs (`docs/IMAGE_INVENTORY.md`) or assets already in Sanity.
+   Where none exists, use a drawn treatment (the Icelandic landscape SVG on legal page headers), never a stock or
+   AI image. Gaps are tracked in `BLOCKERS.md` (V14).
+8. **Budget.** No new dependencies or animation libraries; CSS + IntersectionObserver + the existing small client
+   components (`HeroStage`, `BentoTilt`, `Reveal`). The LCP image keeps `fetchPriority="high"`; every new layer is
+   absolutely positioned, so nothing shifts layout (CLS stays 0).

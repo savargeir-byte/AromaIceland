@@ -4,7 +4,7 @@
  * Sanity Studio configuration, mounted at /studio by
  * src/app/studio/[[...tool]]/page.tsx (embedded in the Next.js app).
  *
- * Customer-facing navigation (Icelandic): Yfirlit · Vörur · Efni · Myndasafn ·
+ * Customer-facing navigation (Icelandic): Yfirlit · Vörur · Flokkar · Efni · Myndasafn ·
  * Þýðingar · SEO · Forskoðun · Hjálp. Developer tools (GROQ/Vision, Releases)
  * are shown to administrators only. Native Sanity login and roles are kept.
  *

@@ -30,6 +30,11 @@
  * importer uploads `assets` and swaps in the real asset ids. Every image
  * carries its alt text (Icelandic + English) and, when known, its hotspot.
  *
+ * Catalog fields (V3 data model): categories are seeded `visible: true`; products
+ * get `primaryCategory` (their first known category), `onSale` (true exactly when
+ * the migrated record has a verified offer price) and `hidden: false`. No sale
+ * window (saleStart/saleEnd) is invented. All of it is still pending approval.
+ *
  * Homepage V3 (Midnight Steel): lighting values are normalised to the new
  * presets (legacy amethyst/nebula/dusk are mapped, never stored), and every
  * tile gets overlay, text placement, aspect and `visible` (default true).
@@ -340,6 +345,7 @@ export function buildSeedDocuments(): Seed {
         description: lt(c.description),
         image: image(c.image),
         heroImage: image(categoryHeroes[c.slug]),
+        visible: true,
         featured: c.featured,
         order: c.order,
       }),
@@ -347,6 +353,7 @@ export function buildSeedDocuments(): Seed {
   }
 
   for (const p of approvedProducts) {
+    const categorySlugs = p.categories.filter((slug) => knownCategories.has(slug));
     documents.push(
       clean({
         _id: productId(p.slug),
@@ -357,12 +364,15 @@ export function buildSeedDocuments(): Seed {
         description: ltParagraphs(p.description),
         images: keyed(p.images, (_img, i) => `img${i}`).map(({ _key, ...img }) => ({ ...image(img)!, _key })),
         categories: keyed(
-          p.categories.filter((slug) => knownCategories.has(slug)).map((slug) => ref(categoryId(slug))),
+          categorySlugs.map((slug) => ref(categoryId(slug))),
           (r) => r._ref,
         ),
+        primaryCategory: categorySlugs[0] ? ref(categoryId(categorySlugs[0])) : undefined,
         price: p.price,
         salePrice: p.salePrice,
+        onSale: p.salePrice !== undefined,
         availability: p.availability,
+        hidden: false,
         featured: p.featured,
         isNew: p.isNew,
         publishedAt: new Date(p.publishedAt).toISOString(),

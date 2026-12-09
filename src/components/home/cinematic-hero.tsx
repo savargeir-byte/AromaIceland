@@ -3,6 +3,7 @@ import Image, { getImageProps } from 'next/image';
 import { getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 import type { Hero, HeroLayer, HeroScene, ImageAsset } from '@/lib/content/types';
+import { normalizeHeroVisual } from '@/lib/content/presets';
 import { ButtonLink } from '@/components/ui/button';
 import { RevealWords } from '@/components/ui/accent-title';
 import { HeroArtwork } from '@/components/art/hero-art';
@@ -16,8 +17,10 @@ const objectPosition = (img: ImageAsset) => (img.hotspot ? `${img.hotspot.x * 10
 
 /** The card's rendered width; the backdrop reuses it so the browser fetches the file once. */
 const CARD_SIZES = '(min-width: 1536px) 40rem, (min-width: 1024px) 42vw, 1px';
+/** Immersive / minimal presets: no card, the backdrop is the sharp, full-width photograph. */
+const FULL_SIZES = '100vw';
 
-function sceneImageProps(scene: HeroScene, first: boolean) {
+function sceneImageProps(scene: HeroScene, first: boolean, deskSizes: string = CARD_SIZES) {
   const desktop = scene.image;
   if (!desktop?.url) return null;
   const mobile = scene.mobileImage?.url ? scene.mobileImage : desktop;
@@ -27,7 +30,7 @@ function sceneImageProps(scene: HeroScene, first: boolean) {
     loading: first ? ('eager' as const) : ('lazy' as const),
     fetchPriority: first ? ('high' as const) : ('low' as const),
   };
-  const { props: d } = getImageProps({ ...common, sizes: CARD_SIZES, src: desktop.url, width: desktop.width ?? 2400, height: desktop.height ?? 1350 });
+  const { props: d } = getImageProps({ ...common, sizes: deskSizes, src: desktop.url, width: desktop.width ?? 2400, height: desktop.height ?? 1350 });
   const { props: m } = getImageProps({ ...common, sizes: '100vw', src: mobile.url!, width: mobile.width ?? 1080, height: mobile.height ?? 1440 });
   return { d, m, dPos: objectPosition(desktop), mPos: objectPosition(mobile) };
 }
@@ -40,14 +43,14 @@ function sceneImageProps(scene: HeroScene, first: boolean) {
  * <picture> lets the browser download exactly ONE file per breakpoint; the
  * wide source shares the card's srcset and sizes, so it is fetched once.
  */
-function SceneBackdrop({ scene, first }: { scene: HeroScene; first: boolean }) {
-  const p = sceneImageProps(scene, first);
+function SceneBackdrop({ scene, first, deskSizes }: { scene: HeroScene; first: boolean; deskSizes: string }) {
+  const p = sceneImageProps(scene, first, deskSizes);
   if (!p) return null;
   const { d, m, dPos, mPos } = p;
   return (
     <div className="hero-photo" style={{ '--pos-d': dPos ?? '50% 50%', '--pos-m': mPos ?? dPos ?? '50% 50%' } as CSSProperties}>
       <picture>
-        <source media="(min-width: 1024px)" srcSet={d.srcSet} sizes={CARD_SIZES} width={d.width} height={d.height} />
+        <source media="(min-width: 1024px)" srcSet={d.srcSet} sizes={deskSizes} width={d.width} height={d.height} />
         <source media="(max-width: 1023px)" srcSet={m.srcSet} sizes="100vw" width={m.width} height={m.height} />
         {/* eslint-disable-next-line jsx-a11y/alt-text -- decorative backdrop, alt="" from getImageProps */}
         <img {...m} className="hero-photo-main" data-testid={first ? 'hero-image' : undefined} />
@@ -176,6 +179,8 @@ export async function CinematicHero({ hero, locale }: { hero: Hero; locale: Loca
   const t = await getTranslations({ locale, namespace: 'hero' });
   const scenes = hero.scenes.length ? hero.scenes : [];
   if (scenes.length === 0) return null;
+  const visual = normalizeHeroVisual(hero.visual);
+  const deck = visual.preset === 'deck';
 
   const stageScenes: StageScene[] = scenes.map((scene, i) => ({
     key: scene.key,
@@ -183,11 +188,11 @@ export async function CinematicHero({ hero, locale }: { hero: Hero; locale: Loca
     backdrop: (
       <>
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_75%_20%,var(--color-steel),var(--color-ink-950)_70%)]" />
-        <SceneBackdrop scene={scene} first={i === 0} />
+        <SceneBackdrop scene={scene} first={i === 0} deskSizes={deck ? CARD_SIZES : FULL_SIZES} />
       </>
     ),
-    card: scene.image?.url ? <SceneCard scene={scene} first={i === 0} /> : null,
-    layers: <SceneLayers scene={scene} sceneIndex={i} />,
+    card: deck && scene.image?.url ? <SceneCard scene={scene} first={i === 0} /> : null,
+    layers: visual.preset === 'minimal' ? null : <SceneLayers scene={scene} sceneIndex={i} />,
     copy: <SceneCopy scene={scene} index={i} />,
   }));
 
@@ -197,6 +202,7 @@ export async function CinematicHero({ hero, locale }: { hero: Hero; locale: Loca
       <HeroStage
         scenes={stageScenes}
         motion={hero.motion}
+        visual={visual}
         video={hero.video ? { src: hero.video.src, poster } : undefined}
         labels={{
           pause: t('pause'),

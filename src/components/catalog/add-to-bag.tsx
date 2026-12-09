@@ -57,6 +57,7 @@ export function AddToBag({ slug, title, availability }: { slug: string; title: s
           </button>
         </div>
         <Button
+          variant={disabled ? 'secondary' : 'primary'}
           size="lg"
           className="h-12 flex-1 text-[0.95rem] sm:min-w-56"
           disabled={disabled}
@@ -66,8 +67,8 @@ export function AddToBag({ slug, title, availability }: { slug: string; title: s
             setStatus(t('addedToBag', { title }));
           }}
         >
-          {status ? <Check aria-hidden className="size-4" /> : <ShoppingBag aria-hidden className="size-4" />}
-          {disabled ? t('unavailable') : t('addToBag')}
+          {disabled ? null : status ? <Check aria-hidden className="size-4" /> : <ShoppingBag aria-hidden className="size-4" />}
+          {disabled ? t('availability.out_of_stock') : t('addToBag')}
         </Button>
       </div>
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-accent-soft">

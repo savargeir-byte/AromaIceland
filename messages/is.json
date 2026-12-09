@@ -44,7 +44,6 @@
   "product": {
     "addToBag": "Setja í poka",
     "addedToBag": "{title} var sett í innkaupapokann",
-    "unavailable": "Ekki fáanleg",
     "availability": {
       "in_stock": "Til á lager",
       "low_stock": "Fá eintök eftir",
@@ -52,7 +51,7 @@
       "preorder": "Forpöntun"
     },
     "sale": "Tilboð",
-    "new": "Nýtt",
+    "new": "Ný vara",
     "price": "Verð",
     "originalPrice": "Upprunalegt verð",
     "salePrice": "Tilboðsverð",
@@ -63,7 +62,10 @@
     "quantity": "Magn",
     "gallery": "Myndasafn",
     "showImage": "Sýna mynd {index} af {total}",
-    "categories": "Flokkar"
+    "categories": "Flokkar",
+    "saleDiscount": "Tilboð −{percent}%",
+    "discountLabel": "{percent}% afsláttur",
+    "saleEnds": "Tilboðið gildir til {date}"
   },
   "catalog": {
     "title": "Allar vörur",
@@ -84,8 +86,11 @@
     "category": "Flokkur",
     "allCategories": "Allir flokkar",
     "availability": "Framboð",
-    "inStockOnly": "Aðeins fáanlegar vörur",
-    "onSale": "Aðeins tilboð",
+    "availabilityAll": "Allar",
+    "inStock": "Til á lager",
+    "soldOut": "Uppseld",
+    "sale": "Tilboð",
+    "onSale": "Á tilboði",
     "price": "Verð (kr.)",
     "priceMin": "Lágmark",
     "priceMax": "Hámark",
@@ -98,6 +103,13 @@
     "next": "Næsta síða",
     "page": "Síða {page}",
     "pageOf": "Síða {page} af {total}"
+  },
+  "offers": {
+    "title": "Tilboð",
+    "intro": "Allar vörur sem eru á tilboði núna. Listinn uppfærist sjálfkrafa þegar tilboð hefjast og þeim lýkur.",
+    "empty": "Engin tilboð í gangi núna",
+    "emptyHint": "Kíktu aftur fljótlega eða skoðaðu allt vöruúrvalið.",
+    "browseAll": "Skoða allar vörur"
   },
   "search": {
     "title": "Leit",

@@ -106,9 +106,9 @@ function buildActions(stats: DashboardStats | null, assets: { total: number; mis
     {
       id: 'categories',
       label: 'Flokkar',
-      hint: 'Vöruflokkar og myndir þeirra',
+      hint: 'Flokkatré, röð, sýnileiki og fjöldi vara',
       icon: TagIcon,
-      onClick: () => nav.go(`/efni/${STRUCTURE_IDS.categories}`),
+      onClick: () => nav.go('/flokkar'),
       chip: s ? { text: `${s.categories} flokkar` } : undefined,
     },
     {

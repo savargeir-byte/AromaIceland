@@ -64,3 +64,16 @@ Streams ran in parallel with separate file ownership:
 - [ ] IS/EN message parity; localized paths unchanged.
 - [ ] No horizontal overflow at 360–1920 px.
 - [ ] axe: 0 violations.
+
+## High priority added 2026-12-09 (owner requests)
+
+| # | Task | Owner of work | Status |
+|---|------|---------------|--------|
+| H1 | Bulk management toolbar in Vörur (grid + table): select one / page / all matching filters, clear, count; Birta valdar, Samþykkja valdar (admins, server-signed), Taka úr birtingu, Setja í geymslu, Endurheimta, Breyta flokki, uppseld/til á lager, fela/sýna; per-record eligibility reasons; confirmation, progress, per-record results; refresh; revalidation via `/api/studio-revalidate` | Studio | **done** (unit `studio-bulk.test.ts` 31/31; 20 Studio screenshots in `reports/screenshots/studio-bulk/`, offline mock session; not yet tried against real data) |
+| H2 | Category management: full inventory (drafts, published, hidden, archived), tree (parent/sub), counts, create/edit/reorder/hide, images, IS/EN; Sanity is the only category source | Studio + schema | **done** (Flokkar tool; tree/cycle/depth validation; unit + screenshots) |
+| H3 | Product editor: 7 tabs, searchable category picker with primary category and "Nýr flokkur", pricing preview, one-click Uppseld | Schema + Studio | **done** (7 tabs in the required order; CategoryPickerInput, PricingPreview, AvailabilityInput wired; unit `catalog-model.test.ts`) |
+| H4 | Availability labels (Til á lager, Uppseld, Ný vara, Á tilboði, Valin á forsíðu, Falin á vefnum), kept separate from publication and approval | Schema + site | **done** (operational fields, not in approval hash; unit `catalog-visibility.test.ts`) |
+| H5 | Sale management: onSale, salePrice, start/end dates, automatic expiry, discount %, strikethrough, sale badge, Offers section = active sales, filter | Schema + site | **done** (`src/lib/content/pricing.ts`, `/is/tilbod` + `/en/offers`; approval hash covers primaryCategory/onSale/saleStart/saleEnd; e2e `offers.spec.ts`) |
+| H6 | Developer credit "Powered by Iceveflausnir.is" (new tab, noopener noreferrer) in the global footer, IS + EN | Site | **done** (e2e `footer-credit.spec.ts` 2/2) |
+| H7 | `/api/studio-revalidate` (signed-in project members only, known tags only) | API | **done** (unit 2/2; local probe 401/401/200) |
+| H8 | Live CMS update without redeploy measured on Vercel | Owner publishes in Studio, `cms-live-update.ts --watch` measures | waiting for owner (auto-mode blocks agent writes to published content) |

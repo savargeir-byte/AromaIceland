@@ -13,7 +13,16 @@ import { TrolleyIcon } from '@sanity/icons/Trolley';
 import { UsersIcon } from '@sanity/icons/Users';
 import type { ComponentType } from 'react';
 import { defineArrayMember, defineField, defineType } from 'sanity';
-import { normalizeLighting } from '../../../lib/content/presets';
+import {
+  ANIMATION_INTENSITIES,
+  HERO_BACKGROUNDS,
+  HERO_VISUAL_PRESETS,
+  SECTION_BACKGROUNDS,
+  SECTION_VISUAL_PRESETS,
+  normalizeHeroVisual,
+  normalizeLighting,
+  normalizeSectionVisual,
+} from '../../../lib/content/presets';
 import type { HomeSectionType } from '../../../lib/content/types';
 import { SectionLayoutInput } from '../../components/inputs/SectionLayoutInput';
 import { TileItem } from '../../components/inputs/TileItem';
@@ -51,6 +60,11 @@ const titleOf = (items: readonly { value: string; title: string }[], value: unkn
   items.find((i) => i.value === value)?.title;
 
 const parentType = (parent: unknown) => (parent as { type?: HomeSectionType } | undefined)?.type;
+
+/** Image fields show for image-led types, and for any other type once "Mynd hlutans" is the background. */
+const showsSectionImage = (parent: unknown) =>
+  IMAGE_SECTION_TYPES.includes(parentType(parent) as HomeSectionType) ||
+  ((parent as { backgroundTreatment?: string } | undefined)?.backgroundTreatment === 'photo' && parentType(parent) !== 'bento');
 
 /* -------------------------------------------------------------------------- */
 /* Hero                                                                        */
@@ -271,10 +285,75 @@ export const heroVideo = defineType({
   ],
 });
 
+/**
+ * Look of the hero or a home section: composition preset, how much ambient
+ * motion runs and what light sits behind it. Closed lists shared with the
+ * website (src/lib/content/presets.ts); `initialValue` is the look the page had
+ * before these fields existed, and missing values on stored documents fall
+ * back to the same defaults, so nothing changes until the owner picks.
+ */
+const lookFields = (kind: 'hero' | 'section', fieldset: string) => [
+  defineField({
+    name: 'visualPreset',
+    title: 'Útlitssnið',
+    description:
+      kind === 'hero'
+        ? 'Hvernig forsíðumyndin er sett upp. „Myndastokkur“ sýnir myndina í fljótandi ramma á tölvum; „Umlykjandi“ lætur hana fylla skjáinn.'
+        : 'Uppsetning hlutans. „Einkenni“ er sjálfgefið útlit hverrar tegundar; hin sniðin breyta lýsingu, stærð fyrirsagnar og loftinu í kring.',
+    type: 'string',
+    fieldset,
+    initialValue: kind === 'hero' ? 'deck' : 'signature',
+    options: { list: list(kind === 'hero' ? HERO_VISUAL_PRESETS : SECTION_VISUAL_PRESETS), layout: 'radio' },
+  }),
+  defineField({
+    name: 'animationIntensity',
+    title: 'Hreyfing',
+    description:
+      'Hversu mikil hæg hreyfing (ljós, parallax, innkoma) er í gangi. Gestir sem hafa beðið um minni hreyfingu í tækinu sínu fá alltaf kyrra útgáfu.',
+    type: 'string',
+    fieldset,
+    initialValue: 'standard',
+    options: { list: list(ANIMATION_INTENSITIES), layout: 'radio', direction: 'horizontal' },
+  }),
+  defineField({
+    name: 'backgroundTreatment',
+    title: 'Bakgrunnur',
+    description:
+      kind === 'hero'
+        ? 'Ljósið sem lagt er yfir myndina. Textinn er alltaf læsilegur, hvað sem valið er.'
+        : '„Mynd hlutans“ notar myndina hér að neðan, dempaða á bak við textann (ef engin mynd er valin er sjálfvirki bakgrunnurinn notaður).',
+    type: 'string',
+    fieldset,
+    initialValue: 'auto',
+    options: { list: list(kind === 'hero' ? HERO_BACKGROUNDS : SECTION_BACKGROUNDS), layout: 'radio' },
+  }),
+];
+
+/** "Snið · hreyfing · bakgrunnur" for Studio list previews (only what differs from the default). */
+function lookSummary(kind: 'hero' | 'section', raw: Record<string, unknown>): string | null {
+  const v = kind === 'hero' ? normalizeHeroVisual(raw) : normalizeSectionVisual(raw);
+  const parts = [
+    v.preset !== (kind === 'hero' ? 'deck' : 'signature')
+      ? titleOf(kind === 'hero' ? HERO_VISUAL_PRESETS : SECTION_VISUAL_PRESETS, v.preset)?.split(' – ')[0]
+      : null,
+    v.intensity !== 'standard' ? `Hreyfing: ${titleOf(ANIMATION_INTENSITIES, v.intensity)?.toLowerCase()}` : null,
+    v.background !== 'auto' ? titleOf(kind === 'hero' ? HERO_BACKGROUNDS : SECTION_BACKGROUNDS, v.background)?.split(' – ')[0] : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
 export const hero = defineType({
   name: 'hero',
   title: 'Aðalmynd (Hero)',
   type: 'object',
+  fieldsets: [
+    {
+      name: 'look',
+      title: 'Útlit og hreyfing',
+      description: 'Forskoðaðu breytingar í „Presentation“: þar er hægt að skipta á milli tölvu- og símasýnar.',
+      options: { collapsible: true, collapsed: false },
+    },
+  ],
   fields: [
     defineField({
       name: 'scenes',
@@ -287,8 +366,25 @@ export const hero = defineType({
     }),
     defineField({ name: 'motion', title: 'Hreyfing', type: 'heroMotion' }),
     defineField({ name: 'video', title: 'Bakgrunnsmyndband (valfrjálst)', type: 'heroVideo' }),
+    ...lookFields('hero', 'look'),
   ],
-  preview: { select: { title: 'scenes.0.headline.is', media: 'scenes.0.image' } },
+  preview: {
+    select: {
+      title: 'scenes.0.headline.is',
+      media: 'scenes.0.image',
+      mobile: 'scenes.0.mobileImage.asset',
+      visualPreset: 'visualPreset',
+      animationIntensity: 'animationIntensity',
+      backgroundTreatment: 'backgroundTreatment',
+    },
+    prepare: ({ title, media, mobile, ...look }: Record<string, unknown>) => ({
+      title: (title as string) ?? 'Aðalmynd',
+      subtitle: [media ? (mobile ? 'Tölvu- og símamynd' : 'Tölvumynd (sími skorinn til)') : 'Engin mynd', lookSummary('hero', look)]
+        .filter(Boolean)
+        .join(' · '),
+      media: (media as never) ?? ImageIcon,
+    }),
+  },
 });
 
 /* -------------------------------------------------------------------------- */
@@ -554,20 +650,24 @@ export const homeSection = defineType({
       fieldset: 'look',
       options: { list: list(LIGHTING_PRESETS) },
     }),
+    ...lookFields('section', 'look'),
     defineField({
       name: 'image',
       title: 'Mynd hlutans (valfrjálst)',
+      description: 'Breið mynd, helst 2400 px á breidd. Notaðu „Edit/Crop“ til að velja brennipunkt.',
       type: 'accessibleImage',
+      options: { hotspot: true },
       fieldset: 'look',
-      hidden: ({ parent }) => !IMAGE_SECTION_TYPES.includes(parentType(parent) as HomeSectionType),
+      hidden: ({ parent }) => !showsSectionImage(parent),
     }),
     defineField({
       name: 'mobileImage',
       title: 'Mynd fyrir síma (valfrjálst)',
       description: 'Skammsniðin (portrett) útgáfa fyrir síma. Ef engin er valin er aðalmyndin skorin eftir áherslupunkti hennar.',
       type: 'accessibleImage',
+      options: { hotspot: true },
       fieldset: 'look',
-      hidden: ({ parent }) => !IMAGE_SECTION_TYPES.includes(parentType(parent) as HomeSectionType),
+      hidden: ({ parent }) => !showsSectionImage(parent),
     }),
     defineField({
       name: 'art',
@@ -580,12 +680,25 @@ export const homeSection = defineType({
     }),
   ],
   preview: {
-    select: { title: 'title.is', type: 'type', visible: 'visible', layout: 'layout', media: 'image' },
-    prepare: ({ title, type, visible, layout, media }: Record<string, unknown>) => {
+    select: {
+      title: 'title.is',
+      type: 'type',
+      visible: 'visible',
+      layout: 'layout',
+      media: 'image',
+      visualPreset: 'visualPreset',
+      animationIntensity: 'animationIntensity',
+      backgroundTreatment: 'backgroundTreatment',
+    },
+    prepare: ({ title, type, visible, layout, media, ...look }: Record<string, unknown>) => {
       const t = type as HomeSectionType | undefined;
       return {
         title: `${visible === false ? 'FALIÐ · ' : ''}${(title as string) ?? '(fyrirsögn vantar)'}`,
-        subtitle: [t ? (titleOf(HOME_SECTION_TYPES, t) ?? t) : 'Tegund vantar', layout ? titleOf(SECTION_LAYOUT_OPTIONS, layout) : null]
+        subtitle: [
+          t ? (titleOf(HOME_SECTION_TYPES, t) ?? t) : 'Tegund vantar',
+          layout ? titleOf(SECTION_LAYOUT_OPTIONS, layout) : null,
+          lookSummary('section', look),
+        ]
           .filter(Boolean)
           .join(' · '),
         media: (media as never) ?? (t ? SECTION_ICONS[t] : BlockElementIcon),

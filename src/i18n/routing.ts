@@ -12,6 +12,8 @@ export const defaultLocale: Locale = 'is';
 export const pathnames = {
   '/': '/',
   '/products': { is: '/vorur', en: '/products' },
+  /** Every product whose sale is active right now (automatic; no category to maintain). */
+  '/offers': { is: '/tilbod', en: '/offers' },
   '/products/[slug]': { is: '/vorur/[slug]', en: '/products/[slug]' },
   '/categories/[slug]': { is: '/flokkar/[slug]', en: '/categories/[slug]' },
   '/search': { is: '/leit', en: '/search' },

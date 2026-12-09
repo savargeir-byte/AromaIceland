@@ -28,9 +28,9 @@ export function activeNavIndex(items: NavItem[], pathname: string, slug?: string
 }
 
 const linkCls =
-  'relative inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-[0.9rem] font-medium transition-colors ' +
-  'after:absolute after:inset-x-3.5 after:bottom-1 after:h-[2px] after:origin-left after:rounded-full after:bg-accent-soft after:transition-transform after:duration-500 ' +
-  'hover:text-fg hover:after:scale-x-100';
+  'nav-link relative inline-flex h-10 items-center gap-1 rounded-full px-3.5 text-[0.9rem] font-medium transition-[color,background-color] duration-300 ' +
+  'after:absolute after:inset-x-3.5 after:bottom-1 after:h-[2px] after:origin-center after:rounded-full after:bg-accent-soft after:transition-transform after:duration-500 ' +
+  'hover:bg-white/[0.045] hover:text-fg hover:after:scale-x-100';
 
 const state = (active: boolean) =>
   active ? 'text-fg after:scale-x-100 after:shadow-[0_0_12px_rgb(143_184_222/0.8)]' : 'text-fg-muted after:scale-x-0';

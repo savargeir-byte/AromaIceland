@@ -41,6 +41,11 @@ test.describe('security headers and endpoints', () => {
     const forged = await request.get('/api/draft-mode/enable?sanity-preview-secret=forged&sanity-preview-pathname=/is', { maxRedirects: 0 });
     expect([401, 503]).toContain(forged.status());
     expect(forged.headers()['set-cookie'] ?? '').not.toContain('__prerender_bypass');
+    // Studio revalidation: only signed-in project members; never a 500.
+    const noToken = await request.post('/api/studio-revalidate', { data: { types: ['product'] } });
+    expect([401, 503]).toContain(noToken.status());
+    const fakeToken = await request.post('/api/studio-revalidate', { data: { types: ['product'] }, headers: { Authorization: 'Bearer fake' } });
+    expect([401, 503]).toContain(fakeToken.status());
   });
 
   test('draft previews are never indexed or cached', async ({ request }) => {

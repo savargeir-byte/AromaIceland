@@ -68,7 +68,7 @@ export async function Footer({
               <ul className="space-y-0.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className="inline-flex min-h-10 items-center text-[0.95rem] text-fg-muted transition-colors hover:text-fg">
+                    <Link href={l.href} className="link-sweep inline-flex min-h-10 items-center text-[0.95rem] text-fg-muted transition-colors hover:text-fg">
                       {l.label}
                     </Link>
                   </li>
@@ -97,6 +97,20 @@ export async function Footer({
             <span className="text-fg-subtle">{t('language')}</span>
             <LanguageSwitcher />
           </div>
+        </div>
+        {/* Developer credit: deliberately small and quiet, same text in every language. */}
+        <div className="container-page pb-5 pt-1 text-center md:text-right">
+          <p className="text-[0.72rem] tracking-[0.04em] text-fg-subtle" data-testid="developer-credit">
+            Powered by{' '}
+            <a
+              href="https://iceveflausnir.is"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-6 items-center rounded-sm text-fg-muted underline decoration-line underline-offset-4 transition-colors duration-200 hover:text-accent-soft hover:decoration-accent-soft focus-visible:text-accent-soft"
+            >
+              Iceveflausnir.is
+            </a>
+          </p>
         </div>
       </div>
     </footer>

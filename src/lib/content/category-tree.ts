@@ -1,3 +1,4 @@
+import { isSaleActive } from './pricing';
 import type { BentoTile, Category, ContentProvider, HomePage, InternalHref, NavItem, Product } from './types';
 
 /**
@@ -134,13 +135,44 @@ export function liveCategoryTiles(home: HomePage, categories: Category[]): HomeP
 }
 
 /**
+ * The product as the public site shows it (pure; `now` is the render time):
+ *  - categories are limited to the live ones (hidden – `visible: false` – archived and
+ *    unpublished categories are not in `liveSlugs`), so a product never appears under
+ *    a category visitors cannot see;
+ *  - the primary category is kept only when it is still one of those categories;
+ *  - `salePrice` is kept only while the sale is ACTIVE (switch, price and dates, see
+ *    pricing.ts). Every listing, badge, filter and the Offers page read `salePrice`, so
+ *    an ended or scheduled sale shows the regular price everywhere at once.
+ */
+export function publicProduct(product: Product, liveSlugs: ReadonlySet<string>, now: Date): Product {
+  const { salePrice, primaryCategorySlug, ...rest } = product;
+  const categorySlugs = product.categorySlugs.filter((s) => liveSlugs.has(s));
+  const out: Product = { ...rest, categorySlugs };
+  if (primaryCategorySlug && categorySlugs.includes(primaryCategorySlug)) out.primaryCategorySlug = primaryCategorySlug;
+  if (salePrice !== undefined && isSaleActive(product, now)) out.salePrice = salePrice;
+  return out;
+}
+
+/** The category shown in breadcrumbs: the editor's primary category, else the first one. */
+export function primaryCategoryOf(product: Pick<Product, 'categorySlugs' | 'primaryCategorySlug'>, categories: Category[]): Category | undefined {
+  const slug = product.primaryCategorySlug ?? product.categorySlugs[0];
+  return categories.find((c) => c.slug === slug) ?? categories.find((c) => product.categorySlugs.includes(c.slug));
+}
+
+/**
  * Category tree on top of any provider: the "Categories" menu entry lists the live
  * tree (parent → subcategories), links and home tiles follow the live categories, and
  * a product in a subcategory also belongs to its parents, so parent pages and filters
- * include it. Pure derivation, no extra data.
+ * include it. Products also pass through `publicProduct` (live categories only, active
+ * sales only). Pure derivation, no extra data.
  */
 export function withCategoryTree(provider: ContentProvider): ContentProvider {
-  const productsIn = (products: Product[], categories: Category[]) => products.map((p) => withAncestorCategories(p, categories));
+  const forSite = (product: Product, categories: Category[], now: Date) =>
+    withAncestorCategories(publicProduct(product, new Set(categories.map((c) => c.slug)), now), categories);
+  const productsIn = (products: Product[], categories: Category[]) => {
+    const now = new Date();
+    return products.map((p) => forSite(p, categories, now));
+  };
   return {
     ...provider,
     async getNavigation(locale) {
@@ -163,7 +195,7 @@ export function withCategoryTree(provider: ContentProvider): ContentProvider {
     },
     async getProduct(locale, slug) {
       const [product, categories] = await Promise.all([provider.getProduct(locale, slug), provider.getCategories(locale)]);
-      return product ? withAncestorCategories(product, categories) : null;
+      return product ? forSite(product, categories, new Date()) : null;
     },
   };
 }

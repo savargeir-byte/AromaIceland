@@ -81,12 +81,19 @@ describe('category tree (Sanity-driven, no hardcoded list)', () => {
 
   it('drops menu and footer links to categories that are hidden, archived or unpublished', async () => {
     const repoCats = await localProvider.getCategories('is');
-    const linked = (await localProvider.getNavigation('is')).main.flatMap((i) => ('params' in i.href ? [i.href.params.slug] : []));
-    expect(linked.length).toBeGreaterThan(0);
+    const local = await localProvider.getNavigation('is');
+    // The menu links straight to two categories (an editor can add such links in the Studio).
+    const linked = repoCats.slice(0, 2).map((c) => c.slug);
+    expect(linked).toHaveLength(2);
+    const nav = {
+      ...local,
+      main: [...local.main, ...linked.map((slug) => ({ label: slug, href: { pathname: '/categories/[slug]' as const, params: { slug } } }))],
+    };
+    const base = { ...localProvider, getNavigation: async () => nav };
     const without = repoCats.filter((c) => !linked.includes(c.slug));
-    const { main } = await withCategoryTree({ ...localProvider, getCategories: async () => without }).getNavigation('is');
+    const { main } = await withCategoryTree({ ...base, getCategories: async () => without }).getNavigation('is');
     expect(main.some((i) => 'params' in i.href)).toBe(false);
-    const all = await withCategoryTree({ ...localProvider, getCategories: async () => repoCats }).getNavigation('is');
+    const all = await withCategoryTree({ ...base, getCategories: async () => repoCats }).getNavigation('is');
     expect(all.main.filter((i) => 'params' in i.href)).toHaveLength(linked.length);
   });
 });

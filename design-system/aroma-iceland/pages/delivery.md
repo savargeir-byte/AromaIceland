@@ -24,3 +24,11 @@ Rules:
 
 - Prices and delivery times live only in Sanity. The page is a draft until the owner confirms prices (BLOCKERS).
 - Payment methods are shown only after the owner confirms them, because the old site had conflicting lists.
+
+## Header (v4)
+
+The delivery page's content comes from the Sanity `page` document with key `delivery` (the old `deliveryInfo`
+singleton was removed in D55); its header photograph is that document's `hero` image. The shared `PageHeader`
+renders it as a cinematic photographic header: a wide photo plane (≈ 78 % of the width, feathered into the copy side),
+a one-time push-in, scroll drift, light shafts, a 5.4 rem title with a sky rule that draws in, and on phones a tall
+cover photo with the title over its lower third.

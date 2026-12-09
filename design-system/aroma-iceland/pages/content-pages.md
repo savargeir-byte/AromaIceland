@@ -1,6 +1,12 @@
 # About, contact, FAQ, legal — page rules
 
-- Use the shared `PageHeader` (eyebrow, `display-lg` title, intro). If there is an image, it bleeds behind the header with a 55 % scrim.
+- Use the shared `PageHeader` (eyebrow, title, intro).
+  - **With a photograph (v4):** cinematic header – wide photo plane feathered into the dark copy side, light shafts,
+    one-time push-in and scroll drift, a large `page-hero-title` (2.6 → 5.4 rem) and a sky rule that draws in.
+    Phones: a tall cover photo (4:4.5) with the title rising over its lower third.
+  - **Without a photograph** (legal drafts): the same header over a drawn Icelandic landscape (`LandscapeArt`:
+    basalt ridges, glacier caps, mist, aurora; pure SVG, no photo invented). `page-hero-image` is not rendered.
+  - Utility pages (bag, search, catalogue index) keep the compact steel header with floating art.
 - Body text is at most `max-w-prose`, 17–18 px, with line-height 1.7. Headings follow h2 and h3 without skipping a level.
 - **Aside (≥ 1024 px, sticky):** "On this page" links built from the body's own h2 headings (when there are two or more),
   and a help card (FAQ / contact, never the current page) in the same place on every content page. On phones the

@@ -1,0 +1,80 @@
+Studio bulk management, catalog overview and "Flokkar" tool – UI/UX Pro Max evidence
+====================================================================================
+Date: 2026-12-09 · Scope: src/sanity/tools/catalog/**, src/sanity/tools/categories/**,
+src/sanity/components/inputs/{PricingPreview,CategoryPickerInput,AvailabilityInput}.tsx
+
+Searches run (python ".../ui-ux-pro-max/scripts/search.py" "<terms>" --domain ux):
+
+1. "bulk actions selection"
+   - Data Entry / Bulk Actions: allow multi-select and bulk edit; checkbox column + action bar.
+   - Feedback / Confirmation Messages: confirm successful actions, never silent success.
+   → Checkbox on every card and table row, header checkbox (indeterminate when part of the
+     page is selected), one action bar with grouped actions (Birting / Á vefnum / Framboð og
+     flokkar). Every run ends in a result list (Tókst / Sleppt / Mistókst per product) plus a
+     line about the website refresh.
+
+2. "confirmation dialog destructive"
+   - Interaction / Confirmation Dialogs (High): confirm before destructive/irreversible actions.
+   → EVERY bulk action opens a confirmation dialog first, with counts (Breytast / Sleppt /
+     Valdar alls), skip reasons grouped with product names, and a caution box when approvals
+     will be invalidated (category changes; publishing changed content of approved products).
+     Destructive actions (Taka úr birtingu, Setja í geymslu) use the critical tone.
+
+3. "data table filters"
+   - Responsive / Table Handling: horizontal scroll wrapper instead of breaking the layout.
+   → Table lives in an overflow-x:auto card (min-width 1180px); the grid view is the default
+     and the better phone layout (1 column under 600px). Filters: search, category,
+     subcategory, status, and toggle chips (Til á lager, Uppseldar, Á tilboði, Drög, Birtar,
+     Í geymslu, Faldar, Vantar myndir, Vantar þýðingar). Paging at 24 per page.
+
+4. "touch target size"
+   - Accessibility / Target Size (WCAG 2.2 AA): ≥ 24×24 CSS px.
+   - Touch / Touch Spacing: ≥ 8px between adjacent targets.
+   → Action buttons use padding 3 (≈ 36–40px tall), filter chips min-height 36px, the card
+     checkbox sits in a 40×40 label (the whole square is clickable), gap 2 (8px) between buttons.
+
+5. "progress feedback long operation"
+   - Feedback / Progress Indicators: show progress for multi-step processes.
+   → Running dialog shows "Vinn úr X af Y…" (aria-live) and a progressbar (role=progressbar
+     with aria-valuenow); the bar turns amber when something failed.
+
+6. "disabled state explanation tooltip"
+   - Interaction / Disabled States: clearly indicate non-interactive elements.
+   → Ineligible products are NOT silently disabled: each toolbar action shows its eligible
+     count, a tooltip + aria-label with "X af Y breytast · N sleppt: <reason> (n)", and the
+     dialog lists every skipped product under its human reason (e.g. "Bíður lagalegrar
+     staðfestingar", "Vantar mynd, verð", "Engar óbirtar breytingar"). Cards/rows show inline
+     why a draft cannot be published ("Ekki hægt að birta: vantar verð").
+
+7. "tree view hierarchy reorder"
+   - Accessibility / Heading Hierarchy; Navigation / Breadcrumbs (location in hierarchy).
+   → Flokkar is a two-level tree (role=tree / treeitem / group), subcategories indented with an
+     accent border; primary category in the picker is called out as "aðalflokkur
+     (brauðmolaslóð vörusíðunnar)".
+
+8. "drag and drop alternative"
+   - Dragging Movements: add move-up / move-down buttons, keep keyboard operation.
+   → Reorder uses ↑ / ↓ buttons only (labelled "Færa <flokkur> upp/niður"), disabled at the
+     ends of a sibling list; no drag-only interaction.
+
+9. "keyboard navigation focus"
+   - Keyboard Navigation / Focus States: tab order = visual order, visible focus ring.
+   → Only native checkboxes, radios, selects and Sanity UI buttons (theme focus ring
+     #8fb8de); dialogs are Sanity UI dialogs (focus trapped, Esc closes except while running).
+
+10. "error message recovery"
+   - Error Recovery: clear next step; Error Messages: aria-live / role=alert.
+   → Per-record failure messages say what to do ("Varan breyttist á meðan – endurhlaðaðu og
+     reyndu aftur", "Innskráning rann út – skráðu þig inn aftur"); failed and skipped products
+     STAY selected after a run so they can be fixed and retried.
+
+11. "loading state skeleton"
+   - Loading Indicators: accessible busy status; Content Jumping: reserve space.
+   → Existing Loading component for the list; result counts in a stable status line.
+
+Contrast: all text uses Midnight Steel tokens (theme.ts, unit tested): text #f3f6fa,
+secondary #C5CFDB (silverStrong) on cards, warnings #FBBF24, sale/discount #FCA5A5 on
+#121920 (≈ 9:1). Phone width (390px) verified in screenshots: no horizontal overflow
+(overflow=0px), action bar is sticky only from 900px so it never covers the list on a phone.
+
+Screenshots: reports/screenshots/studio-bulk/ (offline mock session, neutral fixtures).

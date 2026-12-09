@@ -1,0 +1,64 @@
+## UI Pro Max Search Results
+**Domain:** color | **Query:** dark mode contrast steel blue
+**Source:** colors.csv | **Found:** 3 results
+
+### Result 1
+- **Product Type:** Government/Public Service
+- **Primary:** #0F172A
+- **On Primary:** #FFFFFF
+- **Secondary:** #334155
+- **On Secondary:** #FFFFFF
+- **Accent:** #0369A1
+- **On Accent:** #FFFFFF
+- **Background:** #F8FAFC
+- **Foreground:** #020617
+- **Card:** #FFFFFF
+- **Card Foreground:** #020617
+- **Muted:** #E8ECF1
+- **Muted Foreground:** #475569
+- **Border:** #E2E8F0
+- **Destructive:** #DC2626
+- **On Destructive:** #FFFFFF
+- **Ring:** #0F172A
+- **Notes:** High contrast navy + blue
+
+### Result 2
+- **Product Type:** Digital Signage / Kiosk
+- **Primary:** #0F172A
+- **On Primary:** #FFFFFF
+- **Secondary:** #1E293B
+- **On Secondary:** #FFFFFF
+- **Accent:** #EF4444
+- **On Accent:** #000000
+- **Background:** #020617
+- **Foreground:** #F8FAFC
+- **Card:** #0E1223
+- **Card Foreground:** #F8FAFC
+- **Muted:** #1A1E2F
+- **Muted Foreground:** #94A3B8
+- **Border:** #334155
+- **Destructive:** #EF4444
+- **On Destructive:** #000000
+- **Ring:** #FFFFFF
+- **Notes:** High contrast dark + brand accent + large touch targets
+
+### Result 3
+- **Product Type:** Photography Studio
+- **Primary:** #18181B
+- **On Primary:** #FFFFFF
+- **Secondary:** #27272A
+- **On Secondary:** #FFFFFF
+- **Accent:** #F8FAFC
+- **On Accent:** #0F172A
+- **Background:** #000000
+- **Foreground:** #FAFAFA
+- **Card:** #0C0C0C
+- **Card Foreground:** #FAFAFA
+- **Muted:** #181818
+- **Muted Foreground:** #94A3B8
+- **Border:** #3F3F46
+- **Destructive:** #EF4444
+- **On Destructive:** #000000
+- **Ring:** #FFFFFF
+- **Notes:** Pure black + white contrast
+

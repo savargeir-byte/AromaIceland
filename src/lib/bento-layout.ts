@@ -35,3 +35,34 @@ export function desktopSpans(tiles: BentoTile[]): Map<number, 'pair' | 'full'> {
   if (lonely.length % 2 === 1) spans.set(lonely[lonely.length - 1]!, 'full');
   return spans;
 }
+
+/**
+ * 2-column phone grid: half-width tiles pair up between full-width ones. When
+ * a run of half-width tiles has an odd length, its last tile would sit alone
+ * next to an empty cell, so it takes the full row instead.
+ */
+export function phoneFullRow(tiles: Pick<BentoTile, 'size'>[]): boolean[] {
+  const full = tiles.map(() => false);
+  let run: number[] = [];
+  const close = () => {
+    if (run.length % 2 === 1) full[run[run.length - 1]!] = true;
+    run = [];
+  };
+  tiles.forEach((t, i) => (t.size === 'feature' || t.size === 'wide' ? close() : run.push(i)));
+  close();
+  return full;
+}
+
+/** Phone column (0 = left, 1 = right) of each half-width tile; undefined for full-row tiles. */
+export function phoneColumns(tiles: Pick<BentoTile, 'size'>[], fullRow: boolean[] = phoneFullRow(tiles)): (0 | 1 | undefined)[] {
+  let col: 0 | 1 = 0;
+  return tiles.map((t, i) => {
+    if (t.size === 'feature' || t.size === 'wide' || fullRow[i]) {
+      col = 0;
+      return undefined;
+    }
+    const c = col;
+    col = col === 0 ? 1 : 0;
+    return c;
+  });
+}

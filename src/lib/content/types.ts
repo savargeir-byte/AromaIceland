@@ -35,7 +35,7 @@ export interface Cta {
 
 /** Internal links are stored as route keys so they localize automatically. */
 export type InternalHref =
-  | { pathname: '/' | '/products' | '/search' | '/about' | '/contact' | '/faq' | '/delivery' | '/payment' | '/terms' | '/privacy' | '/cookies' | '/bag' }
+  | { pathname: '/' | '/products' | '/offers' | '/search' | '/about' | '/contact' | '/faq' | '/delivery' | '/payment' | '/terms' | '/privacy' | '/cookies' | '/bag' }
   | { pathname: '/products/[slug]'; params: { slug: string } }
   | { pathname: '/categories/[slug]'; params: { slug: string } };
 
@@ -159,6 +159,36 @@ export interface Hero {
   scenes: HeroScene[];
   motion: HeroMotion;
   video?: HeroVideo;
+  /** Owner-chosen look (WOW polish). Missing ⇒ the default look (normalizeHeroVisual). */
+  visual?: HeroVisual;
+}
+
+/*
+ * Home visuals (hero + home sections). Closed lists with Icelandic Studio
+ * labels live in src/lib/content/presets.ts; anything unknown falls back to
+ * the first value, which is the look the site had before these fields existed.
+ */
+/** Section composition: signature (default per type), editorial, immersive or minimal. */
+export type VisualPreset = 'signature' | 'editorial' | 'immersive' | 'minimal';
+/** Hero composition: the layered deck (default), a full-screen photograph, or a still minimal hero. */
+export type HeroVisualPreset = 'deck' | 'immersive' | 'minimal';
+/** How much ambient motion runs. `prefers-reduced-motion` always overrides it to still. */
+export type AnimationIntensity = 'off' | 'subtle' | 'standard' | 'expressive';
+/** Light/texture drawn behind a section; `auto` follows the section type, `photo` uses the section image. */
+export type BackgroundTreatment = 'auto' | 'steel' | 'aurora' | 'shafts' | 'grain' | 'photo' | 'none';
+/** Light drawn over the hero photograph; `auto` = aurora, mist and light shafts. */
+export type HeroBackground = 'auto' | 'aurora' | 'shafts' | 'steel' | 'none';
+
+export interface SectionVisual {
+  preset: VisualPreset;
+  intensity: AnimationIntensity;
+  background: BackgroundTreatment;
+}
+
+export interface HeroVisual {
+  preset: HeroVisualPreset;
+  intensity: AnimationIntensity;
+  background: HeroBackground;
 }
 
 export type BentoTileSize = 'feature' | 'wide' | 'tall' | 'square';
@@ -240,6 +270,8 @@ export interface HomeSection {
   art?: HeroArt;
   /** Tiles for `bento` sections. */
   tiles?: BentoTile[];
+  /** Owner-chosen look (WOW polish). Missing ⇒ the default look (normalizeSectionVisual). */
+  visual?: SectionVisual;
 }
 
 export interface HomePage {
@@ -264,7 +296,10 @@ export interface Category {
   order: number;
   /** Slug of the parent category; undefined for a top-level category. */
   parentSlug?: string;
-  /** False hides the category from menus and filters (the page itself still resolves). */
+  /**
+   * False hides the category from menus and filters (the page itself still resolves).
+   * Categories switched off entirely in the CMS (`visible: false`) never reach the site at all.
+   */
   showInMenu?: boolean;
   seo: Seo;
 }
@@ -277,10 +312,21 @@ export interface Product {
   description: string[];
   /** Whole ISK. */
   price: number;
-  /** Whole ISK; only shown when lower than price. */
+  /**
+   * Whole ISK. After the catalog rules (withCategoryTree → publicProduct) run,
+   * it is present ONLY while the sale is active (see src/lib/content/pricing.ts).
+   */
   salePrice?: number;
+  /** Raw sale switch and window from the CMS (undefined = on). Resolved into `salePrice` by the catalog rules. */
+  onSale?: boolean;
+  /** ISO datetimes; the sale is active from `saleStart` (inclusive) until `saleEnd` (exclusive). */
+  saleStart?: string;
+  saleEnd?: string;
   availability: Availability;
+  /** Visible categories only (hidden or archived categories are removed by the catalog rules). */
   categorySlugs: string[];
+  /** Main category (breadcrumbs); always one of `categorySlugs` when set. Falls back to the first category. */
+  primaryCategorySlug?: string;
   images: ImageAsset[];
   details?: { label: string; value: string }[];
   featured: boolean;

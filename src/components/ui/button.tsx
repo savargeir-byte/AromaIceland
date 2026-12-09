@@ -7,7 +7,7 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const base =
   'inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-[0.01em] whitespace-nowrap select-none ' +
-  'transition-[background,color,border-color,box-shadow,transform,translate] duration-300 ease-[var(--ease-premium)] ' +
+  'transition-[background,color,border-color,box-shadow,transform,translate,scale] duration-300 ease-[var(--ease-premium)] ' +
   'focus-visible:outline-2 focus-visible:outline-offset-[3px] focus-visible:outline-accent-soft ' +
   'disabled:pointer-events-none disabled:opacity-45 aria-disabled:pointer-events-none aria-disabled:opacity-45';
 
@@ -16,8 +16,8 @@ const base =
  * hover sheen; they are shared with plain <button>s styled via `buttonClasses`.
  */
 const variants: Record<ButtonVariant, string> = {
-  primary: 'btn-primary active:translate-y-px',
-  secondary: 'btn-secondary active:translate-y-px',
+  primary: 'btn-primary active:translate-y-px active:scale-[0.97]',
+  secondary: 'btn-secondary active:translate-y-px active:scale-[0.97]',
   ghost: 'text-fg-muted hover:text-fg hover:bg-white/[0.06]',
 };
 
