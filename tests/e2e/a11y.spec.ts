@@ -7,7 +7,7 @@ const PAGES = [
   '/is/vorur',
   '/is/flokkar/kynlifstaeki',
   '/is/vorur/prostate-stimulator',
-  '/is/leit?q=titrari',
+  '/is/leit?term=titrari',
   '/is/innkaupapoki',
   '/is/skilmalar',
   '/is/algengar-spurningar',

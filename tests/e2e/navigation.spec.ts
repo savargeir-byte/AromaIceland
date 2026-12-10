@@ -43,7 +43,7 @@ test.describe('navigation', () => {
     await page.getByRole('button', { name: 'Open search' }).click();
     await page.getByRole('searchbox').fill('prostate');
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/\/en\/search\?q=prostate$/);
+    await expect(page).toHaveURL(/\/en\/search\?term=prostate$/);
     await expect(page.getByTestId('search-result').first()).toContainText('Prostate Stimulator');
   });
 });

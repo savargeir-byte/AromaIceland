@@ -24,7 +24,7 @@ test.describe('localization', () => {
   });
 
   test('no English UI strings leak into Icelandic pages', async ({ page }) => {
-    for (const path of ['/is', '/is/vorur', '/is/innkaupapoki', '/is/leit?q=titrari']) {
+    for (const path of ['/is', '/is/vorur', '/is/innkaupapoki', '/is/leit?term=titrari']) {
       await page.goto(path);
       const text = await page.locator('body').innerText();
       for (const word of ['Add to bag', 'Shopping bag', 'Search', 'Sort', 'Filters', 'Home', 'Demo']) {

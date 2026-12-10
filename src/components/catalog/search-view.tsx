@@ -22,7 +22,7 @@ export function SearchView({ docs, action }: { docs: SearchDocument[]; action: s
 }
 
 function WithParams({ docs, action }: { docs: SearchDocument[]; action: string }) {
-  const q = (useSearchParams().get('q') ?? '').slice(0, 100);
+  const q = (useSearchParams().get('term') ?? '').slice(0, 100);
   return <SearchBody docs={docs} action={action} query={q} />;
 }
 
@@ -39,7 +39,7 @@ function SearchBody({ docs, action, query }: { docs: SearchDocument[]; action: s
         </label>
         <input
           id="search-page-input"
-          name="q"
+          name="term"
           type="search"
           defaultValue={query}
           minLength={2}

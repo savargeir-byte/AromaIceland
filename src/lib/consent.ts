@@ -6,9 +6,12 @@
  * loaded with a consent update; withdrawing later stops measurement and deletes the `_ga*` cookies.
  * Only the analytics_storage signal is ever granted: ad storage, ad user data and ad
  * personalization stay denied, Google signals and ad personalization are switched off, and no
- * personal or order data is sent: page views are sent manually (trackPageView) with a sanitized
- * URL (no product/category slug, no query, no search term), a generic title and an origin-only
- * referrer (src/lib/analytics/page-type.ts).
+ * personal or order data is sent. GA4 "enhanced measurement" reads the address bar on its own
+ * (first page view, history page changes, site search), so the page fields are overridden with
+ * `gtag('set')` before the config and again before every history change: a sanitized URL (no
+ * product/category slug, no query, no search term), a generic title and an origin-only referrer
+ * (src/lib/analytics/page-type.ts). The search box uses `term`, not one of GA's site-search
+ * parameters (q, s, search, query, keyword), so a search term is never picked up either.
  *
  * Everything here is plain functions over small structural interfaces so it can be unit tested
  * without a browser. The measurement id is edited in the CMS and fetched at runtime from
@@ -71,11 +74,35 @@ export interface GtagDocument {
   getElementById(id: string): unknown;
 }
 
+import { classifyPage } from '@/lib/analytics/page-type';
+
 export const GTAG_SCRIPT_ID = 'ga4-gtag';
+
+export interface GaPageFields {
+  page_location: string;
+  page_title: string;
+  page_referrer: string;
+}
+
+/** The only page fields GA4 ever gets: page type and locale, never the real path, query or title. */
+export function gaPageFields(origin: string, pathname: string, referrer: string): GaPageFields {
+  const page = classifyPage(pathname);
+  let ref = '';
+  try {
+    ref = referrer ? `${new URL(referrer).origin}/` : '';
+  } catch {
+    ref = '';
+  }
+  return {
+    page_location: `${origin}${page ? page.safePath : '/other'}`,
+    page_title: `Aroma Iceland - ${page ? page.pageType : 'other'}`,
+    page_referrer: ref,
+  };
+}
 export const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js?id=';
 
 /** Load and configure GA4 after consent. Safe to call more than once (the script is added once). */
-export function loadGa4(id: string, win: GtagWindow, doc: GtagDocument): void {
+export function loadGa4(id: string, win: GtagWindow, doc: GtagDocument, page: GaPageFields): void {
   const layer = (win.dataLayer = win.dataLayer ?? []);
   if (!win.gtag) {
     win.gtag = function gtag() {
@@ -95,9 +122,10 @@ export function loadGa4(id: string, win: GtagWindow, doc: GtagDocument): void {
   });
   gtag('consent', 'update', { analytics_storage: 'granted' });
   gtag('set', 'ads_data_redaction', true);
+  // Before the config, so the automatic page view and every later event carry sanitized fields.
+  gtag('set', page);
   gtag('js', new Date());
-  // No automatic page view: trackPageView sends one per page with a sanitized URL instead.
-  gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false, send_page_view: false });
+  gtag('config', id, { ...page, allow_google_signals: false, allow_ad_personalization_signals: false });
   if (doc.getElementById(GTAG_SCRIPT_ID)) return;
   const script = doc.createElement('script');
   script.id = GTAG_SCRIPT_ID;
@@ -127,24 +155,32 @@ export function revokeGa4(id: string | null, win: GtagWindow, doc: { cookie: str
   }
 }
 
-/** Sanitized page view (only ever called after consent, once per page/route change). */
-export function trackPageView(
-  id: string,
-  win: GtagWindow,
-  page: { pageType: string; safePath: string },
-  origin: string,
-  referrer: string,
-): void {
-  if (!win.gtag || win[`ga-disable-${id}`] === true) return;
-  let ref = '';
-  try {
-    ref = referrer ? `${new URL(referrer).origin}/` : '';
-  } catch {
-    ref = '';
+/** History API surface the route watcher patches. */
+export interface GaHistory {
+  pushState(data: unknown, unused: string, url?: string | URL | null): void;
+  replaceState(data: unknown, unused: string, url?: string | URL | null): void;
+  [key: string]: unknown;
+}
+
+/**
+ * Re-set the sanitized page fields before every client-side route change. GA4's history page view
+ * fires right after pushState/replaceState, so the new values must be in place first. Patched once.
+ */
+export function watchGaRoutes(win: GtagWindow, history: GaHistory, location: { origin: string; href: string }): void {
+  if (history.__aromaGa) return;
+  history.__aromaGa = true;
+  for (const method of ['pushState', 'replaceState'] as const) {
+    const original = history[method];
+    history[method] = function patched(this: unknown, data: unknown, unused: string, url?: string | URL | null) {
+      try {
+        if (url != null && win.gtag) {
+          const next = new URL(String(url), location.href);
+          win.gtag('set', gaPageFields(location.origin, next.pathname, location.origin));
+        }
+      } catch {
+        /* never block navigation */
+      }
+      return original.call(this, data, unused, url);
+    };
   }
-  const location = `${origin}${page.safePath}`;
-  const title = `Aroma Iceland - ${page.pageType}`;
-  // `set` as well, so any other event Google sends on this page carries the same sanitized values.
-  win.gtag('set', { page_location: location, page_title: title, page_referrer: ref });
-  win.gtag('event', 'page_view', { send_to: id, page_location: location, page_title: title, page_referrer: ref });
 }

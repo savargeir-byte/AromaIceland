@@ -68,16 +68,22 @@ describe('consent storage', () => {
   });
 });
 
+const PAGE = { page_location: 'https://aromaiceland.is/is', page_title: 'Aroma Iceland - home', page_referrer: '' };
+
 describe('loadGa4 (Consent Mode v2)', () => {
   it('sets default denied, then grants analytics only, and adds the script once', () => {
     const win: GtagWindow = {};
     const { doc, appended } = fakeDoc();
-    loadGa4('G-ABC123XYZ9', win, doc);
-    loadGa4('G-ABC123XYZ9', win, doc);
+    loadGa4('G-ABC123XYZ9', win, doc, PAGE);
+    loadGa4('G-ABC123XYZ9', win, doc, PAGE);
     const calls = (win.dataLayer as ArrayLike<unknown>[]).map((a) => Array.from(a));
     expect(calls[0]).toEqual(['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }]);
     expect(calls[1]).toEqual(['consent', 'update', { analytics_storage: 'granted' }]);
-    expect(calls.some((c) => c[0] === 'config' && c[1] === 'G-ABC123XYZ9')).toBe(true);
+    const setAt = calls.findIndex((c) => c[0] === 'set' && JSON.stringify(c[1]) === JSON.stringify(PAGE));
+    const configAt = calls.findIndex((c) => c[0] === 'config' && c[1] === 'G-ABC123XYZ9');
+    expect(setAt).toBeGreaterThan(-1);
+    expect(configAt).toBeGreaterThan(setAt);
+    expect(calls[configAt]![2]).toMatchObject({ ...PAGE, allow_google_signals: false, allow_ad_personalization_signals: false });
     expect(appended).toHaveLength(1);
     expect(appended[0]!.src).toBe('https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ9');
   });
@@ -108,18 +114,30 @@ describe('revokeGa4', () => {
   });
 });
 
-describe('trackPageView (M10.4)', () => {
-  it('sends only a sanitized location, generic title and origin-only referrer, and nothing after withdrawal', async () => {
-    const { trackPageView } = await import('@/lib/consent');
+describe('sanitized GA4 page fields (M10.4)', () => {
+  it('never exposes the real path, query, title or referrer path', async () => {
+    const { gaPageFields } = await import('@/lib/consent');
+    expect(gaPageFields('https://aromaiceland.is', '/is/vorur/some-product', 'https://www.google.com/search?q=secret')).toEqual({
+      page_location: 'https://aromaiceland.is/is/vorur/item',
+      page_title: 'Aroma Iceland - product',
+      page_referrer: 'https://www.google.com/',
+    });
+    expect(gaPageFields('https://aromaiceland.is', '/studio/x', 'nonsense').page_location).toBe('https://aromaiceland.is/other');
+  });
+
+  it('re-sets the sanitized fields before every history change, once', async () => {
+    const { watchGaRoutes } = await import('@/lib/consent');
     const calls: unknown[][] = [];
-    const win: GtagWindow = { gtag: (...a: unknown[]) => void calls.push(a) };
-    trackPageView('G-ABC123XYZ9', win, { pageType: 'product', safePath: '/is/vorur/item' }, 'https://aromaiceland.is', 'https://www.google.com/search?q=secret');
-    const event = calls.find((c) => c[0] === 'event')!;
-    expect(event[2]).toEqual({ send_to: 'G-ABC123XYZ9', page_location: 'https://aromaiceland.is/is/vorur/item', page_title: 'Aroma Iceland - product', page_referrer: 'https://www.google.com/' });
+    const order: string[] = [];
+    const win: GtagWindow = { gtag: (...a: unknown[]) => void (calls.push(a), order.push('set')) };
+    const history = { pushState: () => void order.push('push'), replaceState: () => void order.push('replace') } as unknown as import('@/lib/consent').GaHistory;
+    const loc = { origin: 'https://aromaiceland.is', href: 'https://aromaiceland.is/is' };
+    watchGaRoutes(win, history, loc);
+    watchGaRoutes(win, history, loc);
+    history.pushState(null, '', '/is/leit?term=secret');
+    history.replaceState(null, '', null);
+    expect(order).toEqual(['set', 'push', 'replace']);
+    expect(calls[0]).toEqual(['set', { page_location: 'https://aromaiceland.is/is/leit', page_title: 'Aroma Iceland - search', page_referrer: 'https://aromaiceland.is/' }]);
     expect(JSON.stringify(calls)).not.toContain('secret');
-    calls.length = 0;
-    win['ga-disable-G-ABC123XYZ9'] = true;
-    trackPageView('G-ABC123XYZ9', win, { pageType: 'home', safePath: '/is' }, 'https://aromaiceland.is', '');
-    expect(calls).toEqual([]);
   });
 });

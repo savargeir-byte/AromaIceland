@@ -37,7 +37,7 @@ export function SearchDialog() {
           </label>
           <input
             id="site-search"
-            name="q"
+            name="term"
             type="search"
             autoComplete="off"
             required

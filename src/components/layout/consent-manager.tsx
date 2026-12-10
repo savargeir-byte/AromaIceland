@@ -1,19 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { buttonClasses } from '@/components/ui/button';
-import { classifyPage } from '@/lib/analytics/page-type';
 import {
   CONSENT_OPEN_EVENT,
+  gaPageFields,
   loadGa4,
   parseGa4Id,
   readConsent,
   revokeGa4,
-  trackPageView,
+  watchGaRoutes,
   writeConsent,
+  type GaHistory,
   type ConsentChoice,
   type GtagDocument,
   type GtagWindow,
@@ -26,18 +26,15 @@ import {
  * with "Accept all" or by ticking it under "Customize" (never preselected). "Reject all",
  * "Customize" and "Accept all" share one style and size. The choice is remembered for 12 months and
  * can be changed or withdrawn any time from the footer or the cookies page (CONSENT_OPEN_EVENT).
- * Page views are sent manually with a sanitized URL (src/lib/analytics/page-type.ts).
+ * GA4 only ever sees sanitized page fields (gaPageFields / watchGaRoutes in src/lib/consent.ts).
  */
 export function ConsentManager({ gaId }: { gaId: string }) {
   const t = useTranslations('consent');
-  const pathname = usePathname();
   const [id, setId] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState(false);
   const [analyticsOn, setAnalyticsOn] = useState(false);
-  const [granted, setGranted] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const lastPath = useRef<string | null>(null);
 
   // Runtime id from the CMS. Never inside an iframe (CMS preview) and never in the Studio.
   useEffect(() => {
@@ -55,9 +52,11 @@ export function ConsentManager({ gaId }: { gaId: string }) {
   const apply = useCallback(
     (choice: ConsentChoice) => {
       if (!id) return;
-      if (choice === 'granted') loadGa4(id, window as unknown as GtagWindow, document as unknown as GtagDocument);
-      else revokeGa4(id, window as unknown as GtagWindow, document, window.location.hostname);
-      setGranted(choice === 'granted');
+      const win = window as unknown as GtagWindow;
+      if (choice === 'granted') {
+        watchGaRoutes(win, window.history as unknown as GaHistory, window.location);
+        loadGa4(id, win, document as unknown as GtagDocument, gaPageFields(window.location.origin, window.location.pathname, document.referrer));
+      } else revokeGa4(id, win, document, window.location.hostname);
     },
     [id],
   );
@@ -82,16 +81,6 @@ export function ConsentManager({ gaId }: { gaId: string }) {
     };
   }, [id, apply]);
 
-  // One sanitized page view per page (first load and every client-side navigation).
-  useEffect(() => {
-    if (!id || !granted || !pathname || lastPath.current === pathname) return;
-    const page = classifyPage(pathname);
-    if (!page) return;
-    const referrer = lastPath.current === null ? document.referrer : window.location.origin;
-    lastPath.current = pathname;
-    trackPageView(id, window as unknown as GtagWindow, page, window.location.origin, referrer);
-  }, [id, granted, pathname]);
-
   // Publish the banner height so the floating WhatsApp button stays above it.
   useEffect(() => {
     const el = ref.current;
@@ -114,7 +103,6 @@ export function ConsentManager({ gaId }: { gaId: string }) {
 
   const choose = (choice: ConsentChoice) => {
     writeConsent(window.localStorage, choice);
-    if (choice === 'denied') lastPath.current = null;
     apply(choice);
     setOpen(false);
     setCustom(false);

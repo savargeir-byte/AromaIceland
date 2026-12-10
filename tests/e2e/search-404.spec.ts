@@ -2,7 +2,7 @@ import { test, expect } from './fixtures';
 
 test.describe('search and error pages', () => {
   test('search finds products without Icelandic accents', async ({ page }) => {
-    await page.goto('/is/leit?q=blodruhals');
+    await page.goto('/is/leit?term=blodruhals');
     await expect(page.getByTestId('search-result').first()).toContainText('Blöðruhálskirtilsörvari');
     await page.getByTestId('search-input').fill('zzzzqqq');
     await page.keyboard.press('Enter');
