@@ -31,7 +31,8 @@ Put both ids into `wrangler.jsonc` (they are identifiers, not secrets). The Dura
 | `DEPLOY_ENV` | runtime config | `wrangler.jsonc` vars (`preview`; `production` only at launch) |
 | `CONTENT_SAFETY_NET_SECONDS` | runtime config, optional | `wrangler.jsonc` vars (see section 7) |
 | `SANITY_API_READ_TOKEN` | **secret**, build + run time | build secret (prerendering reads the private dataset) **and** `wrangler secret` |
-| `SANITY_API_WRITE_TOKEN`, `SANITY_REVALIDATE_SECRET`, `APPROVAL_SIGNING_SECRET` | **secret**, run time | `wrangler secret bulk` |
+| `APPROVAL_SIGNING_SECRET` | **secret**, build + run time | build environment variable (static generation runs the approval gate; without it the CMS-signed products are not prerendered and `cf-build` refuses to build) **and** `wrangler secret bulk` |
+| `SANITY_API_WRITE_TOKEN`, `SANITY_REVALIDATE_SECRET` | **secret**, run time | `wrangler secret bulk` |
 | `GOOGLE_SITE_VERIFICATION` | runtime config | `wrangler secret bulk` (or vars) |
 | `SITE_INDEXING_APPROVED` | launch switch | **not set** until the owner approves indexing |
 | `VERCEL_ENV`, `VERCEL_*` | Vercel only | not used on Cloudflare (`DEPLOY_ENV` replaces it) |

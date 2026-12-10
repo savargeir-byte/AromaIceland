@@ -38,6 +38,16 @@ if (buildEnv.CONTENT_SOURCE !== (target.vars?.CONTENT_SOURCE ?? 'local')) {
   console.error(`cf-build: CONTENT_SOURCE=${buildEnv.CONTENT_SOURCE} differs from ${target.name}'s wrangler vars; refusing to build.`);
   process.exit(1);
 }
+/**
+ * Static generation applies the same approval gate as the Worker. Without the signing secret every
+ * CMS-signed (d1-v1) record fails closed, so those product pages are never prerendered (cold renders
+ * past the Workers Free CPU limit after each deploy) and listings ship with only the repository
+ * products. Read from the process environment only (never a .env file); not inlined into the bundle.
+ */
+if (buildEnv.CONTENT_SOURCE === 'd1' && !(buildEnv.APPROVAL_SIGNING_SECRET ?? '').trim()) {
+  console.error('cf-build: CONTENT_SOURCE=d1 needs APPROVAL_SIGNING_SECRET in the build environment; refusing to prerender an incomplete catalog.');
+  process.exit(1);
+}
 
 const run = (args, env = process.env) => {
   const result = spawnSync(process.execPath, args, { stdio: 'inherit', env });
