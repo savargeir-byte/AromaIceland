@@ -1,5 +1,7 @@
 # MASTER CLOUDFLARE TODO: Aroma Iceland on Cloudflare + Iceveflausnir CMS
 
+> **Superseded as the task list (2026-12-10):** the canonical plan and task list are now `MASTER_PLAN.md` / `MASTER_TODO.md` in the CMS repository (`C:\GitHub\AromeIce_CMS`, https://github.com/sendowebmaster-creator/AromeIce_CMS). This file keeps the website-side Cloudflare history and evidence.
+
 Owner decision 2026-12-10: migrate away from Vercel and Sanity to an independent Cloudflare architecture (website + Iceveflausnir CMS + D1). The earlier Cloudflare hold is lifted for development and staging. **Not approved:** production domain cutover, DNS changes, indexing (`SITE_INDEXING_APPROVED` stays unset), paid plans or add-ons, deleting existing services (Vercel, Sanity, Worker `aromaiceland`).
 
 Status legend: `[ ]` open · `[~]` in progress · `[x]` done and verified · `[!]` blocked (reason given).
