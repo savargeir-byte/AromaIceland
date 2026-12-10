@@ -56,7 +56,7 @@ describe('edge cache: which requests', () => {
     expect(isAnonymousCookieHeader(null)).toBe(true);
     expect(isAnonymousCookieHeader('')).toBe(true);
     expect(isAnonymousCookieHeader('NEXT_LOCALE=en')).toBe(true);
-    expect(isAnonymousCookieHeader('NEXT_LOCALE=en; _ga=1')).toBe(false);
+    expect(isAnonymousCookieHeader('NEXT_LOCALE=en; session=1')).toBe(false);
     expect(isAnonymousCookieHeader('__prerender_bypass=1')).toBe(false);
     expect(isEdgeCacheableRequest(req(`${HOST}/en`, { headers: { cookie: 'NEXT_LOCALE=en' } }))).toBe(true);
   });

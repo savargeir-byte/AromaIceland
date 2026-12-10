@@ -13,8 +13,12 @@ const isProductionSite = siteEnv === 'production';
  * var (incl. VERCEL_ENV) is fixed per deployment, so a change needs a redeploy.
  */
 const indexing = indexingDecision(process.env);
-/** GA4 (M10.4): Google sources are allowed in the CSP only when a valid id is set at build time. */
-const ga4 = /^G-[A-Z0-9]{6,12}$/.test((process.env.NEXT_PUBLIC_GA4_ID ?? '').trim());
+/**
+ * GA4 (M10.4): the measurement id is read at runtime from the CMS (/api/analytics-config), so the
+ * Google sources are always allowed by the CSP. Nothing is requested from them before consent
+ * (src/components/layout/consent-manager.tsx).
+ */
+const ga4 = true;
 /** CMS Worker origin the browser calls to read the order config and place orders (D-023). */
 const orderApi = (() => {
   try {

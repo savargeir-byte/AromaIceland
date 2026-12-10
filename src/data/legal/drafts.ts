@@ -38,8 +38,9 @@ function privacyBlocks(locale: Locale, opts: { analytics: boolean }): PortableBl
         'Fyrirspurnir og samskipti (nafn, netfang, efni skilaboða): til að svara erindi þínu. Lagagrunnur: lögmætir hagsmunir (f-liður 1. mgr. 6. gr. persónuverndarreglugerðarinnar, GDPR).',
         'Pantanir (nafn, heimilisfang, netfang, sími, innihald pöntunar): til að afgreiða og senda pöntun. Lagagrunnur: framkvæmd samnings og lagaskyldur um bókhald. [Á aðeins við þegar netverslun er opnuð, ekki í gildi í dag.]',
         opts.analytics
-          ? 'Nafnlaus notkunartölfræði (Google Analytics 4): aðeins ef þú samþykkir greiningarkökur. Lagagrunnur: samþykki þitt, sem þú getur afturkallað hvenær sem er.'
+          ? 'Notkunartölfræði (Google Analytics 4): aðeins ef þú samþykkir greiningarkökur. Send er aðeins tegund síðu (t.d. „vara“ eða „flokkur“), aldrei vöruheiti, slóð vöru, leitarorð, innihald innkaupapoka eða pöntunar. Google-merki (signals) og sérsniðnar auglýsingar eru óvirk. Lagagrunnur: samþykki þitt (a-liður 1. mgr. 6. gr. GDPR og 99. gr. laga nr. 70/2022), sem þú getur afturkallað hvenær sem er.'
           : 'Notkunartölfræði: engin greining er virk eins og stendur.',
+        'Samanlögð talning síðuflettinga (án vafrakaka): fyrir hverja birta síðu er einum bætt við teljara sem geymir aðeins dagsetningu, tegund síðu og tungumál. Engin IP-tala, auðkenni, vafraupplýsingar, slóð eða vafrakaka er geymd og ekkert er vistað á tækinu þínu, svo talningin er óháð vali um vafrakökur. Geymdu tölurnar eru ekki persónuupplýsingar; hýsingaraðilinn (Cloudflare) vinnur beiðnina sjálfa aðeins augnablik til að birta síðuna. Lagagrunnur þeirrar skammvinnu vinnslu: lögmætir hagsmunir af því að vita hve mikið vefurinn er notaður (f-liður 1. mgr. 6. gr. GDPR). Tölurnar sýna síðuflettingar, ekki fjölda einstakra gesta.',
         'Tæknilegar upplýsingar (IP-tala, vafrategund) í netþjónaskrám hjá hýsingaraðila: til að tryggja öryggi og rekstur vefsins.',
       ]),
       p('Engum viðkvæmum persónuupplýsingum er safnað. Greiðslukortaupplýsingar eru aldrei vistaðar á vefnum.'),
@@ -66,8 +67,9 @@ function privacyBlocks(locale: Locale, opts: { analytics: boolean }): PortableBl
       'Enquiries and messages (name, email, message content): to answer your request. Legal basis: legitimate interests (GDPR Art. 6(1)(f)).',
       'Orders (name, address, email, phone, order contents): to process and deliver an order. Legal basis: performance of a contract and legal bookkeeping obligations. [Applies only once online ordering opens; not in effect today.]',
       opts.analytics
-        ? 'Anonymous usage statistics (Google Analytics 4): only if you accept analytics cookies. Legal basis: your consent, which you can withdraw at any time.'
+        ? 'Usage statistics (Google Analytics 4): only if you accept analytics cookies. Only the type of page is sent (e.g. "product" or "category"), never product names, product URLs, search terms, bag or order contents. Google signals and ad personalization are off. Legal basis: your consent (GDPR Art. 6(1)(a) and Art. 99 of the Icelandic Electronic Communications Act no. 70/2022), which you can withdraw at any time.'
         : 'Usage statistics: no analytics is active at the moment.',
+      'Aggregate page counter (no cookies): each page shown adds one to a counter that stores only the date, the type of page and the language. No IP address, identifier, browser details, URL or cookie is stored and nothing is saved on your device, so the counter does not depend on your cookie choice. The stored figures are not personal data; the hosting provider (Cloudflare) processes the request itself only momentarily to serve the page. Legal basis for that transient processing: legitimate interest in knowing how much the site is used (GDPR Art. 6(1)(f)). The figures are page views, not unique visitors.',
       'Technical data (IP address, browser type) in server logs at the hosting provider: to keep the site secure and running.',
     ]),
     p('No special-category personal data is collected. Payment card details are never stored on this website.'),
@@ -96,15 +98,18 @@ export function cookiesDraft(locale: Locale, opts: { analytics: boolean }): Port
         'aroma-bag: staðbundin geymsla í vafra fyrir innkaupapoka. Gögnin fara aldrei af tækinu.',
         'aroma-consent: staðbundin geymsla sem man val þitt um vafrakökur í 12 mánuði.',
       ]),
-      h('Greining (aðeins með samþykki)'),
+      h('Greining (aðeins með samþykki, sjálfgefið óvirk)'),
       opts.analytics
         ? list([
-            '_ga og _ga_* (Google Analytics 4, Google Ireland Ltd.): nafnlaus tölfræði um notkun vefsins. Líftími allt að 2 ár. Hlaðið aðeins eftir að þú samþykkir; ekkert er sent til Google áður en þú velur.',
-            'Auglýsingakökur og persónusnið eru ekki notuð.',
+            '_ga og _ga_* (Google Analytics 4, Google Ireland Ltd.): tölfræði um notkun vefsins. Líftími allt að 2 ár. Google-merkið er ekki sótt fyrr en þú velur „Samþykkja allt“ eða hakar við greiningu undir „Sérsníða“; ekkert er sent til Google áður.',
+            'Aðeins tegund síðu og tungumál eru send, aldrei vöruheiti, slóð vöru eða flokks, leitarorð, innihald innkaupapoka eða pöntunar. Vefumsjónarkerfið (CMS) er aldrei mælt.',
+            'Auglýsingakökur, Google-merki (signals) og sérsniðnar auglýsingar eru ekki notuð.',
           ])
         : p('Engar greiningar- eða markaðsvafrakökur eru virkar.'),
-      h('Breyta vali'),
-      p('Þú getur breytt eða afturkallað val þitt hvenær sem er með hnappinum hér að neðan eða hlekknum um vafrakökustillingar í fæti síðunnar.'),
+      h('Samanlögð talning án vafrakaka'),
+      p('Vefþjónninn telur síðuflettingar á hverjum degi eftir tegund síðu og tungumáli. Ekkert er geymt á tækinu þínu og engar IP-tölur eða auðkenni eru vistuð, svo þetta er ekki vafrakaka og fellur ekki undir samþykkisreglu 99. gr. laga nr. 70/2022. Talningin sýnir síðuflettingar, ekki einstaka gesti, og telur ekki flakk innan vefsins sem gerist án nýrrar síðuhleðslu.'),
+      h('Breyta eða afturkalla val'),
+      p('Þú getur breytt eða afturkallað val þitt hvenær sem er með hnappinum hér að neðan eða hlekknum „Vafrakökustillingar“ í fæti síðunnar. Við afturköllun stöðvast mælingin strax og greiningarkökunum er eytt.'),
     ];
   }
   return [
@@ -115,14 +120,17 @@ export function cookiesDraft(locale: Locale, opts: { analytics: boolean }): Port
       'aroma-bag: browser local storage for the shopping bag. The data never leaves the device.',
       'aroma-consent: local storage that remembers your cookie choice for 12 months.',
     ]),
-    h('Analytics (only with consent)'),
+    h('Analytics (only with consent, off by default)'),
     opts.analytics
       ? list([
-          '_ga and _ga_* (Google Analytics 4, Google Ireland Ltd.): anonymous statistics about site usage. Lifetime up to 2 years. Loaded only after you accept; nothing is sent to Google before you choose.',
-          'Advertising cookies and profiling are not used.',
+          '_ga and _ga_* (Google Analytics 4, Google Ireland Ltd.): statistics about site usage. Lifetime up to 2 years. The Google tag is not fetched until you choose "Accept all" or tick analytics under "Customize"; nothing is sent to Google before that.',
+          'Only the type of page and the language are sent, never product names, product or category URLs, search terms, bag or order contents. The content management system (CMS) is never measured.',
+          'Advertising cookies, Google signals and ad personalization are not used.',
         ])
       : p('No analytics or marketing cookies are active.'),
-    h('Change your choice'),
-    p('You can change or withdraw your choice at any time with the button below or the cookie settings link in the footer.'),
+    h('Aggregate counting without cookies'),
+    p('The web server counts page views per day by type of page and language. Nothing is stored on your device and no IP addresses or identifiers are kept, so this is not a cookie and is outside the consent rule of Art. 99 of the Electronic Communications Act no. 70/2022. It shows page views, not unique visitors, and does not count navigation inside the site that happens without a new page load.'),
+    h('Change or withdraw your choice'),
+    p('You can change or withdraw your choice at any time with the button below or the "Cookie settings" link in the footer. On withdrawal measurement stops at once and the analytics cookies are deleted.'),
   ];
 }

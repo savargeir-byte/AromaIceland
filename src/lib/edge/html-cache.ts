@@ -26,6 +26,8 @@ const GENERATION_PATH = '/__edge-generation';
 const ORIGINAL_CC = 'x-edge-origin-cache-control';
 const ORIGINAL_VARY = 'x-edge-origin-vary';
 const LOCALE_COOKIE = 'NEXT_LOCALE';
+/** GA4 cookies (src/lib/consent.ts GA_COOKIE), set only after consent. */
+const GA_COOKIE = /^(_ga(_[A-Z0-9]+)?|_gid|_gat.*)$/;
 
 const PLATFORM_HOSTS = /(?:^|\.)(?:workers\.dev|pages\.dev)$/i;
 const PUBLIC_PAGE = /^\/(?:is|en)(?:\/[^?#]*)?$/;
@@ -43,10 +45,17 @@ interface HeadersLike {
   has(name: string): boolean;
 }
 
-/** `null` = no Cookie header at all. Cookie pairs other than NEXT_LOCALE (draft mode, preview session, anything else) make a request non-anonymous. */
+/**
+ * `null` = no Cookie header at all. Cookie pairs other than NEXT_LOCALE and the consented GA4
+ * cookies (which never change what the server renders) make a request non-anonymous: draft mode,
+ * preview session, anything else.
+ */
 export function isAnonymousCookieHeader(cookie: string | null): boolean {
   if (cookie === null || cookie.trim() === '') return true;
-  return cookie.split(';').every((pair) => pair.trim().split('=')[0] === LOCALE_COOKIE);
+  return cookie.split(';').every((pair) => {
+    const name = pair.trim().split('=')[0] ?? '';
+    return name === LOCALE_COOKIE || name === '' || GA_COOKIE.test(name);
+  });
 }
 
 export interface RequestFacts {

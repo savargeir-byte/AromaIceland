@@ -192,10 +192,16 @@
   },
   "consent": {
     "title": "Cookies and analytics",
-    "body": "We would like to use Google Analytics to understand how the site is used. It is only loaded if you accept, and nothing is sent to Google before you choose.",
+    "body": "Necessary cookies keep the site working. With your permission we also use Google Analytics to see how the site is used, without product names, search terms or personal details. Nothing is sent to Google until you accept.",
     "learnMore": "Read more",
-    "accept": "Accept",
-    "reject": "Reject",
+    "accept": "Accept all",
+    "reject": "Reject all",
+    "customize": "Customize",
+    "save": "Save choice",
+    "necessary": "Necessary (always on).",
+    "necessaryBody": "Language, shopping bag and your cookie choice. No tracking.",
+    "analytics": "Analytics (Google Analytics 4).",
+    "analyticsBody": "Anonymous page views and usage. Advertising and ad personalization are always off.",
     "settings": "Cookie settings"
   },
   "footer": {

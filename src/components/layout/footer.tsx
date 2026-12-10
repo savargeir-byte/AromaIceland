@@ -4,7 +4,6 @@ import { resolveContactChannels } from '@/lib/contact';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { Navigation, SiteSettings } from '@/lib/content/types';
-import { publicEnv } from '@/lib/env';
 import { ConsentSettingsButton } from './consent-manager';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
@@ -118,7 +117,7 @@ export async function Footer({
             {navigation.footerNote}
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <ConsentSettingsButton gaId={publicEnv.NEXT_PUBLIC_GA4_ID} className="inline-flex min-h-10 items-center text-fg-muted underline-offset-2 hover:text-fg hover:underline" />
+            <ConsentSettingsButton className="inline-flex min-h-10 items-center text-fg-muted underline-offset-2 hover:text-fg hover:underline" />
             <span className="text-fg-subtle">{t('language')}</span>
             <LanguageSwitcher />
           </div>

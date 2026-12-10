@@ -107,3 +107,19 @@ describe('revokeGa4', () => {
     for (const n of ['NEXT_LOCALE', 'aroma-consent', '_gaxyz']) expect(GA_COOKIE.test(n)).toBe(false);
   });
 });
+
+describe('trackPageView (M10.4)', () => {
+  it('sends only a sanitized location, generic title and origin-only referrer, and nothing after withdrawal', async () => {
+    const { trackPageView } = await import('@/lib/consent');
+    const calls: unknown[][] = [];
+    const win: GtagWindow = { gtag: (...a: unknown[]) => void calls.push(a) };
+    trackPageView('G-ABC123XYZ9', win, { pageType: 'product', safePath: '/is/vorur/item' }, 'https://aromaiceland.is', 'https://www.google.com/search?q=secret');
+    const event = calls.find((c) => c[0] === 'event')!;
+    expect(event[2]).toEqual({ send_to: 'G-ABC123XYZ9', page_location: 'https://aromaiceland.is/is/vorur/item', page_title: 'Aroma Iceland - product', page_referrer: 'https://www.google.com/' });
+    expect(JSON.stringify(calls)).not.toContain('secret');
+    calls.length = 0;
+    win['ga-disable-G-ABC123XYZ9'] = true;
+    trackPageView('G-ABC123XYZ9', win, { pageType: 'home', safePath: '/is' }, 'https://aromaiceland.is', '');
+    expect(calls).toEqual([]);
+  });
+});

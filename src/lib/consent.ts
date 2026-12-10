@@ -6,11 +6,13 @@
  * loaded with a consent update; withdrawing later stops measurement and deletes the `_ga*` cookies.
  * Only the analytics_storage signal is ever granted: ad storage, ad user data and ad
  * personalization stay denied, Google signals and ad personalization are switched off, and no
- * personal or order data is sent (page views carry only the page URL, which never contains any).
+ * personal or order data is sent: page views are sent manually (trackPageView) with a sanitized
+ * URL (no product/category slug, no query, no search term), a generic title and an origin-only
+ * referrer (src/lib/analytics/page-type.ts).
  *
  * Everything here is plain functions over small structural interfaces so it can be unit tested
- * without a browser. The measurement id comes from the public env var NEXT_PUBLIC_GA4_ID; when it
- * is unset analytics is fully off and no banner is shown.
+ * without a browser. The measurement id is edited in the CMS and fetched at runtime from
+ * /api/analytics-config (fallback: the build-time NEXT_PUBLIC_GA4_ID); with no id analytics is off.
  */
 
 export const CONSENT_KEY = 'aroma-consent';
@@ -92,8 +94,10 @@ export function loadGa4(id: string, win: GtagWindow, doc: GtagDocument): void {
     analytics_storage: 'denied',
   });
   gtag('consent', 'update', { analytics_storage: 'granted' });
+  gtag('set', 'ads_data_redaction', true);
   gtag('js', new Date());
-  gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+  // No automatic page view: trackPageView sends one per page with a sanitized URL instead.
+  gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false, send_page_view: false });
   if (doc.getElementById(GTAG_SCRIPT_ID)) return;
   const script = doc.createElement('script');
   script.id = GTAG_SCRIPT_ID;
@@ -121,4 +125,26 @@ export function revokeGa4(id: string | null, win: GtagWindow, doc: { cookie: str
       doc.cookie = `${name}=; Max-Age=0; Path=/${domain ? `; Domain=${domain}` : ''}`;
     }
   }
+}
+
+/** Sanitized page view (only ever called after consent, once per page/route change). */
+export function trackPageView(
+  id: string,
+  win: GtagWindow,
+  page: { pageType: string; safePath: string },
+  origin: string,
+  referrer: string,
+): void {
+  if (!win.gtag || win[`ga-disable-${id}`] === true) return;
+  let ref = '';
+  try {
+    ref = referrer ? `${new URL(referrer).origin}/` : '';
+  } catch {
+    ref = '';
+  }
+  const location = `${origin}${page.safePath}`;
+  const title = `Aroma Iceland - ${page.pageType}`;
+  // `set` as well, so any other event Google sends on this page carries the same sanitized values.
+  win.gtag('set', { page_location: location, page_title: title, page_referrer: ref });
+  win.gtag('event', 'page_view', { send_to: id, page_location: location, page_title: title, page_referrer: ref });
 }

@@ -1,11 +1,15 @@
 import { canonicalHostOf, indexingDecision, NOINDEX_HEADER_VALUE } from '../seo-indexing';
 import { createEdgeCache, type CacheLike } from './html-cache';
+import { countablePage, countPageView, type CounterDb } from './page-counter';
+import { analyticsConfigResponse, ANALYTICS_CONFIG_PATH, type SettingsDb } from './analytics-config';
 import { createRedirectStore, lookupRedirect, redirectLocation, skipsRedirects, type D1Reader, type FallbackRedirect, type KvReadWrite } from './redirects';
 
 /**
  * What the Worker entry (cloudflare/worker.ts) adds in front of the OpenNext handler:
  *   1. D1 redirects (CONTENT_SOURCE=d1 only), see ./redirects.ts;
- *   2. the edge HTML cache on a custom domain, see ./html-cache.ts.
+ *   2. the edge HTML cache on a custom domain, see ./html-cache.ts;
+ *   3. the anonymous aggregate page counter (./page-counter.ts), after the cache so hits count too;
+ *   4. GET /api/analytics-config: the GA4 id from the CMS settings (./analytics-config.ts).
  * Everything else, and every failure of either layer, falls through to the OpenNext handler.
  */
 
@@ -17,6 +21,9 @@ export interface EdgeEnv {
   SITE_INDEXING_APPROVED?: string;
   DB?: D1Reader;
   NEXT_INC_CACHE_KV?: KvReadWrite;
+  /** Aggregate page counter database (aromaiceland-analytics). */
+  ANALYTICS?: CounterDb;
+  NEXT_PUBLIC_GA4_ID?: string;
 }
 
 export interface EdgeContext {
@@ -53,6 +60,8 @@ export function wwwRedirect(env: Pick<EdgeEnv, 'NEXT_PUBLIC_SITE_URL'>, request:
   return new Response(null, { status, headers: { Location: url.toString(), 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
 }
 
+type CounterRequestCf = { verifiedBotCategory?: string; botManagement?: { verifiedBot?: boolean } };
+
 let store: ReturnType<typeof createRedirectStore> | undefined;
 
 export function createEdgeHandler(options: EdgeOptions) {
@@ -60,6 +69,9 @@ export function createEdgeHandler(options: EdgeOptions) {
     const www = wwwRedirect(env, request);
     if (www) return www;
     const background = (work: Promise<unknown>) => ctx.waitUntil(work);
+    if (request.method === 'GET' && new URL(request.url).pathname === ANALYTICS_CONFIG_PATH) {
+      return analyticsConfigResponse(env.DB as unknown as SettingsDb | undefined, env.NEXT_PUBLIC_GA4_ID);
+    }
     if (env.CONTENT_SOURCE === 'd1' && (request.method === 'GET' || request.method === 'HEAD')) {
       const url = new URL(request.url);
       if (!skipsRedirects(url.pathname)) {
@@ -76,6 +88,15 @@ export function createEdgeHandler(options: EdgeOptions) {
         }
       }
     }
-    return createEdgeCache({ cache: options.cache, background }).call(null, request, next);
+    const response = await createEdgeCache({ cache: options.cache, background }).call(null, request, next);
+    if (env.ANALYTICS) {
+      try {
+        const page = countablePage(request as Request & { cf?: CounterRequestCf }, response, canonicalHostOf(env.NEXT_PUBLIC_SITE_URL));
+        if (page) background(countPageView(env.ANALYTICS, page));
+      } catch (error) {
+        console.warn('[page-counter] skipped', error instanceof Error ? error.message : String(error));
+      }
+    }
+    return response;
   };
 }

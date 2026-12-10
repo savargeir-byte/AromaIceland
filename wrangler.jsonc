@@ -53,7 +53,11 @@
     // OpenNext incremental cache (ISR pages + data cache): table `incremental_cache` in the same
     // database (cloudflare/migrations/0001_incremental_cache.sql), filled at deploy by
     // scripts/cf-populate-d1-cache.mjs.
-    { "binding": "NEXT_INC_CACHE_D1", "database_name": "aromaiceland-web-tags", "database_id": "c44a537d-c5de-47c9-8715-eb48511e6d4f" }
+    { "binding": "NEXT_INC_CACHE_D1", "database_name": "aromaiceland-web-tags", "database_id": "c44a537d-c5de-47c9-8715-eb48511e6d4f" },
+    // Anonymous aggregate page counter (M10.4, DECISIONS D-027): one upsert per public HTML page load
+    // into page_views_daily(day, page_type, locale). Schema lives in the CMS repo
+    // (db/analytics-migrations); the CMS dashboard reads it.
+    { "binding": "ANALYTICS", "database_name": "aromaiceland-analytics", "database_id": "5e1d8d0d-bca9-4ab6-8e33-cec04ecf6370" }
     // Deliberately NO binding to the private orders database (DECISIONS D-005).
   ],
   "durable_objects": {

@@ -192,10 +192,16 @@
   },
   "consent": {
     "title": "Vafrakökur og greining",
-    "body": "Við viljum nota Google Analytics til að skilja hvernig vefurinn er notaður. Það er aðeins hlaðið ef þú samþykkir og ekkert er sent til Google áður en þú velur.",
+    "body": "Nauðsynlegar vafrakökur halda vefnum gangandi. Með þínu leyfi notum við líka Google Analytics til að sjá hvernig vefurinn er notaður, án vörunafna, leitarorða eða persónuupplýsinga. Ekkert er sent til Google fyrr en þú samþykkir.",
     "learnMore": "Nánar",
-    "accept": "Samþykkja",
-    "reject": "Hafna",
+    "accept": "Samþykkja allt",
+    "reject": "Hafna öllu",
+    "customize": "Sérsníða",
+    "save": "Vista val",
+    "necessary": "Nauðsynlegar (alltaf virkar).",
+    "necessaryBody": "Tungumál, innkaupapoki og val þitt um vafrakökur. Engin rakning.",
+    "analytics": "Greining (Google Analytics 4).",
+    "analyticsBody": "Nafnlausar síðuflettingar og notkun. Auglýsingar og sérsniðnar auglýsingar eru alltaf óvirkar.",
     "settings": "Vafrakökustillingar"
   },
   "footer": {
