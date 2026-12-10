@@ -4,8 +4,11 @@
  * (`caches.default`), so a hit costs almost no CPU and does not start the Next.js server.
  *
  * Active only when the request's host is NOT a platform host (*.workers.dev has no Cache API) and
- * only for anonymous, query-less GET/HEAD requests of public locale pages. Never cached: draft
- * preview, /api/**, assets, error responses, responses that set cookies (except the next-intl
+ * only for anonymous, query-less GET/HEAD requests of public locale pages. The bag, checkout and
+ * search pages are static shells (cart, order config and search run in the browser; prices are
+ * recomputed by the order API), so they are cached like any page: sending them through Next.js
+ * on every visit caused error 1102 (P0 2026-12-10). Never cached: draft preview, a search with a
+ * query string, /api/**, assets, error responses, responses that set cookies (except the next-intl
  * NEXT_LOCALE cookie, which is stripped before storing and rebuilt on a hit from the path's
  * locale: identical to what the origin sets), `private` / `no-store` responses.
  *
@@ -31,7 +34,6 @@ const GA_COOKIE = /^(_ga(_[A-Z0-9]+)?|_gid|_gat.*)$/;
 
 const PLATFORM_HOSTS = /(?:^|\.)(?:workers\.dev|pages\.dev)$/i;
 const PUBLIC_PAGE = /^\/(?:is|en)(?:\/[^?#]*)?$/;
-const NEVER_PATHS = /^\/(?:is\/(?:innkaupapoki|pontun|leit)|en\/(?:bag|checkout|search))(?:\/|$)/;
 const BYPASS_REQUEST_HEADERS = ['authorization', 'range', 'rsc', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch', 'x-prerender-revalidate', 'x-middleware-prefetch'];
 
 /** True on a hostname where the Cache API actually stores things (not workers.dev / pages.dev / localhost). */
@@ -74,7 +76,7 @@ export function isEdgeCacheableRequest(req: RequestFacts): boolean {
     return false;
   }
   if (!edgeCacheHost(url.hostname) || url.search !== '' || url.hash !== '') return false;
-  if (!PUBLIC_PAGE.test(url.pathname) || NEVER_PATHS.test(url.pathname) || url.pathname.includes('//')) return false;
+  if (!PUBLIC_PAGE.test(url.pathname) || url.pathname.includes('//')) return false;
   if (!isAnonymousCookieHeader(req.headers.get('cookie'))) return false;
   return !BYPASS_REQUEST_HEADERS.some((h) => req.headers.has(h));
 }

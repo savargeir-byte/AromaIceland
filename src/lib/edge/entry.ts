@@ -2,6 +2,8 @@ import { canonicalHostOf, indexingDecision, NOINDEX_HEADER_VALUE } from '../seo-
 import { createEdgeCache, type CacheLike } from './html-cache';
 import { countablePage, countPageView, type CounterDb } from './page-counter';
 import { analyticsConfigResponse, ANALYTICS_CONFIG_PATH, type SettingsDb } from './analytics-config';
+import { serveMediaUpload } from './media';
+import type { KvMediaLike } from '../d1/database';
 import { createRedirectStore, lookupRedirect, redirectLocation, skipsRedirects, type D1Reader, type FallbackRedirect, type KvReadWrite } from './redirects';
 
 /**
@@ -9,7 +11,8 @@ import { createRedirectStore, lookupRedirect, redirectLocation, skipsRedirects, 
  *   1. D1 redirects (CONTENT_SOURCE=d1 only), see ./redirects.ts;
  *   2. the edge HTML cache on a custom domain, see ./html-cache.ts;
  *   3. the anonymous aggregate page counter (./page-counter.ts), after the cache so hits count too;
- *   4. GET /api/analytics-config: the GA4 id from the CMS settings (./analytics-config.ts).
+ *   4. GET /api/analytics-config: the GA4 id from the CMS settings (./analytics-config.ts);
+ *   5. GET /media/u/**: CMS uploads straight from KV + the Cache API (./media.ts), never through Next.
  * Everything else, and every failure of either layer, falls through to the OpenNext handler.
  */
 
@@ -24,6 +27,8 @@ export interface EdgeEnv {
   /** Aggregate page counter database (aromaiceland-analytics). */
   ANALYTICS?: CounterDb;
   NEXT_PUBLIC_GA4_ID?: string;
+  /** CMS uploads (read-only KV aromaiceland-media). */
+  MEDIA?: KvMediaLike;
 }
 
 export interface EdgeContext {
@@ -71,6 +76,12 @@ export function createEdgeHandler(options: EdgeOptions) {
     const background = (work: Promise<unknown>) => ctx.waitUntil(work);
     if (request.method === 'GET' && new URL(request.url).pathname === ANALYTICS_CONFIG_PATH) {
       return analyticsConfigResponse(env.DB as unknown as SettingsDb | undefined, env.NEXT_PUBLIC_GA4_ID);
+    }
+    try {
+      const media = await serveMediaUpload(request, env.MEDIA, options.cache, background);
+      if (media) return media;
+    } catch (error) {
+      console.warn('[media] edge path failed', error instanceof Error ? error.message : String(error));
     }
     if (env.CONTENT_SOURCE === 'd1' && (request.method === 'GET' || request.method === 'HEAD')) {
       const url = new URL(request.url);

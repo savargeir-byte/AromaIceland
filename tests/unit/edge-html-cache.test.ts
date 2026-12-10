@@ -42,7 +42,7 @@ describe('edge cache: which requests', () => {
     const no = (url: string, init?: RequestInit) => expect(isEdgeCacheableRequest(req(url, init)), `${init?.method ?? 'GET'} ${url}`).toBe(false);
     no(`${HOST}/is`, { method: 'POST', body: 'x' });
     no(`${HOST}/is?utm=1`);
-    for (const p of ['/', '/api/revalidate', '/api/preview', '/_next/static/a.js', '/media/u/k', '/_img/a.webp', '/studio', '/robots.txt', '/sitemap.xml', '/is/innkaupapoki', '/en/bag', '/is/leit', '/en/search', '/iss', '/is//x', '/about-us']) no(`${HOST}${p}`);
+    for (const p of ['/', '/api/revalidate', '/api/preview', '/_next/static/a.js', '/media/u/k', '/_img/a.webp', '/studio', '/robots.txt', '/sitemap.xml', '/is/leit?term=x', '/en/search?term=x', '/iss', '/is//x', '/about-us']) no(`${HOST}${p}`);
     no('https://aromaiceland-web.sendowebmaster.workers.dev/is');
     no(`${HOST}/is`, { headers: { cookie: '__prerender_bypass=abc' } });
     no(`${HOST}/is`, { headers: { cookie: 'NEXT_LOCALE=is; aroma_cms_preview=1.2' } });

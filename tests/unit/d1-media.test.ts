@@ -74,3 +74,28 @@ describe('GET /media/u/<key> (read-only KV binding)', () => {
     expect((await get(`m/${H}/orig`)).status).toBe(404);
   });
 });
+
+describe('/media/u/<key> at the Worker edge (P0 1102: never through Next.js)', () => {
+  afterEach(() => kv.clear());
+
+  it('answers from KV, stores a copy in the colo cache and serves the repeat from it', async () => {
+    const { serveMediaUpload } = await import('@/lib/edge/media');
+    const { mediaStore } = await import('@/lib/d1/binding');
+    const store = await mediaStore();
+    const cached = new Map<string, Response>();
+    const cache = { match: async (r: Request) => cached.get(r.url)?.clone(), put: async (r: Request, res: Response) => void cached.set(r.url, res) };
+    const work: Promise<unknown>[] = [];
+    const url = `https://aromaiceland.is/media/u/m/${H}/640.webp`;
+    kv.set(`m/${H}/640.webp`, { value: WEBP.buffer, metadata: { contentType: 'image/webp' } });
+
+    const first = await serveMediaUpload(new Request(url), store, cache, (w) => void work.push(w));
+    expect(first!.status).toBe(200);
+    await Promise.all(work);
+    kv.clear();
+    const repeat = await serveMediaUpload(new Request(url), store, cache, () => undefined);
+    expect(repeat!.headers.get('content-type')).toBe('image/webp');
+    expect(new Uint8Array(await repeat!.arrayBuffer())).toEqual(WEBP);
+    expect(await serveMediaUpload(new Request('https://aromaiceland.is/is'), store, cache, () => undefined)).toBeNull();
+    expect((await serveMediaUpload(new Request('https://aromaiceland.is/media/u/sessions/x'), store, cache, () => undefined))!.status).toBe(404);
+  });
+});
