@@ -14,6 +14,7 @@
 | C2 | Draft preview in a real browser on the live URL | [x] | Chrome (Playwright) 2026-12-10, https://aroma-iceland.vercel.app/is/flokkar/sleipiefni: temporary category draft shown only with a valid preview secret, banner „Forskoðun á drögum“, `X-Robots-Tag: noindex`, `Cache-Control: no-store`; forged secret refused; other visitors and exited preview see the published text; draft and secret deleted, published revision unchanged |
 | C3 | Sanity authoritative for the catalog | [!] | All 40 tier A products are published in Sanity but unsigned (`approval: pending`); the website therefore still serves them from the repository. Approval needs a project **administrator** in Studio (Vörur → select → „Samþykkja valdar“); the agent's Editor token cannot and must not sign (safeguard) |
 | C4 | Automatic updates without redeploy, live | [!] | Webhook still 401/401 on live (V6, re-checked 2026-12-10); safety net 10 min. Not measured on live: needs a published change (owner, MASTER_TODO H8) |
+| R1 | Regression on the second machine (2026-12-10, head 3d8b76d) | [x] | tsc (both configs) + eslint clean, vitest 36 files / 450, `next build` OK, Playwright full suite `PLAYWRIGHT_CHANNEL=msedge --workers=1` (production :3418 + fixtures :3419): 102 passed, 0 failed, 13 skipped (device-specific). Clean-checkout build OK. Lighthouse: see S9 below |
 | S3 | Live on https://aroma-iceland.vercel.app | [ ] | Needs owner approval to update `main` (BLOCKERS V20) |
 
 ## Status 2026-12-09 – premium imagery and bento tiles (branch `feat/v3-imagery`)
@@ -57,7 +58,7 @@ Not approved and not done: merge to `main`, DNS, production indexing (`SITE_INDE
 | S6 | Webhook signed locally, draft mode fails closed | [x] | `tests/unit/revalidate-route.test.ts` 5; `tests/e2e/security.spec.ts` |
 | S7 | Cloudflare assessment | [x] | `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` on branch `feat/cloudflare-migration` (owner decided 2026-12-09 to migrate to Workers Free) |
 | S8 | Regression | [x] | vitest 425/425, tsc + eslint clean. Playwright on the rebuilt production server (2 workers): 95 passed, 13 skipped (mobile-only/viewport skips and content-dependent offers skips now covered by `fixtures.spec.ts`), 4 failed on the 30 s test timeout only (no assertion failed). Those tests load 12 pages or wait for every photo on a cold image cache; their time budget was raised (90–120 s), assertions unchanged; rerun 13/13 and imagery 18/18 (`--repeat-each=3`). Live: 94/94 Wix redirects on aroma-iceland.vercel.app |
-| S9 | Visual polish (P3), Lighthouse, clean-checkout build (P5) | [ ] | |
+| S9 | Visual polish (P3), Lighthouse, clean-checkout build (P5) | [x] | 2026-12-10 on 3d8b76d: clean worktree (no .env.local, no ignored files): npm ci, tsc, eslint, vitest 450/450, `next build` 126 pages OK. Lighthouse 13 (Edge headless, local production build of 3d8b76d, 2026-12-10), perf/a11y/BP/SEO mobile | desktop: home 99/100/100/69 | 99/100/100/69 (LCP 1.9 s / 1.0 s); catalog 97/100/100/69 | 100/100/100/69; offers 100/100/100/69 | 100/100/100/69; product 100/100/100/69 | 100/100/100/69; CLS 0 everywhere, TBT ≤ 80 ms. SEO 69 = only `is-crawlable` (intentional noindex). Raw JSON in `reports/lighthouse/raw/final-*.json` (git-ignored) |
 
 ## Category and content audit (2026-12-08, branch `feat/v3-imagery`)
 
