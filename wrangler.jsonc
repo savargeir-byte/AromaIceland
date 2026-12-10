@@ -1,6 +1,6 @@
 {
   // Cloudflare Workers deployment (OpenNext). Workers Free only: no R2, no paid add-ons.
-  // Resource ids are filled in once the customer-owned Cloudflare account exists
+  // Resource ids: customer-owned account "Sendowebmaster@gmail.com's Account" (created 2026-12-10)
   // (docs/CLOUDFLARE_DEPLOYMENT.md). Secrets are never stored here: `wrangler secret bulk`.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aroma-iceland",
@@ -20,11 +20,11 @@
   ],
   "kv_namespaces": [
     // ISR pages + Sanity data cache.
-    { "binding": "NEXT_INC_CACHE_KV", "id": "00000000000000000000000000000000" }
+    { "binding": "NEXT_INC_CACHE_KV", "id": "2e3ec3655b0649b9a6c11f0ff7edf1da" }
   ],
   "d1_databases": [
     // revalidateTag() timestamps (Sanity webhook).
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "00000000-0000-0000-0000-000000000000" }
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "ba4da2c9-f30d-4ca8-a287-11d899ae2664" }
   ],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
