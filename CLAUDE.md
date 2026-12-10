@@ -9,7 +9,7 @@ The canonical master plan for **both** this website and the customer CMS lives i
 - Local: `C:\GitHub\AromeIce_CMS\MASTER_PLAN.md`
 - GitHub: https://github.com/sendowebmaster-creator/AromeIce_CMS (`MASTER_PLAN.md`)
 
-Read, in this order: `MASTER_PLAN.md`, `MASTER_TODO.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECISIONS.md` and `HANDOVER.md` in the CMS repository, then this repository's history files (`MASTER_CLOUDFLARE_TODO.md`, `MASTER_TODO_V2.md`, `PROGRESS.md`, `BLOCKERS.md`, `AGENT_HANDOFF.md`). Check `git status` / `git log` in both repositories, then resume the next unfinished task from the CMS `MASTER_TODO.md`.
+Read, in this order: **`TAKEOVER.md` first**, then `MASTER_PLAN.md`, `MASTER_TODO.md`, `PROGRESS.md`, `BLOCKERS.md`, `DECISIONS.md` and `HANDOVER.md` in the CMS repository, then this repository's history files (`MASTER_CLOUDFLARE_TODO.md`, `MASTER_TODO_V2.md`, `PROGRESS.md`, `BLOCKERS.md`, `AGENT_HANDOFF.md`). Check `git status` / `git log` in both repositories, then resume the next unfinished task from the CMS `MASTER_TODO.md`.
 
 ## This repository
 
