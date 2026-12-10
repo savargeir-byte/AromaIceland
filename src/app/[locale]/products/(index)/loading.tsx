@@ -1,3 +1,5 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
 
 /** Skeleton that mirrors the catalog layout, so nothing jumps when it resolves. */
