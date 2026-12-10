@@ -7,7 +7,7 @@
   // DEFAULT (top level) = Worker `aromaiceland-web`: the website on the D1 content database
   // (CONTENT_SOURCE=d1), no runtime Sanity/Vercel dependency. Workers Builds / clean checkout:
   //   build:  npx opennextjs-cloudflare build
-  //   deploy: node scripts/cf-check-bundle.mjs && npx opennextjs-cloudflare deploy
+  //   deploy: node scripts/cf-check-bundle.mjs && node scripts/cf-populate-d1-cache.mjs && npx opennextjs-cloudflare deploy && node scripts/cf-populate-d1-cache.mjs --prune-only
   // Env `baseline` = the earlier Sanity-backed Worker `aroma-iceland` (comparison/rollback):
   //   npm run cf:deploy:baseline
   // scripts/cf-build.mjs fills missing build variables from the `vars` of the target env, so
@@ -30,7 +30,9 @@
     { "binding": "WORKER_SELF_REFERENCE", "service": "aromaiceland-web" }
   ],
   "kv_namespaces": [
-    // Own ISR/data cache + the last-valid content snapshot (src/lib/d1/snapshot.ts).
+    // NOT the OpenNext incremental cache any more (that is D1 `NEXT_INC_CACHE_D1`; KV Free allows
+    // 1,000 writes/day). Holds only rarely written data: the redirect map and the last-valid
+    // content snapshot (src/lib/edge, src/lib/d1/snapshot.ts).
     { "binding": "NEXT_INC_CACHE_KV", "id": "af058644a888499ab7a4a6c0cb78650d" },
     // CMS uploads (content-addressed m/<sha256>/...), served read-only at /media/u/<key> (DECISIONS D-006).
     { "binding": "MEDIA", "id": "df81771277e2429e852f76ae4feb7518" }
@@ -40,7 +42,11 @@
     // (getPlatformProxy) prerenders from the real database; ignored by `deploy`.
     { "binding": "DB", "database_name": "aromaiceland-db", "database_id": "c57932a4-c1dd-4c37-8a1f-a536cf5a4d27", "remote": true },
     // revalidateTag() timestamps + CMS revalidation nonces.
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aromaiceland-web-tags", "database_id": "c44a537d-c5de-47c9-8715-eb48511e6d4f" }
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aromaiceland-web-tags", "database_id": "c44a537d-c5de-47c9-8715-eb48511e6d4f" },
+    // OpenNext incremental cache (ISR pages + data cache): table `incremental_cache` in the same
+    // database (cloudflare/migrations/0001_incremental_cache.sql), filled at deploy by
+    // scripts/cf-populate-d1-cache.mjs.
+    { "binding": "NEXT_INC_CACHE_D1", "database_name": "aromaiceland-web-tags", "database_id": "c44a537d-c5de-47c9-8715-eb48511e6d4f" }
     // Deliberately NO binding to the private orders database (DECISIONS D-005).
   ],
   "durable_objects": {
@@ -63,12 +69,14 @@
       "name": "aroma-iceland",
       "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "aroma-iceland" }],
       "kv_namespaces": [
-        // ISR pages + Sanity data cache.
+        // Redirect map / snapshots only (the incremental cache is D1, see the top level).
         { "binding": "NEXT_INC_CACHE_KV", "id": "2e3ec3655b0649b9a6c11f0ff7edf1da" }
       ],
       "d1_databases": [
-        // revalidateTag() timestamps (Sanity webhook).
-        { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "ba4da2c9-f30d-4ca8-a287-11d899ae2664" }
+        // revalidateTag() timestamps (Sanity webhook) and the incremental cache table
+        // (create it with cloudflare/migrations/0001_incremental_cache.sql before deploying).
+        { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "ba4da2c9-f30d-4ca8-a287-11d899ae2664" },
+        { "binding": "NEXT_INC_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "ba4da2c9-f30d-4ca8-a287-11d899ae2664" }
       ],
       "durable_objects": {
         "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]

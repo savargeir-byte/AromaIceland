@@ -25,7 +25,7 @@
     "approve": "tsx scripts/approve.ts",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "cf:deploy": "opennextjs-cloudflare build && node scripts/cf-check-bundle.mjs && opennextjs-cloudflare deploy",
+    "cf:deploy": "opennextjs-cloudflare build && node scripts/cf-check-bundle.mjs && node scripts/cf-populate-d1-cache.mjs && opennextjs-cloudflare deploy && node scripts/cf-populate-d1-cache.mjs --prune-only",
     "cf:upload": "opennextjs-cloudflare build && node scripts/cf-check-bundle.mjs && opennextjs-cloudflare upload",
     "cf:check": "node scripts/cf-check-bundle.mjs",
     "cf:build:baseline": "node scripts/cf-baseline.mjs build",

@@ -23,5 +23,7 @@ if (!['build', 'deploy', 'upload'].includes(command)) {
 run(['npx', 'opennextjs-cloudflare', 'build', '--env', 'baseline']);
 if (command !== 'build') {
   run(['node', 'scripts/cf-check-bundle.mjs', '--env', 'baseline']);
+  if (command === 'deploy') run(['node', 'scripts/cf-populate-d1-cache.mjs', '--env', 'baseline']);
   run(['npx', 'opennextjs-cloudflare', command, '--env', 'baseline']);
+  if (command === 'deploy') run(['node', 'scripts/cf-populate-d1-cache.mjs', '--env', 'baseline', '--prune-only']);
 }

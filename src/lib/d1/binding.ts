@@ -20,7 +20,7 @@ interface WebBindings {
   DB?: D1DatabaseLike;
   /** KV `aromaiceland-media`: CMS uploads after the migration (read-only use). */
   MEDIA?: KvMediaLike;
-  /** KV `aromaiceland-web-cache`: OpenNext incremental cache; also holds the content snapshot. */
+  /** KV `aromaiceland-web-cache`: redirect map and content snapshot (the OpenNext incremental cache is D1, NEXT_INC_CACHE_D1). */
   NEXT_INC_CACHE_KV?: KvLike;
   /** D1 `aromaiceland-web-tags`: OpenNext tag cache; also stores CMS revalidation nonces. */
   NEXT_TAG_CACHE_D1?: D1WritableDatabaseLike;
