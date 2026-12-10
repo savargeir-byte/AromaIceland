@@ -43,6 +43,9 @@ export interface RawContact {
   registrationId?: Maybe<string>;
   email?: Maybe<string>;
   phone?: Maybe<string>;
+  phoneE164?: Maybe<string>;
+  whatsappNumber?: Maybe<string>;
+  whatsappEnabled?: Maybe<boolean>;
   addressLines?: Maybe<Maybe<string>[]>;
   openingHours?: Maybe<{ label?: Maybe<string>; value?: Maybe<string> }[]>;
   social?: Maybe<{ network?: Maybe<string>; url?: Maybe<string> }[]>;
@@ -144,16 +147,24 @@ export function mapPortableText(blocks: Maybe<RawPortableBlock[]>): PortableBloc
  * Unverified documents yield `{ verified: false }` and nothing else.
  */
 export function mapContactInfo(raw: Maybe<RawContact>): ContactInfo {
-  if (!raw?.verified) return { verified: false };
-  const info: ContactInfo = { verified: true };
+  // The customer phone / WhatsApp channels (M10.7) are public by the owner's request and are
+  // carried even while the rest of the record is unverified; everything else stays hidden.
+  const channels: Partial<ContactInfo> = {};
+  const phoneRaw = optStr(raw?.phone);
+  const e164Raw = optStr(raw?.phoneE164);
+  const waRaw = optStr(raw?.whatsappNumber);
+  if (phoneRaw) channels.phone = phoneRaw;
+  if (e164Raw) channels.phoneE164 = e164Raw;
+  if (waRaw) channels.whatsappNumber = waRaw;
+  if (typeof raw?.whatsappEnabled === 'boolean') channels.whatsappEnabled = raw.whatsappEnabled;
+  if (!raw?.verified) return { verified: false, ...channels };
+  const info: ContactInfo = { verified: true, ...channels };
   const companyName = optStr(raw.companyName);
   const registrationId = optStr(raw.registrationId);
   const email = optStr(raw.email);
-  const phone = optStr(raw.phone);
   if (companyName) info.companyName = companyName;
   if (registrationId) info.registrationId = registrationId;
   if (email) info.email = email;
-  if (phone) info.phone = phone;
   const addressLines = (raw.addressLines ?? []).filter((l): l is string => Boolean(optStr(l)));
   if (addressLines.length) info.addressLines = addressLines;
   const openingHours = (raw.openingHours ?? [])

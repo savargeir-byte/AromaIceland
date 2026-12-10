@@ -28,7 +28,8 @@
     "mainNavigation": "Main navigation",
     "footerNavigation": "Footer",
     "submenu": "Submenu: {label}",
-    "viewAll": "View all"
+    "viewAll": "View all",
+    "whatsappChat": "Chat on WhatsApp"
   },
   "home": {
     "heroImageAlt": "Dark-toned illustration with soft purple light",
@@ -161,7 +162,10 @@
     "address": "Address",
     "hours": "Opening hours",
     "social": "Social media",
-    "write": "Send an email"
+    "write": "Send an email",
+    "whatsapp": "WhatsApp chat",
+    "call": "Call us",
+    "chat": "Open WhatsApp"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -174,6 +178,14 @@
     "title": "Something went wrong",
     "body": "The page could not be loaded. Please try again in a moment.",
     "retry": "Try again"
+  },
+  "consent": {
+    "title": "Cookies and analytics",
+    "body": "We would like to use Google Analytics to understand how the site is used. It is only loaded if you accept, and nothing is sent to Google before you choose.",
+    "learnMore": "Read more",
+    "accept": "Accept",
+    "reject": "Reject",
+    "settings": "Cookie settings"
   },
   "footer": {
     "rights": "© {year} Aroma Iceland",

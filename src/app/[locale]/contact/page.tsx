@@ -1,8 +1,9 @@
-import { Clock, Mail, MapPin, Phone } from 'lucide-react';
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { getContent } from '@/lib/content';
 import { buttonClasses } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
+import { resolveContactChannels } from '@/lib/contact';
 import { contentPage } from '../_lib/content-page';
 
 /**
@@ -12,7 +13,8 @@ import { contentPage } from '../_lib/content-page';
 const page = contentPage('contact', '/contact', async ({ locale }) => {
   const t = await getTranslations({ locale, namespace: 'contact' });
   const { contact } = await (await getContent()).getSiteSettings(locale);
-  if (!contact.verified) {
+  const channels = resolveContactChannels(contact);
+  if (!contact.verified && !channels.telHref && !channels.whatsappHref) {
     return (
       <div className="card-surface glow-steel p-8" data-testid="contact-unverified">
         <Mail aria-hidden className="size-6 text-accent-soft" strokeWidth={1.4} />
@@ -21,11 +23,13 @@ const page = contentPage('contact', '/contact', async ({ locale }) => {
     );
   }
   const rows = [
-    contact.email && { key: 'email', icon: Mail, label: t('email'), value: contact.email, href: `mailto:${contact.email}` },
-    contact.phone && { key: 'phone', icon: Phone, label: t('phone'), value: contact.phone, href: `tel:${contact.phone.replace(/\s/g, '')}` },
-    contact.addressLines?.length && { key: 'address', icon: MapPin, label: t('address'), value: contact.addressLines.join(', ') },
+    contact.verified && contact.email && { key: 'email', icon: Mail, label: t('email'), value: contact.email, href: `mailto:${contact.email}` },
+    { key: 'phone', icon: Phone, label: t('phone'), value: channels.phoneDisplay, href: channels.telHref ?? undefined },
+    channels.whatsappHref && { key: 'whatsapp', icon: MessageCircle, label: t('whatsapp'), value: channels.phoneDisplay, href: channels.whatsappHref },
+    contact.verified && contact.addressLines?.length && { key: 'address', icon: MapPin, label: t('address'), value: contact.addressLines.join(', ') },
   ].filter(Boolean) as { key: string; icon: typeof Mail; label: string; value: string; href?: string }[];
-  const single = rows.length + (contact.openingHours?.length ? 1 : 0) === 1;
+  const hours = contact.verified ? contact.openingHours : undefined;
+  const single = rows.length + (hours?.length ? 1 : 0) === 1;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {rows.map(({ key, icon: Icon, label, value, href }) => (
@@ -47,7 +51,11 @@ const page = contentPage('contact', '/contact', async ({ locale }) => {
           <h2 className="eyebrow mt-6">{label}</h2>
           <p className="mt-2 break-words font-display text-2xl font-semibold tracking-[-0.02em] text-fg md:text-3xl">
             {href ? (
-              <a href={href} className="underline decoration-accent-soft/0 underline-offset-[6px] transition-colors hover:decoration-accent-soft">
+              <a
+                href={href}
+                {...(key === 'whatsapp' ? { target: '_blank', rel: 'noopener' } : {})}
+                className="underline decoration-accent-soft/0 underline-offset-[6px] transition-colors hover:decoration-accent-soft"
+              >
                 {value}
               </a>
             ) : (
@@ -60,14 +68,26 @@ const page = contentPage('contact', '/contact', async ({ locale }) => {
               {t('write')}
             </a>
           ) : null}
+          {key === 'phone' && href ? (
+            <a href={href} className={buttonClasses('primary', 'md', 'mt-7')} data-testid="contact-call">
+              <Phone aria-hidden className="size-4" />
+              {t('call')}
+            </a>
+          ) : null}
+          {key === 'whatsapp' && href ? (
+            <a href={href} target="_blank" rel="noopener" className={buttonClasses('primary', 'md', 'mt-7')} data-testid="contact-chat">
+              <MessageCircle aria-hidden className="size-4" />
+              {t('chat')}
+            </a>
+          ) : null}
         </div>
       ))}
-      {contact.openingHours?.length ? (
+      {hours?.length ? (
         <div className="card-surface p-6 md:p-8">
           <Clock aria-hidden className="size-5 text-accent-soft" strokeWidth={1.4} />
           <h2 className="eyebrow mt-6">{t('hours')}</h2>
           <dl className="mt-3 space-y-1 text-fg">
-            {contact.openingHours.map((h) => (
+            {hours.map((h) => (
               <div key={h.label} className="flex justify-between gap-4">
                 <dt className="text-fg-muted">{h.label}</dt>
                 <dd>{h.value}</dd>

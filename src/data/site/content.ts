@@ -57,10 +57,13 @@ export const siteSettings = {
   },
   contact: {
     // Published by the owner on the current site (contact page + mailto link); the two agree.
-    // Phone is deliberately omitted: the displayed number (+354 777-2010) and the tel: link
-    // (+354 624 5752) conflict on every page. Owner must confirm (BLOCKERS C4).
+    // Customer phone confirmed by the owner (M10.7, 2026-12-10): 777 2010 (the old tel: link
+    // +354 624 5752 is retired). Mirrors the D1 contactInfo keys phone / phoneE164 / whatsappNumber.
     verified: true as const,
     email: 'iceland.aroma@gmail.com',
+    phone: '777 2010',
+    phoneE164: '+3547772010',
+    whatsappNumber: '3547772010',
     social: [
       { network: 'instagram' as const, url: 'https://www.instagram.com/aroma.iceland/' },
       { network: 'facebook' as const, url: 'https://www.facebook.com/aromaiceland' },

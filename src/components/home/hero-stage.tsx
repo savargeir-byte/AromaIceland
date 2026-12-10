@@ -78,10 +78,16 @@ export function HeroStage({
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setInView(Boolean(e?.isIntersecting)), { threshold: 0.05 });
     io.observe(el);
+    // Ambient hero motion (light, mist, aurora, shafts) rests as soon as less than 70% of the hero is
+    // on screen, so it never competes with the first touch scroll for the main thread (M10.2). No React
+    // state: one attribute write per crossing, read by CSS (`.hero[data-calm]`).
+    const calm = new IntersectionObserver(([e]) => el.toggleAttribute('data-calm', !e?.isIntersecting), { threshold: 0.7 });
+    calm.observe(el);
     const onVis = () => setPageVisible(document.visibilityState === 'visible');
     document.addEventListener('visibilitychange', onVis);
     return () => {
       io.disconnect();
+      calm.disconnect();
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);

@@ -1172,7 +1172,6 @@ export const DELETE_ORDER = [
   "DELETE FROM content_drafts WHERE origin <> 'cms';",
   'DELETE FROM product_media;',
   'DELETE FROM product_categories;',
-  'DELETE FROM inventory;',
   'DELETE FROM product_variants;',
   "DELETE FROM products WHERE source <> 'cms';",
   "DELETE FROM categories WHERE source <> 'cms';",

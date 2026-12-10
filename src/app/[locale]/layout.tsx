@@ -6,12 +6,15 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing, type Locale } from '@/i18n/routing';
 import { getContent } from '@/lib/content';
-import { serverEnv, siteUrl } from '@/lib/env';
+import { publicEnv, serverEnv, siteUrl } from '@/lib/env';
+import { ConsentManager } from '@/components/layout/consent-manager';
 import { googleVerificationToken, robotsFor, SITE_NAME } from '@/lib/seo';
 import { DemoBanner } from '@/components/layout/demo-banner';
 import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { Analytics } from '@/components/layout/analytics';
+import { WhatsAppButton } from '@/components/layout/whatsapp-button';
+import { resolveContactChannels } from '@/lib/contact';
 import { DraftModeBanner } from '@/components/layout/draft-mode-banner';
 
 /**
@@ -102,7 +105,9 @@ export default async function LocaleLayout({
             {children}
           </main>
           <Footer navigation={navigation} settings={settings} locale={locale as Locale} />
+          <ConsentManager gaId={publicEnv.NEXT_PUBLIC_GA4_ID} />
         </NextIntlClientProvider>
+        <WhatsAppButton href={resolveContactChannels(settings.contact).whatsappHref} locale={locale as Locale} />
         <Analytics />
       </body>
     </html>

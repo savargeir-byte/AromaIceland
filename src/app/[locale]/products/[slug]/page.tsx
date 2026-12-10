@@ -6,7 +6,7 @@ import { ArrowUpRight, Info, Truck } from 'lucide-react';
 import { routing } from '@/i18n/routing';
 import { Link } from '@/i18n/navigation';
 import { getContent } from '@/lib/content';
-import { absoluteUrl, buildMetadata } from '@/lib/seo';
+import { absoluteUrl, buildMetadata, metaDescription } from '@/lib/seo';
 import { effectivePrice, isOnSale, isSoldOut } from '@/lib/catalog';
 import { primaryCategoryOf } from '@/lib/content/category-tree';
 import { discountPercent } from '@/lib/content/pricing';
@@ -45,21 +45,22 @@ export async function generateMetadata({ params }: SlugParams): Promise<Metadata
     locale,
     href: { pathname: '/products/[slug]', params: { slug: product.slug } },
     title: product.seo.title ?? product.title,
-    description: product.seo.description ?? product.shortDescription,
+    description: metaDescription(product.seo.description, product.shortDescription, product.description[0]),
     noIndex: product.seo.noIndex,
+    image: product.seo.ogImage,
   });
 }
 
 const availabilityTone = {
   in_stock: 'text-success',
-  low_stock: 'text-warning',
+  low_stock: 'text-success',
   out_of_stock: 'text-fg-subtle',
   preorder: 'text-accent-soft',
 } as const;
 
 const schemaAvailability = {
   in_stock: 'https://schema.org/InStock',
-  low_stock: 'https://schema.org/LimitedAvailability',
+  low_stock: 'https://schema.org/InStock',
   out_of_stock: 'https://schema.org/OutOfStock',
   preorder: 'https://schema.org/PreOrder',
 } as const;
@@ -136,7 +137,7 @@ export default async function ProductPage({ params }: SlugParams) {
                 data-testid="availability"
               >
                 <span aria-hidden className="size-1.5 rounded-full bg-current shadow-[0_0_8px_currentColor]" />
-                {t(`product.availability.${product.availability}`)}
+                {t(`product.availability.${product.availability === 'low_stock' ? 'in_stock' : product.availability}`)}
               </p>
             </div>
             {saleEnds ? (

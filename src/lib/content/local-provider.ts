@@ -221,7 +221,14 @@ export const localProvider: ContentProvider = {
       tagline: t(siteSettings.tagline, locale),
       description: t(siteSettings.description, locale),
       isDemoContent: usesDemoCatalog,
-      contact: { verified: contact.verified, email: contact.email, social: contact.social },
+      contact: {
+        verified: contact.verified,
+        email: contact.email,
+        phone: contact.phone,
+        phoneE164: contact.phoneE164,
+        whatsappNumber: contact.whatsappNumber,
+        social: contact.social,
+      },
       seo: { title: siteSettings.siteName, description: t(siteSettings.description, locale) },
     };
   },

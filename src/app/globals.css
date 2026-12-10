@@ -262,7 +262,10 @@
     color: var(--color-accent-pale);
     background: linear-gradient(100deg, #f3f6fa 0%, #dbe6f1 30%, #b8cee4 55%, #9fd3d6 80%, #8fb8de 100%);
     background-size: 220% 100%;
-    animation: accent-sheen 9s var(--ease-premium, ease) infinite alternate;
+    /* Static steel gradient. The former endless background-position "sheen" on text clipped to its
+       background repainted every accent word on the main thread each frame and made mobile scrolling
+       stutter (M10.2: Paint 3.0 s -> 0.2 s over a scroll, see reports/MOBILE_SCROLL_PERFORMANCE.md). */
+    background-position: 38% 50%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -2547,6 +2550,12 @@
     }
   }
   .hero[data-playing='false'] .hero-deck-ring::before,
+  /* Everything in the hero stops animating once it is off screen (or paused / reduced motion). */
+  .hero:is([data-playing='false'], [data-calm]) :where(*):not(.hero-atmos, .hero-deck, .hero-layers, .hero-scroll-out, .hero-backdrop, .hero-progress),
+  .hero:is([data-playing='false'], [data-calm]) :where(*):not(.hero-atmos, .hero-deck, .hero-layers, .hero-scroll-out, .hero-backdrop, .hero-progress)::before,
+  .hero:is([data-playing='false'], [data-calm]) :where(*):not(.hero-atmos, .hero-deck, .hero-layers, .hero-scroll-out, .hero-backdrop, .hero-progress)::after {
+    animation-play-state: paused;
+  }
   .hero[data-playing='false'] .hero-card-rim::before,
   .hero[data-playing='false'] .hero-floor::after,
   .hero[data-playing='false'] .light-shafts::before,
@@ -3256,4 +3265,10 @@
   .bento-tile .bento-index {
     transform: none !important;
   }
+}
+
+/* Floating WhatsApp button (M10.7): bottom-right, safe-area aware, lifted above the consent banner. */
+.whatsapp-fab {
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px)) + var(--consent-h, 0px));
 }

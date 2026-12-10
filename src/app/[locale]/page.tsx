@@ -5,6 +5,7 @@ import { siteUrl } from '@/lib/env';
 import { CinematicHero } from '@/components/home/cinematic-hero';
 import { HomeSections } from '@/components/home/sections';
 import { JsonLd } from '@/components/ui/json-ld';
+import { resolveContactChannels } from '@/lib/contact';
 import { resolveLocale, type LocaleParams } from './_lib/params';
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
@@ -33,6 +34,7 @@ export default async function HomePage({ params }: LocaleParams) {
     content.getSiteSettings(locale),
   ]);
 
+  const channels = resolveContactChannels(settings.contact);
   return (
     <>
       <CinematicHero hero={home.hero} locale={locale} />
@@ -46,22 +48,23 @@ export default async function HomePage({ params }: LocaleParams) {
           inLanguage: locale,
         }}
       />
-      {/* Organization data is only emitted once the owner has verified the business details. */}
-      {settings.contact.verified && settings.contact.companyName ? (
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'Organization',
-            name: settings.contact.companyName,
-            url: siteUrl,
-            // Official logo from the old site (optimised copy, served locally).
-            logo: `${siteUrl}/media/site/aroma-iceland-logo.jpg`,
-            ...(settings.contact.email ? { email: settings.contact.email } : {}),
-            ...(settings.contact.phone ? { telephone: settings.contact.phone } : {}),
-            ...(settings.contact.social?.length ? { sameAs: settings.contact.social.map((s) => s.url) } : {}),
-          }}
-        />
-      ) : null}
+      {/* Organization data: the brand name is always known; legal details only once the owner verified them. */}
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: (settings.contact.verified && settings.contact.companyName) || SITE_NAME,
+          url: siteUrl,
+          // Official logo from the old site (optimised copy, served locally).
+          logo: `${siteUrl}/media/site/aroma-iceland-logo.jpg`,
+          ...(settings.contact.verified && settings.contact.email ? { email: settings.contact.email } : {}),
+          ...(channels.e164 ? { telephone: channels.e164 } : {}),
+          ...(channels.e164
+            ? { contactPoint: [{ '@type': 'ContactPoint', telephone: channels.e164, contactType: 'customer service', availableLanguage: ['is', 'en'] }] }
+            : {}),
+          ...(settings.contact.verified && settings.contact.social?.length ? { sameAs: settings.contact.social.map((s) => s.url) } : {}),
+        }}
+      />
     </>
   );
 }

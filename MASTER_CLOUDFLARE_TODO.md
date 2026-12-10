@@ -37,3 +37,13 @@ Status legend: `[ ]` open · `[~]` in progress · `[x]` done and verified · `[!
 - **F, testing, performance, SEO, acceptance:** parity, visual regression, deployed smoke tests, Free-limit measurements.
 
 Detailed task tables are added by each workstream below.
+
+## M10 batch by agent B (local commit, not deployed)
+
+- [x] M10.7 customer contact and floating WhatsApp button (tests/e2e/contact-whatsapp.spec.ts 8/8)
+- [x] M10.2 mobile scroll lag measured and reduced (reports/MOBILE_SCROLL_PERFORMANCE.md); remaining jank on home documented
+- [x] M10.5 SEO completeness script and fallbacks (reports/SEO_COMPLETENESS.md; remote D1 variant blocked, B-A1)
+- [x] M10.3 draft IS/EN privacy and cookies text (owner and lawyer review pending, B-A2)
+- [x] M10.4 cookie consent + GA4 Consent Mode v2 Basic (needs the owner's measurement id, B-A2)
+- [x] M10.1 availability flags only, no inventory reads or writes
+- [ ] Deploy: waiting for the lead (code push auto-deploys aromaiceland-web)

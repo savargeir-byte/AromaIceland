@@ -30,6 +30,8 @@ const publicSchema = z.object({
     .default('2025-10-01'),
   NEXT_PUBLIC_ANALYTICS_PROVIDER: z.enum(['', 'plausible', 'vercel']).default(''),
   NEXT_PUBLIC_PLAUSIBLE_DOMAIN: z.string().default(''),
+  /** GA4 measurement id (G-XXXXXXXXXX). Unset = analytics fully off and no consent banner. Owner-supplied only. */
+  NEXT_PUBLIC_GA4_ID: z.string().default(''),
 });
 
 const serverSchema = z.object({
@@ -68,6 +70,7 @@ export function parsePublicEnv(source: Record<string, string | undefined>): Publ
     NEXT_PUBLIC_SANITY_API_VERSION: emptyToUndefined(source.NEXT_PUBLIC_SANITY_API_VERSION),
     NEXT_PUBLIC_ANALYTICS_PROVIDER: source.NEXT_PUBLIC_ANALYTICS_PROVIDER ?? '',
     NEXT_PUBLIC_PLAUSIBLE_DOMAIN: source.NEXT_PUBLIC_PLAUSIBLE_DOMAIN ?? '',
+    NEXT_PUBLIC_GA4_ID: source.NEXT_PUBLIC_GA4_ID ?? '',
   });
 }
 
@@ -113,6 +116,7 @@ export const publicEnv: PublicEnv = parsePublicEnv({
   NEXT_PUBLIC_SANITY_API_VERSION: process.env.NEXT_PUBLIC_SANITY_API_VERSION,
   NEXT_PUBLIC_ANALYTICS_PROVIDER: process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER,
   NEXT_PUBLIC_PLAUSIBLE_DOMAIN: process.env.NEXT_PUBLIC_PLAUSIBLE_DOMAIN,
+  NEXT_PUBLIC_GA4_ID: process.env.NEXT_PUBLIC_GA4_ID,
 });
 
 /** Server-only. Do not call from client components. */

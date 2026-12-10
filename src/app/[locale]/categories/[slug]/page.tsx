@@ -4,7 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { hasLocale } from 'next-intl';
 import { routing } from '@/i18n/routing';
 import { getContent } from '@/lib/content';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, metaDescription } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
 import { categoryTree, menuCategories } from '@/lib/content/category-tree';
 import { Catalog } from '@/components/catalog/catalog';
@@ -35,8 +35,9 @@ export async function generateMetadata({ params }: SlugParams): Promise<Metadata
     locale,
     href: { pathname: '/categories/[slug]', params: { slug: category.slug } },
     title: category.seo.title ?? category.title,
-    description: category.seo.description ?? category.description,
+    description: metaDescription(category.seo.description, category.description),
     noIndex: category.seo.noIndex,
+    image: category.seo.ogImage ?? (category.heroImage?.url ? category.heroImage : category.image),
   });
 }
 

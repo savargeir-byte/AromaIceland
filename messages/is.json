@@ -28,7 +28,8 @@
     "mainNavigation": "Aðalvalmynd",
     "footerNavigation": "Síðufótur",
     "submenu": "Undirvalmynd: {label}",
-    "viewAll": "Sjá allt"
+    "viewAll": "Sjá allt",
+    "whatsappChat": "Spjalla á WhatsApp"
   },
   "home": {
     "heroImageAlt": "Myndskreyting í dökkum tónum með fjólublárri birtu",
@@ -161,7 +162,10 @@
     "address": "Heimilisfang",
     "hours": "Opnunartími",
     "social": "Samfélagsmiðlar",
-    "write": "Senda tölvupóst"
+    "write": "Senda tölvupóst",
+    "whatsapp": "WhatsApp spjall",
+    "call": "Hringja",
+    "chat": "Opna WhatsApp"
   },
   "notFound": {
     "eyebrow": "Villa 404",
@@ -174,6 +178,14 @@
     "title": "Eitthvað fór úrskeiðis",
     "body": "Ekki tókst að hlaða síðunni. Reyndu aftur eftir smástund.",
     "retry": "Reyna aftur"
+  },
+  "consent": {
+    "title": "Vafrakökur og greining",
+    "body": "Við viljum nota Google Analytics til að skilja hvernig vefurinn er notaður. Það er aðeins hlaðið ef þú samþykkir og ekkert er sent til Google áður en þú velur.",
+    "learnMore": "Nánar",
+    "accept": "Samþykkja",
+    "reject": "Hafna",
+    "settings": "Vafrakökustillingar"
   },
   "footer": {
     "rights": "© {year} Aroma Iceland",

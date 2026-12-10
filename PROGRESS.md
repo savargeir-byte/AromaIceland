@@ -186,3 +186,15 @@ All of these need the customer's Vercel or Sanity access. The local Vercel CLI i
   - tsc and ESLint pass; Vitest 240/240; Playwright 78/0/12.
   - CMS acceptance: 18 passed, 0 failed, 6 blocked.
 - See `reports/AROMA_ICELAND_V3_ACCEPTANCE.md` §9.
+
+### Agent B batch (Cloudflare line): M10.7, M10.2, M10.5, M10.3/M10.4, M10.1
+
+Evidence (all local; nothing deployed or pushed, per the lead's hold):
+
+- Gates: `npx tsc --noEmit` clean; `npx eslint src scripts tests` 0 errors (10 pre-existing warnings); `npx vitest run` 53 files, 582 tests passed; `npx next build` compiled; `npm run audit:secrets` passed. `cf:build` could not run here: remote D1 binding rejected by the local wrangler account (code 10181), see BLOCKERS B-A1.
+- Playwright (production build on 3418, dev fixtures server on 3419 with NEXT_PUBLIC_GA4_ID=G-E2ETEST01): first full desktop+fixtures run had 33 failures: 11 a11y (a real regression: the floating WhatsApp button sat outside any landmark, fixed by wrapping it in a labelled `aside`), 1 seo (the product OG fallback I added broke the default-card test, reverted), the rest 30 s timeouts under CPU load / cold dev compile. Re-run with 2 workers of the affected specs plus consent and whatsapp: 66 passed, 1 failed (seo, fixed and re-run: seo + whatsapp 12 passed; whatsapp 8/8 with one worker). Consent spec (fixtures project) proves zero googletagmanager/google-analytics requests before consent and after reject, and the tag + consent update after accept.
+- M10.7 contact: phone 777 2010, tel and wa.me links, floating WhatsApp button, data from D1 settings.
+- M10.2 scroll lag: `reports/MOBILE_SCROLL_PERFORMANCE.md` (home long tasks 106 to 65, frames over 25 ms 271 to 163, blocking 3833 to 1378 ms; product frames over 25 ms 45 to 16). Home still drops frames at 4x CPU throttle; visual lightening is an owner decision.
+- M10.5 SEO: `scripts/seo-completeness.ts`, `reports/SEO_COMPLETENESS.md` (repo data), meta description fallbacks and 160 character cut.
+- M10.3/M10.4: IS/EN draft privacy and cookies text (`src/data/legal/drafts.ts`, placeholders, no invented company facts), consent banner with equal Accept/Reject, footer "cookie settings", GA4 Consent Mode v2 Basic via `NEXT_PUBLIC_GA4_ID` (unset = off, no banner), CSP Google sources only when the id is set.
+- M10.1: availability derived only from `products.availability` / `product_variants.available`; importer no longer deletes or writes inventory; no stock numbers shown.

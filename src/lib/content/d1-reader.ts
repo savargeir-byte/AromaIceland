@@ -276,6 +276,15 @@ interface Targets {
 }
 
 const AVAILABILITY: readonly Availability[] = ['in_stock', 'low_stock', 'out_of_stock', 'preorder'];
+
+/**
+ * Sold-out comes only from the manual flags (D-020): in_stock, out_of_stock, preorder. The CMS no
+ * longer writes low_stock; an old value counts as in stock. Stock quantities are never read.
+ */
+export function normalizeAvailability(value: unknown): Availability {
+  if (value === 'low_stock') return 'in_stock';
+  return AVAILABILITY.includes(value as Availability) ? (value as Availability) : 'out_of_stock';
+}
 const HOME_SECTION_VALUES: readonly string[] = HOME_SECTION_TYPES.map((t) => t.value);
 
 export class D1Missing extends Error {}
@@ -367,6 +376,9 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
       registrationId: c.registrationId as string | undefined,
       email: c.email as string | undefined,
       phone: c.phone as string | undefined,
+      phoneE164: c.phoneE164 as string | undefined,
+      whatsappNumber: c.whatsappNumber as string | undefined,
+      whatsappEnabled: typeof c.whatsappEnabled === 'boolean' ? c.whatsappEnabled : undefined,
       addressLines: Array.isArray(c.addressLines) ? (c.addressLines as string[]) : undefined,
       openingHours: Array.isArray(c.openingHours) ? c.openingHours.filter(isObj).map((h) => ({ label: lj(h.label, locale), value: lj(h.value, locale) })) : undefined,
       social: Array.isArray(c.social) ? (c.social.filter(isObj) as { network?: string; url?: string }[]) : undefined,
@@ -528,7 +540,7 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
       shortDescription: str(lv(r, 'short_description', locale)),
       description: splitParagraphs(lv(r, 'description', locale)),
       price,
-      availability: AVAILABILITY.includes(r.availability as Availability) ? (r.availability as Availability) : 'out_of_stock',
+      availability: normalizeAvailability(r.availability),
       categorySlugs: slugs,
       images: gallery
         .map((g) => ('image' in g ? g.image : media.fromGallery(g.row as unknown as Row, locale, title)))

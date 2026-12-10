@@ -45,7 +45,7 @@ export default defineConfig({
     ? [
         { command: 'npx next start -p 3418', url: baseURL, reuseExistingServer: true, timeout: 120_000 },
         // Dev server (pages render per request, so the fixture catalog is used; `next dev` builds into .next/dev).
-        { command: 'npx next dev -p 3419', url: fixturesURL, reuseExistingServer: true, timeout: 240_000, env: { E2E_FIXTURES: '1' } },
+        { command: 'npx next dev -p 3419', url: fixturesURL, reuseExistingServer: true, timeout: 240_000, env: { E2E_FIXTURES: '1', NEXT_PUBLIC_GA4_ID: 'G-E2ETEST01' } },
       ]
     : undefined,
 });

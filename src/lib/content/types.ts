@@ -53,6 +53,12 @@ export interface ContactInfo {
   registrationId?: string;
   email?: string;
   phone?: string;
+  /** Optional E.164 number for tel: links and structured data, e.g. "+3547772010". */
+  phoneE164?: string;
+  /** Optional WhatsApp number, digits only, e.g. "3547772010". */
+  whatsappNumber?: string;
+  /** Default true once a WhatsApp number is known. */
+  whatsappEnabled?: boolean;
   addressLines?: string[];
   openingHours?: { label: string; value: string }[];
   social?: { network: 'instagram' | 'facebook' | 'tiktok'; url: string }[];

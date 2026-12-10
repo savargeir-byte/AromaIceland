@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contentHash } from '@/lib/approval/approval';
-import { transformSanityExport, type AssetInfo, type SanityDoc, type TransformInput } from '../../scripts/d1/lib/transform';
+import { DELETE_ORDER, transformSanityExport, type AssetInfo, type SanityDoc, type TransformInput } from '../../scripts/d1/lib/transform';
 import { migratedDatabase, type SqliteD1 } from './helpers/d1-sqlite';
 import { createD1Reader } from '@/lib/content/d1-reader';
 
@@ -168,5 +168,12 @@ describe('Sanity -> D1 transform', () => {
     expect((await r.siteSettings('is')).contact).toEqual({ verified: false });
     expect((await r.page('is', 'terms'))?.status).toBe('draft');
     expect((await r.page('is', 'about'))?.seo.title).toBe('SEO');
+  });
+});
+
+
+describe('importer and stock (D-020)', () => {
+  it('does not touch the deprecated inventory tables', () => {
+    expect(DELETE_ORDER.join(' ')).not.toMatch(/inventory/i);
   });
 });

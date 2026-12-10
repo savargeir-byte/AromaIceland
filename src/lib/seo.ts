@@ -132,3 +132,23 @@ export function googleVerificationToken(raw: string | undefined): string | undef
   const token = /content\s*=\s*["']([^"']+)["']/i.exec(value)?.[1]?.trim() ?? value;
   return /^[A-Za-z0-9_-]{10,128}$/.test(token) ? token : undefined;
 }
+
+/** Search engines cut meta descriptions at about 155-160 characters. */
+export const META_DESCRIPTION_MAX = 160;
+
+/**
+ * The first usable candidate as a meta description: whitespace collapsed and cut at a word boundary
+ * (with an ellipsis) when longer than 160 characters. Only text that already exists on the site is
+ * ever used, nothing is invented. Returns undefined when every candidate is empty.
+ */
+export function metaDescription(...candidates: (string | undefined)[]): string | undefined {
+  for (const c of candidates) {
+    const text = c?.replace(/\s+/g, ' ').trim();
+    if (!text) continue;
+    if (text.length <= META_DESCRIPTION_MAX) return text;
+    const cut = text.slice(0, META_DESCRIPTION_MAX - 1);
+    const at = cut.lastIndexOf(' ');
+    return `${(at > 80 ? cut.slice(0, at) : cut).replace(/[\s,.;:–-]+$/, '')}…`;
+  }
+  return undefined;
+}

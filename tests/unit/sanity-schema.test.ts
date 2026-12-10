@@ -531,7 +531,11 @@ describe('mapPortableText', () => {
 
 describe('mapContactInfo', () => {
   it('never returns values from unverified contact info', () => {
-    expect(mapContactInfo({ verified: false, email: 'a@b.is', phone: '555 1234' })).toEqual({ verified: false });
+    // Only the owner-approved public phone/WhatsApp channels (M10.7) are carried while unverified.
+    const unverified = mapContactInfo({ verified: false, email: 'a@b.is', companyName: 'X ehf', phone: '555 1234' });
+    expect(unverified).toEqual({ verified: false, phone: '555 1234' });
+    expect(unverified.email).toBeUndefined();
+    expect(unverified.companyName).toBeUndefined();
     expect(mapContactInfo(null)).toEqual({ verified: false });
   });
   it('returns cleaned values when verified', () => {

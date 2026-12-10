@@ -5,7 +5,7 @@ import { getFormatter, getTranslations } from 'next-intl/server';
 import type { Locale } from '@/i18n/routing';
 import { getContent } from '@/lib/content';
 import type { InternalHref, Page, PageKey } from '@/lib/content/types';
-import { buildMetadata } from '@/lib/seo';
+import { buildMetadata, metaDescription } from '@/lib/seo';
 import { Badge } from '@/components/ui/badge';
 import { DraftNotice } from '@/components/content/draft-notice';
 import { PageBody, bodyHeadings } from '@/components/content/page-body';
@@ -20,7 +20,12 @@ type StaticPathname = Extract<InternalHref, { pathname: string; params?: never }
  * Factory for simple CMS-driven pages (about, policies, ...). Draft pages render a
  * prominent "not in effect" notice and are excluded from indexing and the sitemap.
  */
-export function contentPage(key: PageKey, pathname: StaticPathname, extra?: (args: { locale: Locale; page: Page }) => Promise<ReactNode> | ReactNode) {
+export function contentPage(
+  key: PageKey,
+  pathname: StaticPathname,
+  extra?: (args: { locale: Locale; page: Page }) => Promise<ReactNode> | ReactNode,
+  options?: { /** Render only `extra`, not the CMS body (used by the code-owned draft legal text). */ replaceBody?: boolean },
+) {
   async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
     const locale = await resolveLocale(params);
     const page = await (await getContent()).getPage(locale, key);
@@ -29,8 +34,9 @@ export function contentPage(key: PageKey, pathname: StaticPathname, extra?: (arg
       locale,
       href: { pathname } as InternalHref,
       title: page.seo.title ?? page.title,
-      description: page.seo.description ?? page.intro,
+      description: metaDescription(page.seo.description, page.intro),
       noIndex: page.status === 'draft' || page.seo.noIndex,
+      image: page.seo.ogImage ?? page.hero?.image,
     });
   }
 
@@ -57,11 +63,11 @@ export function contentPage(key: PageKey, pathname: StaticPathname, extra?: (arg
           <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-14 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-20">
             <div className="min-w-0 max-w-[52rem]">
               {draft ? <DraftNotice /> : null}
-              {page.body.length > 0 ? <PageBody blocks={page.body} /> : null}
+              {page.body.length > 0 && !options?.replaceBody ? <PageBody blocks={page.body} /> : null}
               {extra ? await extra({ locale, page }) : null}
               <p className="mt-12 text-xs text-fg-subtle">{t('legal.updated', { date: format.dateTime(new Date(page.updatedAt), { dateStyle: 'long' }) })}</p>
             </div>
-            <PageAside locale={locale} pageKey={key} headings={bodyHeadings(page.body)} />
+            <PageAside locale={locale} pageKey={key} headings={options?.replaceBody ? [] : bodyHeadings(page.body)} />
           </div>
         </div>
       </article>

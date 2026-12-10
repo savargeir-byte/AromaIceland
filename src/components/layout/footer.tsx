@@ -1,8 +1,11 @@
 import { getTranslations } from 'next-intl/server';
-import { Mail } from 'lucide-react';
+import { Mail, MessageCircle, Phone } from 'lucide-react';
+import { resolveContactChannels } from '@/lib/contact';
 import { Link } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import type { Navigation, SiteSettings } from '@/lib/content/types';
+import { publicEnv } from '@/lib/env';
+import { ConsentSettingsButton } from './consent-manager';
 import { LanguageSwitcher } from './language-switcher';
 import { Logo } from './logo';
 
@@ -23,6 +26,8 @@ export async function Footer({
   const tc = await getTranslations({ locale, namespace: 'common' });
   const year = new Date().getFullYear();
   const contact = settings.contact;
+  const channels = resolveContactChannels(contact);
+  const tcontact = await getTranslations({ locale, namespace: 'contact' });
   return (
     <footer className="relative isolate overflow-hidden border-t border-line bg-ink-950">
       <div aria-hidden className="rule-glow absolute inset-x-0 top-0" />
@@ -35,9 +40,9 @@ export async function Footer({
         <div className="md:col-span-4">
           <Logo label={`${settings.siteName} – ${tc('home')}`} />
           <p className="mt-6 max-w-xs text-[0.95rem] leading-relaxed text-fg-muted">{settings.tagline}</p>
-          {contact.verified && (contact.email || contact.phone) ? (
+          {(contact.verified && contact.email) || channels.telHref || channels.whatsappHref ? (
             <address className="mt-6 space-y-1 not-italic">
-              {contact.email ? (
+              {contact.verified && contact.email ? (
                 <p>
                   <a
                     href={`mailto:${contact.email}`}
@@ -48,10 +53,29 @@ export async function Footer({
                   </a>
                 </p>
               ) : null}
-              {contact.phone ? (
+              {channels.telHref ? (
                 <p>
-                  <a href={`tel:${contact.phone.replace(/\s/g, '')}`} className="inline-flex min-h-11 items-center text-fg-muted hover:text-fg">
-                    {contact.phone}
+                  <a
+                    href={channels.telHref}
+                    data-testid="footer-phone"
+                    className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-white/[0.03] px-4 text-sm font-medium text-fg-soft transition-colors hover:border-accent-soft/50 hover:text-fg"
+                  >
+                    <Phone aria-hidden className="size-4 text-accent-soft" />
+                    {channels.phoneDisplay}
+                  </a>
+                </p>
+              ) : null}
+              {channels.whatsappHref ? (
+                <p>
+                  <a
+                    href={channels.whatsappHref}
+                    target="_blank"
+                    rel="noopener"
+                    data-testid="footer-whatsapp"
+                    className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-white/[0.03] px-4 text-sm font-medium text-fg-soft transition-colors hover:border-accent-soft/50 hover:text-fg"
+                  >
+                    <MessageCircle aria-hidden className="size-4 text-accent-soft" />
+                    {tcontact('whatsapp')}
                   </a>
                 </p>
               ) : null}
@@ -93,7 +117,8 @@ export async function Footer({
             </span>
             {navigation.footerNote}
           </p>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <ConsentSettingsButton gaId={publicEnv.NEXT_PUBLIC_GA4_ID} className="inline-flex min-h-10 items-center text-fg-muted underline-offset-2 hover:text-fg hover:underline" />
             <span className="text-fg-subtle">{t('language')}</span>
             <LanguageSwitcher />
           </div>

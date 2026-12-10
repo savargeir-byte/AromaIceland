@@ -70,8 +70,10 @@ describe('local content integrity', () => {
     expect(s.isDemoContent).toBe(false);
     expect(s.contact.verified).toBe(true);
     expect(s.contact.email).toBe('iceland.aroma@gmail.com');
-    // Phone numbers conflict on the old site (owner review) – none is published.
-    expect(s.contact.phone).toBeUndefined();
+    // Owner-confirmed customer phone (M10.7, replaces the conflicting numbers of the old site).
+    expect(s.contact.phone).toBe('777 2010');
+    expect(s.contact.phoneE164).toBe('+3547772010');
+    expect(s.contact.whatsappNumber).toBe('3547772010');
     expect(s.contact.addressLines).toBeUndefined();
   });
 

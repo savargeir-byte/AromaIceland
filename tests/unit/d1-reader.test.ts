@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createApproval } from '@/lib/approval/approval';
 import { passesD1ApprovalGate } from '@/lib/d1/approval';
-import { activeAnnouncements, createD1Reader, D1Missing } from '@/lib/content/d1-reader';
+import { activeAnnouncements, createD1Reader, D1Missing, normalizeAvailability } from '@/lib/content/d1-reader';
 import { addMedia, addProduct, APPROVAL_SECRET, catalogFixture, HASH_K } from './helpers/d1-fixture';
 import type { SqliteD1 } from './helpers/d1-sqlite';
 
@@ -102,6 +102,24 @@ describe('approval gate', () => {
   });
 });
 
+describe('availability flags (D-020)', () => {
+  it('derives sold-out only from the manual flags; low_stock counts as in stock; unknown fails closed', () => {
+    expect(normalizeAvailability('in_stock')).toBe('in_stock');
+    expect(normalizeAvailability('low_stock')).toBe('in_stock');
+    expect(normalizeAvailability('preorder')).toBe('preorder');
+    expect(normalizeAvailability('out_of_stock')).toBe('out_of_stock');
+    expect(normalizeAvailability(null)).toBe('out_of_stock');
+    expect(normalizeAvailability('3')).toBe('out_of_stock');
+  });
+
+  it('never reads stock tables or quantities', async () => {
+    const db = catalogFixture();
+    db.queries.length = 0;
+    await reader(db).products('is');
+    expect(db.queries.join(' ')).not.toMatch(/inventory|quantity|low_stock_threshold|reserved/i);
+  });
+});
+
 describe('products: mapping', () => {
   it('maps text, prices, sale fields, details, images and categories like the Sanity provider', async () => {
     const db = catalogFixture();
@@ -169,9 +187,9 @@ describe('categories', () => {
 describe('site content', () => {
   function siteFixture() {
     const db = catalogFixture();
-    run(db, `INSERT INTO settings (key, value) VALUES ('siteSettings', ?)`, JSON.stringify({ siteName: { is: 'Vefur', en: 'Site' }, tagline: { is: 'Slagorð' }, description: { is: 'Lýsing', en: 'Description' } }));
-    run(db, `INSERT INTO settings (key, value) VALUES ('contactInfo', ?)`, JSON.stringify({ verified: false, email: 'owner@example.invalid' }));
-    run(db, `INSERT INTO settings (key, value) VALUES ('footer', ?)`, JSON.stringify({ note: { is: 'Athugasemd', en: 'Note' } }));
+    run(db, `INSERT OR REPLACE INTO settings (key, value) VALUES ('siteSettings', ?)`, JSON.stringify({ siteName: { is: 'Vefur', en: 'Site' }, tagline: { is: 'Slagorð' }, description: { is: 'Lýsing', en: 'Description' } }));
+    run(db, `INSERT OR REPLACE INTO settings (key, value) VALUES ('contactInfo', ?)`, JSON.stringify({ verified: false, email: 'owner@example.invalid' }));
+    run(db, `INSERT OR REPLACE INTO settings (key, value) VALUES ('footer', ?)`, JSON.stringify({ note: { is: 'Athugasemd', en: 'Note' } }));
     run(db, `INSERT INTO pages (id, source, key, title_is, title_en, status, hero_settings) VALUES ('homePage', 'sanity', 'home', 'Heim', 'Home', 'published', ?)`, JSON.stringify({ motion: { enabled: true, preset: 'drift' }, visualPreset: 'immersive' }));
     run(db, `INSERT INTO hero_slides (id, page_id, key, position, headline_is, headline_en, description_is, primary_cta, image_media_id, lighting, layers) VALUES ('homePage:s1', 'homePage', 's1', 0, 'Velkomin', 'Welcome', 'Texti', ?, 'm-hero', 'cobalt', '[{"key":"l1","art":"orb","slot":"top-left"}]')`, JSON.stringify({ label: { is: 'Skoða', en: 'Shop' }, link: { kind: 'route', route: '/products' }, variant: 'primary' }));
     run(db, `INSERT INTO hero_slides (id, page_id, key, position, headline_is, visible) VALUES ('homePage:hidden', 'homePage', 'hidden', 1, 'Falin', 0)`);
