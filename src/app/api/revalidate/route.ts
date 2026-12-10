@@ -2,6 +2,7 @@ import { createHmac } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import type { NextRequest } from 'next/server';
 import { parseBody } from 'next-sanity/webhook';
+import { handleCmsRevalidate } from '@/lib/cms-revalidate-handler';
 import { serverEnv } from '@/lib/env';
 import { isUnpublishedId, tagsForWebhook, webhookSecrets } from '@/lib/revalidate';
 
@@ -16,6 +17,9 @@ import { isUnpublishedId, tagsForWebhook, webhookSecrets } from '@/lib/revalidat
  *   Secret:     SANITY_REVALIDATE_SECRET, or the key derived from
  *               APPROVAL_SIGNING_SECRET (scripts/sanity/webhook-key.ts)
  *
+ * The same URL also receives the signed CMS calls of the Cloudflare deployment (they carry an
+ * X-CMS-Signature header and go to src/lib/cms-revalidate-handler.ts).
+ *
  * Responses: 503 secret not configured · 401 bad signature · 400 bad payload ·
  * 200 { revalidated: true, tags }.
  */
@@ -27,6 +31,7 @@ const TYPE_PATTERN = /^[A-Za-z0-9_.-]{1,100}$/;
 const derive = (secret: string, label: string) => createHmac('sha256', secret).update(label).digest('base64url');
 
 export async function POST(req: NextRequest) {
+  if (req.headers.has('x-cms-signature')) return handleCmsRevalidate(req);
   const secrets = webhookSecrets(serverEnv(), derive);
   if (secrets.length === 0) {
     return Response.json({ revalidated: false, message: 'Revalidation secret is not configured' }, { status: 503 });

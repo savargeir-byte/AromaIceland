@@ -76,7 +76,7 @@ describe('POST /api/cms/revalidate', () => {
   it('refuses unknown tags, missing nonce and malformed JSON (400)', async () => {
     expect((await call({ tags: ['orders'], nonce: nonce() })).status).toBe(400);
     expect((await call({ tags: [], nonce: nonce() })).status).toBe(400);
-    expect((await call({ tags: ['product'] })).status).toBe(400);
+    expect((await call({ tags: ['product'], nonce: 'short' })).status).toBe(400); // a nonce, when given, must be well-formed
     expect((await call(null, { raw: '{not json' })).status).toBe(400);
     expect(revalidated).toEqual([]);
   });

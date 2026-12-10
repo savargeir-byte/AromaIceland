@@ -65,3 +65,51 @@ export function webhookSecrets(
   if (approval.length >= 32) keys.push(derive(approval, DERIVED_WEBHOOK_KEY_LABEL));
   return keys;
 }
+
+/**
+ * The CMS's own tag vocabulary (AromeIce_CMS worker/content/*: revalidate(c, tags, reason)) and
+ * the website cache tags each one refreshes. The data cache is tagged per content TYPE, so a
+ * per-record tag (`product:<slug>`) refreshes its type; `redirects` has no Next tag at all, the
+ * redirect map lives in Workers KV (src/lib/edge/redirects.ts) and is dropped instead.
+ */
+export const REDIRECTS_TAG = 'redirects';
+const CMS_TAG_MAP: Readonly<Record<string, readonly string[]>> = {
+  products: ['product'],
+  categories: ['category'],
+  navigation: ['navigation', 'footer'],
+  pages: ['page', 'homePage'],
+  faq: ['faqItem'],
+  settings: ['siteSettings', 'contactInfo', 'footer', 'announcement'],
+  offers: ['product', 'announcement'],
+  media: ['media'],
+};
+const CMS_SLUG_TAG = /^(product|category|page):[A-Za-z0-9_.-]{1,150}$/;
+
+/** True for a tag the website understands: its own (CMS_REVALIDATE_TAGS), a CMS tag or `redirects`. */
+export function isAcceptedCmsTag(tag: string): boolean {
+  return CMS_REVALIDATE_TAGS.has(tag) || Object.hasOwn(CMS_TAG_MAP, tag) || tag === REDIRECTS_TAG || CMS_SLUG_TAG.test(tag);
+}
+
+export interface ResolvedCmsTags {
+  /** Next.js cache tags to revalidate (deduplicated). */
+  nextTags: string[];
+  /** The redirect map changed. */
+  redirects: boolean;
+}
+
+export function resolveCmsTags(tags: readonly string[]): ResolvedCmsTags {
+  const next = new Set<string>();
+  let redirects = false;
+  for (const tag of tags) {
+    if (tag === REDIRECTS_TAG) redirects = true;
+    else if (Object.hasOwn(CMS_TAG_MAP, tag)) for (const t of CMS_TAG_MAP[tag]!) next.add(t);
+    else if (CMS_REVALIDATE_TAGS.has(tag)) next.add(tag);
+    else {
+      const m = CMS_SLUG_TAG.exec(tag);
+      if (!m) continue;
+      if (m[1] === 'page') next.add(tag === 'page:home' ? 'homePage' : 'page');
+      else next.add(m[1]!);
+    }
+  }
+  return { nextTags: [...next], redirects };
+}

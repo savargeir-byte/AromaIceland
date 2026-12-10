@@ -14,7 +14,8 @@
   // the prerendered pages and the Worker always use the same content source and site URL.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "aromaiceland-web",
-  "main": ".open-next/worker.js",
+  // Wraps .open-next/worker.js with the D1 redirect layer and the edge HTML cache (src/lib/edge).
+  "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-25",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": true,

@@ -41,7 +41,7 @@ Non-page routes:
 
 Headers (`next.config.ts`): CSP (img-src `self`, `data:`, `blob:`, `cdn.sanity.io`; media-src `self`, `cdn.sanity.io`), `X-Robots-Tag: noindex` on every non-approved deployment, `Cache-Control: no-store` on `/api/*`, HSTS only on the production site.
 
-Redirects: 94 permanent redirects from the old Wix URLs, loaded at build time from `content-import/redirects.json` by `next.config.ts` (`redirects()`), served as one 308 hop. The D1 schema may also hold redirects for the CMS; the website keeps serving the build-time list (single source of truth until the CMS owns redirects; see section 6).
+Redirects: 94 permanent redirects from the old Wix URLs, loaded at build time from `content-import/redirects.json` by `next.config.ts` (`redirects()`), served as one 308 hop. On the Cloudflare D1 deployment (`CONTENT_SOURCE=d1`) `next.config.ts` returns no redirects: the Worker entry (`cloudflare/worker.ts`, `src/lib/edge/redirects.ts`) serves the D1 `redirects` table (active rows), cached in KV `redirects/v1` and isolate memory and dropped by the CMS tag `redirects`; the bundled build-time list is the fallback when D1 and KV are unreachable. Vercel/Sanity deployments keep the build-time list.
 
 ## 2. Content provider contract
 
@@ -124,4 +124,4 @@ Target on the d1 path (D-006): migrated Sanity assets become static files under 
 2. Site settings, contact, navigation (main with the category menu flag, footer columns, note), home (hero scenes with layers and CTAs, motion, video, visual presets; sections with presets, product picks, bento tiles with images, foreground, product layer), categories (tree, images, hero images, SEO), products (prices, sale window, availability, categories, primary category, images with crop/hotspot/dimensions, details, flags, SEO, signed approval + substantive fields), pages (portable body, hero, five section types, legal approval), FAQ, announcements.
 3. Media rows resolving to static `/media/cms/...` paths or KV upload keys with dimensions, alt per locale, hotspot/crop.
 4. Draft content for the signed CMS preview (never cached, never in the sitemap).
-5. Redirects: the 94 build-time redirects stay in `next.config.ts`; D1 `redirects` rows (if any) are not yet served dynamically (open item for when the CMS edits redirects).
+5. Redirects: done for the D1 deployment (see section 2: Worker entry, KV-cached, `redirects` tag); the 94 build-time redirects remain in `next.config.ts` for non-D1 deployments and as the Worker's fallback.

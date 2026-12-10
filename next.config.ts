@@ -151,7 +151,10 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return loadMigrationRedirects();
+    // CONTENT_SOURCE=d1 (Cloudflare): the D1 `redirects` table is served by the Worker entry
+    // (cloudflare/worker.ts, src/lib/edge/redirects.ts) with this same list as its fallback, so CMS
+    // edits apply without a rebuild. Every other deployment keeps the build-time list.
+    return process.env.CONTENT_SOURCE === 'd1' ? [] : loadMigrationRedirects();
   },
 };
 

@@ -41,6 +41,7 @@ export interface D1WritableDatabaseLike {
 export interface KvLike {
   get(key: string, type: 'text'): Promise<string | null>;
   put(key: string, value: string, options?: { expirationTtl?: number; metadata?: unknown }): Promise<void>;
+  delete?(key: string): Promise<void>;
 }
 
 export interface KvMediaLike {
