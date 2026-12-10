@@ -7,6 +7,7 @@ import { buttonClasses } from '@/components/ui/button';
 import {
   CONSENT_OPEN_EVENT,
   gaPageFields,
+  guardGaTransport,
   loadGa4,
   parseGa4Id,
   readConsent,
@@ -14,6 +15,7 @@ import {
   watchGaRoutes,
   writeConsent,
   type GaHistory,
+  type GaTransportWindow,
   type ConsentChoice,
   type GtagDocument,
   type GtagWindow,
@@ -54,8 +56,15 @@ export function ConsentManager({ gaId }: { gaId: string }) {
       if (!id) return;
       const win = window as unknown as GtagWindow;
       if (choice === 'granted') {
+        guardGaTransport(window as unknown as GaTransportWindow, window.location.origin, () => readConsent(window.localStorage) === 'granted');
         watchGaRoutes(win, window.history as unknown as GaHistory, window.location);
-        loadGa4(id, win, document as unknown as GtagDocument, gaPageFields(window.location.origin, window.location.pathname, document.referrer));
+        loadGa4(
+          id,
+          win,
+          document as unknown as GtagDocument,
+          gaPageFields(window.location.origin, window.location.pathname, document.referrer),
+          window.location.pathname,
+        );
       } else revokeGa4(id, win, document, window.location.hostname);
     },
     [id],

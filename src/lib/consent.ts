@@ -6,12 +6,15 @@
  * loaded with a consent update; withdrawing later stops measurement and deletes the `_ga*` cookies.
  * Only the analytics_storage signal is ever granted: ad storage, ad user data and ad
  * personalization stay denied, Google signals and ad personalization are switched off, and no
- * personal or order data is sent. GA4 "enhanced measurement" reads the address bar on its own
- * (first page view, history page changes, site search), so the page fields are overridden with
- * `gtag('set')` before the config and again before every history change: a sanitized URL (no
- * product/category slug, no query, no search term), a generic title and an origin-only referrer
- * (src/lib/analytics/page-type.ts). The search box uses `term`, not one of GA's site-search
- * parameters (q, s, search, query, keyword), so a search term is never picked up either.
+ * personal or order data is sent. Page views are sent by this module, exactly one per page (first
+ * load and every client-side route change, deduplicated by path), with sanitized fields: no
+ * product/category slug, no query, no search term, a generic title and an origin-only referrer
+ * (src/lib/analytics/page-type.ts). GA4 "enhanced measurement" reads the real address bar on its
+ * own (its history page views were seen sending real product paths), so a transport guard
+ * (guardGaTransport) sits in front of every GA4 collect request: it drops the request unless consent
+ * is granted at that moment (so events queued before a withdrawal are never sent after it), drops
+ * automatic page views, rewrites dl/dt/dr to the sanitized values and strips search terms. The
+ * search box uses `term`, not one of GA's site-search parameters, so no search term is picked up.
  *
  * Everything here is plain functions over small structural interfaces so it can be unit tested
  * without a browser. The measurement id is edited in the CMS and fetched at runtime from
@@ -102,7 +105,7 @@ export function gaPageFields(origin: string, pathname: string, referrer: string)
 export const GTAG_SRC = 'https://www.googletagmanager.com/gtag/js?id=';
 
 /** Load and configure GA4 after consent. Safe to call more than once (the script is added once). */
-export function loadGa4(id: string, win: GtagWindow, doc: GtagDocument, page: GaPageFields): void {
+export function loadGa4(id: string, win: GtagWindow, doc: GtagDocument, page: GaPageFields, path: string): void {
   const layer = (win.dataLayer = win.dataLayer ?? []);
   if (!win.gtag) {
     win.gtag = function gtag() {
@@ -125,7 +128,8 @@ export function loadGa4(id: string, win: GtagWindow, doc: GtagDocument, page: Ga
   // Before the config, so the automatic page view and every later event carry sanitized fields.
   gtag('set', page);
   gtag('js', new Date());
-  gtag('config', id, { ...page, allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', id, { ...page, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+  sendGaPageView(win, page, path);
   if (doc.getElementById(GTAG_SCRIPT_ID)) return;
   const script = doc.createElement('script');
   script.id = GTAG_SCRIPT_ID;
@@ -141,6 +145,7 @@ export const GA_COOKIE = /^(_ga(_[A-Z0-9]+)?|_gid|_gat.*)$/;
 export function revokeGa4(id: string | null, win: GtagWindow, doc: { cookie: string }, hostname: string): void {
   if (id) win[`ga-disable-${id}`] = true;
   if (win.gtag) win.gtag('consent', 'update', { analytics_storage: 'denied' });
+  delete win[LAST_PATH];
   const names = doc.cookie
     .split(';')
     .map((c) => (c.split('=')[0] ?? '').trim())
@@ -162,25 +167,141 @@ export interface GaHistory {
   [key: string]: unknown;
 }
 
+/** Window key holding the path of the last page view sent (dedupe). */
+const LAST_PATH = '__aromaGaPath';
+/** Event parameter marking our own page views; the transport guard drops every other page_view and strips it. */
+export const GA_PV_MARK = 'aroma_pv';
+
+/** One sanitized page view per path: a repeat for the same path (query/hash change, re-render, re-accept) is skipped. */
+export function sendGaPageView(win: GtagWindow, page: GaPageFields, path: string): boolean {
+  if (!win.gtag || win[LAST_PATH] === path) return false;
+  win[LAST_PATH] = path;
+  win.gtag('set', page);
+  win.gtag('event', 'page_view', { ...page, [GA_PV_MARK]: '1' });
+  return true;
+}
+
 /**
- * Re-set the sanitized page fields before every client-side route change. GA4's history page view
- * fires right after pushState/replaceState, so the new values must be in place first. Patched once.
+ * Send a sanitized page view after every client-side route change (pushState/replaceState and
+ * back/forward). Only a new path counts, so Next.js replaceState calls for query changes or scroll
+ * restoration never add page views. Patched once; never blocks navigation.
  */
-export function watchGaRoutes(win: GtagWindow, history: GaHistory, location: { origin: string; href: string }): void {
+export function watchGaRoutes(
+  win: GtagWindow & { addEventListener?(type: 'popstate', fn: () => void): void },
+  history: GaHistory,
+  location: { origin: string; pathname: string },
+): void {
   if (history.__aromaGa) return;
   history.__aromaGa = true;
+  const check = () => {
+    try {
+      sendGaPageView(win, gaPageFields(location.origin, location.pathname, location.origin), location.pathname);
+    } catch {
+      /* never block navigation */
+    }
+  };
   for (const method of ['pushState', 'replaceState'] as const) {
     const original = history[method];
     history[method] = function patched(this: unknown, data: unknown, unused: string, url?: string | URL | null) {
+      const result = original.call(this, data, unused, url);
+      check();
+      return result;
+    };
+  }
+  win.addEventListener?.('popstate', check);
+}
+
+/** GA4 collect endpoints (any region). */
+const GA_COLLECT = /^https:\/\/([a-z0-9-]+\.)?(google-analytics\.com|analytics\.google\.com)\/g\/collect/;
+
+/**
+ * Privacy filter for one GA4 collect request (URL query = shared + single event, body = one event
+ * per line). Returns null to drop it. Page fields become the sanitized values, search terms are
+ * removed, and any page_view not sent by sendGaPageView (GA's automatic history page views) is
+ * dropped; our marker is stripped before sending.
+ */
+export function sanitizeCollect(url: string, body: string | null, origin: string): { url: string; body: string | null } | null {
+  const clean = (p: URLSearchParams): boolean => {
+    const dl = p.get('dl');
+    if (dl !== null) {
+      let path = '/';
       try {
-        if (url != null && win.gtag) {
-          const next = new URL(String(url), location.href);
-          win.gtag('set', gaPageFields(location.origin, next.pathname, location.origin));
-        }
+        path = new URL(dl).pathname;
       } catch {
-        /* never block navigation */
+        /* keep the fallback */
       }
-      return original.call(this, data, unused, url);
+      const f = gaPageFields(origin, path, p.get('dr') ?? '');
+      p.set('dl', f.page_location);
+      p.set('dt', f.page_title);
+    } else if (p.has('dt')) p.delete('dt');
+    if (p.has('dr')) {
+      const dr = p.get('dr') ?? '';
+      let ref = '';
+      try {
+        ref = dr ? `${new URL(dr).origin}/` : '';
+      } catch {
+        ref = '';
+      }
+      p.set('dr', ref);
+    }
+    for (const k of [...p.keys()]) if (/search_term|^ep\.(q|s|term|query|keyword|search)$/.test(k)) p.delete(k);
+    const ours = p.has(`ep.${GA_PV_MARK}`) || p.has(`epn.${GA_PV_MARK}`);
+    p.delete(`ep.${GA_PV_MARK}`);
+    p.delete(`epn.${GA_PV_MARK}`);
+    return p.get('en') !== 'page_view' || ours;
+  };
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  const lines = (body ?? '').split('\n').filter(Boolean);
+  if (!lines.length) {
+    return clean(u.searchParams) ? { url: u.toString(), body } : null;
+  }
+  clean(u.searchParams);
+  const kept = lines.map((l) => new URLSearchParams(l)).filter(clean).map((p) => p.toString());
+  return kept.length ? { url: u.toString(), body: kept.join('\n') } : null;
+}
+
+/** The parts of `window` the transport guard wraps. */
+export interface GaTransportWindow {
+  fetch?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+  navigator?: { sendBeacon?: (url: string | URL, data?: BodyInit | null) => boolean };
+  [key: string]: unknown;
+}
+
+/**
+ * Put sanitizeCollect in front of the transports gtag.js uses (fetch and sendBeacon), and drop every
+ * collect request while `granted()` is false. Other requests pass through untouched. Installed once.
+ */
+export function guardGaTransport(win: GaTransportWindow, origin: string, granted: () => boolean): void {
+  if (win.__aromaGaGuard) return;
+  win.__aromaGaGuard = true;
+  const filter = (url: string, body: unknown): { url: string; body: string | null } | null | undefined => {
+    if (!GA_COLLECT.test(url)) return undefined;
+    if (!granted()) return null;
+    return sanitizeCollect(url, typeof body === 'string' ? body : null, origin);
+  };
+  const originalFetch = win.fetch;
+  if (originalFetch) {
+    win.fetch = function guardedFetch(input: RequestInfo | URL, init?: RequestInit) {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const r = filter(url, init?.body);
+      if (r === undefined) return originalFetch.call(this, input, init);
+      if (r === null) return Promise.resolve(new Response(null, { status: 204 }));
+      return originalFetch.call(this, r.url, { ...init, ...(r.body !== null ? { body: r.body } : {}) });
+    };
+  }
+  const nav = win.navigator;
+  const originalBeacon = nav?.sendBeacon;
+  if (nav && originalBeacon) {
+    nav.sendBeacon = function guardedBeacon(url: string | URL, data?: BodyInit | null) {
+      const r = filter(String(url), data);
+      if (r === undefined) return originalBeacon.call(this, url, data);
+      if (r === null) return true;
+      return originalBeacon.call(this, r.url, r.body ?? data);
     };
   }
 }

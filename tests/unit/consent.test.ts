@@ -74,8 +74,8 @@ describe('loadGa4 (Consent Mode v2)', () => {
   it('sets default denied, then grants analytics only, and adds the script once', () => {
     const win: GtagWindow = {};
     const { doc, appended } = fakeDoc();
-    loadGa4('G-ABC123XYZ9', win, doc, PAGE);
-    loadGa4('G-ABC123XYZ9', win, doc, PAGE);
+    loadGa4('G-ABC123XYZ9', win, doc, PAGE, '/is');
+    loadGa4('G-ABC123XYZ9', win, doc, PAGE, '/is');
     const calls = (win.dataLayer as ArrayLike<unknown>[]).map((a) => Array.from(a));
     expect(calls[0]).toEqual(['consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' }]);
     expect(calls[1]).toEqual(['consent', 'update', { analytics_storage: 'granted' }]);
@@ -83,7 +83,10 @@ describe('loadGa4 (Consent Mode v2)', () => {
     const configAt = calls.findIndex((c) => c[0] === 'config' && c[1] === 'G-ABC123XYZ9');
     expect(setAt).toBeGreaterThan(-1);
     expect(configAt).toBeGreaterThan(setAt);
-    expect(calls[configAt]![2]).toMatchObject({ ...PAGE, allow_google_signals: false, allow_ad_personalization_signals: false });
+    expect(calls[configAt]![2]).toMatchObject({ ...PAGE, send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+    // exactly one sanitized, marked page view for the page, even when loaded twice
+    const views = calls.filter((c) => c[0] === 'event' && c[1] === 'page_view');
+    expect(views).toEqual([['event', 'page_view', { ...PAGE, aroma_pv: '1' }]]);
     expect(appended).toHaveLength(1);
     expect(appended[0]!.src).toBe('https://www.googletagmanager.com/gtag/js?id=G-ABC123XYZ9');
   });
@@ -125,19 +128,66 @@ describe('sanitized GA4 page fields (M10.4)', () => {
     expect(gaPageFields('https://aromaiceland.is', '/studio/x', 'nonsense').page_location).toBe('https://aromaiceland.is/other');
   });
 
-  it('re-sets the sanitized fields before every history change, once', async () => {
+  it('sends one sanitized page view per new path after client navigation, patched once', async () => {
     const { watchGaRoutes } = await import('@/lib/consent');
     const calls: unknown[][] = [];
-    const order: string[] = [];
-    const win: GtagWindow = { gtag: (...a: unknown[]) => void (calls.push(a), order.push('set')) };
-    const history = { pushState: () => void order.push('push'), replaceState: () => void order.push('replace') } as unknown as import('@/lib/consent').GaHistory;
-    const loc = { origin: 'https://aromaiceland.is', href: 'https://aromaiceland.is/is' };
+    const win: GtagWindow & { [k: string]: unknown } = { gtag: (...a: unknown[]) => void calls.push(a), __aromaGaPath: '/is' };
+    const loc = { origin: 'https://aromaiceland.is', pathname: '/is' };
+    const nav = (url: string | null) => {
+      if (url) loc.pathname = new URL(url, 'https://aromaiceland.is').pathname;
+    };
+    const history = { pushState: (_d: unknown, _u: string, url: string | null) => nav(url), replaceState: (_d: unknown, _u: string, url: string | null) => nav(url) } as unknown as import('@/lib/consent').GaHistory;
     watchGaRoutes(win, history, loc);
     watchGaRoutes(win, history, loc);
     history.pushState(null, '', '/is/leit?term=secret');
+    history.replaceState(null, '', '/is/leit?term=other'); // same path: no second page view
     history.replaceState(null, '', null);
-    expect(order).toEqual(['set', 'push', 'replace']);
-    expect(calls[0]).toEqual(['set', { page_location: 'https://aromaiceland.is/is/leit', page_title: 'Aroma Iceland - search', page_referrer: 'https://aromaiceland.is/' }]);
-    expect(JSON.stringify(calls)).not.toContain('secret');
+    history.pushState(null, '', '/is/vorur/some-product');
+    const views = calls.filter((c) => c[0] === 'event');
+    expect(views).toEqual([
+      ['event', 'page_view', { page_location: 'https://aromaiceland.is/is/leit', page_title: 'Aroma Iceland - search', page_referrer: 'https://aromaiceland.is/', aroma_pv: '1' }],
+      ['event', 'page_view', { page_location: 'https://aromaiceland.is/is/vorur/item', page_title: 'Aroma Iceland - product', page_referrer: 'https://aromaiceland.is/', aroma_pv: '1' }],
+    ]);
+    expect(JSON.stringify(calls)).not.toMatch(/secret|some-product/);
+  });
+});
+
+describe('GA4 transport guard (M10.4)', () => {
+  const O = 'https://aromaiceland.is';
+  const COLLECT = 'https://region1.google-analytics.com/g/collect?v=2&tid=G-X&gcs=G111';
+
+  it('rewrites page fields, strips search terms and drops automatic page views', async () => {
+    const { sanitizeCollect } = await import('@/lib/consent');
+    const url = `${COLLECT}&dl=${encodeURIComponent(O + '/is/vorur/real-slug?q=x')}&dt=Real%20Title&dr=${encodeURIComponent('https://www.google.com/search?q=secret')}`;
+    const body = ['en=page_view&ep.aroma_pv=1', 'en=page_view', 'en=scroll&ep.search_term=secret'].join('\n');
+    const r = sanitizeCollect(url, body, O)!;
+    const u = new URL(r.url);
+    expect(u.searchParams.get('dl')).toBe(O + '/is/vorur/item');
+    expect(u.searchParams.get('dt')).toBe('Aroma Iceland - product');
+    expect(u.searchParams.get('dr')).toBe('https://www.google.com/');
+    expect(r.body).toBe(['en=page_view', 'en=scroll'].join('\n'));
+    expect(r.url + r.body).not.toMatch(/real-slug|secret|aroma_pv/);
+    expect(sanitizeCollect(`${COLLECT}&en=page_view`, null, O)).toBeNull(); // GA's own history page view
+    expect(sanitizeCollect(`${COLLECT}&en=page_view&ep.aroma_pv=1`, null, O)!.url).not.toContain('aroma_pv');
+  });
+
+  it('drops every collect request once consent is withdrawn and leaves other requests alone', async () => {
+    const { guardGaTransport } = await import('@/lib/consent');
+    const sent: string[] = [];
+    const beacons: string[] = [];
+    let granted = true;
+    const win: import('@/lib/consent').GaTransportWindow = {
+      fetch: async (input: RequestInfo | URL) => (sent.push(String(input)), new Response(null)),
+      navigator: { sendBeacon: (url: string | URL) => (beacons.push(String(url)), true) },
+    };
+    guardGaTransport(win, O, () => granted);
+    guardGaTransport(win, O, () => granted);
+    await win.fetch!(`${COLLECT}&en=scroll`);
+    granted = false;
+    await win.fetch!(`${COLLECT}&en=scroll`); // queued before the withdrawal, sent after it
+    expect(win.navigator!.sendBeacon!(`${COLLECT}&en=user_engagement`)).toBe(true);
+    await win.fetch!('https://aromaiceland.is/api/count');
+    expect(sent).toEqual([expect.stringContaining('en=scroll'), 'https://aromaiceland.is/api/count']);
+    expect(beacons).toEqual([]);
   });
 });
