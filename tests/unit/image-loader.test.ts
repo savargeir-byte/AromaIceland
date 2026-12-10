@@ -31,3 +31,17 @@ describe('Cloudflare image loader', () => {
     expect(imageLoader({ src: 'https://example.com/a.jpg', width: 640 })).toBe('https://example.com/a.jpg');
   });
 });
+
+const H = 'a'.repeat(64);
+
+describe('D1 deployment media', () => {
+  it('migrated CMS media (/media/cms) use the pre-built variants', () => {
+    expect(imageLoader({ src: '/media/cms/hero-1.webp', width: 640 })).toBe('/_img/640/media/cms/hero-1.webp');
+  });
+
+  it('CMS uploads from KV use the nearest pre-generated width variant made by the CMS', () => {
+    expect(imageLoader({ src: `/media/u/m/${H}/orig`, width: 700 })).toBe(`/media/u/m/${H}/828.webp`);
+    expect(imageLoader({ src: `/media/u/m/${H}/orig`, width: 3840 })).toBe(`/media/u/m/${H}/1920.webp`);
+    expect(imageLoader({ src: `/media/u/m/${H}/orig`, width: 50 })).toBe(`/media/u/m/${H}/96.webp`);
+  });
+});

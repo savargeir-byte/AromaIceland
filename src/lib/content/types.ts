@@ -493,7 +493,7 @@ export interface SearchDocument {
 
 /** Contract implemented by every content source. */
 export interface ContentProvider {
-  readonly name: 'local' | 'sanity';
+  readonly name: 'local' | 'sanity' | 'd1';
   getSiteSettings(locale: Locale): Promise<SiteSettings>;
   getNavigation(locale: Locale): Promise<Navigation>;
   getHomePage(locale: Locale): Promise<HomePage>;

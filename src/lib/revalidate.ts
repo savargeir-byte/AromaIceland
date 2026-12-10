@@ -20,6 +20,14 @@ export const TAGGED_TYPES: ReadonlySet<string> = new Set([
   'announcement',
 ]);
 
+/**
+ * Tags the CMS may revalidate on the D1 deployment (POST /api/cms/revalidate): the same
+ * per-type tags the D1 provider puts on its cached reads, plus `d1` (every D1 read) and
+ * `media` (media rows, referenced from many types).
+ */
+export const D1_ALL_TAG = 'd1';
+export const CMS_REVALIDATE_TAGS: ReadonlySet<string> = new Set([...TAGGED_TYPES, D1_ALL_TAG, 'media']);
+
 /** Drafts and release versions never reach the public site: nothing to refresh. */
 export function isUnpublishedId(id: unknown): boolean {
   return typeof id === 'string' && (id.startsWith('drafts.') || id.startsWith('versions.'));

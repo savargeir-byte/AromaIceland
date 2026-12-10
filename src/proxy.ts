@@ -18,6 +18,7 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip API routes, Sanity Studio, Next internals, Vercel internals and files with an extension.
-  matcher: ['/((?!api|studio|_next|_vercel|.*\\..*).*)'],
+  // Skip API routes, Sanity Studio, media files (incl. CMS uploads at /media/u/<key>), Next
+  // internals, Vercel internals and files with an extension.
+  matcher: ['/((?!api|studio|media/|_next|_vercel|.*\\..*).*)'],
 };

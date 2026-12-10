@@ -8,7 +8,8 @@
  *
  * A deployment may be indexed only when ALL of these hold:
  *  1. NEXT_PUBLIC_SITE_ENV=production
- *  2. CONTENT_SOURCE=sanity and a Sanity project id (demonstration content is never indexed)
+ *  2. Real CMS content: CONTENT_SOURCE=sanity with a Sanity project id, or CONTENT_SOURCE=d1
+ *     (the Cloudflare D1 content database). Demonstration content is never indexed.
  *  3. The host's deployment environment is not `preview` / `development`: VERCEL_ENV on
  *     Vercel, DEPLOY_ENV anywhere else (Cloudflare sets it in wrangler.jsonc). A preview
  *     stays noindex even if someone copies NEXT_PUBLIC_SITE_ENV=production onto it.
@@ -71,8 +72,8 @@ export function indexingDecision(env: IndexingEnv): IndexingDecision {
   const blockers: IndexingBlocker[] = [];
   const canonicalHost = canonicalHostOf(env.NEXT_PUBLIC_SITE_URL);
   if (env.NEXT_PUBLIC_SITE_ENV !== 'production') blockers.push('site-env');
-  if (env.CONTENT_SOURCE !== 'sanity') blockers.push('content-source');
-  if (!env.NEXT_PUBLIC_SANITY_PROJECT_ID) blockers.push('sanity-project');
+  if (env.CONTENT_SOURCE !== 'sanity' && env.CONTENT_SOURCE !== 'd1') blockers.push('content-source');
+  if (env.CONTENT_SOURCE !== 'd1' && !env.NEXT_PUBLIC_SANITY_PROJECT_ID) blockers.push('sanity-project');
   if ([env.VERCEL_ENV, env.DEPLOY_ENV].some((e) => e === 'preview' || e === 'development')) blockers.push('deploy-env');
   if (!canonicalHost) blockers.push('site-url');
   if (env.SITE_INDEXING_APPROVED?.trim().toLowerCase() !== 'true') blockers.push('owner-approval');

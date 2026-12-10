@@ -7,15 +7,18 @@ import { localProvider } from './local-provider';
 import type { Category, ContentProvider, Locale, Product } from './types';
 
 export type ProviderSelection = {
-  contentSource: 'local' | 'sanity';
+  contentSource: 'local' | 'sanity' | 'd1';
   sanityConfigured: boolean;
 };
 
 /**
- * Decide which provider to use. Sanity is only used when explicitly requested
- * AND configured; otherwise the site falls back to local demonstration content.
+ * Decide which provider to use. `d1` (the Cloudflare content database, Worker
+ * `aromaiceland-web`) is used whenever requested and never touches Sanity. Sanity is only
+ * used when explicitly requested AND configured; otherwise the site falls back to local
+ * demonstration content.
  */
-export function selectProviderName({ contentSource, sanityConfigured }: ProviderSelection): 'local' | 'sanity' {
+export function selectProviderName({ contentSource, sanityConfigured }: ProviderSelection): 'local' | 'sanity' | 'd1' {
+  if (contentSource === 'd1') return 'd1';
   return contentSource === 'sanity' && sanityConfigured ? 'sanity' : 'local';
 }
 
@@ -134,6 +137,11 @@ export const getContent = cache(async (): Promise<ContentProvider> => {
     contentSource: serverEnv().CONTENT_SOURCE,
     sanityConfigured: isSanityConfigured,
   });
+  if (name === 'd1') {
+    // Read-only D1 repository; no Sanity client is created or called on this path.
+    const { d1Provider } = await import('./d1-provider');
+    return withCategoryTree(d1Provider);
+  }
   if (name === 'local') {
     if (!isSanityConfigured) return withCategoryTree(localProvider);
     const { sanityProvider } = await import('./sanity-provider');

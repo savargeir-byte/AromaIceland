@@ -33,11 +33,16 @@ const publicSchema = z.object({
 });
 
 const serverSchema = z.object({
-  CONTENT_SOURCE: z.enum(['local', 'sanity']).default('local'),
+  /** `d1`: the Cloudflare D1 content database (Worker `aromaiceland-web` only, src/lib/content/d1-provider.ts). */
+  CONTENT_SOURCE: z.enum(['local', 'sanity', 'd1']).default('local'),
   SANITY_API_READ_TOKEN: z.string().default(''),
   SANITY_API_WRITE_TOKEN: z.string().default(''),
   SANITY_REVALIDATE_SECRET: z.string().default(''),
   APPROVAL_SIGNING_SECRET: z.string().default(''),
+  /** D1 deployment: HMAC secret shared with the CMS for POST /api/cms/revalidate (Worker secret). */
+  CMS_REVALIDATE_SECRET: z.string().default(''),
+  /** D1 deployment: HMAC secret shared with the CMS for draft-preview tokens (Worker secret). */
+  PREVIEW_SECRET: z.string().default(''),
   /** Set by Vercel: production | preview | development. Previews are never indexable. */
   VERCEL_ENV: z.string().default(''),
   /** Host-neutral equivalent of VERCEL_ENV (set in wrangler.jsonc on Cloudflare). */
@@ -73,6 +78,8 @@ export function parseServerEnv(source: Record<string, string | undefined>): Serv
     SANITY_API_WRITE_TOKEN: source.SANITY_API_WRITE_TOKEN ?? '',
     SANITY_REVALIDATE_SECRET: source.SANITY_REVALIDATE_SECRET ?? '',
     APPROVAL_SIGNING_SECRET: source.APPROVAL_SIGNING_SECRET ?? '',
+    CMS_REVALIDATE_SECRET: source.CMS_REVALIDATE_SECRET ?? '',
+    PREVIEW_SECRET: source.PREVIEW_SECRET ?? '',
     VERCEL_ENV: source.VERCEL_ENV ?? '',
     DEPLOY_ENV: source.DEPLOY_ENV ?? '',
     SITE_INDEXING_APPROVED: source.SITE_INDEXING_APPROVED ?? '',

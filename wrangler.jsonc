@@ -1,9 +1,19 @@
 {
-  // Cloudflare Workers deployment (OpenNext). Workers Free only: no R2, no paid add-ons.
-  // Resource ids: customer-owned account "Sendowebmaster@gmail.com's Account" (created 2026-12-10)
-  // (docs/CLOUDFLARE_DEPLOYMENT.md). Secrets are never stored here: `wrangler secret bulk`.
+  // Cloudflare Workers deployment (OpenNext). Workers Free only: no R2, no Cloudflare Images,
+  // no paid add-ons (DECISIONS D-009..D-012). Resource ids: customer-owned account
+  // "Sendowebmaster@gmail.com's Account" (docs/CLOUDFLARE_DEPLOYMENT.md). Secrets are never
+  // stored here: `wrangler secret put` / `wrangler secret bulk`.
+  //
+  // DEFAULT (top level) = Worker `aromaiceland-web`: the website on the D1 content database
+  // (CONTENT_SOURCE=d1), no runtime Sanity/Vercel dependency. Workers Builds / clean checkout:
+  //   build:  npx opennextjs-cloudflare build
+  //   deploy: node scripts/cf-check-bundle.mjs && npx opennextjs-cloudflare deploy
+  // Env `baseline` = the earlier Sanity-backed Worker `aroma-iceland` (comparison/rollback):
+  //   npm run cf:deploy:baseline
+  // scripts/cf-build.mjs fills missing build variables from the `vars` of the target env, so
+  // the prerendered pages and the Worker always use the same content source and site URL.
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "aroma-iceland",
+  "name": "aromaiceland-web",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-11-25",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -16,28 +26,62 @@
   "observability": { "enabled": true },
   "services": [
     // Self-reference used by the cache and the revalidation queue.
-    { "binding": "WORKER_SELF_REFERENCE", "service": "aroma-iceland" }
+    { "binding": "WORKER_SELF_REFERENCE", "service": "aromaiceland-web" }
   ],
   "kv_namespaces": [
-    // ISR pages + Sanity data cache.
-    { "binding": "NEXT_INC_CACHE_KV", "id": "2e3ec3655b0649b9a6c11f0ff7edf1da" }
+    // Own ISR/data cache + the last-valid content snapshot (src/lib/d1/snapshot.ts).
+    { "binding": "NEXT_INC_CACHE_KV", "id": "af058644a888499ab7a4a6c0cb78650d" },
+    // CMS uploads (content-addressed m/<sha256>/...), served read-only at /media/u/<key> (DECISIONS D-006).
+    { "binding": "MEDIA", "id": "df81771277e2429e852f76ae4feb7518" }
   ],
   "d1_databases": [
-    // revalidateTag() timestamps (Sanity webhook).
-    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "ba4da2c9-f30d-4ca8-a287-11d899ae2664" }
+    // Content database, read-only use (DECISIONS D-003). `remote`: `next build`
+    // (getPlatformProxy) prerenders from the real database; ignored by `deploy`.
+    { "binding": "DB", "database_name": "aromaiceland-db", "database_id": "c57932a4-c1dd-4c37-8a1f-a536cf5a4d27", "remote": true },
+    // revalidateTag() timestamps + CMS revalidation nonces.
+    { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aromaiceland-web-tags", "database_id": "c44a537d-c5de-47c9-8715-eb48511e6d4f" }
+    // Deliberately NO binding to the private orders database (DECISIONS D-005).
   ],
   "durable_objects": {
     "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
-  // Public, non-secret runtime values. NEXT_PUBLIC_* are inlined at build time from the
-  // build environment; these keep server-side reads consistent with the build.
+  // Public, non-secret values. Runtime vars, and (via scripts/cf-build.mjs) the defaults of the
+  // build variables, so NEXT_PUBLIC_* inlined at build time match the server-side values.
   "vars": {
+    "NEXT_PUBLIC_SITE_URL": "https://aromaiceland-web.sendowebmaster.workers.dev",
     "NEXT_PUBLIC_SITE_ENV": "preview",
-    // Same as the Vercel Preview: repository catalog + approved Sanity products. Switching to
-    // "sanity" (Sanity only) is an owner decision (docs/DEPLOYMENT_VERCEL.md), same build variable.
-    "CONTENT_SOURCE": "local",
+    "CONTENT_SOURCE": "d1",
     // Host-neutral VERCEL_ENV (src/lib/seo-indexing.ts): a preview is never indexable.
     "DEPLOY_ENV": "preview"
+  },
+  "env": {
+    // The Sanity-backed baseline Worker, unchanged in behaviour (repository catalog + approved
+    // Sanity products, Sanity site content). Bindings are not inherited, so all are listed.
+    "baseline": {
+      "name": "aroma-iceland",
+      "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "aroma-iceland" }],
+      "kv_namespaces": [
+        // ISR pages + Sanity data cache.
+        { "binding": "NEXT_INC_CACHE_KV", "id": "2e3ec3655b0649b9a6c11f0ff7edf1da" }
+      ],
+      "d1_databases": [
+        // revalidateTag() timestamps (Sanity webhook).
+        { "binding": "NEXT_TAG_CACHE_D1", "database_name": "aroma-iceland-tag-cache", "database_id": "ba4da2c9-f30d-4ca8-a287-11d899ae2664" }
+      ],
+      "durable_objects": {
+        "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+      "vars": {
+        "NEXT_PUBLIC_SITE_URL": "https://aroma-iceland.sendowebmaster.workers.dev",
+        "NEXT_PUBLIC_SITE_ENV": "preview",
+        "NEXT_PUBLIC_SANITY_PROJECT_ID": "iwtlvc0i",
+        "NEXT_PUBLIC_SANITY_DATASET": "production",
+        // Same as the Vercel Preview: repository catalog + approved Sanity products.
+        "CONTENT_SOURCE": "local",
+        "DEPLOY_ENV": "preview"
+      }
+    }
   }
 }
