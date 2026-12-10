@@ -16,12 +16,17 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
 export default async function CheckoutPage({ params }: LocaleParams) {
   const locale = await resolveLocale(params);
   const t = await getTranslations({ locale, namespace: 'checkout' });
-  const products = await (await getContent()).getProducts(locale);
+  const content = await getContent();
+  const products = await content.getProducts(locale);
+  const { contact } = await content.getSiteSettings(locale);
+  // Only a verified, owner-entered address is shown; nothing is hard-coded.
+  const ordersEmail = contact?.verified ? contact.ordersEmail : undefined;
   return (
     <>
       <PageHeader locale={locale} crumbs={[{ label: t('title') }]} title={t('title')} />
       <div className="container-page py-12 md:py-16">
         <CheckoutView
+          ordersEmail={ordersEmail}
           products={products.map((p) => ({ id: p.id, slug: p.slug, title: p.title, price: p.price, salePrice: p.salePrice, availability: p.availability }))}
         />
       </div>

@@ -10,21 +10,29 @@ export interface LocalizedText {
   is: string;
   en: string;
 }
-export interface DeliveryOption {
-  id: string;
-  label: LocalizedText;
+/** Fee of one option as decided by the owner: 'free' (priceIsk 0) or 'fixed'. Unset options are never served. */
+export interface OptionFee {
+  mode: 'free' | 'fixed';
   priceIsk: number;
 }
-export interface PickupOption {
+export interface FulfilmentOption {
   id: string;
   label: LocalizedText;
+  fee: OptionFee;
+  /** Owner-written instructions, e.g. the pickup place and hours. */
   note?: LocalizedText;
+}
+export interface Seller {
+  companyName: string;
+  registrationId: string;
 }
 export interface OrderConfig {
   enabled: boolean;
-  delivery: DeliveryOption[];
-  pickup: PickupOption[];
+  delivery: FulfilmentOption[];
+  pickup: FulfilmentOption[];
   maxQtyPerLine: number;
+  /** Company details from the CMS; absent when not configured. Never hard-coded on the website. */
+  seller?: Seller;
 }
 
 export interface OrderRequest {
@@ -81,16 +89,27 @@ async function request(path: string, init?: RequestInit): Promise<Response> {
 const isText = (v: unknown): v is LocalizedText =>
   !!v && typeof v === 'object' && typeof (v as LocalizedText).is === 'string' && typeof (v as LocalizedText).en === 'string';
 
+function parseOption(o: unknown): FulfilmentOption | null {
+  if (!o || typeof o !== 'object') return null;
+  const r = o as Record<string, unknown>;
+  const fee = r.fee as Partial<OptionFee> | undefined;
+  if (typeof r.id !== 'string' || !isText(r.label) || !fee) return null;
+  if (fee.mode === 'free') return { id: r.id, label: r.label, fee: { mode: 'free', priceIsk: 0 }, ...(isText(r.note) && (r.note.is || r.note.en) ? { note: r.note } : {}) };
+  if (fee.mode === 'fixed' && typeof fee.priceIsk === 'number' && Number.isFinite(fee.priceIsk) && fee.priceIsk > 0) {
+    return { id: r.id, label: r.label, fee: { mode: 'fixed', priceIsk: fee.priceIsk }, ...(isText(r.note) && (r.note.is || r.note.en) ? { note: r.note } : {}) };
+  }
+  return null;
+}
+
 export function parseOrderConfig(data: unknown): OrderConfig {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>;
-  const delivery = (Array.isArray(d.delivery) ? d.delivery : []).filter(
-    (o): o is DeliveryOption => !!o && typeof o.id === 'string' && isText(o.label) && Number.isFinite(o.priceIsk),
-  );
-  const pickup = (Array.isArray(d.pickup) ? d.pickup : []).filter(
-    (o): o is PickupOption => !!o && typeof o.id === 'string' && isText(o.label),
-  );
+  const list = (v: unknown) => (Array.isArray(v) ? v : []).flatMap((o) => parseOption(o) ?? []);
+  const delivery = list(d.delivery);
+  const pickup = list(d.pickup);
+  const s = d.seller as Partial<Seller> | undefined;
+  const seller = s && typeof s.companyName === 'string' && typeof s.registrationId === 'string' && s.companyName && s.registrationId ? { companyName: s.companyName, registrationId: s.registrationId } : undefined;
   const max = typeof d.maxQtyPerLine === 'number' && d.maxQtyPerLine > 0 ? Math.floor(d.maxQtyPerLine) : 99;
-  return { enabled: d.enabled === true && (delivery.length > 0 || pickup.length > 0), delivery, pickup, maxQtyPerLine: max };
+  return { enabled: d.enabled === true && (delivery.length > 0 || pickup.length > 0), delivery, pickup, maxQtyPerLine: max, ...(seller ? { seller } : {}) };
 }
 
 export async function fetchOrderConfig(): Promise<OrderConfig> {

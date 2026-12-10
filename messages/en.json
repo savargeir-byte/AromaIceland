@@ -243,7 +243,7 @@
       "title": "Delivery or pickup",
       "delivery": "Delivery",
       "pickup": "Pickup",
-      "free": "No delivery charge"
+      "free": "Free"
     },
     "address": {
       "title": "Delivery address",
@@ -259,11 +259,15 @@
     "paymentNote": "No payment is taken online. Do not send card details.",
     "paymentTerms": "Payment arrangements will be confirmed with you after we receive your order.",
     "submit": "Send order",
+    "pickupInstructions": "Pickup instructions:",
+    "seller": "Seller: {name}, registration no. {id}",
+    "orderQuestions": "Questions about your order:",
     "submitting": "Sending order…",
     "summary": {
       "title": "Order summary",
       "delivery": "Delivery",
       "pickup": "Pickup",
+      "free": "Free",
       "notChosen": "Not chosen yet",
       "total": "Total",
       "estimate": "This is an estimate. The final summary is calculated when we receive your order."

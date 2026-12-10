@@ -49,7 +49,7 @@ function Message({ title, body, children }: { title: string; body: string; child
   );
 }
 
-export function CheckoutView({ products }: { products: EligibleProduct[] }) {
+export function CheckoutView({ products, ordersEmail }: { products: EligibleProduct[]; ordersEmail?: string }) {
   const t = useTranslations('checkout');
   const locale = useLocale() as 'is' | 'en';
   const cfg = useOrderConfig();
@@ -61,6 +61,7 @@ export function CheckoutView({ products }: { products: EligibleProduct[] }) {
   const honeypot = useRef<HTMLInputElement>(null);
   const startedAt = useRef(0);
   const idempotencyKey = useRef<string | null>(null);
+  const pickedNote = useRef<string | undefined>(undefined);
   const inflight = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
@@ -95,6 +96,7 @@ export function CheckoutView({ products }: { products: EligibleProduct[] }) {
           totalIsk={r.totalIsk}
           deliveryLabel={r.method === 'pickup' ? t('summary.pickup') : t('summary.delivery')}
         />
+        <OrderMeta seller={cfg.status === 'ready' ? cfg.config.seller : undefined} note={r.method === 'pickup' ? pickedNote.current : undefined} ordersEmail={ordersEmail} />
         <h3 className="eyebrow mt-8 text-fg-subtle">{t('done.nextTitle')}</h3>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t('done.next')}</p>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t('paymentTerms')}</p>
@@ -145,8 +147,8 @@ export function CheckoutView({ products }: { products: EligibleProduct[] }) {
   }
 
   const choices = [
-    ...config.delivery.map((o) => ({ key: `delivery:${o.id}`, method: 'delivery' as const, id: o.id, label: o.label[locale], note: undefined as string | undefined, priceIsk: o.priceIsk })),
-    ...config.pickup.map((o) => ({ key: `pickup:${o.id}`, method: 'pickup' as const, id: o.id, label: o.label[locale], note: o.note?.[locale], priceIsk: 0 })),
+    ...config.delivery.map((o) => ({ key: `delivery:${o.id}`, method: 'delivery' as const, id: o.id, label: o.label[locale], note: o.note?.[locale], priceIsk: o.fee.priceIsk, free: o.fee.mode === 'free' })),
+    ...config.pickup.map((o) => ({ key: `pickup:${o.id}`, method: 'pickup' as const, id: o.id, label: o.label[locale], note: o.note?.[locale], priceIsk: o.fee.priceIsk, free: o.fee.mode === 'free' })),
   ];
   const chosen = choices.find((c) => c.key === optionKey) ?? null;
   const method: Method | null = chosen?.method ?? null;
@@ -170,6 +172,7 @@ export function CheckoutView({ products }: { products: EligibleProduct[] }) {
       return;
     }
     inflight.current = true;
+    pickedNote.current = chosen.method === 'pickup' ? chosen.note : undefined;
     idempotencyKey.current ??= crypto.randomUUID();
     setPhase({ name: 'submitting' });
     try {
@@ -265,7 +268,7 @@ export function CheckoutView({ products }: { products: EligibleProduct[] }) {
                     <span className="eyebrow block text-fg-subtle">{c.method === 'delivery' ? t('fulfilment.delivery') : t('fulfilment.pickup')}</span>
                     <span className="mt-1 block font-medium text-fg">{c.label}</span>
                     {c.note && <span className="mt-1 block text-sm text-fg-muted">{c.note}</span>}
-                    <span className="mt-1 block text-sm tabular-nums text-fg-muted">{c.method === 'pickup' ? t('fulfilment.free') : formatIsk(c.priceIsk, locale)}</span>
+                    <span className="mt-1 block text-sm tabular-nums text-fg-muted">{c.free ? t('fulfilment.free') : formatIsk(c.priceIsk, locale)}</span>
                   </span>
                 </label>
               );
@@ -358,10 +361,35 @@ export function CheckoutView({ products }: { products: EligibleProduct[] }) {
           deliveryLabel={method === 'pickup' ? t('summary.pickup') : t('summary.delivery')}
         />
         <p className="mt-3 text-xs text-fg-subtle">{t('summary.estimate')}</p>
+        <OrderMeta seller={config.seller} note={method === 'pickup' ? chosen?.note : undefined} ordersEmail={ordersEmail} />
         <Link href="/bag" className="mt-4 inline-block text-sm text-accent-soft underline underline-offset-2">
           {t('backToBag')}
         </Link>
       </aside>
+    </div>
+  );
+}
+
+/** Seller details, pickup instructions and the order-questions address; every value comes from the CMS content. */
+function OrderMeta({ seller, note, ordersEmail }: { seller?: { companyName: string; registrationId: string }; note?: string; ordersEmail?: string }) {
+  const t = useTranslations('checkout');
+  if (!seller && !note && !ordersEmail) return null;
+  return (
+    <div className="mt-5 space-y-2 border-t border-line pt-4 text-xs leading-relaxed text-fg-subtle" data-testid="order-meta">
+      {note && (
+        <p>
+          <span className="font-medium text-fg-muted">{t('pickupInstructions')}</span> {note}
+        </p>
+      )}
+      {seller && <p>{t('seller', { name: seller.companyName, id: seller.registrationId })}</p>}
+      {ordersEmail && (
+        <p>
+          {t('orderQuestions')}{' '}
+          <a href={`mailto:${ordersEmail}`} className="text-accent-soft underline underline-offset-2">
+            {ordersEmail}
+          </a>
+        </p>
+      )}
     </div>
   );
 }
@@ -410,7 +438,7 @@ function Summary({
       ))}
       <div className="flex justify-between gap-4 border-t border-line pt-3">
         <dt className="text-fg-muted">{deliveryLabel}</dt>
-        <dd className="tabular-nums">{deliveryIsk === null ? t('notChosen') : formatIsk(deliveryIsk, locale)}</dd>
+        <dd className="tabular-nums">{deliveryIsk === null ? t('notChosen') : deliveryIsk === 0 ? t('free') : formatIsk(deliveryIsk, locale)}</dd>
       </div>
       <div className="flex justify-between gap-4 border-t border-line pt-3 text-base">
         <dt className="font-medium">{t('total')}</dt>

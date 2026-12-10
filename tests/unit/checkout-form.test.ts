@@ -31,8 +31,18 @@ describe('checkout form helpers', () => {
   it('parses the order config defensively', () => {
     expect(parseOrderConfig(null).enabled).toBe(false);
     expect(parseOrderConfig({ enabled: true, delivery: [], pickup: [] }).enabled).toBe(false);
-    const c = parseOrderConfig({ enabled: true, delivery: [{ id: 'd', label: { is: 'a', en: 'b' }, priceIsk: 990 }, { id: 'bad' }], pickup: [], maxQtyPerLine: 10 });
-    expect(c).toMatchObject({ enabled: true, maxQtyPerLine: 10 });
-    expect(c.delivery).toHaveLength(1);
+    const l = { is: 'a', en: 'b' };
+    const c = parseOrderConfig({
+      enabled: true,
+      delivery: [{ id: 'd', label: l, fee: { mode: 'fixed', priceIsk: 990 } }, { id: 'bad' }, { id: 'old', label: l, priceIsk: 5 }, { id: 'zero', label: l, fee: { mode: 'fixed', priceIsk: 0 } }],
+      pickup: [{ id: 'p', label: l, fee: { mode: 'free', priceIsk: 7 }, note: { is: 'x', en: 'y' } }, { id: 'unset', label: l, fee: { mode: 'unset', priceIsk: 0 } }],
+      maxQtyPerLine: 10,
+      seller: { companyName: 'Testfélag ehf.', registrationId: '0000000000' },
+    });
+    expect(c).toMatchObject({ enabled: true, maxQtyPerLine: 10, seller: { companyName: 'Testfélag ehf.' } });
+    expect(c.delivery.map((o) => o.fee)).toEqual([{ mode: 'fixed', priceIsk: 990 }]);
+    expect(c.pickup).toHaveLength(1);
+    expect(c.pickup[0]).toMatchObject({ fee: { mode: 'free', priceIsk: 0 }, note: { is: 'x' } });
+    expect(parseOrderConfig({ enabled: true, delivery: [], pickup: [], seller: { companyName: '', registrationId: '1' } }).seller).toBeUndefined();
   });
 });

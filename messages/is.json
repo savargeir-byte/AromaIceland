@@ -243,7 +243,7 @@
       "title": "Sending eða afhending",
       "delivery": "Sending",
       "pickup": "Afhending",
-      "free": "Ekkert sendingargjald"
+      "free": "Ókeypis"
     },
     "address": {
       "title": "Heimilisfang",
@@ -259,11 +259,15 @@
     "paymentNote": "Ekki er tekið við greiðslu á netinu. Ekki senda kortaupplýsingar.",
     "paymentTerms": "Fyrirkomulag greiðslu verður staðfest við þig eftir að við höfum móttekið pöntunina.",
     "submit": "Senda pöntun",
+    "pickupInstructions": "Leiðbeiningar um afhendingu:",
+    "seller": "Seljandi: {name}, kennitala {id}",
+    "orderQuestions": "Spurningar um pöntunina:",
     "submitting": "Sendi pöntun…",
     "summary": {
       "title": "Yfirlit pöntunar",
       "delivery": "Sending",
       "pickup": "Afhending",
+      "free": "Ókeypis",
       "notChosen": "Ekki valið",
       "total": "Samtals",
       "estimate": "Þetta er áætlun. Endanlegt yfirlit er reiknað þegar við móttökum pöntunina."
