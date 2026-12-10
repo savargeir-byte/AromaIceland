@@ -24,6 +24,8 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const REVALIDATE_MAX_SKEW_SECONDS = 300;
 export const PREVIEW_TOKEN_MAX_SECONDS = 600;
+/** Clock skew tolerated between the CMS Worker and this Worker when checking a link's lifetime. */
+export const PREVIEW_CLOCK_SKEW_SECONDS = 60;
 /** How long an enabled preview session lasts in the browser. */
 export const PREVIEW_SESSION_SECONDS = 3600;
 
@@ -115,7 +117,7 @@ export function verifyPreviewToken(secret: string, token: string | null, nowSeco
   if (!safeEqualHex(hmacHex(secret, `v1.${expRaw}.${nonce}.${pathB64}`), sig)) return { ok: false, reason: 'Invalid signature' };
   const exp = Number(expRaw);
   if (!Number.isInteger(exp) || exp <= nowSeconds) return { ok: false, reason: 'Token expired' };
-  if (exp - nowSeconds > PREVIEW_TOKEN_MAX_SECONDS) return { ok: false, reason: 'Token lifetime too long' };
+  if (exp - nowSeconds > PREVIEW_TOKEN_MAX_SECONDS + PREVIEW_CLOCK_SKEW_SECONDS) return { ok: false, reason: 'Token lifetime too long' };
   if (!NONCE_PATTERN.test(nonce)) return { ok: false, reason: 'Invalid nonce' };
   const path = safePreviewPath(fromB64url(pathB64));
   if (!path) return { ok: false, reason: 'Invalid path' };
@@ -160,7 +162,7 @@ export function verifyCmsPreview(
   if (!safeEqualHex(signCmsPreview(secret, path, expRaw), sig)) return { ok: false, reason: 'Invalid signature' };
   const exp = Number(expRaw);
   if (!Number.isInteger(exp) || exp <= nowSeconds) return { ok: false, reason: 'Token expired' };
-  if (exp - nowSeconds > PREVIEW_TOKEN_MAX_SECONDS) return { ok: false, reason: 'Token lifetime too long' };
+  if (exp - nowSeconds > PREVIEW_TOKEN_MAX_SECONDS + PREVIEW_CLOCK_SKEW_SECONDS) return { ok: false, reason: 'Token lifetime too long' };
   const safe = path === '/' ? path : safePreviewPath(path);
   if (!safe) return { ok: false, reason: 'Invalid path' };
   return { ok: true, path: safe, exp };
