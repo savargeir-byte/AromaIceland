@@ -1,12 +1,15 @@
 import type { MetadataRoute } from 'next';
-import { isIndexable, siteUrl } from '@/lib/env';
+import { headers } from 'next/headers';
+import { currentIndexing, siteUrl } from '@/lib/env';
+import { requestIndexable } from '@/lib/seo-indexing';
 
 /**
- * Only production with real CMS content may be crawled. Development, preview
- * and demonstration-content deployments disallow everything.
+ * Only an owner-approved production deployment with real CMS content may be crawled, and
+ * only on its canonical host: workers.dev, preview URLs and any other host disallow
+ * everything, even when they serve the production deployment.
  */
-export default function robots(): MetadataRoute.Robots {
-  if (!isIndexable()) {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  if (!requestIndexable(currentIndexing(), (await headers()).get('host'))) {
     return { rules: [{ userAgent: '*', disallow: '/' }] };
   }
   return {

@@ -1,4 +1,4 @@
-import { indexingDecision, NOINDEX_HEADER_VALUE } from '../seo-indexing';
+import { canonicalHostOf, indexingDecision, NOINDEX_HEADER_VALUE } from '../seo-indexing';
 import { createEdgeCache, type CacheLike } from './html-cache';
 import { createRedirectStore, lookupRedirect, redirectLocation, skipsRedirects, type D1Reader, type FallbackRedirect, type KvReadWrite } from './redirects';
 
@@ -41,10 +41,24 @@ export function noindexFor(env: EdgeEnv, hostname: string): boolean {
   return !d.allowed || d.canonicalHost !== hostname.toLowerCase();
 }
 
+/** `www.<canonical host>` -> canonical host, same path and query (301, or 308 for non-GET/HEAD); null otherwise. */
+export function wwwRedirect(env: Pick<EdgeEnv, 'NEXT_PUBLIC_SITE_URL'>, request: Request): Response | null {
+  const canonical = canonicalHostOf(env.NEXT_PUBLIC_SITE_URL);
+  const url = new URL(request.url);
+  if (!canonical || url.hostname.toLowerCase() !== `www.${canonical}`) return null;
+  url.hostname = canonical;
+  url.protocol = 'https:';
+  url.port = '';
+  const status = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
+  return new Response(null, { status, headers: { Location: url.toString(), 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' } });
+}
+
 let store: ReturnType<typeof createRedirectStore> | undefined;
 
 export function createEdgeHandler(options: EdgeOptions) {
   return async function handle(request: Request, env: EdgeEnv, ctx: EdgeContext, next: () => Promise<Response>): Promise<Response> {
+    const www = wwwRedirect(env, request);
+    if (www) return www;
     const background = (work: Promise<unknown>) => ctx.waitUntil(work);
     if (env.CONTENT_SOURCE === 'd1' && (request.method === 'GET' || request.method === 'HEAD')) {
       const url = new URL(request.url);

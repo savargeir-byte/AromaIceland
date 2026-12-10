@@ -20,6 +20,13 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": true,
   "preview_urls": true,
+  // Custom Domains in the owner's zone aromaiceland.is (Sendo account), attached by the owner 2026-12-10.
+  // Declared so every deploy keeps them. www is redirected to the apex by src/lib/edge/entry.ts.
+  // Never touches nameservers, e-mail DNS or aromaiceland.com.
+  "routes": [
+    { "pattern": "aromaiceland.is", "custom_domain": true },
+    { "pattern": "www.aromaiceland.is", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -56,11 +63,15 @@
   // Public, non-secret values. Runtime vars, and (via scripts/cf-build.mjs) the defaults of the
   // build variables, so NEXT_PUBLIC_* inlined at build time match the server-side values.
   "vars": {
-    "NEXT_PUBLIC_SITE_URL": "https://aromaiceland-web.sendowebmaster.workers.dev",
-    "NEXT_PUBLIC_SITE_ENV": "preview",
+    // Canonical public site since 2026-12-10 (owner). Canonical URLs, hreflang and the sitemap use it.
+    "NEXT_PUBLIC_SITE_URL": "https://aromaiceland.is",
+    "NEXT_PUBLIC_SITE_ENV": "production",
     "CONTENT_SOURCE": "d1",
     // Host-neutral VERCEL_ENV (src/lib/seo-indexing.ts): a preview is never indexable.
-    "DEPLOY_ENV": "preview"
+    "DEPLOY_ENV": "production",
+    // Owner's launch switch, approved 2026-12-10. Indexing still applies ONLY to requests on the
+    // canonical host aromaiceland.is: workers.dev, preview URLs and www stay noindex/Disallow.
+    "SITE_INDEXING_APPROVED": "true"
   },
   "env": {
     // The Sanity-backed baseline Worker, unchanged in behaviour (repository catalog + approved
