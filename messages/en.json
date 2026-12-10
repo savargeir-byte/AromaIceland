@@ -165,7 +165,14 @@
     "write": "Send an email",
     "whatsapp": "WhatsApp chat",
     "call": "Call us",
-    "chat": "Open WhatsApp"
+    "chat": "Open WhatsApp",
+    "departments": "E-mail by topic",
+    "dept": {
+      "sales": "Sales inquiries",
+      "orders": "Order inquiries",
+      "support": "Customer support"
+    },
+    "noreply": "Automated messages come from {address}. Please do not reply to them."
   },
   "notFound": {
     "eyebrow": "Error 404",

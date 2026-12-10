@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONTACT_PHONE, resolveContactChannels, toE164 } from '@/lib/contact';
 import { mapContactInfo } from '@/lib/content/mappers';
+import { privacyDraft } from '@/data/legal/drafts';
 
 describe('contact channels (M10.7)', () => {
   it('defaults carry the owner number so the site shows it before D1 is updated', () => {
@@ -51,5 +52,25 @@ describe('contact channels (M10.7)', () => {
       whatsappNumber: '3547772010',
     });
     expect(mapContactInfo(null)).toEqual({ verified: false });
+  });
+});
+
+describe('business e-mail addresses (M10.11)', () => {
+  const emails = { email: 'info@aromaiceland.is', salesEmail: 'sales@aromaiceland.is', ordersEmail: 'orders@aromaiceland.is', supportEmail: 'support@aromaiceland.is', noreplyEmail: 'noreply@aromaiceland.is' };
+
+  it('maps the department addresses only for a verified record', () => {
+    expect(mapContactInfo({ verified: true, ...emails })).toMatchObject(emails);
+    const hidden = mapContactInfo({ verified: false, ...emails });
+    for (const k of Object.keys(emails)) expect(hidden).not.toHaveProperty(k);
+  });
+
+  it('fills the privacy contact placeholders and leaves the unknown ones for the owner', () => {
+    for (const locale of ['is', 'en'] as const) {
+      const text = JSON.stringify(privacyDraft(locale, { analytics: false, email: 'info@aromaiceland.is', phone: '777 2010' }));
+      expect(text).toContain('info@aromaiceland.is');
+      expect(text).toContain('777 2010');
+      expect(text).not.toMatch(/\[(netfang|email|sími|phone)\]/);
+      expect(text).toMatch(/\[(kennitala)\]/);
+    }
   });
 });

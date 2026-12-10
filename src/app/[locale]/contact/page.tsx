@@ -29,7 +29,16 @@ const page = contentPage('contact', '/contact', async ({ locale }) => {
     contact.verified && contact.addressLines?.length && { key: 'address', icon: MapPin, label: t('address'), value: contact.addressLines.join(', ') },
   ].filter(Boolean) as { key: string; icon: typeof Mail; label: string; value: string; href?: string }[];
   const hours = contact.verified ? contact.openingHours : undefined;
-  const single = rows.length + (hours?.length ? 1 : 0) === 1;
+  // M10.11: department addresses (Cloudflare Email Routing aliases), shown once the owner verified the record.
+  const departments = contact.verified
+    ? ([
+        ['sales', contact.salesEmail],
+        ['orders', contact.ordersEmail],
+        ['support', contact.supportEmail],
+      ] as const).filter((d): d is readonly ['sales' | 'orders' | 'support', string] => !!d[1])
+    : [];
+  const noreply = contact.verified ? contact.noreplyEmail : undefined;
+  const single = rows.length + (hours?.length ? 1 : 0) + (departments.length ? 1 : 0) === 1;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {rows.map(({ key, icon: Icon, label, value, href }) => (
@@ -82,6 +91,25 @@ const page = contentPage('contact', '/contact', async ({ locale }) => {
           ) : null}
         </div>
       ))}
+      {departments.length ? (
+        <div className="card-surface p-6 md:p-8" data-testid="contact-departments">
+          <Mail aria-hidden className="size-5 text-accent-soft" strokeWidth={1.4} />
+          <h2 className="eyebrow mt-6">{t('departments')}</h2>
+          <dl className="mt-3 space-y-3 text-fg">
+            {departments.map(([key, address]) => (
+              <div key={key}>
+                <dt className="text-sm text-fg-muted">{t(`dept.${key}`)}</dt>
+                <dd>
+                  <a href={`mailto:${address}`} className="inline-flex min-h-11 items-center break-all underline underline-offset-4 hover:text-accent-soft">
+                    {address}
+                  </a>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {noreply ? <p className="mt-4 text-sm text-fg-muted">{t('noreply', { address: noreply })}</p> : null}
+        </div>
+      ) : null}
       {hours?.length ? (
         <div className="card-surface p-6 md:p-8">
           <Clock aria-hidden className="size-5 text-accent-soft" strokeWidth={1.4} />

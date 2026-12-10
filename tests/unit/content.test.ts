@@ -69,7 +69,9 @@ describe('local content integrity', () => {
     const s = await localProvider.getSiteSettings('is');
     expect(s.isDemoContent).toBe(false);
     expect(s.contact.verified).toBe(true);
-    expect(s.contact.email).toBe('iceland.aroma@gmail.com');
+    expect(s.contact.email).toBe('info@aromaiceland.is');
+    expect(s.contact).toMatchObject({ salesEmail: 'sales@aromaiceland.is', ordersEmail: 'orders@aromaiceland.is', supportEmail: 'support@aromaiceland.is', noreplyEmail: 'noreply@aromaiceland.is' });
+    expect(JSON.stringify(s.contact)).not.toMatch(/gmail.com/);
     // Owner-confirmed customer phone (M10.7, replaces the conflicting numbers of the old site).
     expect(s.contact.phone).toBe('777 2010');
     expect(s.contact.phoneE164).toBe('+3547772010');

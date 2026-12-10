@@ -224,6 +224,10 @@ export const localProvider: ContentProvider = {
       contact: {
         verified: contact.verified,
         email: contact.email,
+        salesEmail: contact.salesEmail,
+        ordersEmail: contact.ordersEmail,
+        supportEmail: contact.supportEmail,
+        noreplyEmail: contact.noreplyEmail,
         phone: contact.phone,
         phoneE164: contact.phoneE164,
         whatsappNumber: contact.whatsappNumber,

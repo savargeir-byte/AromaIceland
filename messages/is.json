@@ -165,7 +165,14 @@
     "write": "Senda tölvupóst",
     "whatsapp": "WhatsApp spjall",
     "call": "Hringja",
-    "chat": "Opna WhatsApp"
+    "chat": "Opna WhatsApp",
+    "departments": "Netföng eftir erindum",
+    "dept": {
+      "sales": "Sölufyrirspurnir",
+      "orders": "Fyrirspurnir um pantanir",
+      "support": "Þjónusta við viðskiptavini"
+    },
+    "noreply": "Sjálfvirkar tilkynningar koma frá {address}. Ekki svara þeim póstum."
   },
   "notFound": {
     "eyebrow": "Villa 404",

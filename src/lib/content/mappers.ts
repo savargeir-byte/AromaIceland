@@ -42,6 +42,10 @@ export interface RawContact {
   companyName?: Maybe<string>;
   registrationId?: Maybe<string>;
   email?: Maybe<string>;
+  salesEmail?: Maybe<string>;
+  ordersEmail?: Maybe<string>;
+  supportEmail?: Maybe<string>;
+  noreplyEmail?: Maybe<string>;
   phone?: Maybe<string>;
   phoneE164?: Maybe<string>;
   whatsappNumber?: Maybe<string>;
@@ -165,6 +169,10 @@ export function mapContactInfo(raw: Maybe<RawContact>): ContactInfo {
   if (companyName) info.companyName = companyName;
   if (registrationId) info.registrationId = registrationId;
   if (email) info.email = email;
+  for (const k of ['salesEmail', 'ordersEmail', 'supportEmail', 'noreplyEmail'] as const) {
+    const v = optStr(raw[k]);
+    if (v) info[k] = v;
+  }
   const addressLines = (raw.addressLines ?? []).filter((l): l is string => Boolean(optStr(l)));
   if (addressLines.length) info.addressLines = addressLines;
   const openingHours = (raw.openingHours ?? [])

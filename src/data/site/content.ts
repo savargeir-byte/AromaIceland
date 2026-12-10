@@ -59,8 +59,14 @@ export const siteSettings = {
     // Published by the owner on the current site (contact page + mailto link); the two agree.
     // Customer phone confirmed by the owner (M10.7, 2026-12-10): 777 2010 (the old tel: link
     // +354 624 5752 is retired). Mirrors the D1 contactInfo keys phone / phoneE164 / whatsappNumber.
+    // Business addresses (M10.11, 2026-12-10): Cloudflare Email Routing aliases on aromaiceland.is that forward to
+    // the owner's private mailbox, which is never published. Mirrors the D1 contactInfo keys (CMS migration 0008).
     verified: true as const,
-    email: 'iceland.aroma@gmail.com',
+    email: 'info@aromaiceland.is',
+    salesEmail: 'sales@aromaiceland.is',
+    ordersEmail: 'orders@aromaiceland.is',
+    supportEmail: 'support@aromaiceland.is',
+    noreplyEmail: 'noreply@aromaiceland.is',
     phone: '777 2010',
     phoneE164: '+3547772010',
     whatsappNumber: '3547772010',

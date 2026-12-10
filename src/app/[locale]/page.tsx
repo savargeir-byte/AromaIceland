@@ -35,6 +35,19 @@ export default async function HomePage({ params }: LocaleParams) {
   ]);
 
   const channels = resolveContactChannels(settings.contact);
+  // Organization contact points: phone for customer service, plus the verified business addresses (M10.11).
+  const c = settings.contact.verified ? settings.contact : undefined;
+  const contactPoints = [
+    (channels.e164 || c?.supportEmail) && {
+      '@type': 'ContactPoint',
+      contactType: 'customer service',
+      ...(channels.e164 ? { telephone: channels.e164 } : {}),
+      ...(c?.supportEmail ? { email: c.supportEmail } : {}),
+      availableLanguage: ['is', 'en'],
+    },
+    c?.salesEmail && { '@type': 'ContactPoint', contactType: 'sales', email: c.salesEmail, availableLanguage: ['is', 'en'] },
+    c?.ordersEmail && { '@type': 'ContactPoint', contactType: 'order inquiries', email: c.ordersEmail, availableLanguage: ['is', 'en'] },
+  ].filter(Boolean);
   return (
     <>
       <CinematicHero hero={home.hero} locale={locale} />
@@ -59,9 +72,7 @@ export default async function HomePage({ params }: LocaleParams) {
           logo: `${siteUrl}/media/site/aroma-iceland-logo.jpg`,
           ...(settings.contact.verified && settings.contact.email ? { email: settings.contact.email } : {}),
           ...(channels.e164 ? { telephone: channels.e164 } : {}),
-          ...(channels.e164
-            ? { contactPoint: [{ '@type': 'ContactPoint', telephone: channels.e164, contactType: 'customer service', availableLanguage: ['is', 'en'] }] }
-            : {}),
+          ...(contactPoints.length ? { contactPoint: contactPoints } : {}),
           ...(settings.contact.verified && settings.contact.social?.length ? { sameAs: settings.contact.social.map((s) => s.url) } : {}),
         }}
       />

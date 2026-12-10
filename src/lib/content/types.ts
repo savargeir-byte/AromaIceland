@@ -52,6 +52,12 @@ export interface ContactInfo {
   companyName?: string;
   registrationId?: string;
   email?: string;
+  /** M10.11 business addresses (Cloudflare Email Routing aliases). */
+  salesEmail?: string;
+  ordersEmail?: string;
+  supportEmail?: string;
+  /** Sender of automated messages; shown as a do-not-reply address. */
+  noreplyEmail?: string;
   phone?: string;
   /** Optional E.164 number for tel: links and structured data, e.g. "+3547772010". */
   phoneE164?: string;

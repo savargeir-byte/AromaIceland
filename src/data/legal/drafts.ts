@@ -13,7 +13,21 @@ const p = (text: string): PortableBlock => ({ type: 'paragraph', text });
 const list = (items: string[]): PortableBlock => ({ type: 'list', items });
 const warn = (text: string): PortableBlock => ({ type: 'notice', tone: 'warning', text });
 
-export function privacyDraft(locale: Locale, opts: { analytics: boolean }): PortableBlock[] {
+/** Fills the contact placeholders the owner has already confirmed (M10.11); the rest stay for the owner. */
+export function privacyDraft(locale: Locale, opts: { analytics: boolean; email?: string; phone?: string }): PortableBlock[] {
+  const fill = (b: PortableBlock): PortableBlock =>
+    b.type === 'paragraph'
+      ? {
+          ...b,
+          text: b.text
+            .replace(/\[(netfang|email)\]/g, (m) => opts.email ?? m)
+            .replace(/\[(sími|phone)\]/g, (m) => opts.phone ?? m),
+        }
+      : b;
+  return privacyBlocks(locale, opts).map(fill);
+}
+
+function privacyBlocks(locale: Locale, opts: { analytics: boolean }): PortableBlock[] {
   if (locale === 'is') {
     return [
       warn('UPPKAST sem eigandi og lögfræðingur eiga eftir að yfirfara. Textinn í hornklofum er eyða sem eigandi þarf að fylla út.'),
