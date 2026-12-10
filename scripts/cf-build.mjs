@@ -56,6 +56,8 @@ writeFileSync(
     '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
     '/media/*',
     '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/icon.svg',
+    '  Cache-Control: public, max-age=86400',
     '/og/*',
     '  Cache-Control: public, max-age=86400',
     '/*',

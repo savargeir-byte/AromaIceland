@@ -64,6 +64,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
     description: settings.description,
     applicationName: SITE_NAME,
+    // A static asset (public/icon.svg), not app/icon.svg: that route ran through the Worker on every page view (P0 1102).
+    icons: { icon: { url: '/icon.svg', type: 'image/svg+xml' } },
     robots: robotsFor(),
     formatDetection: { telephone: false, email: false, address: false },
     ...(google ? { verification: { google } } : {}),
