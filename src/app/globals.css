@@ -342,8 +342,9 @@
   .grain {
     background-image: var(--grain);
     background-size: 160px 160px;
-    opacity: 0.05;
-    mix-blend-mode: overlay;
+    /* Normal blending (not overlay): a full-frame blend layer over the animated hero cost a GPU
+       render pass every frame and caused desktop scroll jank (M10.2); visually equivalent. */
+    opacity: 0.035;
   }
 
   /* Gradient hairline used as section dividers. */
@@ -598,6 +599,16 @@
     height: 70%;
     opacity: 0.55;
     filter: blur(48px) saturate(1.2);
+  }
+  /* GPU cost (M10.2): the band is drawn at a quarter of its size with a quarter of the blur and
+     scaled up 4× around the same pivot, so the per-frame blur works on 1/16 of the pixels.
+     Same geometry as inset: -20% -30% auto -10%; height: 70% (mobile: -10% -50% auto -50%; 60%). */
+  .hero-aurora {
+    inset: 1% auto auto 53%;
+    width: 35%;
+    height: 17.5%;
+    scale: 4;
+    filter: blur(12px) saturate(1.2);
     background:
       conic-gradient(from 200deg at 60% 55%, transparent 0deg, var(--l1) 40deg, rgb(159 211 214 / 0.22) 85deg, rgb(110 231 183 / 0.08) 120deg, transparent 170deg),
       radial-gradient(60% 40% at 70% 40%, var(--l2), transparent 70%);
@@ -607,8 +618,9 @@
   }
   @media (max-width: 767px) {
     .hero-aurora {
-      inset: -10% -50% auto -50%;
-      height: 60%;
+      inset: 8% auto auto 40%;
+      width: 50%;
+      height: 15%;
       opacity: 0.45;
     }
   }
@@ -1409,11 +1421,11 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    mix-blend-mode: screen;
+    /* Normal blending: eight always-on screen-blend layers were a render pass each (M10.2). */
     background:
       radial-gradient(65% 55% at var(--mx, 78%) var(--my, 12%), var(--l2), transparent 70%),
       radial-gradient(85% 65% at 0% 105%, var(--l1), transparent 70%);
-    opacity: 0.6;
+    opacity: 0.45;
     transition: opacity 0.6s;
   }
 
@@ -1486,7 +1498,7 @@
     gap: 0.5rem;
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.14);
-    background: rgb(5 8 12 / 0.55);
+    background: rgb(5 8 12 / 0.72);
     padding: 0.4rem 0.75rem;
     font-size: 0.66rem;
     font-weight: 600;
@@ -1494,7 +1506,6 @@
     line-height: 1;
     text-transform: uppercase;
     color: var(--color-fg);
-    backdrop-filter: blur(8px);
   }
   .bento-chip::before {
     content: '';
@@ -1540,9 +1551,8 @@
     height: 2.75rem;
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.2);
-    background: rgb(5 8 12 / 0.5);
+    background: rgb(5 8 12 / 0.66);
     color: var(--color-fg);
-    backdrop-filter: blur(8px);
     transition:
       transform 0.5s var(--ease-premium),
       background-color 0.5s,
@@ -1585,7 +1595,7 @@
       0 24px 70px -20px var(--glow-shadow, rgb(59 130 246 / 0.65));
   }
   .bento-card:is(:hover, :focus-visible) .bento-light {
-    opacity: 0.9;
+    opacity: 0.7;
   }
   .bento-card:is(:hover, :focus-visible) .bento-arrow {
     transform: rotate(-45deg);
@@ -2599,7 +2609,10 @@
     overflow: hidden;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.5s;
+    visibility: hidden;
+    transition:
+      opacity 0.5s,
+      visibility 0s 0.5s;
     -webkit-mask:
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
@@ -2615,6 +2628,8 @@
   }
   .bento-card:is(:hover, :focus-visible) .bento-edge {
     opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
   .bento-card:is(:hover, :focus-visible) .bento-edge::before {
     animation-play-state: running;
@@ -2628,10 +2643,15 @@
     background: radial-gradient(17rem circle at var(--mx, 50%) var(--my, 38%), rgb(233 240 248 / 0.17), rgb(147 192 238 / 0.06) 42%, transparent 70%);
     mix-blend-mode: screen;
     opacity: 0;
-    transition: opacity 0.5s;
+    visibility: hidden;
+    transition:
+      opacity 0.5s,
+      visibility 0s 0.5s;
   }
   .bento-card:is(:hover, :focus-visible) .bento-spot {
     opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
   }
   /* Tile index: a small engraved chip… */
   .bento-index {
@@ -2645,13 +2665,12 @@
     padding-inline: 0.6rem;
     border-radius: 999px;
     border: 1px solid rgb(255 255 255 / 0.14);
-    background: rgb(6 8 13 / 0.42);
+    background: rgb(6 8 13 / 0.62);
     color: rgb(233 240 248 / 0.82);
     font-size: 0.66rem;
     font-weight: 600;
     letter-spacing: 0.18em;
     font-variant-numeric: tabular-nums;
-    backdrop-filter: blur(8px);
     transition:
       transform 0.6s var(--ease-premium),
       color 0.5s,
