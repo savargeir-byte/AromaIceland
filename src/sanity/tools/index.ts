@@ -1,3 +1,4 @@
+import { BasketIcon } from '@sanity/icons/Basket';
 import { DashboardIcon } from '@sanity/icons/Dashboard';
 import { HelpCircleIcon } from '@sanity/icons/HelpCircle';
 import { ImagesIcon } from '@sanity/icons/Images';
@@ -12,12 +13,14 @@ import { CategoryTool } from './categories/CategoryTool';
 import { DashboardTool } from './dashboard/DashboardTool';
 import { HelpTool } from './help/HelpTool';
 import { MediaTool } from './media/MediaTool';
+import { OrdersTool } from './orders/OrdersTool';
 import { SeoTool } from './seo/SeoTool';
 import { TranslationsTool } from './translations/TranslationsTool';
 
 /** Owner tools. Names are URL segments (/studio/<name>) and are used by the QA scripts. */
 export const ownerTools = {
   yfirlit: { name: 'yfirlit', title: 'Yfirlit', icon: DashboardIcon, component: DashboardTool },
+  pantanir: { name: 'pantanir', title: 'Pantanir', icon: BasketIcon, component: OrdersTool },
   vorur: { name: 'vorur', title: 'Vörur', icon: PackageIcon, component: CatalogTool },
   flokkar: { name: 'flokkar', title: 'Flokkar', icon: TagIcon, component: CategoryTool },
   myndasafn: { name: 'myndasafn', title: 'Myndasafn', icon: ImagesIcon, component: MediaTool },
@@ -30,7 +33,7 @@ export const ownerTools = {
 export const ADMIN_ONLY_TOOLS: ReadonlySet<string> = new Set(['vision', 'releases']);
 
 /** Navbar order: Yfirlit first so it is the landing screen. */
-export const TOOL_ORDER = ['yfirlit', 'vorur', 'flokkar', 'efni', 'myndasafn', 'thydingar', 'seo', 'forskodun', 'hjalp'] as const;
+export const TOOL_ORDER = ['yfirlit', 'pantanir', 'vorur', 'flokkar', 'efni', 'myndasafn', 'thydingar', 'seo', 'forskodun', 'hjalp'] as const;
 
 /**
  * Compose the final tool list from the plugin tools (structure "efni",

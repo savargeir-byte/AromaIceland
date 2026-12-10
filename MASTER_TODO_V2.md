@@ -161,3 +161,22 @@ Branch `feat/v3-imagery`. No merge to `main`, DNS change, production indexing (`
 | H3 | Larger product cards with real catalog photos, no decorative overlays | [x] | PROGRESS H4 |
 | S1 | Sanity authoritative for site content in production (no commit or redeploy needed; refresh ≤ 10 min, instant once V6 is fixed) | [~] | Code done on the branch; reaches the live URL with the `main` update (BLOCKERS V20) |
 | S2 | Owner approves the 40 products in Studio, then `CONTENT_SOURCE=sanity` can serve the catalog from Sanity too | [!] | BLOCKERS V8 / V13 |
+
+## M10.9 – Mobile admin experience, Sanity Studio part (2026-12-10, owner request)
+
+The owner's M10.9 list (MASTER_TODO.md does not exist in this repo; it is tracked here). Per the CMS repo's
+MASTER_TODO (AromeIce_CMS d66df21), M10.9 is mainly the customer CMS app at cms.aromaiceland.is. This row
+covers only the embedded Sanity Studio at `/studio`, which stays in use on this repo.
+
+| # | Requirement | Status | Evidence / remaining |
+|---|-------------|--------|----------------------|
+| M1 | Orders button at the top of the dashboard; red badge = unfulfilled orders; opens the orders list | [x] | Count from the CMS `GET /api/orders/summary` (`open`), opens cms.aromaiceland.is/orders. Orders are never Sanity documents (D56) |
+| M2 | Count refreshes without excessive requests | [x] | 60 s poll only while the tab is visible, plus a refetch on return to the tab after 15 s; one shared request (D57) |
+| M3 | Count in the mobile navigation | [x] | Header basket and bottom-nav "Pantanir" badge |
+| M4 | Compact header; language and sign-out in the user menu | [x] | Phone header 52 px, avatar menu (D58) |
+| M5 | Two-column stats; bottom nav Yfirlit / Pantanir / Vörur / Meira | [x] | `reports/screenshots/m10.9/` |
+| M6 | Product cards instead of tables; bulk actions in a bottom bar + sheet; filters folded | [x] | m-catalog-* shots |
+| M7 | Product editor and settings usable; Sanity's own sticky Publish bar stays above the bottom nav | [x] | m-editor-*, m-settings-* |
+| M8 | 16 px inputs (no iOS zoom), 44 px targets, no horizontal overflow at 360 / 390 / 430 | [x] | overflow 0 px on all 51 Chromium (Android emulation) shots and 18 WebKit shots |
+| M9 | Icelandic and English | [~] | Header, nav, dashboard, Pantanir, Vörur and bulk toolbar in IS/EN; Flokkar, Myndasafn, Þýðingar, SEO, Hjálp, the bulk confirm dialog and Sanity's field labels stay Icelandic |
+| M10 | Badge shows a number on the live Studio | [!] | Needs the CMS to answer `GET /api/orders/summary` with CORS for `https://aromaiceland.is` (credentials). Until then the button shows no number and opens the CMS |

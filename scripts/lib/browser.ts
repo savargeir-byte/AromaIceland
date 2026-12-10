@@ -1,4 +1,4 @@
-import { chromium, type Browser } from '@playwright/test';
+import { chromium, webkit, type Browser } from '@playwright/test';
 
 /**
  * Launch Chromium. Uses PLAYWRIGHT_CHANNEL when set (e.g. "msedge" / "chrome"),
@@ -6,6 +6,8 @@ import { chromium, type Browser } from '@playwright/test';
  * Chrome (useful on networks where the Playwright browser download is blocked).
  */
 export async function launchBrowser(): Promise<Browser> {
+  // QA_BROWSER=webkit: Safari's engine (iOS Safari checks).
+  if (process.env.QA_BROWSER === 'webkit') return webkit.launch();
   const channel = process.env.PLAYWRIGHT_CHANNEL;
   if (channel) return chromium.launch({ channel });
   try {

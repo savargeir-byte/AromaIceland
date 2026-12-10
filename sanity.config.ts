@@ -4,7 +4,7 @@
  * Sanity Studio configuration, mounted at /studio by
  * src/app/studio/[[...tool]]/page.tsx (embedded in the Next.js app).
  *
- * Customer-facing navigation (Icelandic): Yfirlit · Vörur · Flokkar · Efni · Myndasafn ·
+ * Customer-facing navigation (Icelandic): Yfirlit · Pantanir · Vörur · Flokkar · Efni · Myndasafn ·
  * Þýðingar · SEO · Forskoðun · Hjálp. Developer tools (GROQ/Vision, Releases)
  * are shown to administrators only. Native Sanity login and roles are kept.
  *
@@ -16,6 +16,7 @@ import { visionTool } from '@sanity/vision';
 import { defineConfig } from 'sanity';
 import { presentationTool } from 'sanity/presentation';
 import { structureTool } from 'sanity/structure';
+import { AdminLayout, AdminNavbar } from './src/sanity/admin/AdminLayout';
 import { StudioIcon } from './src/sanity/components/StudioIcon';
 import {
   apiVersion,
@@ -60,6 +61,9 @@ export default defineConfig({
     actions: resolveDocumentActions,
   },
   tools: (prev, { currentUser }) => composeTools(prev, currentUser),
+  // M10.9: phone shell (compact header, user menu, bottom navigation) and the
+  // Orders button with the open-order badge on every screen size.
+  studio: { components: { layout: AdminLayout, navbar: AdminNavbar } },
   plugins: [
     structureTool({ name: 'efni', title: 'Efni', icon: EditIcon, structure }),
     // Draft preview: the website is loaded in an iframe with Next.js draft mode

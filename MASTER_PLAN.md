@@ -71,6 +71,19 @@ v1 was built on `feat/website-v1`. Phase 2 (real content migration) is on
 | 2.9 | Tests | ✅ / 🟡 | See `reports/CONTENT_MIGRATION_REPORT.md` |
 | 2.10 | Report | ✅ | `reports/CONTENT_MIGRATION_REPORT.md` (verdict there) |
 
+## M10.9 – Mobile admin (2026-12-10)
+
+The Sanity Studio (`/studio`) has a phone layout:
+- compact header and bottom navigation
+- cards instead of tables
+- a bulk-action sheet
+- a user menu with IS/EN and sign-out
+
+The Studio has an Orders button whose red badge counts unfulfilled orders, read from the CMS. Orders and customer
+data stay out of this repo and out of Sanity (D56). This keeps the "Excluded: live ordering / customer data
+collection" line true for this repo. The rest of M10.9, the customer CMS app at cms.aromaiceland.is, is planned
+and built in the AromeIce_CMS repo. Details: MASTER_TODO_V2.md "M10.9", DECISIONS D56–D58.
+
 ## Next milestones (outside this session)
 
 1. Owner review of the local build (`npm run dev` → <http://localhost:3417>).

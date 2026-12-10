@@ -1,0 +1,435 @@
+{
+  "base": "http://localhost:3418",
+  "set": "mobile",
+  "takenAt": "2026-12-10T18:22:56.997Z",
+  "results": [
+    {
+      "name": "m-dashboard-360",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-dashboard-360.jpg"
+    },
+    {
+      "name": "m-dashboard-tall-360",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-dashboard-tall-360.jpg"
+    },
+    {
+      "name": "m-orders-360",
+      "url": "/studio/pantanir",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-orders-360.jpg"
+    },
+    {
+      "name": "m-catalog-360",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-360.jpg"
+    },
+    {
+      "name": "m-catalog-selected-360",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-selected-360.jpg"
+    },
+    {
+      "name": "m-catalog-actions-360",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-actions-360.jpg"
+    },
+    {
+      "name": "m-catalog-filters-360",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-filters-360.jpg"
+    },
+    {
+      "name": "m-more-360",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-more-360.jpg"
+    },
+    {
+      "name": "m-user-menu-360",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-user-menu-360.jpg"
+    },
+    {
+      "name": "m-editor-360",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://loc"
+      ],
+      "file": "reports/screenshots/m10.9/m-editor-360.jpg"
+    },
+    {
+      "name": "m-editor-pricing-360",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://loc"
+      ],
+      "file": "reports/screenshots/m10.9/m-editor-pricing-360.jpg"
+    },
+    {
+      "name": "m-settings-360",
+      "url": "/studio/efni/siteSettings",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.siteSettings')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://localhost:341"
+      ],
+      "file": "reports/screenshots/m10.9/m-settings-360.jpg"
+    },
+    {
+      "name": "m-categories-360",
+      "url": "/studio/flokkar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-categories-360.jpg"
+    },
+    {
+      "name": "m-media-360",
+      "url": "/studio/myndasafn",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-media-360.jpg"
+    },
+    {
+      "name": "m-dashboard-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-dashboard-390.jpg"
+    },
+    {
+      "name": "m-dashboard-tall-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-dashboard-tall-390.jpg"
+    },
+    {
+      "name": "m-orders-390",
+      "url": "/studio/pantanir",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-orders-390.jpg"
+    },
+    {
+      "name": "m-catalog-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-390.jpg"
+    },
+    {
+      "name": "m-catalog-selected-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-selected-390.jpg"
+    },
+    {
+      "name": "m-catalog-actions-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-actions-390.jpg"
+    },
+    {
+      "name": "m-catalog-filters-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-filters-390.jpg"
+    },
+    {
+      "name": "m-more-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-more-390.jpg"
+    },
+    {
+      "name": "m-user-menu-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-user-menu-390.jpg"
+    },
+    {
+      "name": "m-editor-390",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://loc"
+      ],
+      "file": "reports/screenshots/m10.9/m-editor-390.jpg"
+    },
+    {
+      "name": "m-editor-pricing-390",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://loc"
+      ],
+      "file": "reports/screenshots/m10.9/m-editor-pricing-390.jpg"
+    },
+    {
+      "name": "m-settings-390",
+      "url": "/studio/efni/siteSettings",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.siteSettings')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://localhost:341"
+      ],
+      "file": "reports/screenshots/m10.9/m-settings-390.jpg"
+    },
+    {
+      "name": "m-categories-390",
+      "url": "/studio/flokkar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-categories-390.jpg"
+    },
+    {
+      "name": "m-media-390",
+      "url": "/studio/myndasafn",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-media-390.jpg"
+    },
+    {
+      "name": "m-dashboard-430",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-dashboard-430.jpg"
+    },
+    {
+      "name": "m-dashboard-tall-430",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-dashboard-tall-430.jpg"
+    },
+    {
+      "name": "m-orders-430",
+      "url": "/studio/pantanir",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-orders-430.jpg"
+    },
+    {
+      "name": "m-catalog-430",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-430.jpg"
+    },
+    {
+      "name": "m-catalog-selected-430",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-selected-430.jpg"
+    },
+    {
+      "name": "m-catalog-actions-430",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-actions-430.jpg"
+    },
+    {
+      "name": "m-catalog-filters-430",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-filters-430.jpg"
+    },
+    {
+      "name": "m-more-430",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-more-430.jpg"
+    },
+    {
+      "name": "m-user-menu-430",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-user-menu-430.jpg"
+    },
+    {
+      "name": "m-editor-430",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://loc"
+      ],
+      "file": "reports/screenshots/m10.9/m-editor-430.jpg"
+    },
+    {
+      "name": "m-editor-pricing-430",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://loc"
+      ],
+      "file": "reports/screenshots/m10.9/m-editor-pricing-430.jpg"
+    },
+    {
+      "name": "m-settings-430",
+      "url": "/studio/efni/siteSettings",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.siteSettings')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://localhost:341"
+      ],
+      "file": "reports/screenshots/m10.9/m-settings-430.jpg"
+    },
+    {
+      "name": "m-categories-430",
+      "url": "/studio/flokkar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-categories-430.jpg"
+    },
+    {
+      "name": "m-media-430",
+      "url": "/studio/myndasafn",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-media-430.jpg"
+    },
+    {
+      "name": "m-orders-tab-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-orders-tab-390.jpg"
+    },
+    {
+      "name": "m-dashboard-en-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-dashboard-en-390.jpg"
+    },
+    {
+      "name": "m-orders-en-390",
+      "url": "/studio/pantanir",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-orders-en-390.jpg"
+    },
+    {
+      "name": "m-catalog-en-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/m-catalog-en-390.jpg"
+    },
+    {
+      "name": "d-dashboard",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/d-dashboard.jpg"
+    },
+    {
+      "name": "d-orders",
+      "url": "/studio/pantanir",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/d-orders.jpg"
+    },
+    {
+      "name": "d-catalog-table",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/d-catalog-table.jpg"
+    },
+    {
+      "name": "d-catalog-selected",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9/d-catalog-selected.jpg"
+    },
+    {
+      "name": "d-editor",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: Cannot read properties of undefined (reading 'drafts.product-prufa-handkrem')\n    at http://localhost:3418/_next/static/chunks/1idlhn7ste52w.js:1:78180\n    at Array.filter (<anonymous>)\n    at e8 (http://loc"
+      ],
+      "file": "reports/screenshots/m10.9/d-editor.jpg"
+    }
+  ]
+}

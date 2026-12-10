@@ -3,6 +3,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { hostMatcherValue, indexingDecision, NOINDEX_HEADER_VALUE } from './src/lib/seo-indexing';
+import { CMS_URL } from './src/sanity/lib/orders';
 
 const isDev = process.env.NODE_ENV !== 'production';
 const siteEnv = process.env.NEXT_PUBLIC_SITE_ENV ?? 'development';
@@ -56,7 +57,8 @@ function studioCsp(): string {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https://cdn.sanity.io https://*.sanity.io https://lh3.googleusercontent.com https://*.gravatar.com",
     "font-src 'self' data: https://design-system-static.sanity.io",
-    "connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.api.sanity.io wss://*.api.sanity.io https://sanity-cdn.com https://*.sanity-cdn.com",
+    // CMS_URL: open-order count for the Orders badge (orders live only in the CMS, M10.9).
+    `connect-src 'self' https://*.sanity.io wss://*.sanity.io https://*.api.sanity.io wss://*.api.sanity.io https://sanity-cdn.com https://*.sanity-cdn.com ${CMS_URL}`,
     "frame-src 'self' https://*.sanity.io",
     "frame-ancestors 'self'",
     "object-src 'none'",

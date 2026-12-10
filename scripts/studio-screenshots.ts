@@ -64,7 +64,13 @@ const MOBILE = { width: 390, height: 844 };
 /** Tall viewports for tools whose content scrolls inside the Studio (full-page screenshots cannot see it). */
 const DESKTOP_TALL = { width: 1440, height: 1900 };
 const MOBILE_TALL = { width: 390, height: 2600 };
-const MOCK_SETS = new Set(['mock', 'bulk']);
+const MOCK_SETS = new Set(['mock', 'bulk', 'mobile']);
+/** M10.9 phone widths: small Android, iPhone 12-15, large phones. */
+const PHONES = [
+  { tag: '360', width: 360, height: 780 },
+  { tag: '390', width: 390, height: 844 },
+  { tag: '430', width: 430, height: 932 },
+];
 
 /** Click a visible button/link by its accessible name (navigation only). */
 const clickByName = (name: string | RegExp, role: 'button' | 'link' | 'tab' = 'button', nth = 0) => async (page: Page) => {
@@ -91,6 +97,17 @@ const clickInDialog = (name: string | RegExp) => async (page: Page) => {
 };
 const SELECT_PAGE = clickByName(/^Velja allar \(\d+\)$/);
 const SELECT_MATCHING = clickByName(/^Velja allar sem passa/);
+/** Phones: the shortcut reads "Allar sem passa (n)". */
+const SELECT_MATCHING_PHONE = clickByName(/^Allar sem passa/);
+const clickTestId = (id: string) => async (page: Page) => {
+  const target = page.getByTestId(id).first();
+  if (await target.count()) {
+    await target.click();
+    await page.waitForTimeout(2500);
+  }
+};
+/** Switch the admin language to English through the user menu (phones). */
+const TO_ENGLISH = steps(clickTestId('user-menu-button'), clickByName('English', 'button'));
 const PRODUCT_EDITOR = '/studio/intent/edit/id=product-prufa-handkrem;type=product/';
 
 const SETS: Record<string, Shot[]> = {
@@ -164,10 +181,9 @@ const SETS: Record<string, Shot[]> = {
     { name: 'bulk-catalog-grid-desktop', path: '/studio/vorur', ...DESKTOP_TALL, settle: SELECT_PAGE },
     { name: 'bulk-catalog-grid-mobile', path: '/studio/vorur', ...MOBILE_TALL, settle: SELECT_PAGE },
     { name: 'bulk-catalog-table-desktop', path: '/studio/vorur', ...DESKTOP_TALL, settle: steps(clickByName('Sýna sem töflu'), SELECT_PAGE) },
-    { name: 'bulk-catalog-table-mobile', path: '/studio/vorur', ...MOBILE, settle: steps(clickByName('Sýna sem töflu'), SELECT_PAGE) },
     { name: 'bulk-catalog-filters-desktop', path: '/studio/vorur?drafts=1', ...DESKTOP },
     { name: 'bulk-confirm-publish-desktop', path: '/studio/vorur', ...DESKTOP, settle: steps(SELECT_MATCHING, clickByName(/^Birta valdar/)) },
-    { name: 'bulk-confirm-publish-mobile', path: '/studio/vorur', ...MOBILE, settle: steps(SELECT_MATCHING, clickByName(/^Birta valdar/)) },
+    { name: 'bulk-confirm-publish-mobile', path: '/studio/vorur', ...MOBILE, settle: steps(SELECT_MATCHING_PHONE, clickTestId('mobile-bulk-actions'), clickByName(/^Birta valdar/)) },
     {
       name: 'bulk-confirm-category-desktop',
       path: '/studio/vorur',
@@ -185,7 +201,7 @@ const SETS: Record<string, Shot[]> = {
       name: 'bulk-results-mobile',
       path: '/studio/vorur',
       ...MOBILE,
-      settle: steps(SELECT_MATCHING, clickByName(/^Merkja uppselda/), clickInDialog(/^Merkja uppselda \d/)),
+      settle: steps(SELECT_MATCHING_PHONE, clickTestId('mobile-bulk-actions'), clickByName(/^Merkja uppselda/), clickInDialog(/^Merkja uppselda \d/)),
     },
     { name: 'bulk-categories-desktop', path: '/studio/flokkar', ...DESKTOP_TALL },
     { name: 'bulk-categories-mobile', path: '/studio/flokkar', ...MOBILE_TALL },
@@ -196,6 +212,34 @@ const SETS: Record<string, Shot[]> = {
     { name: 'bulk-editor-pricing-desktop', path: PRODUCT_EDITOR, ...DESKTOP_TALL, settle: openGroup('Verð og lagerstaða') },
     { name: 'bulk-editor-pricing-mobile', path: PRODUCT_EDITOR, ...MOBILE_TALL, settle: openGroup('Verð og lagerstaða') },
     { name: 'bulk-editor-review-desktop', path: PRODUCT_EDITOR, ...DESKTOP_TALL, settle: openGroup('Birting og yfirferð') },
+  ],
+  // M10.9 mobile admin: every key screen at 360 / 390 / 430 px, plus desktop regressions.
+  mobile: [
+    ...PHONES.flatMap((d): Shot[] => [
+      { name: `m-dashboard-${d.tag}`, path: '/studio', ...d },
+      { name: `m-dashboard-tall-${d.tag}`, path: '/studio', width: d.width, height: 2400 },
+      { name: `m-orders-${d.tag}`, path: '/studio/pantanir', ...d },
+      { name: `m-catalog-${d.tag}`, path: '/studio/vorur', ...d },
+      { name: `m-catalog-selected-${d.tag}`, path: '/studio/vorur', ...d, settle: SELECT_MATCHING_PHONE },
+      { name: `m-catalog-actions-${d.tag}`, path: '/studio/vorur', ...d, settle: steps(SELECT_MATCHING_PHONE, clickTestId('mobile-bulk-actions')) },
+      { name: `m-catalog-filters-${d.tag}`, path: '/studio/vorur', ...d, settle: clickByName(/^Síur/) },
+      { name: `m-more-${d.tag}`, path: '/studio', ...d, settle: clickTestId('bottom-nav-more') },
+      { name: `m-user-menu-${d.tag}`, path: '/studio', ...d, settle: clickTestId('user-menu-button') },
+      { name: `m-editor-${d.tag}`, path: PRODUCT_EDITOR, ...d },
+      { name: `m-editor-pricing-${d.tag}`, path: PRODUCT_EDITOR, ...d, settle: openGroup('Verð og lagerstaða') },
+      { name: `m-settings-${d.tag}`, path: '/studio/efni/siteSettings', ...d },
+      { name: `m-categories-${d.tag}`, path: '/studio/flokkar', ...d },
+      { name: `m-media-${d.tag}`, path: '/studio/myndasafn', ...d },
+    ]),
+    { name: 'm-orders-tab-390', path: '/studio/vorur', ...MOBILE, settle: clickTestId('bottom-nav-pantanir') },
+    { name: 'm-dashboard-en-390', path: '/studio', ...MOBILE_TALL, settle: TO_ENGLISH },
+    { name: 'm-orders-en-390', path: '/studio/pantanir', ...MOBILE, settle: TO_ENGLISH },
+    { name: 'm-catalog-en-390', path: '/studio/vorur', ...MOBILE, settle: steps(TO_ENGLISH, clickByName(/^All matching/)) },
+    { name: 'd-dashboard', path: '/studio', ...DESKTOP_TALL },
+    { name: 'd-orders', path: '/studio/pantanir', ...DESKTOP },
+    { name: 'd-catalog-table', path: '/studio/vorur', ...DESKTOP_TALL, settle: steps(clickByName('Sýna sem töflu'), SELECT_PAGE) },
+    { name: 'd-catalog-selected', path: '/studio/vorur', ...DESKTOP, settle: SELECT_MATCHING },
+    { name: 'd-editor', path: PRODUCT_EDITOR, ...DESKTOP },
   ],
   // Opening Presentation (Forskoðun) makes Sanity create a short-lived
   // `sanity.previewUrlSecret` document for draft mode. Kept out of the default
@@ -208,14 +252,17 @@ async function main() {
   const shots = SETS[SET]?.filter((s) => !only || s.name.includes(only));
   if (!shots) throw new Error(`Unknown --set ${SET}. Use one of: ${Object.keys(SETS).join(', ')}`);
   const offline = MOCK_SETS.has(SET) && !TOKEN;
-  if (SET === 'bulk' && TOKEN) throw new Error('--set bulk runs only as an offline mock session: unset STUDIO_QA_TOKEN.');
+  if ((SET === 'bulk' || SET === 'mobile') && TOKEN) throw new Error(`--set ${SET} runs only as an offline mock session: unset STUDIO_QA_TOKEN.`);
   if (!TOKEN && !offline) console.warn('STUDIO_QA_TOKEN not set: only the login screen will be captured.');
   if (offline) console.log('Offline mock session: no request reaches Sanity; fixtures only.');
   mkdirSync(OUT, { recursive: true });
   const browser = await launchBrowser();
   const results: { name: string; url: string; signedIn: boolean; overflowPx: number; errors: string[]; file: string }[] = [];
   for (const s of shots) {
-    const context = await browser.newContext({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: 1 });
+    // Phone widths get touch (and Chromium's mobile emulation, as on Android Chrome).
+    const phone = s.width < 600;
+    const mobileEmulation = phone ? { hasTouch: true, isMobile: process.env.QA_BROWSER !== 'webkit' } : {};
+    const context = await browser.newContext({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: 1, ...mobileEmulation });
     const sessionToken = offline ? MOCK_SESSION_TOKEN : TOKEN;
     if (sessionToken) {
       await context.addInitScript(
@@ -676,6 +723,15 @@ async function installMockSession(page: Page) {
     unhandled.add(`${req.method()} ${p}`);
     return route.fulfill(json({}));
   });
+  // CMS open-order summary (M10.9 badge): 3 orders need fulfilment.
+  await page.route(/\/api\/orders\/summary$/, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'access-control-allow-origin': new URL(BASE).origin, 'access-control-allow-credentials': 'true' },
+      body: JSON.stringify({ counts: { new: 1, confirmed: 1, packed: 0, shipped: 1, delivered: 4, cancelled: 1, 'refunded-manual': 0 }, open: 3 }),
+    }),
+  );
   // Website routes the bulk tools call: answered locally (the real server routes are never hit).
   await page.route(/\/api\/studio-revalidate$/, (route) => route.fulfill(json({ revalidated: true, tags: ['product', 'category'] })));
   await page.route(/\/api\/approval$/, (route) => route.fulfill(json({ error: 'mock' }, 503)));

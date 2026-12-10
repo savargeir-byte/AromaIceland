@@ -29,6 +29,7 @@ import type { CategoryInfo } from '../../lib/category-admin';
 import { buildCategoryTree } from '../../lib/category-admin';
 import type { CatalogItem } from '../../lib/content-health';
 import { LEGAL_EXCLUSION_REASON } from '../../lib/legal-exclusions';
+import { useAdminLocale, useT } from '../../admin/i18n';
 import { MIDNIGHT_STEEL as C } from '../../theme';
 
 /** Approvals are signed by the deployment that serves this Studio (its APPROVAL_SIGNING_SECRET). */
@@ -53,12 +54,134 @@ const ICONS: Record<ToolbarAction, ComponentType> = {
 const GROUPS: { title: string; actions: ToolbarAction[] }[] = [
   { title: 'Birting', actions: ['publish', 'approve', 'unpublish'] },
   { title: 'Á vefnum', actions: ['hide', 'show', 'archive', 'restore'] },
-  { title: 'Framboð og flokkar', actions: ['markSoldOut', 'markInStock', 'category'] },
+  {
+    title: 'Framboð og flokkar',
+    actions: ['markSoldOut', 'markInStock', 'category'],
+  },
 ];
 
 /* -------------------------------------------------------------------------- */
 /* Toolbar                                                                     */
 /* -------------------------------------------------------------------------- */
+
+const GROUP_TITLES_EN: Record<string, string> = {
+  Birting: 'Publishing',
+  'Á vefnum': 'On the site',
+  'Framboð og flokkar': 'Stock and categories',
+};
+const ACTION_LABELS_EN: Partial<Record<BulkActionId, string>> = {
+  publish: 'Publish selected',
+  approve: 'Approve selected',
+  unpublish: 'Unpublish selected',
+  archive: 'Archive selected',
+  restore: 'Restore selected',
+  markSoldOut: 'Mark sold out',
+  markInStock: 'Mark in stock',
+  hide: 'Hide selected',
+  show: 'Show selected',
+};
+
+/**
+ * The action buttons, grouped. `stacked` (phones): full-width buttons with the
+ * plan summary written under each one, since a tooltip cannot be hovered on touch.
+ */
+function ActionGroups({
+  selected,
+  isAdmin,
+  onAction,
+  stacked,
+}: {
+  selected: CatalogItem[];
+  isAdmin: boolean;
+  onAction: (action: ToolbarAction) => void;
+  stacked?: boolean;
+}) {
+  const t = useT();
+  const { locale } = useAdminLocale();
+  const ctx: BulkContext = { isAdmin };
+  const labelOf = (a: BulkActionId) => (locale === 'en' && ACTION_LABELS_EN[a]) || BULK_ACTIONS[a].label;
+  return (
+    <Flex gap={4} wrap="wrap" direction={stacked ? 'column' : 'row'}>
+      {GROUPS.map((g) => (
+        <Stack key={g.title} gap={2} role="group" aria-label={g.title}>
+          <Text
+            size={0}
+            weight="semibold"
+            style={{
+              color: C.silverStrong,
+              textTransform: 'uppercase',
+              letterSpacing: '0.06em',
+            }}
+          >
+            {locale === 'en' ? GROUP_TITLES_EN[g.title] : g.title}
+          </Text>
+          <Flex gap={2} wrap="wrap" direction={stacked ? 'column' : 'row'}>
+            {g.actions
+              .filter((a) => a !== 'approve' || isAdmin)
+              .map((a) => {
+                if (a === 'category') {
+                  return (
+                    <Button
+                      key={a}
+                      icon={ICONS[a]}
+                      text={t('Breyta flokki', 'Change category')}
+                      mode="ghost"
+                      fontSize={stacked ? 2 : 1}
+                      padding={3}
+                      justify={stacked ? 'flex-start' : undefined}
+                      onClick={() => onAction(a)}
+                    />
+                  );
+                }
+                const plan = planBulk(a, selected, ctx);
+                const meta = BULK_ACTIONS[a];
+                const label = `${labelOf(a)} (${plan.eligible.length})`;
+                const button = (
+                  <Button
+                    icon={ICONS[a]}
+                    text={label}
+                    tone={plan.eligible.length ? (meta.tone === 'default' ? undefined : meta.tone) : undefined}
+                    mode={plan.eligible.length ? 'ghost' : 'bleed'}
+                    fontSize={stacked ? 2 : 1}
+                    padding={3}
+                    justify={stacked ? 'flex-start' : undefined}
+                    aria-label={`${labelOf(a)}: ${planSummary(plan)}`}
+                    onClick={() => onAction(a)}
+                  />
+                );
+                if (stacked) {
+                  return (
+                    <Stack key={a} gap={2}>
+                      {button}
+                      <Box paddingX={2}>
+                        <Text size={0} muted>
+                          {planSummary(plan)}
+                        </Text>
+                      </Box>
+                    </Stack>
+                  );
+                }
+                return (
+                  <Tooltip
+                    key={a}
+                    portal
+                    placement="top"
+                    content={
+                      <Box padding={2} style={{ maxWidth: 320 }}>
+                        <Text size={1}>{planSummary(plan)}</Text>
+                      </Box>
+                    }
+                  >
+                    {button}
+                  </Tooltip>
+                );
+              })}
+          </Flex>
+        </Stack>
+      ))}
+    </Flex>
+  );
+}
 
 export function BulkToolbar({
   selected,
@@ -70,6 +193,7 @@ export function BulkToolbar({
   onSelectAllMatching,
   onClear,
   onAction,
+  compact,
 }: {
   selected: CatalogItem[];
   pageCount: number;
@@ -80,12 +204,100 @@ export function BulkToolbar({
   onSelectAllMatching: () => void;
   onClear: () => void;
   onAction: (action: ToolbarAction) => void;
+  /** Phones: selection shortcuts inline, and a bar pinned to the bottom with one "Aðgerðir" button. */
+  compact?: boolean;
 }) {
+  const t = useT();
   const n = selected.length;
-  const ctx: BulkContext = { isAdmin };
+  const [sheet, setSheet] = useState(false);
+  const selectedText = n === 1 ? t('1 vara valin', '1 product selected') : t(`${n} vörur valdar`, `${n} products selected`);
+  const selectPageText = pageAllSelected ? t('Allar á síðunni valdar', 'All on page selected') : t(`Velja allar (${pageCount})`, `Select all (${pageCount})`);
+  const selectMatchingText = compact
+    ? t(`Allar sem passa (${matchingCount})`, `All matching (${matchingCount})`)
+    : t(`Velja allar sem passa við síur (${matchingCount})`, `Select all matching filters (${matchingCount})`);
+
+  const shortcuts = (
+    <Flex gap={2} wrap="wrap">
+      <Button text={selectPageText} mode="ghost" fontSize={1} padding={3} disabled={pageCount === 0 || pageAllSelected} onClick={onSelectPage} />
+      <Button
+        text={selectMatchingText}
+        mode="ghost"
+        fontSize={1}
+        padding={3}
+        disabled={matchingCount === 0 || n === matchingCount}
+        onClick={onSelectAllMatching}
+      />
+      {compact ? null : <Button text={t('Hreinsa val', 'Clear selection')} mode="bleed" fontSize={1} padding={3} disabled={n === 0} onClick={onClear} />}
+    </Flex>
+  );
+
+  if (compact) {
+    return (
+      <>
+        <Card
+          padding={3}
+          radius={3}
+          style={{ background: C.card, border: `1px solid ${C.borderStrong}` }}
+          role="region"
+          aria-label={t('Fjöldaaðgerðir', 'Bulk actions')}
+        >
+          <Stack gap={3}>
+            <Text size={1} muted>
+              {t('Hakaðu við vörur til að breyta mörgum í einu.', 'Tick products to change several at once.')}
+            </Text>
+            {shortcuts}
+          </Stack>
+        </Card>
+        {n ? (
+          // Pinned to the bottom of the scrolling list, above the bottom navigation.
+          <Card
+            data-testid="mobile-bulkbar"
+            padding={2}
+            radius={3}
+            shadow={3}
+            style={{
+              position: 'fixed',
+              left: 12,
+              right: 12,
+              bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
+              zIndex: 150,
+              background: C.midnight,
+              border: '1px solid rgba(143,184,222,0.55)',
+            }}
+          >
+            <Flex align="center" gap={2}>
+              <Button icon={CloseCircleIcon} mode="bleed" padding={3} aria-label={t('Hreinsa val', 'Clear selection')} onClick={onClear} />
+              <Box flex={1} style={{ minWidth: 0 }}>
+                <Text size={1} weight="semibold" textOverflow="ellipsis" aria-live="polite">
+                  {selectedText}
+                </Text>
+              </Box>
+              <Button text={t('Aðgerðir', 'Actions')} tone="primary" padding={3} onClick={() => setSheet(true)} data-testid="mobile-bulk-actions" />
+            </Flex>
+          </Card>
+        ) : null}
+        {sheet && n ? (
+          <Dialog id="bulk-actions-sheet" header={selectedText} onClose={() => setSheet(false)} onClickOutside={() => setSheet(false)} width={1}>
+            <Box padding={4}>
+              <ActionGroups
+                selected={selected}
+                isAdmin={isAdmin}
+                stacked
+                onAction={(a) => {
+                  setSheet(false);
+                  onAction(a);
+                }}
+              />
+            </Box>
+          </Dialog>
+        ) : null}
+      </>
+    );
+  }
+
   return (
     <>
-      {/* Sticky only on wide screens: on a phone the bar would cover most of the list. */}
+      {/* Sticky only on wide screens: phones use the compact bar instead. */}
       <style>{'.aroma-bulkbar{position:static}@media (min-width:900px){.aroma-bulkbar{position:sticky!important;top:0}}'}</style>
       <Card
         className="aroma-bulkbar"
@@ -93,7 +305,7 @@ export function BulkToolbar({
         radius={3}
         shadow={n ? 2 : 0}
         role="region"
-        aria-label="Fjöldaaðgerðir"
+        aria-label={t('Fjöldaaðgerðir', 'Bulk actions')}
         style={{
           zIndex: 5,
           background: n ? C.midnight : C.card,
@@ -103,76 +315,11 @@ export function BulkToolbar({
         <Stack gap={3}>
           <Flex gap={2} align="center" wrap="wrap" justify="space-between">
             <Text size={1} weight="semibold" aria-live="polite">
-              {n ? `${n} ${n === 1 ? 'vara valin' : 'vörur valdar'}` : 'Hakaðu við vörur til að breyta mörgum í einu'}
+              {n ? selectedText : t('Hakaðu við vörur til að breyta mörgum í einu', 'Tick products to change several at once')}
             </Text>
-            <Flex gap={2} wrap="wrap">
-              <Button
-                text={pageAllSelected ? 'Allar á síðunni valdar' : `Velja allar (${pageCount})`}
-                mode="ghost"
-                fontSize={1}
-                padding={3}
-                disabled={pageCount === 0 || pageAllSelected}
-                onClick={onSelectPage}
-              />
-              <Button
-                text={`Velja allar sem passa við síur (${matchingCount})`}
-                mode="ghost"
-                fontSize={1}
-                padding={3}
-                disabled={matchingCount === 0 || n === matchingCount}
-                onClick={onSelectAllMatching}
-              />
-              <Button text="Hreinsa val" mode="bleed" fontSize={1} padding={3} disabled={n === 0} onClick={onClear} />
-            </Flex>
+            {shortcuts}
           </Flex>
-          {n ? (
-            <Flex gap={4} wrap="wrap">
-              {GROUPS.map((g) => (
-                <Stack key={g.title} gap={2} role="group" aria-label={g.title}>
-                  <Text size={0} weight="semibold" style={{ color: C.silverStrong, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
-                    {g.title}
-                  </Text>
-                  <Flex gap={2} wrap="wrap">
-                    {g.actions
-                      .filter((a) => a !== 'approve' || isAdmin)
-                      .map((a) => {
-                        if (a === 'category') {
-                          return (
-                            <Button key={a} icon={ICONS[a]} text="Breyta flokki" mode="ghost" fontSize={1} padding={3} onClick={() => onAction(a)} />
-                          );
-                        }
-                        const plan = planBulk(a, selected, ctx);
-                        const meta = BULK_ACTIONS[a];
-                        const label = `${meta.label} (${plan.eligible.length})`;
-                        return (
-                          <Tooltip
-                            key={a}
-                            portal
-                            placement="top"
-                            content={
-                              <Box padding={2} style={{ maxWidth: 320 }}>
-                                <Text size={1}>{planSummary(plan)}</Text>
-                              </Box>
-                            }
-                          >
-                            <Button
-                              icon={ICONS[a]}
-                              text={label}
-                              tone={plan.eligible.length ? (meta.tone === 'default' ? undefined : meta.tone) : undefined}
-                              mode={plan.eligible.length ? 'ghost' : 'bleed'}
-                              fontSize={1}
-                              padding={3}
-                              aria-label={`${meta.label}: ${planSummary(plan)}`}
-                              onClick={() => onAction(a)}
-                            />
-                          </Tooltip>
-                        );
-                      })}
-                  </Flex>
-                </Stack>
-              ))}
-            </Flex>
-          ) : null}
+          {n ? <ActionGroups selected={selected} isAdmin={isAdmin} onAction={onAction} /> : null}
         </Stack>
       </Card>
     </>
@@ -185,8 +332,16 @@ export function BulkToolbar({
 
 type Phase = 'confirm' | 'running' | 'done';
 
-const STATUS_TONE = { succeeded: 'positive', skipped: 'default', failed: 'critical' } as const;
-const STATUS_LABEL = { succeeded: 'Tókst', skipped: 'Sleppt', failed: 'Mistókst' } as const;
+const STATUS_TONE = {
+  succeeded: 'positive',
+  skipped: 'default',
+  failed: 'critical',
+} as const;
+const STATUS_LABEL = {
+  succeeded: 'Tókst',
+  skipped: 'Sleppt',
+  failed: 'Mistókst',
+} as const;
 
 export function BulkDialog({
   action,
@@ -214,7 +369,18 @@ export function BulkDialog({
   const bulkAction: BulkActionId = action === 'category' ? categoryMode : action;
   const category = categories.find((c) => c.id === categoryId);
   const ctx: BulkContext = useMemo(
-    () => ({ isAdmin, ...(category ? { category: { id: category.id, title: category.title, draftOnly: category.publication === 'draft' } } : {}) }),
+    () => ({
+      isAdmin,
+      ...(category
+        ? {
+            category: {
+              id: category.id,
+              title: category.title,
+              draftOnly: category.publication === 'draft',
+            },
+          }
+        : {}),
+    }),
     [isAdmin, category],
   );
   const plan = useMemo(() => planBulk(bulkAction, selected, ctx), [bulkAction, selected, ctx]);
@@ -283,7 +449,9 @@ export function BulkDialog({
         <Stack gap={4}>
           {phase === 'confirm' ? (
             <>
-              {action === 'category' ? <CategoryChooser categories={categories} mode={categoryMode} onMode={setCategoryMode} value={categoryId} onChange={setCategoryId} /> : null}
+              {action === 'category' ? (
+                <CategoryChooser categories={categories} mode={categoryMode} onMode={setCategoryMode} value={categoryId} onChange={setCategoryId} />
+              ) : null}
               <Text size={1} style={{ color: C.silverStrong, lineHeight: 1.6 }}>
                 {meta.explain}
               </Text>
@@ -320,13 +488,24 @@ export function BulkDialog({
                 aria-valuemax={total}
                 aria-valuenow={done}
                 aria-label="Framvinda"
-                style={{ height: 8, borderRadius: 999, background: C.surface, border: `1px solid ${C.borderStrong}`, overflow: 'hidden' }}
+                style={{
+                  height: 8,
+                  borderRadius: 999,
+                  background: C.surface,
+                  border: `1px solid ${C.borderStrong}`,
+                  overflow: 'hidden',
+                }}
               >
-                <Box style={{ width: `${pct}%`, height: '100%', background: summary?.failed ? '#FBBF24' : C.accentSteel, transition: 'width 200ms ease' }} />
+                <Box
+                  style={{
+                    width: `${pct}%`,
+                    height: '100%',
+                    background: summary?.failed ? '#FBBF24' : C.accentSteel,
+                    transition: 'width 200ms ease',
+                  }}
+                />
               </Box>
-              {summary?.revalidation ? (
-                <Notice tone={summary.revalidation.ok ? 'positive' : 'caution'}>{summary.revalidation.message}</Notice>
-              ) : null}
+              {summary?.revalidation ? <Notice tone={summary.revalidation.ok ? 'positive' : 'caution'}>{summary.revalidation.message}</Notice> : null}
               <ResultList results={results} />
             </Stack>
           ) : null}
@@ -394,8 +573,12 @@ function ApprovalWarning({ action, plan }: { action: BulkActionId; plan: ReturnT
     return (
       <Notice tone="caution" icon>
         <strong>Breyting á flokkum ógildir samþykki.</strong> Flokkar eru hluti af undirrituðu samþykki vöru.
-        {now ? ` ${now} samþykkt${now === 1 ? ' vara hverfur' : 'ar vörur hverfa'} af vefnum strax og ${now === 1 ? 'birtist' : 'birtast'} aftur þegar stjórnandi samþykkir aftur.` : ''}
-        {onPublish ? ` ${onPublish} ${onPublish === 1 ? 'vara er' : 'vörur eru'} með óbirtar breytingar: breytingin fer í drögin og samþykkið fellur úr gildi þegar þau eru birt.` : ''}
+        {now
+          ? ` ${now} samþykkt${now === 1 ? ' vara hverfur' : 'ar vörur hverfa'} af vefnum strax og ${now === 1 ? 'birtist' : 'birtast'} aftur þegar stjórnandi samþykkir aftur.`
+          : ''}
+        {onPublish
+          ? ` ${onPublish} ${onPublish === 1 ? 'vara er' : 'vörur eru'} með óbirtar breytingar: breytingin fer í drögin og samþykkið fellur úr gildi þegar þau eru birt.`
+          : ''}
         {!now && !onPublish ? ' Engin valinna vara er samþykkt núna, svo ekkert hverfur af vefnum.' : ''}
       </Notice>
     );
@@ -403,8 +586,11 @@ function ApprovalWarning({ action, plan }: { action: BulkActionId; plan: ReturnT
   if (action === 'publish' && now) {
     return (
       <Notice tone="caution" icon>
-        <strong>{now} samþykkt{now === 1 ? ' vara er' : 'ar vörur eru'} með breytt efni.</strong> Við birtingu fellur samþykkið úr gildi ef texti, verð,
-        myndir, flokkar eða SEO breyttust – varan hverfur þá af vefnum þar til stjórnandi samþykkir hana aftur.
+        <strong>
+          {now} samþykkt{now === 1 ? ' vara er' : 'ar vörur eru'} með breytt efni.
+        </strong>{' '}
+        Við birtingu fellur samþykkið úr gildi ef texti, verð, myndir, flokkar eða SEO breyttust – varan hverfur þá af vefnum þar til stjórnandi samþykkir hana
+        aftur.
       </Notice>
     );
   }
@@ -471,7 +657,12 @@ function ResultList({ results }: { results: BulkItemResult[] }) {
       <Stack gap={1}>
         {sorted.map((r, i) => (
           <Flex key={`${r.id}-${i}`} role="listitem" gap={3} align="center" padding={2} style={{ borderBottom: `1px solid ${C.border}` }}>
-            <Text size={1} style={{ color: r.status === 'succeeded' ? '#4ADE80' : r.status === 'failed' ? '#F87171' : C.silver }}>
+            <Text
+              size={1}
+              style={{
+                color: r.status === 'succeeded' ? '#4ADE80' : r.status === 'failed' ? '#F87171' : C.silver,
+              }}
+            >
               {r.status === 'succeeded' ? <CheckmarkCircleIcon /> : r.status === 'failed' ? <CloseCircleIcon /> : <WarningOutlineIcon />}
             </Text>
             <Box flex={1} style={{ minWidth: 0 }}>
@@ -496,7 +687,16 @@ function ResultList({ results }: { results: BulkItemResult[] }) {
 
 function CountPill({ label, value, tone }: { label: string; value: number; tone: 'positive' | 'caution' | 'default' }) {
   return (
-    <Flex align="center" gap={2} style={{ background: C.surface, border: `1px solid ${C.borderStrong}`, borderRadius: 999, padding: '4px 4px 4px 12px' }}>
+    <Flex
+      align="center"
+      gap={2}
+      style={{
+        background: C.surface,
+        border: `1px solid ${C.borderStrong}`,
+        borderRadius: 999,
+        padding: '4px 4px 4px 12px',
+      }}
+    >
       <Text size={1} style={{ color: C.silverStrong }}>
         {label}
       </Text>

@@ -1,0 +1,159 @@
+{
+  "base": "http://localhost:3418",
+  "set": "mobile",
+  "takenAt": "2026-12-10T18:30:44.819Z",
+  "results": [
+    {
+      "name": "m-dashboard-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-dashboard-390.jpg"
+    },
+    {
+      "name": "m-dashboard-tall-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-dashboard-tall-390.jpg"
+    },
+    {
+      "name": "m-orders-390",
+      "url": "/studio/pantanir",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-orders-390.jpg"
+    },
+    {
+      "name": "m-catalog-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-catalog-390.jpg"
+    },
+    {
+      "name": "m-catalog-selected-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-catalog-selected-390.jpg"
+    },
+    {
+      "name": "m-catalog-actions-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-catalog-actions-390.jpg"
+    },
+    {
+      "name": "m-catalog-filters-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-catalog-filters-390.jpg"
+    },
+    {
+      "name": "m-more-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-more-390.jpg"
+    },
+    {
+      "name": "m-user-menu-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-user-menu-390.jpg"
+    },
+    {
+      "name": "m-editor-390",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "pageerror: ResizeObserver loop completed with undelivered notifications.",
+        "Error fetching events TypeError: undefined is not an object (evaluating 'a.effects[b]')"
+      ],
+      "file": "reports/screenshots/m10.9-webkit/m-editor-390.jpg"
+    },
+    {
+      "name": "m-editor-pricing-390",
+      "url": "/studio/intent/edit/id=product-prufa-handkrem;type=product/",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "pageerror: ResizeObserver loop completed with undelivered notifications.",
+        "Error fetching events TypeError: undefined is not an object (evaluating 'a.effects[b]')"
+      ],
+      "file": "reports/screenshots/m10.9-webkit/m-editor-pricing-390.jpg"
+    },
+    {
+      "name": "m-settings-390",
+      "url": "/studio/efni/siteSettings",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [
+        "Error fetching events TypeError: undefined is not an object (evaluating 'a.effects[b]')"
+      ],
+      "file": "reports/screenshots/m10.9-webkit/m-settings-390.jpg"
+    },
+    {
+      "name": "m-categories-390",
+      "url": "/studio/flokkar",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-categories-390.jpg"
+    },
+    {
+      "name": "m-media-390",
+      "url": "/studio/myndasafn",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-media-390.jpg"
+    },
+    {
+      "name": "m-orders-tab-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-orders-tab-390.jpg"
+    },
+    {
+      "name": "m-dashboard-en-390",
+      "url": "/studio",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-dashboard-en-390.jpg"
+    },
+    {
+      "name": "m-orders-en-390",
+      "url": "/studio/pantanir",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-orders-en-390.jpg"
+    },
+    {
+      "name": "m-catalog-en-390",
+      "url": "/studio/vorur",
+      "signedIn": true,
+      "overflowPx": 0,
+      "errors": [],
+      "file": "reports/screenshots/m10.9-webkit/m-catalog-en-390.jpg"
+    }
+  ]
+}
