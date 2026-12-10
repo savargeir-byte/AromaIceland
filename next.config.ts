@@ -122,6 +122,10 @@ const nextConfig: NextConfig = {
   // Builds type-check only the deployed app; scripts/ and tests/ are checked by `npm run typecheck`
   // (tsconfig.json). Migration scripts may read local, git-ignored data that Vercel never has.
   typescript: { tsconfigPath: 'tsconfig.build.json' },
+  // Prerendering on Cloudflare reads the remote D1 database through wrangler's remote proxy, which
+  // drops connections now and then (ECONNRESET / timeout). Retry a failed page and keep fewer
+  // pages in flight per worker instead of failing the whole build. Build-time only.
+  experimental: { staticGenerationRetryCount: 3, staticGenerationMaxConcurrency: 4 },
   images: {
     formats: ['image/avif', 'image/webp'],
     // Sanity CDN images carry query parameters (auto=format, w, q, crop), so `search`

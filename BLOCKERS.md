@@ -104,3 +104,25 @@ checks only navigate; nothing was written to the dataset.
 | V19 | **P0: new bento images not on https://aroma-iceland.vercel.app (2026-12-10)** | Root cause: that URL is the Vercel **Production** deployment, built from `main` @ 2dbc82c (2026-12-09 13:41Z, deployment FeDjRFfJUxBMYmXwtdQUhidsV3PP). The images are on `feat/v3-imagery` (59a0148, 3e45e10, head 77d1ad8), which only builds Previews. Live HTML (/is and /en, `X-Vercel-Cache: HIT/STALE`) has no `/media/bento` and no hero-04; its tiles are main's `/media/original` photographs. Production runs in hybrid mode (homepage from the repository `content.ts`, categories from Sanity), so the Sanity upload alone cannot change the live homepage. Not a caching or fallback problem: the published Sanity homepage references all seven `*-2x.webp` assets (CDN 200). Verified: 77d1ad8 built locally in production mode (`CONTENT_SOURCE=local` + Sanity) renders exactly seven tiles with `/media/bento/0N-*-2x.webp` on /is and /en, all loaded at 1440/820/390, CLS ≤ 0.0006. `main` fast-forwards to 77d1ad8 (11 commits, incl. P0 catalog reconciliation, CMS tools, SEO rules; indexing stays off) | **Resolved 2026-12-10**: owner approved; `main` fast-forwarded 2dbc82c → 8621351, Vercel Production deployment 6cAmA76hVCUhmSKH4gw7MbhzEGWf. Verified on the live URL (browser, 1440/820/390): /is and /en show exactly seven tiles, each `/media/bento/0N-*-2x.webp` loaded, links correct; robots `Disallow: /` and `X-Robots-Tag: noindex` unchanged; key routes 200, Wix redirect 308 |
 | V20 | **`main` update for the product-first homepage and Sanity site content (2026-12-10)** | Branch `feat/v3-imagery` is tested locally in production mode. Once on `main`, the live site reads its site content from Sanity. Visible differences that remain from that switch: (1) the About and Delivery pages lose the „drög“ badge and noindex, since in Sanity only legal pages carry approval (deliberate, unit-tested design); (2) the payment page has no header photo (it is a legal page in Sanity, which has no imagery); (3) videos are served from the Sanity CDN; (4) the announcement id is `announcement-ann-1`; (5) English category image alt texts differ in casing. 81 unrelated drafts in the dataset (V13) were not touched | Owner approves updating `main`; then verify /is and /en on the live URL |
 | V21 | **Handover not ready: catalog in Sanity unsigned (2026-12-10)** | Re-verified: 112 / 13 accounted for, 0 technical defects (PROGRESS C1). Remaining: (1) the owner (Sanity administrator) approves the 40 tier A products in Studio (bulk „Samþykkja valdar“); (2) legal decision on the 72 restricted records (V13); (3) V6 webhook secret on Vercel; (4) live update measurement (H8); (5) `main` update (V20) | Owner actions; the agent cannot sign approvals or change Vercel env |
+
+## SEO domain (2026-12-10): aromaiceland.is live as the canonical, indexable site
+
+Verified live (version e1eb8647): robots.txt `Allow` + `Sitemap: https://aromaiceland.is/sitemap.xml`;
+sitemap.xml 200, valid XML, 60 URLs, all on aromaiceland.is with is/en/x-default alternates; no
+X-Robots-Tag on the apex; workers.dev keeps `noindex` + `Disallow: /`; www → 301 to the apex
+(path and query kept); Googlebot UA gets 200 (no Cloudflare challenge).
+
+- **S1 (open): signed (d1-v1) products missing from prerendered lists.** With
+  NEXT_PUBLIC_SITE_ENV=production the approval gate needs APPROVAL_SIGNING_SECRET, which the build
+  does not have (by design: cf-check-bundle refuses secrets in the bundle). The 4 d1-v1 products
+  (amsterdam-black-label, amsterdam-new-formula, amsterdam-xxx, amyl-double-black) therefore render
+  on their own pages (runtime, 200) but are absent from category pages, lists and the sitemap.
+  Fix to decide: re-sign them under the repository scheme, or a build-time verification key that
+  is not the signing secret.
+- **S2 (lesson, do not repeat): never revalidate the whole `d1` tag on Workers Free.** A full
+  re-render at runtime exceeds the Free CPU limit (`exceededCpu` → 503 on most pages). Done once on
+  2026-12-10 (~20 min outage); fixed by deleting the tag row `<buildId>/d1` from
+  `aromaiceland-web-tags.revalidations` and re-running `cf-populate-d1-cache.mjs` with fresh file
+  times. CMS publishes revalidate narrow tags only.
+- Build: prerender now retries failed pages (`experimental.staticGenerationRetryCount`), because
+  wrangler's remote D1 proxy drops connections (ECONNRESET/timeouts) and failed 3 builds in a row.
