@@ -468,13 +468,6 @@
     overflow: hidden;
     background: radial-gradient(120% 90% at 50% 15%, #fbfcfe, var(--color-plate) 58%, #d3dbe5);
   }
-  .photo-plate::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(130% 100% at 50% 40%, transparent 62%, rgb(12 18 24 / 0.16));
-  }
 
   /* ---------------- Cinematic hero ---------------- */
   .hero {
@@ -1981,7 +1974,7 @@
   .rail {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(15rem, 72%);
+    grid-auto-columns: minmax(15rem, 80%);
     gap: clamp(1rem, 2vw, 1.75rem);
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -1998,12 +1991,12 @@
   }
   @media (min-width: 40rem) {
     .rail {
-      grid-auto-columns: minmax(16rem, 40%);
+      grid-auto-columns: minmax(17rem, 46%);
     }
   }
   @media (min-width: 64rem) {
     .rail {
-      grid-auto-columns: minmax(16rem, calc((100% - 3 * 1.75rem) / 3.6));
+      grid-auto-columns: minmax(18rem, calc((100% - 3 * 1.75rem) / 3.15));
     }
   }
   @media (min-width: 90rem) {

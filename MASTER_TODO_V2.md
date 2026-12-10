@@ -151,3 +151,13 @@ Branch `feat/v3-imagery`. No merge to `main`, DNS change, production indexing (`
 | I8 | Higher-resolution bento originals | [!] | Measured 2026-12-09 (production build, Edge): at DPR 1 the tiles need 0.86–1.09× the source (sharp); at DPR 2–3 they need 1.5–2.9× (1440 px DPR 2: 1330 × 490 device px from a 756 px source). Done: 2× Lanczos3 derivatives `public/media/bento/NN-*-2x.webp` (`scripts/imagery/bento.ts`, originals kept byte for byte, `bento-manifest.json`) and tile quality 85 (was 75, re-encoding lossy art): smoother edges and fewer compression blocks on retina, **no added detail** (interpolation only). Sanity tiles updated to the 2× files (backup `production-2026-12-09T22-52-35-188Z.ndjson`). Real fix still needs ≥ 1600 px originals: BLOCKERS V3-I2 |
 | I9 | Site imagery varied, lodge image used | [x] | About and payment heroes = lodge; fewer repeated hot-spring scenes |
 | I10 | Every hero image individually manageable in Sanity | [x] | 2026-12-09: the live Sanity hero scenes (welcome, delivery, contact) now hold hero-04 sunset / 05 daylight / 06 aurora with their phone crops and focal points (replacing the migration-era hot-spring images). `scripts/sanity/import-hero-offers.ts` (dry run by default; refuses when an image was chosen in Studio or a draft is open; `ifRevisionId`); backup `reports/backups/production-2026-12-09T22-48-55-899Z.ndjson`, log `reports/sanity-hero-offers-log.json` |
+
+## Product-first homepage and Sanity site content (2026-12-10, owner requests)
+
+| # | Requirement | Status | Evidence / remaining |
+|---|-------------|--------|----------------------|
+| H1 | Remove the "Enjoy our exceptional shopping experience" banner; order hero, categories, offers, best sellers, new arrivals, delivery, service | [x] | PROGRESS H1 |
+| H2 | Sections switchable, reorderable, headings and product count editable, products pickable in Studio | [x] | `homeSection.products` + existing visible/order/title/limit fields |
+| H3 | Larger product cards with real catalog photos, no decorative overlays | [x] | PROGRESS H4 |
+| S1 | Sanity authoritative for site content in production (no commit or redeploy needed; refresh ≤ 10 min, instant once V6 is fixed) | [~] | Code done on the branch; reaches the live URL with the `main` update (BLOCKERS V20) |
+| S2 | Owner approves the 40 products in Studio, then `CONTENT_SOURCE=sanity` can serve the catalog from Sanity too | [!] | BLOCKERS V8 / V13 |

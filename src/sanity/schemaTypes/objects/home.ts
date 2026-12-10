@@ -41,6 +41,7 @@ import {
   LAYER_SIZES,
   LIGHTING_PRESETS,
   LIST_SECTION_TYPES,
+  PRODUCT_SECTION_TYPES,
   MOTION_PRESETS,
   MOTION_SPEEDS,
   OVERLAY_OPTIONS,
@@ -679,6 +680,16 @@ export const homeSection = defineType({
       type: 'number',
       hidden: ({ parent }) => !LIST_SECTION_TYPES.includes(parentType(parent) as HomeSectionType),
       validation: (rule) => rule.integer().min(1).max(24).error('Veldu heila tölu á bilinu 1–24.'),
+    }),
+    defineField({
+      name: 'products',
+      title: 'Valdar vörur (valfrjálst)',
+      description:
+        'Veldu vörurnar sem birtast og dragðu til að breyta röð. Aðeins vörur sem eru birtar á vefnum (samþykktar, hvorki faldar né í geymslu) sjást; í „Tilboð“ aðeins vörur á virku tilboði. Ef tómt er valið sjálfvirkt: vinsælar, nýjar eða á tilboði.',
+      type: 'array',
+      of: [defineArrayMember({ type: 'reference', to: [{ type: 'product' }], options: { disableNew: true, filter: 'archived != true && hidden != true' } })],
+      hidden: ({ parent }) => !PRODUCT_SECTION_TYPES.includes(parentType(parent) as HomeSectionType),
+      validation: (rule) => rule.unique().max(24).error('Hver vara einu sinni, mest 24.'),
     }),
     defineField({
       name: 'tiles',

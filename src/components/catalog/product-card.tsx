@@ -12,8 +12,9 @@ import { cn } from '@/lib/cn';
 /**
  * Product card. Photographs from the catalog are shot on white, so they sit on
  * a cool light "gallery plate" inside a dark steel card (lit top edge, keyline)
- * instead of being cropped into the dark UI. Badges are solid so they stay
- * legible on any photograph. Hover and keyboard focus share the same lift.
+ * instead of being cropped into the dark UI. Nothing decorative sits on the
+ * photograph: only the status badges (solid, so they stay legible), and the
+ * "open" arrow lives in the price row. Hover and keyboard focus share the same lift.
  *
  * `product.salePrice` is only present while the sale is active (the catalog rules
  * resolve dates and the "Á tilboði" switch on the server), so the sale badge,
@@ -89,16 +90,10 @@ export function ProductCard({
             ) : null}
           </div>
         ) : null}
-        <span
-          aria-hidden
-          className="absolute bottom-3 right-3 z-[1] inline-flex size-9 translate-y-2 items-center justify-center rounded-full bg-accent-strong text-white opacity-0 shadow-[0_6px_20px_-6px_rgb(91_141_184/0.8)] transition-[opacity,translate] duration-500 group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:translate-y-0 group-hover:opacity-100"
-        >
-          <ArrowUpRight className="size-4" />
-        </span>
       </div>
       <div className="flex flex-1 flex-col gap-3 px-1.5 pb-1.5 pt-4 sm:px-2 sm:pb-2">
         <div className="min-w-0">
-          <h3 className={cn('font-medium text-fg', size === 'lg' ? 'font-display text-2xl tracking-[-0.03em]' : 'text-[0.95rem] leading-snug')}>
+          <h3 className={cn('font-medium text-fg', size === 'lg' ? 'font-display text-2xl tracking-[-0.03em]' : 'line-clamp-2 text-base leading-snug sm:text-[1.0625rem]')}>
             <Link
               href={{ pathname: '/products/[slug]', params: { slug: product.slug } }}
               className="after:absolute after:inset-0 after:rounded-[var(--radius-card)] after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent-soft"
@@ -108,7 +103,15 @@ export function ProductCard({
           </h3>
           <p className="mt-1 line-clamp-1 text-sm text-fg-muted">{product.shortDescription}</p>
         </div>
-        <Price price={product.price} salePrice={product.salePrice} className={cn('mt-auto border-t border-line pt-3', soldOut && 'opacity-70')} />
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-3">
+          <Price price={product.price} salePrice={product.salePrice} className={cn(soldOut && 'opacity-70')} />
+          <span
+            aria-hidden
+            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border border-line text-fg-muted transition-[background-color,border-color,color] duration-500 group-focus-within:border-accent-strong group-focus-within:bg-accent-strong group-focus-within:text-white group-hover:border-accent-strong group-hover:bg-accent-strong group-hover:text-white"
+          >
+            <ArrowUpRight className="size-4" />
+          </span>
+        </div>
       </div>
     </article>
   );

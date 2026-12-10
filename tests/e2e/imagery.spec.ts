@@ -59,6 +59,8 @@ test.describe('image-led hero and bento (V3)', () => {
     await expect(page.locator('.hero-copy[data-active]').getByRole('link').first()).toBeVisible();
   });
 
+  // A hero or tile photograph: bundled (name) or published in Sanity (asset id = SHA-1 of the file).
+  const PHOTO = /\/media\/(?:original|editorial)\/([a-z0-9-]+)\.webp|cdn\.sanity\.io\/images\/iwtlvc0i\/production\/([0-9a-f]{40})-\d+x\d+\.\w+/;
   for (const vp of [
     { name: 'phone', width: 390, height: 844 },
     { name: 'desktop', width: 1440, height: 900 },
@@ -67,15 +69,16 @@ test.describe('image-led hero and bento (V3)', () => {
       const requested: { name: string; w: string }[] = [];
       page.on('request', (r) => {
         const url = decodeURIComponent(r.url());
-        const m = url.match(/\/media\/(?:original|editorial)\/([a-z0-9-]+)\.webp(?:&w=(\d+))?/);
-        if (m) requested.push({ name: m[1]!, w: m[2] ?? 'orig' });
+        const m = url.match(PHOTO);
+        if (m) requested.push({ name: (m[1] ?? m[2])!, w: url.match(/&w=(\d+)/)?.[1] ?? 'orig' });
       });
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/is');
-      // The first hero scene is a bundled photograph (owner-approved hero imagery or an original).
+      // The first hero scene is a photograph, bundled or published in Sanity (owner-approved hero imagery or an original).
       await expect.poll(() => page.getByTestId('hero-image').evaluate(loaded), { timeout: 15_000 }).toBe(true);
       const heroSrc = decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc));
-      const heroName = heroSrc.match(/\/media\/(?:original|editorial)\/([a-z0-9-]+)\.webp/)?.[1];
+      const heroMatch = heroSrc.match(PHOTO);
+      const heroName = heroMatch?.[1] ?? heroMatch?.[2];
       expect(heroName).toBeTruthy();
       await loadTileImages(page);
       await page.waitForLoadState('networkidle');
@@ -92,7 +95,7 @@ test.describe('image-led hero and bento (V3)', () => {
       }
       // The blurred backdrop reuses the hero's srcset (desktop) and is a 1px placeholder on phones,
       // so the hero file is fetched at one width. A bento tile may show the same photograph at its own size.
-      const tileWidths = new Set(tileSrcs.filter((s) => s.includes(`/${heroName}.webp`)).map((s) => s.match(/&w=(\d+)/)?.[1]));
+      const tileWidths = new Set(tileSrcs.filter((s) => s.includes(`/${heroName}`)).map((s) => s.match(/&w=(\d+)/)?.[1]));
       const heroW = decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc)).match(/&w=(\d+)/)?.[1] ?? 'orig';
       const heroWidths = new Set(requested.filter((r) => r.name === heroName && (r.w === heroW || !tileWidths.has(r.w))).map((r) => r.w));
       expect([...heroWidths], `${heroName} requested at ${[...heroWidths].join(', ')}`).toEqual([heroW]);

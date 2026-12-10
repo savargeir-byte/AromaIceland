@@ -252,6 +252,7 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
     "body": ${loc('body')},
     "cta": cta${CTA_PROJECTION},
     limit,
+    "productSlugs": products[]->slug.current,
     layout,
     lighting,
     "image": image${IMAGE_PROJECTION},
@@ -489,6 +490,7 @@ export interface RawHomeSection {
   body?: Maybe<string>;
   cta?: Maybe<RawCta>;
   limit?: Maybe<number>;
+  productSlugs?: Maybe<Maybe<string>[]>;
   layout?: Maybe<string>;
   lighting?: Maybe<string>;
   image?: Maybe<SanityImageResult>;
@@ -882,6 +884,9 @@ export function mapHomeSection(raw: RawHomeSection): HomeSection | null {
   if (body.length) section.body = body;
   if (cta) section.cta = cta;
   if (typeof raw.limit === 'number' && raw.limit > 0) section.limit = Math.floor(raw.limit);
+  // Dangling references (deleted products) project to null; drop them.
+  const productSlugs = (raw.productSlugs ?? []).filter((slug): slug is string => typeof slug === 'string' && slug.length > 0);
+  if (productSlugs.length) section.productSlugs = productSlugs;
   section.layout = resolveSectionLayout(section.type, raw.layout);
   if (typeof raw.lighting === 'string' && raw.lighting) section.lighting = normalizeLighting(raw.lighting);
   const image = toImageAsset(raw.image);

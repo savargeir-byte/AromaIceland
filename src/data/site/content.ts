@@ -350,6 +350,7 @@ export const siteHomeSections: {
   body?: Localized<string[]>;
   cta?: LCta;
   limit?: number;
+  productSlugs?: string[];
   layout?: SectionLayout;
   lighting?: LightingPreset;
   image?: LImage;
@@ -483,28 +484,6 @@ export const siteHomeSections: {
     ],
   },
   {
-    key: 'aurora',
-    type: 'imageBand',
-    visible: true,
-    // Full-width editorial separator with the original hot spring at sunset. src: footer "Check Us Out" block.
-    eyebrow: { is: 'Aroma Iceland', en: 'Aroma Iceland' },
-    // Not the hero headline: two landmarks must not share a name (axe landmark-unique).
-    title: { is: 'Njóttu framúrskarandi verslunarupplifunar', en: 'Enjoy our exceptional shopping experience' },
-    // No intro: the hero already carries the "great selection" sentence.
-    image: original.hotSpringSunset,
-    lighting: 'midnight',
-  },
-  {
-    key: 'categories',
-    type: 'featuredCategories',
-    // Hidden by default: the bento section above already presents the categories.
-    visible: false,
-    eyebrow: { is: 'Flokkar', en: 'Categories' },
-    // src: homepage heading "Popular Categories".
-    title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
-    limit: 4,
-  },
-  {
     key: 'offers',
     type: 'offers',
     visible: true,
@@ -522,12 +501,65 @@ export const siteHomeSections: {
     key: 'featured',
     type: 'featuredProducts',
     visible: true,
-    eyebrow: { is: 'Úrval', en: 'Selection' },
-    title: { is: 'Valdar vörur', en: 'Featured products' },
+    // Products marked "featured" (the old site's homepage selection), unless the owner
+    // picks products for this section in Studio.
+    eyebrow: { is: 'Vinsælt', en: 'Popular' },
+    title: { is: 'Mest seldu vörurnar', en: 'Best Sellers' },
     cta: { label: { is: 'Allar vörur', en: 'All products' }, href: { pathname: '/products' } },
-    limit: 6,
+    limit: 8,
     layout: 'rail',
     lighting: 'cobalt',
+  },
+  {
+    key: 'new',
+    type: 'newArrivals',
+    visible: true,
+    // Products marked "new", newest first, unless the owner picks products in Studio.
+    eyebrow: { is: 'Nýtt', en: 'New' },
+    title: { is: 'Nýjar vörur', en: 'New Arrivals' },
+    cta: { label: { is: 'Allar vörur', en: 'All products' }, href: { pathname: '/products' } },
+    limit: 8,
+    layout: 'rail',
+    lighting: 'steel',
+  },
+  {
+    key: 'delivery',
+    type: 'delivery',
+    visible: true,
+    eyebrow: { is: 'Afhending', en: 'Delivery' },
+    title: { is: 'Afhending', en: 'Delivery Information' },
+    // src: delivery page, first bullet.
+    intro: {
+      is: 'Afhending samdægurs á höfuðborgarsvæðinu (kl. 10:00–21:00). Engin lágmarkspöntun. Fast sendingargjald 2.500 kr. Frítt ef sótt er.',
+      en: 'Same day delivery within the Reykjavík capital area (between 10:00 and 21:00). No minimum order. Flat rate delivery charge of 2.500 kr. Free for pick-up.',
+    },
+    cta: { label: { is: 'Um afhendingu', en: 'About delivery' }, href: { pathname: '/delivery' } },
+    layout: 'spotlight',
+    lighting: 'midnight',
+    image: original.deliveryTeam,
+    art: 'smoke',
+  },
+  {
+    key: 'service',
+    type: 'customerService',
+    visible: true,
+    eyebrow: { is: 'Þjónusta', en: 'Service' },
+    title: { is: 'Þjónusta við viðskiptavini', en: 'Customer service' },
+    // src: delivery page – "All orders will be delivered discreetly." / "We do not sell to minors!!!"
+    intro: {
+      is: 'Allar pantanir eru afhentar á látlausan hátt. Við seljum ekki ólögráða einstaklingum.',
+      en: 'All orders will be delivered discreetly. We do not sell to minors.',
+    },
+  },
+  {
+    key: 'categories',
+    type: 'featuredCategories',
+    // Hidden by default: the bento section above already presents the categories.
+    visible: false,
+    eyebrow: { is: 'Flokkar', en: 'Categories' },
+    // src: homepage heading "Popular Categories".
+    title: { is: 'Vinsælir flokkar', en: 'Popular Categories' },
+    limit: 4,
   },
   {
     key: 'announcement',
@@ -539,18 +571,10 @@ export const siteHomeSections: {
     title: { is: 'Tilkynningar', en: 'Announcements' },
   },
   {
-    key: 'new',
-    type: 'newArrivals',
-    // Hidden by default: with the current catalog it repeats the featured products.
-    visible: false,
-    eyebrow: { is: 'Nýtt', en: 'New' },
-    title: { is: 'Nýjar vörur', en: 'New arrivals' },
-    limit: 4,
-  },
-  {
     key: 'about',
     type: 'about',
-    visible: true,
+    // Product-first homepage (owner, 2026-12-10): hidden; can be switched on again in Studio.
+    visible: false,
     eyebrow: { is: 'Um okkur', en: 'About' },
     title: { is: 'Um Aroma Iceland', en: 'About Aroma Iceland' },
     // src: footer "Check Us Out" block.
@@ -571,38 +595,10 @@ export const siteHomeSections: {
     art: 'flacon',
   },
   {
-    key: 'service',
-    type: 'customerService',
-    visible: true,
-    eyebrow: { is: 'Þjónusta', en: 'Service' },
-    title: { is: 'Þjónusta við viðskiptavini', en: 'Customer service' },
-    // src: delivery page – "All orders will be delivered discreetly." / "We do not sell to minors!!!"
-    intro: {
-      is: 'Allar pantanir eru afhentar á látlausan hátt. Við seljum ekki ólögráða einstaklingum.',
-      en: 'All orders will be delivered discreetly. We do not sell to minors.',
-    },
-  },
-  {
-    key: 'delivery',
-    type: 'delivery',
-    visible: true,
-    eyebrow: { is: 'Afhending', en: 'Delivery' },
-    title: { is: 'Afhending', en: 'Delivery Information' },
-    // src: delivery page, first bullet.
-    intro: {
-      is: 'Afhending samdægurs á höfuðborgarsvæðinu (kl. 10:00–21:00). Engin lágmarkspöntun. Fast sendingargjald 2.500 kr. Frítt ef sótt er.',
-      en: 'Same day delivery within the Reykjavík capital area (between 10:00 and 21:00). No minimum order. Flat rate delivery charge of 2.500 kr. Free for pick-up.',
-    },
-    cta: { label: { is: 'Um afhendingu', en: 'About delivery' }, href: { pathname: '/delivery' } },
-    layout: 'spotlight',
-    lighting: 'midnight',
-    image: original.deliveryTeam,
-    art: 'smoke',
-  },
-  {
     key: 'faq',
     type: 'faq',
-    visible: true,
+    // Product-first homepage (owner, 2026-12-10): hidden; can be switched on again in Studio.
+    visible: false,
     eyebrow: { is: 'Spurt og svarað', en: 'Questions' },
     title: { is: 'Algengar spurningar', en: 'Frequently asked questions' },
     cta: { label: { is: 'Allar spurningar', en: 'All questions' }, href: { pathname: '/faq' } },
@@ -611,7 +607,8 @@ export const siteHomeSections: {
   {
     key: 'contact',
     type: 'contact',
-    visible: true,
+    // Product-first homepage (owner, 2026-12-10): hidden; can be switched on again in Studio.
+    visible: false,
     eyebrow: { is: 'Samband', en: 'Contact' },
     // src: contact page heading "Send us a Note" and text.
     title: { is: 'Sendu okkur línu', en: 'Send us a Note' },

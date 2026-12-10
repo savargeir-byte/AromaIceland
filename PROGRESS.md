@@ -1,5 +1,21 @@
 # Progress checklist
 
+## Status 2026-12-10 – product-first homepage; site content served from Sanity (branch `feat/v3-imagery`)
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| H1 | Homepage order: hero, 7 category tiles, Offers, Best Sellers, New Arrivals, delivery, service; lifestyle banner removed | [x] | `src/data/site/content.ts`, Sanity `homePage` synced; `tests/unit/home-products.test.ts`, `tests/e2e/home.spec.ts` |
+| H2 | Owner picks products per product section in Studio (Forsíða → Hluti → „Valdar vörur“), drag to reorder; empty = automatic rule | [x] | `homeSection.products`, `src/lib/home-products.ts`; only published products, offers only on active sale |
+| H3 | New Arrivals never empty: "new" products first, then the most recently published | [x] | unit test |
+| H4 | Larger product cards, real catalog photo without vignette or overlay, price row with arrow | [x] | `product-card.tsx`, `globals.css` rail columns |
+| S1 | Sanity site content in parity with the website (dry-run → backup → one guarded transaction) | [x] | `scripts/sanity/sync-site-content.ts`; backups `reports/backups/production-2026-12-10T07-14-01-182Z.ndjson`, `…07-20-18-932Z.ndjson`; re-run: „Nothing to change“ |
+| S2 | Production hybrid mode reads settings, menu, footer, homepage, pages, FAQ and announcements from Sanity (repo fallback per call on error); catalog unchanged | [x] | `src/lib/content/index.ts` `SITE_METHODS`; `tests/unit/category-tree.test.ts` |
+| C1 | Catalog re-verified (not ready for handover) | [!] | `catalog-reconcile.ts` (read only) 2026-12-10: 112 records, 13 collections. Live: 40 products, 4 categories (sitemap; category pages 28 / 14 / 2 / 7). 40 shown, 72 documented restriction (D24: 48 alkyl nitrites, 8 inhalation accessories, 2 delay sprays, 14 prescription medicines), **0 technical defects**, 0 missing in Sanity, 0 missing categories. The 9 unpublished categories contain only restricted products (0 tier A), so none is eligible to publish |
+| C2 | Draft preview in a real browser on the live URL | [x] | Chrome (Playwright) 2026-12-10, https://aroma-iceland.vercel.app/is/flokkar/sleipiefni: temporary category draft shown only with a valid preview secret, banner „Forskoðun á drögum“, `X-Robots-Tag: noindex`, `Cache-Control: no-store`; forged secret refused; other visitors and exited preview see the published text; draft and secret deleted, published revision unchanged |
+| C3 | Sanity authoritative for the catalog | [!] | All 40 tier A products are published in Sanity but unsigned (`approval: pending`); the website therefore still serves them from the repository. Approval needs a project **administrator** in Studio (Vörur → select → „Samþykkja valdar“); the agent's Editor token cannot and must not sign (safeguard) |
+| C4 | Automatic updates without redeploy, live | [!] | Webhook still 401/401 on live (V6, re-checked 2026-12-10); safety net 10 min. Not measured on live: needs a published change (owner, MASTER_TODO H8) |
+| S3 | Live on https://aroma-iceland.vercel.app | [ ] | Needs owner approval to update `main` (BLOCKERS V20) |
+
 ## Status 2026-12-09 – premium imagery and bento tiles (branch `feat/v3-imagery`)
 
 | # | Task | Status | Evidence |

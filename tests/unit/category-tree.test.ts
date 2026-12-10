@@ -162,4 +162,30 @@ describe('hybrid provider (repository content + live Sanity categories)', () => 
     expect(await down.getProducts('is')).toHaveLength(repo.length);
     expect(errors).toEqual(['getCategories', 'getProducts']);
   });
+
+  it('serves the owner’s site content from Sanity and falls back to the repository per call', async () => {
+    const { hybridProvider, SITE_METHODS } = await import('@/lib/content');
+    const repoHome = await localProvider.getHomePage('is');
+    const ownerHome = { ...repoHome, sections: repoHome.sections.map((s) => (s.key === 'featured' ? { ...s, title: 'Breytt í Studio' } : s)) };
+    const errors: string[] = [];
+    const live = hybridProvider(
+      localProvider,
+      {
+        getCategories: async () => cats,
+        getProducts: async () => [],
+        getHomePage: async () => ownerHome,
+        getFaqs: async () => [],
+        getNavigation: async () => Promise.reject(new Error('down')),
+      },
+      (m) => errors.push(m),
+    );
+    expect((await live.getHomePage('is')).sections.find((s) => s.key === 'featured')?.title).toBe('Breytt í Studio');
+    // An empty FAQ list from Sanity is the owner's choice, not an error.
+    expect(await live.getFaqs('is')).toEqual([]);
+    expect(await live.getNavigation('is')).toEqual(await localProvider.getNavigation('is'));
+    expect(errors).toEqual(['getNavigation']);
+    // Methods Sanity does not supply stay on the repository content.
+    expect(await live.getSiteSettings('is')).toEqual(await localProvider.getSiteSettings('is'));
+    expect(SITE_METHODS).toEqual(['getSiteSettings', 'getNavigation', 'getHomePage', 'getPage', 'getFaqs', 'getAnnouncements']);
+  });
 });

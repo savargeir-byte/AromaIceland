@@ -24,7 +24,7 @@ export function Price({
   const locale = useLocale();
   const t = useTranslations('product');
   const onSale = salePrice !== undefined && salePrice < price;
-  const main = size === 'lg' ? 'text-[2rem] leading-none tracking-[-0.03em]' : 'text-base tracking-[-0.01em]';
+  const main = size === 'lg' ? 'text-[2rem] leading-none tracking-[-0.03em]' : 'text-lg tracking-[-0.01em]';
   if (!onSale) {
     return <p className={cn('font-semibold tabular-nums text-fg', main, className)}>{formatIsk(price, locale)}</p>;
   }

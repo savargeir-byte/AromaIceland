@@ -23,6 +23,11 @@
  *  - Development-only texts (the "new website under construction" announcement,
  *    the "website in development" footer note, FAQ answers about the
  *    development build) and demonstration records are NOT seeded.
+ *  - Exception, `mirrorWebsite: true` (scripts/sanity/sync-site-content.ts only):
+ *    the site documents then mirror what the pre-launch website shows today
+ *    (those development notices, the repo's contact verification and default
+ *    SEO), so serving site content from Sanity changes nothing visible. The owner
+ *    edits or removes them in Studio at launch. Products are unaffected.
  *
  * Image fields reference assets by a placeholder `_ref` of the form
  * `image-local:/media/catalog/x.webp` (catalog) or
@@ -121,7 +126,13 @@ export const categoryId = (slug: string) => `category-${slug}`;
 export const pageId = (key: PageKey) => `page-${key}`;
 export const faqId = (id: string) => `faq-${id.replace(/^faq-/, '')}`;
 
-export function buildSeedDocuments(): Seed {
+export interface SeedOptions {
+  /** Mirror the current website (development notices, contact verification, default SEO); see the header. */
+  mirrorWebsite?: boolean;
+}
+
+export function buildSeedDocuments(options: SeedOptions = {}): Seed {
+  const mirror = options.mirrorWebsite === true;
   const knownCategories = new Set(approvedCategories.map((c) => c.slug));
   const knownProducts = new Set(approvedProducts.map((p) => p.slug));
   const assets = new Map<string, SeedAsset>();
@@ -221,6 +232,9 @@ export function buildSeedDocuments(): Seed {
       siteName: { _type: 'localeString', is: siteSettings.siteName, en: siteSettings.siteName },
       tagline: ls(siteSettings.tagline),
       description: lt(siteSettings.description),
+      seo: mirror
+        ? { _type: 'seo', title: { _type: 'localeString', is: siteSettings.siteName, en: siteSettings.siteName }, description: lt(siteSettings.description) }
+        : undefined,
     }),
   );
 
@@ -230,10 +244,11 @@ export function buildSeedDocuments(): Seed {
     main: keyed(siteNavigation.main, (n) => n.label.en ?? n.label.is).map(({ _key, ...n }) => ({ ...navChild(n), _type: 'navItem', _key })),
   });
 
-  // The footer note in the local data is a development notice – not seeded.
+  // The footer note in the local data is a development notice – not seeded (unless mirroring the website).
   documents.push({
     _id: 'footer',
     _type: 'footer',
+    ...(mirror ? { note: lt(siteNavigation.footerNote) } : {}),
     columns: keyed(siteNavigation.footer, (c) => c.title.en ?? c.title.is).map((c) => ({
       _type: 'footerColumn',
       _key: c._key,
@@ -250,7 +265,7 @@ export function buildSeedDocuments(): Seed {
       _id: 'contactInfo',
       _type: 'contactInfo',
       // Never trust migrated contact details blindly: the owner confirms them in Studio.
-      verified: false,
+      verified: mirror ? siteSettings.contact.verified : false,
       email: siteSettings.contact.email,
       social: keyed(siteSettings.contact.social, (s) => s.network).map((s) => ({ _type: 'socialLink', _key: s._key, network: s.network, url: s.url })),
     }),
@@ -261,6 +276,8 @@ export function buildSeedDocuments(): Seed {
     _type: 'homePage',
     hero: {
       _type: 'hero',
+      // Owner look (Útlit og hreyfing); unset fields keep the Studio defaults.
+      ...clean({ visualPreset: siteHero.visual.preset, animationIntensity: siteHero.visual.intensity, backgroundTreatment: siteHero.visual.background }),
       scenes: keyed(siteHero.scenes, (s) => s.key).map((s) =>
         clean({
           _type: 'heroScene',
@@ -301,6 +318,7 @@ export function buildSeedDocuments(): Seed {
         body: ltParagraphs(s.body),
         cta: cta(s.cta),
         limit: s.limit,
+        products: s.productSlugs?.filter((slug) => knownProducts.has(slug)).map((slug) => ({ ...ref(productId(slug)), _key: slug })),
         layout: s.layout,
         lighting: s.lighting ? normalizeLighting(s.lighting) : undefined,
         image: image(s.image),
@@ -404,11 +422,11 @@ export function buildSeedDocuments(): Seed {
     );
   }
 
-  for (const f of siteFaqs.filter((f) => !DEV_ONLY_FAQS.has(f.id))) {
+  for (const f of siteFaqs.filter((f) => mirror || !DEV_ONLY_FAQS.has(f.id))) {
     documents.push({ _id: faqId(f.id), _type: 'faqItem', question: ls(f.question), answer: lt(f.answer), group: ls(f.group), order: f.order });
   }
 
-  for (const a of siteAnnouncements.filter((a) => !DEV_ONLY_ANNOUNCEMENTS.has(a.id))) {
+  for (const a of siteAnnouncements.filter((a) => mirror || !DEV_ONLY_ANNOUNCEMENTS.has(a.id))) {
     documents.push(clean({ _id: `announcement-${a.id}`, _type: 'announcement', title: ls(a.title), body: lt(a.body), cta: cta(a.cta) }));
   }
 

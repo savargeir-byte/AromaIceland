@@ -287,6 +287,12 @@ export interface HomeSection {
   cta?: Cta;
   /** Max items for product / category / faq lists. */
   limit?: number;
+  /**
+   * Product sections: products the owner picked in Studio, in order (by slug). Only
+   * products that are published on the website (approved, visible) are shown; empty
+   * means the section's automatic rule (featured / new / on sale).
+   */
+  productSlugs?: string[];
   layout?: SectionLayout;
   lighting?: LightingPreset;
   /** Section imagery (about / delivery / contact / imageBand). Generated art when absent. */

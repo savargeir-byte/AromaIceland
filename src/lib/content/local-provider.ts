@@ -274,6 +274,7 @@ export const localProvider: ContentProvider = {
         body: s.body && t(s.body, locale),
         cta: cta(s.cta, locale),
         limit: s.limit,
+        productSlugs: s.productSlugs,
         layout: s.layout,
         lighting: s.lighting,
         image: siteImage(s.image, locale),
