@@ -143,7 +143,11 @@
     "shippingNote": "Sendingarkostnaður verður reiknaður þegar afhendingarmátar hafa verið ákveðnir.",
     "items": "{count, plural, =0 {Engar vörur} one {# vara} other {# vörur}}",
     "clear": "Tæma poka",
-    "summary": "Samantekt"
+    "summary": "Samantekt",
+    "checkout": "Halda áfram í pöntun",
+    "shippingChosenAtCheckout": "Þú velur sendingu eða afhendingu í næsta skrefi.",
+    "orderNotice": "Ekki er tekið við greiðslu á vefnum. Þú sendir pöntunina í næsta skrefi.",
+    "orderIneligible": "Ekki er hægt að panta sumar vörur í pokanum á vefnum eins og er. Fjarlægðu þær eða hafðu samband við okkur."
   },
   "legal": {
     "draftTitle": "Uppkast – ekki í gildi",
@@ -211,5 +215,101 @@
     "play": "Spila hreyfingu",
     "scenes": "Velja senu",
     "scene": "Sýna senu {index} af {total}: {title}"
+  },
+  "checkout": {
+    "title": "Pöntun",
+    "loading": "Hleð…",
+    "backToBag": "Til baka í innkaupapoka",
+    "browse": "Skoða vörur",
+    "emptyTitle": "Innkaupapokinn er tómur",
+    "emptyBody": "Bættu vörum í pokann áður en þú sendir pöntun.",
+    "ineligible": {
+      "title": "Ekki er hægt að panta sumar vörur",
+      "body": "Fjarlægðu uppseldar vörur úr pokanum og hafðu hvert magn í mesta lagi {max}, og reyndu svo aftur."
+    },
+    "unavailable": {
+      "title": "Ekki er hægt að panta núna",
+      "disabled": "Við tökum ekki við pöntunum á vefnum eins og er. Hafðu samband og við aðstoðum þig.",
+      "loadError": "Ekki náðist samband við pöntunarþjónustuna. Athugaðu nettenginguna og reyndu aftur síðar, eða hafðu samband við okkur.",
+      "contact": "Hafa samband"
+    },
+    "contact": {
+      "title": "Upplýsingar um þig",
+      "name": "Fullt nafn",
+      "email": "Netfang",
+      "phone": "Sími"
+    },
+    "fulfilment": {
+      "title": "Sending eða afhending",
+      "delivery": "Sending",
+      "pickup": "Afhending",
+      "free": "Ekkert sendingargjald"
+    },
+    "address": {
+      "title": "Heimilisfang",
+      "street": "Gata og húsnúmer",
+      "postcode": "Póstnúmer",
+      "city": "Bær eða borg"
+    },
+    "note": {
+      "label": "Athugasemd (valfrjálst)",
+      "hint": "Allt sem við ættum að vita um pöntunina. Að hámarki 500 stafir."
+    },
+    "consent": "Ég hef lesið <link>persónuverndarstefnuna</link> og samþykki að upplýsingarnar mínar séu notaðar til að afgreiða pöntunina.",
+    "paymentNote": "Ekki er tekið við greiðslu á netinu. Ekki senda kortaupplýsingar.",
+    "paymentTerms": "Fyrirkomulag greiðslu verður staðfest við þig eftir að við höfum móttekið pöntunina.",
+    "submit": "Senda pöntun",
+    "submitting": "Sendi pöntun…",
+    "summary": {
+      "title": "Yfirlit pöntunar",
+      "delivery": "Sending",
+      "pickup": "Afhending",
+      "notChosen": "Ekki valið",
+      "total": "Samtals",
+      "estimate": "Þetta er áætlun. Endanlegt yfirlit er reiknað þegar við móttökum pöntunina."
+    },
+    "errors": {
+      "required": "Þetta svæði er nauðsynlegt.",
+      "email": "Sláðu inn gilt netfang.",
+      "phone": "Sláðu inn gilt símanúmer.",
+      "postcode": "Sláðu inn þriggja stafa póstnúmer.",
+      "consent": "Þú þarft að samþykkja áður en þú sendir pöntunina.",
+      "chooseOption": "Veldu sendingu eða afhendingu.",
+      "removeItem": "Fjarlægja úr poka",
+      "server": {
+        "validation": {
+          "title": "Sumar upplýsingar voru ekki samþykktar",
+          "body": "Athugaðu upplýsingarnar og reyndu aftur."
+        },
+        "ordering_disabled": {
+          "title": "Ekki er hægt að panta núna",
+          "body": "Við tökum ekki við pöntunum á vefnum eins og er. Pokinn er óbreyttur. Hafðu samband við okkur."
+        },
+        "product_unavailable": {
+          "title": "Sumar vörur eru ekki lengur í boði",
+          "body": "Fjarlægðu vörurnar hér að neðan úr pokanum og sendu pöntunina aftur."
+        },
+        "rate_limited": {
+          "title": "Of margar tilraunir",
+          "body": "Bíddu í nokkrar mínútur og reyndu aftur."
+        },
+        "network": {
+          "title": "Ekki tókst að senda pöntunina",
+          "body": "Athugaðu nettenginguna og reyndu aftur. Ef pöntunin fór í gegn verður hún ekki skráð tvisvar."
+        },
+        "server": {
+          "title": "Eitthvað fór úrskeiðis",
+          "body": "Pöntunin var ekki staðfest. Reyndu aftur. Ef þetta endurtekur sig skaltu hafa samband við okkur."
+        }
+      }
+    },
+    "done": {
+      "title": "Takk fyrir, við höfum móttekið pöntunina",
+      "lead": "Pöntunin hefur verið send. Geymdu tilvísunarnúmerið.",
+      "reference": "Tilvísunarnúmer",
+      "nextTitle": "Hvað gerist næst",
+      "next": "Við förum yfir pöntunina og höfum samband með tölvupósti eða í síma til að staðfesta hana.",
+      "continue": "Halda áfram að versla"
+    }
   }
 }

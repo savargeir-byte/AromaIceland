@@ -278,6 +278,7 @@ export const STATIC_ROUTES = [
   { value: '/privacy', title: 'Persónuvernd' },
   { value: '/cookies', title: 'Vafrakökur' },
   { value: '/bag', title: 'Innkaupapoki' },
+  { value: '/checkout', title: 'Pöntun' },
 ] as const satisfies readonly { value: StaticPathname; title: string }[];
 const staticRoutesExhaustive: Exhaustive<StaticPathname, (typeof STATIC_ROUTES)[number]['value']> = true;
 

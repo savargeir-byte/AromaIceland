@@ -29,7 +29,7 @@ const LOCALE_COOKIE = 'NEXT_LOCALE';
 
 const PLATFORM_HOSTS = /(?:^|\.)(?:workers\.dev|pages\.dev)$/i;
 const PUBLIC_PAGE = /^\/(?:is|en)(?:\/[^?#]*)?$/;
-const NEVER_PATHS = /^\/(?:is\/(?:innkaupapoki|leit)|en\/(?:bag|search))(?:\/|$)/;
+const NEVER_PATHS = /^\/(?:is\/(?:innkaupapoki|pontun|leit)|en\/(?:bag|checkout|search))(?:\/|$)/;
 const BYPASS_REQUEST_HEADERS = ['authorization', 'range', 'rsc', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch', 'x-prerender-revalidate', 'x-middleware-prefetch'];
 
 /** True on a hostname where the Cache API actually stores things (not workers.dev / pages.dev / localhost). */

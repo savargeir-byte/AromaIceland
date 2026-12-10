@@ -35,7 +35,7 @@ export interface Cta {
 
 /** Internal links are stored as route keys so they localize automatically. */
 export type InternalHref =
-  | { pathname: '/' | '/products' | '/offers' | '/search' | '/about' | '/contact' | '/faq' | '/delivery' | '/payment' | '/terms' | '/privacy' | '/cookies' | '/bag' }
+  | { pathname: '/' | '/products' | '/offers' | '/search' | '/about' | '/contact' | '/faq' | '/delivery' | '/payment' | '/terms' | '/privacy' | '/cookies' | '/bag' | '/checkout' }
   | { pathname: '/products/[slug]'; params: { slug: string } }
   | { pathname: '/categories/[slug]'; params: { slug: string } };
 

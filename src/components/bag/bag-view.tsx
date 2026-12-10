@@ -10,9 +10,13 @@ import { formatIsk } from '@/lib/format';
 import { ContentImage } from '@/components/ui/content-image';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { Price } from '@/components/ui/price';
+import { allEligible, joinLines } from '@/lib/orders/form';
+import { useOrderConfig } from '@/components/checkout/use-order-config';
 import { useBag } from './bag-store';
 
 export interface BagProduct {
+  id: string;
+  availability: string;
   slug: string;
   title: string;
   price: number;
@@ -24,10 +28,13 @@ export function BagView({ products }: { products: BagProduct[] }) {
   const t = useTranslations('bag');
   const locale = useLocale();
   const { lines, setQty, remove, clear } = useBag();
+  const orderCfg = useOrderConfig();
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   // Lines for products that no longer exist are ignored (and not counted).
   const valid = lines.filter((l) => bySlug.has(l.slug));
   const total = bagTotal(valid, products);
+  const orderingOn = orderCfg.status === 'ready' && orderCfg.config.enabled;
+  const canOrder = orderCfg.status === 'ready' && orderCfg.config.enabled && allEligible(joinLines(valid, products), orderCfg.config.maxQtyPerLine);
 
   if (valid.length === 0) {
     return (
@@ -138,13 +145,19 @@ export function BagView({ products }: { products: BagProduct[] }) {
             </dd>
           </div>
         </dl>
-        <p className="mt-3 text-xs text-fg-subtle">{t('shippingNote')}</p>
-        <Button className="mt-6 w-full" disabled aria-disabled="true">
-          {t('checkoutDisabled')}
-        </Button>
+        <p className="mt-3 text-xs text-fg-subtle">{orderingOn ? t('shippingChosenAtCheckout') : t('shippingNote')}</p>
+        {canOrder ? (
+          <ButtonLink href="/checkout" className="mt-6 w-full" data-testid="bag-checkout">
+            {t('checkout')}
+          </ButtonLink>
+        ) : (
+          <Button className="mt-6 w-full" disabled aria-disabled="true">
+            {t('checkoutDisabled')}
+          </Button>
+        )}
         <p role="note" className="mt-5 flex gap-2.5 text-xs leading-relaxed text-fg-muted">
           <Info aria-hidden className="mt-0.5 size-3.5 shrink-0 text-accent-soft" />
-          {t('demoNotice')}
+          {orderingOn ? (canOrder ? t('orderNotice') : t('orderIneligible')) : t('demoNotice')}
         </p>
       </aside>
     </div>

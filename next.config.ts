@@ -15,6 +15,14 @@ const isProductionSite = siteEnv === 'production';
 const indexing = indexingDecision(process.env);
 /** GA4 (M10.4): Google sources are allowed in the CSP only when a valid id is set at build time. */
 const ga4 = /^G-[A-Z0-9]{6,12}$/.test((process.env.NEXT_PUBLIC_GA4_ID ?? '').trim());
+/** CMS Worker origin the browser calls to read the order config and place orders (D-023). */
+const orderApi = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_CMS_ORDER_API || 'https://cms.aromaiceland.is').origin;
+  } catch {
+    return 'https://cms.aromaiceland.is';
+  }
+})();
 const analytics = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER === 'plausible' && isProductionSite;
 
 /**
@@ -25,7 +33,7 @@ const analytics = process.env.NEXT_PUBLIC_ANALYTICS_PROVIDER === 'plausible' && 
  */
 function siteCsp(): string {
   const script = ["'self'", "'unsafe-inline'", isDev && "'unsafe-eval'", analytics && 'https://plausible.io', ga4 && 'https://www.googletagmanager.com'];
-  const connect = ["'self'", analytics && 'https://plausible.io', ga4 && 'https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com', isDev && 'ws:'];
+  const connect = ["'self'", orderApi, analytics && 'https://plausible.io', ga4 && 'https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com', isDev && 'ws:'];
   return [
     "default-src 'self'",
     `script-src ${script.filter(Boolean).join(' ')}`,

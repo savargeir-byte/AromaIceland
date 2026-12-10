@@ -17,7 +17,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/studio', '/api/', '/is/leit', '/en/search', '/is/innkaupapoki', '/en/bag'],
+        disallow: ['/studio', '/api/', '/is/leit', '/en/search', '/is/innkaupapoki', '/en/bag', '/is/pontun', '/en/checkout'],
       },
     ],
     sitemap: `${siteUrl}/sitemap.xml`,

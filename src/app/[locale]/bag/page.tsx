@@ -21,7 +21,7 @@ export default async function BagPage({ params }: LocaleParams) {
       <PageHeader locale={locale} crumbs={[{ label: t('title') }]} title={t('title')} />
       <div className="container-page py-12 md:py-16">
         <BagView
-          products={products.map((p) => ({ slug: p.slug, title: p.title, price: p.price, salePrice: p.salePrice, image: p.images[0] }))}
+          products={products.map((p) => ({ id: p.id, availability: p.availability, slug: p.slug, title: p.title, price: p.price, salePrice: p.salePrice, image: p.images[0] }))}
         />
       </div>
     </>

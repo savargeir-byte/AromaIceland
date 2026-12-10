@@ -143,7 +143,11 @@
     "shippingNote": "Shipping costs will be calculated once delivery options have been decided.",
     "items": "{count, plural, =0 {No items} one {# item} other {# items}}",
     "clear": "Empty bag",
-    "summary": "Summary"
+    "summary": "Summary",
+    "checkout": "Proceed to order",
+    "shippingChosenAtCheckout": "Delivery or pickup is chosen at the next step.",
+    "orderNotice": "No payment is taken on this website. You send your order in the next step.",
+    "orderIneligible": "Some items in your bag cannot be ordered online right now. Remove them or contact us."
   },
   "legal": {
     "draftTitle": "Draft – not in effect",
@@ -211,5 +215,101 @@
     "play": "Play motion",
     "scenes": "Choose scene",
     "scene": "Show scene {index} of {total}: {title}"
+  },
+  "checkout": {
+    "title": "Order",
+    "loading": "Loading…",
+    "backToBag": "Back to bag",
+    "browse": "Browse products",
+    "emptyTitle": "Your bag is empty",
+    "emptyBody": "Add products to your bag before placing an order.",
+    "ineligible": {
+      "title": "Some items cannot be ordered",
+      "body": "Remove sold-out items from your bag and keep each quantity at {max} or fewer, then try again."
+    },
+    "unavailable": {
+      "title": "Ordering is not available right now",
+      "disabled": "We are not taking orders on the website at the moment. Please contact us and we will help you.",
+      "loadError": "We could not reach the ordering service. Check your connection and try again later, or contact us.",
+      "contact": "Contact us"
+    },
+    "contact": {
+      "title": "Your details",
+      "name": "Full name",
+      "email": "Email",
+      "phone": "Phone"
+    },
+    "fulfilment": {
+      "title": "Delivery or pickup",
+      "delivery": "Delivery",
+      "pickup": "Pickup",
+      "free": "No delivery charge"
+    },
+    "address": {
+      "title": "Delivery address",
+      "street": "Street and number",
+      "postcode": "Postcode",
+      "city": "Town or city"
+    },
+    "note": {
+      "label": "Note (optional)",
+      "hint": "Anything we should know about your order. Up to 500 characters."
+    },
+    "consent": "I have read the <link>privacy policy</link> and agree that my details are used to handle this order.",
+    "paymentNote": "No payment is taken online. Do not send card details.",
+    "paymentTerms": "Payment arrangements will be confirmed with you after we receive your order.",
+    "submit": "Send order",
+    "submitting": "Sending order…",
+    "summary": {
+      "title": "Order summary",
+      "delivery": "Delivery",
+      "pickup": "Pickup",
+      "notChosen": "Not chosen yet",
+      "total": "Total",
+      "estimate": "This is an estimate. The final summary is calculated when we receive your order."
+    },
+    "errors": {
+      "required": "This field is required.",
+      "email": "Enter a valid email address.",
+      "phone": "Enter a valid phone number.",
+      "postcode": "Enter a 3-digit postcode.",
+      "consent": "You need to agree before you can send your order.",
+      "chooseOption": "Choose delivery or pickup.",
+      "removeItem": "Remove from bag",
+      "server": {
+        "validation": {
+          "title": "Some details were not accepted",
+          "body": "Check your details and try again."
+        },
+        "ordering_disabled": {
+          "title": "Ordering is not available right now",
+          "body": "We are not taking orders on the website at the moment. Your bag is unchanged. Please contact us."
+        },
+        "product_unavailable": {
+          "title": "Some items are no longer available",
+          "body": "Remove the items below from your bag, then send your order again."
+        },
+        "rate_limited": {
+          "title": "Too many attempts",
+          "body": "Please wait a few minutes and try again."
+        },
+        "network": {
+          "title": "Could not send your order",
+          "body": "Check your connection and try again. If your order did go through, it will not be duplicated."
+        },
+        "server": {
+          "title": "Something went wrong",
+          "body": "Your order was not confirmed. Please try again. If this keeps happening, contact us."
+        }
+      }
+    },
+    "done": {
+      "title": "Thank you, we have received your order",
+      "lead": "Your order has been sent. Keep your reference number.",
+      "reference": "Reference number",
+      "nextTitle": "What happens next",
+      "next": "We will review your order and contact you by email or phone to confirm it.",
+      "continue": "Continue shopping"
+    }
   }
 }

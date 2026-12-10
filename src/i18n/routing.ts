@@ -26,6 +26,7 @@ export const pathnames = {
   '/privacy': { is: '/personuvernd', en: '/privacy' },
   '/cookies': { is: '/vafrakokur', en: '/cookies' },
   '/bag': { is: '/innkaupapoki', en: '/bag' },
+  '/checkout': { is: '/pontun', en: '/checkout' },
 } as const;
 
 export type AppPathname = keyof typeof pathnames;
