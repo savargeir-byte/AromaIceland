@@ -468,13 +468,6 @@
     overflow: hidden;
     background: radial-gradient(120% 90% at 50% 15%, #fbfcfe, var(--color-plate) 58%, #d3dbe5);
   }
-  .photo-plate::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(130% 100% at 50% 40%, transparent 62%, rgb(12 18 24 / 0.16));
-  }
 
   /* ---------------- Cinematic hero ---------------- */
   .hero {
@@ -505,7 +498,7 @@
     position: absolute;
     inset: 0;
     opacity: 0;
-    transition: opacity 2.2s var(--ease-cinema);
+    transition: opacity var(--scene-fade, 2.2s) var(--ease-cinema);
   }
   .hero-scene[data-active] {
     opacity: 1;
@@ -541,9 +534,9 @@
     pointer-events: none;
     mix-blend-mode: screen;
     transition:
-      --l1 2.2s var(--ease-cinema),
-      --l2 2.2s var(--ease-cinema),
-      --l3 2.2s var(--ease-cinema);
+      --l1 var(--scene-fade, 2.2s) var(--ease-cinema),
+      --l2 var(--scene-fade, 2.2s) var(--ease-cinema),
+      --l3 var(--scene-fade, 2.2s) var(--ease-cinema);
   }
   .hero-light {
     position: absolute;
@@ -1016,6 +1009,18 @@
     }
   }
 
+  /* Tablet: landscape tiles two to a row (see tabletHalf), same proportion as on phones. */
+  @media (min-width: 48rem) and (max-width: 63.99rem) {
+    .bento-tile[data-tab='half'] {
+      grid-column: span 1;
+      --tile-ar: 16 / 10;
+    }
+    /* A landscape tile left on its own row keeps the image's own wide proportion. */
+    .bento-tile[data-aspect='landscape']:not([data-tab]) {
+      --tile-ar: 21 / 9;
+    }
+  }
+
   .bento-card {
     --rx: 0deg;
     --ry: 0deg;
@@ -1138,7 +1143,7 @@
     animation: tile-breathe 20s ease-in-out infinite alternate;
   }
   /* Ambient motion only runs while the section is on screen (set by BentoTilt). */
-  [data-bento]:not([data-inview]) :is(.bento-motion, .bento-fg-float) {
+  [data-bento]:not([data-inview]) :is(.bento-motion, .bento-fg-float, .bento-product-float) {
     animation-play-state: paused;
   }
 
@@ -1196,6 +1201,204 @@
     bottom: 5%;
     right: 5%;
     --fg-w: 24%;
+  }
+
+  /* Product stage: basalt columns, cold light and a still water line, drawn in CSS
+     (a product tile without a background photograph). */
+  .bento-stage {
+    --glow: rgb(143 184 222 / 0.3);
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(60% 55% at var(--glow-x, 70%) 12%, var(--glow), transparent 72%),
+      linear-gradient(180deg, #101826 0%, #0a101a 55%, #04070c 100%);
+  }
+  .bento-tile[data-lighting='cobalt'] .bento-stage {
+    --glow: rgb(59 130 246 / 0.34);
+  }
+  .bento-tile[data-lighting='midnight'] .bento-stage {
+    --glow: rgb(96 120 168 / 0.26);
+  }
+  .bento-tile[data-lighting='graphite'] .bento-stage {
+    --glow: rgb(203 213 225 / 0.18);
+  }
+  .bento-tile:has(.bento-product[data-pos='left']) .bento-stage {
+    --glow-x: 30%;
+  }
+  .bento-tile:has(.bento-product[data-pos='center']) .bento-stage {
+    --glow-x: 50%;
+  }
+  /* Columnar basalt fading into the dark: irregular widths, a lit edge on each column. */
+  .bento-stage-columns {
+    position: absolute;
+    inset: 22% 0 26%;
+    background:
+      repeating-linear-gradient(90deg, rgb(233 240 248 / 0.07) 0 1px, transparent 1px 23px, rgb(233 240 248 / 0.05) 23px 24px, transparent 24px 41px),
+      repeating-linear-gradient(90deg, #121a26 0 17px, #0c121c 17px 31px, #151e2b 31px 44px, #0a0f17 44px 59px);
+    mask-image: linear-gradient(to bottom, transparent, black 45%, black 80%, transparent), radial-gradient(70% 90% at var(--glow-x, 70%) 60%, black, transparent);
+    mask-composite: intersect;
+    opacity: 0.85;
+  }
+  .bento-stage-water {
+    position: absolute;
+    inset: auto 0 0;
+    height: 30%;
+    background:
+      radial-gradient(40% 60% at var(--glow-x, 70%) 0%, rgb(143 184 222 / 0.2), transparent 70%),
+      repeating-linear-gradient(180deg, rgb(233 240 248 / 0.05) 0 1px, transparent 1px 7px),
+      linear-gradient(180deg, #0b1422, #03060b);
+    border-top: 1px solid rgb(233 240 248 / 0.1);
+  }
+
+  /* Product layer: a genuine catalog photograph (lit print or free cut-out) on a basalt platform. */
+  .bento-product {
+    --pw: 40%;
+    --pk: 1;
+    position: absolute;
+    z-index: 2;
+    bottom: 15%;
+    width: calc(var(--pw) * var(--pk));
+    pointer-events: none;
+    transform: translate3d(calc(var(--tx, 0) * 16px), calc(var(--ty, 0) * 12px), 0);
+    transition: transform 1.2s var(--ease-premium);
+  }
+  .bento-product[data-scale='sm'] {
+    --pw: 30%;
+  }
+  .bento-product[data-scale='lg'] {
+    --pw: 50%;
+  }
+  .bento-tile[data-size='feature'] .bento-product {
+    --pk: 0.85;
+  }
+  .bento-tile[data-size='wide'] .bento-product {
+    --pk: 0.6;
+  }
+  .bento-tile[data-size='tall'] .bento-product {
+    --pk: 1.55;
+  }
+  .bento-tile[data-size='square'] .bento-product {
+    --pk: 1.2;
+  }
+  .bento-product[data-pos='right'] {
+    right: 8%;
+  }
+  .bento-product[data-pos='left'] {
+    left: 8%;
+  }
+  .bento-product[data-pos='center'] {
+    left: 50%;
+    margin-left: calc(var(--pw) * var(--pk) / -2);
+  }
+  .bento-product-float {
+    position: relative;
+    animation: product-float calc(9s / var(--float-k, 1)) ease-in-out infinite alternate;
+  }
+  [data-intensity='subtle'] .bento-product-float {
+    --float-k: 0.7;
+  }
+  [data-intensity='expressive'] .bento-product-float {
+    --float-k: 1.5;
+  }
+  .bento-product-shot {
+    position: relative;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgb(233 240 248 / 0.2),
+      0 36px 50px -22px rgb(0 0 0 / 0.9),
+      0 20px 60px -24px var(--glow-shadow, rgb(59 130 246 / 0.5));
+    transform: perspective(900px) rotateY(-9deg) rotateX(2deg);
+    transition:
+      transform 1.2s var(--ease-premium),
+      box-shadow 1.2s var(--ease-premium);
+  }
+  .bento-product[data-pos='left'] .bento-product-shot {
+    transform: perspective(900px) rotateY(9deg) rotateX(2deg);
+  }
+  .bento-product[data-pos='center'] .bento-product-shot {
+    transform: perspective(900px) rotateX(3deg);
+  }
+  /* A cold rim light along the top edge of the print. */
+  .bento-product-shot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(160deg, rgb(233 240 248 / 0.22), transparent 28%, transparent 72%, rgb(3 5 10 / 0.25));
+    pointer-events: none;
+  }
+  .bento-product img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .bento-product[data-frame='cutout'] .bento-product-shot {
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .bento-product[data-frame='cutout'] .bento-product-shot::after {
+    display: none;
+  }
+  .bento-product[data-frame='cutout'] .bento-product-shot img {
+    filter: drop-shadow(0 30px 26px rgb(0 0 0 / 0.7)) drop-shadow(0 0 26px rgb(91 141 184 / 0.2));
+  }
+  /* The water mirrors the product below the platform. */
+  .bento-product-mirror {
+    position: absolute;
+    top: calc(100% + 0.9rem);
+    left: 0;
+    width: 100%;
+    border-radius: 1rem;
+    overflow: hidden;
+    transform: scaleY(-1);
+    opacity: 0.22;
+    filter: blur(1.5px);
+    mask-image: linear-gradient(to top, black, transparent 38%);
+  }
+  .bento-product[data-frame='cutout'] .bento-product-mirror {
+    border-radius: 0;
+  }
+  /* The platform: a dark basalt slab with a lit rim and a contact shadow. */
+  .bento-product-plinth {
+    position: absolute;
+    left: -14%;
+    right: -14%;
+    bottom: -1.1rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: radial-gradient(70% 90% at 50% 20%, #334055, #121924 62%, #06090e);
+    box-shadow:
+      inset 0 1px 0 rgb(233 240 248 / 0.22),
+      0 18px 26px -8px rgb(0 0 0 / 0.85),
+      0 0 40px -6px var(--glow-shadow, rgb(59 130 246 / 0.35));
+  }
+  .bento-tile[data-lighting='graphite'] .bento-product {
+    --glow-shadow: rgb(203 213 225 / 0.25);
+  }
+  .bento-tile[data-lighting='midnight'] .bento-product {
+    --glow-shadow: rgb(96 120 168 / 0.4);
+  }
+  @media (max-width: 47.99rem) {
+    .bento-product[data-mpos='hidden'] {
+      display: none;
+    }
+    .bento-product[data-mpos='right'] {
+      left: auto;
+      right: 8%;
+      margin-left: 0;
+    }
+    .bento-product[data-mpos='left'] {
+      left: 8%;
+      right: auto;
+      margin-left: 0;
+    }
+    .bento-product[data-mpos='center'] {
+      left: 50%;
+      right: auto;
+      margin-left: calc(var(--pw) * var(--pk) / -2);
+    }
   }
 
   .bento-light {
@@ -1370,6 +1573,13 @@
   }
   .bento-card:is(:hover, :focus-visible) .bento-fg img {
     transform: translateY(-6px) scale(1.04);
+  }
+  .bento-card:is(:hover, :focus-visible) .bento-product-shot {
+    transform: perspective(900px) translateY(-8px) scale(1.04);
+    box-shadow:
+      0 0 0 1px rgb(233 240 248 / 0.32),
+      0 50px 60px -24px rgb(0 0 0 / 0.95),
+      0 24px 70px -20px var(--glow-shadow, rgb(59 130 246 / 0.65));
   }
   .bento-card:is(:hover, :focus-visible) .bento-light {
     opacity: 0.9;
@@ -1764,7 +1974,7 @@
   .rail {
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(15rem, 72%);
+    grid-auto-columns: minmax(15rem, 80%);
     gap: clamp(1rem, 2vw, 1.75rem);
     overflow-x: auto;
     overscroll-behavior-x: contain;
@@ -1781,12 +1991,12 @@
   }
   @media (min-width: 40rem) {
     .rail {
-      grid-auto-columns: minmax(16rem, 40%);
+      grid-auto-columns: minmax(17rem, 46%);
     }
   }
   @media (min-width: 64rem) {
     .rail {
-      grid-auto-columns: minmax(16rem, calc((100% - 3 * 1.75rem) / 3.6));
+      grid-auto-columns: minmax(18rem, calc((100% - 3 * 1.75rem) / 3.15));
     }
   }
   @media (min-width: 90rem) {
@@ -1930,6 +2140,14 @@
     transform: translate3d(3%, 2%, 0) rotate(2.5deg);
   }
 }
+@keyframes product-float {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-0.4deg);
+  }
+  to {
+    transform: translate3d(0, -3.5%, 0) rotate(0.5deg);
+  }
+}
 @keyframes float-calm {
   from {
     transform: translate3d(0, -1.2%, 0);
@@ -2032,6 +2250,7 @@
   .hero-card-sheen,
   .bento-motion,
   .bento-fg-float,
+  .bento-product-float,
   .bento-art,
   .ambient-float,
   .ambient-spin,
@@ -2061,6 +2280,8 @@
   .bento-card .bento-media img,
   .bento-card .bento-fg,
   .bento-card .bento-fg img,
+  .bento-card .bento-product,
+  .bento-card .bento-product-shot,
   .btn-primary,
   .btn-secondary {
     transform: none !important;
@@ -2220,7 +2441,8 @@
   }
   @media (min-width: 64rem) {
     .hero:is([data-visual='immersive'], [data-visual='minimal']) .hero-photo img {
-      filter: saturate(0.95) brightness(0.82);
+      /* natural colour: readability comes from the copy-side scrim, not from dimming the photo */
+      filter: brightness(0.96);
       opacity: 1;
       -webkit-mask-image: none;
       mask-image: none;
@@ -2937,7 +3159,7 @@
     opacity: 1;
     transform: none;
   }
-  [data-intensity='off'] :is(.sb-aurora-band, .steel-sweep, .ambient-float, .ambient-spin, .photo-drift, .image-band-media, .bento-motion, .bento-fg-float, .hero-photo, .hero-float, .hero-light, .hero-mist, .hero-aurora, .hero-card-media img, .display-accent),
+  [data-intensity='off'] :is(.sb-aurora-band, .steel-sweep, .ambient-float, .ambient-spin, .photo-drift, .image-band-media, .bento-motion, .bento-fg-float, .bento-product-float, .hero-photo, .hero-float, .hero-light, .hero-mist, .hero-aurora, .hero-card-media img, .display-accent),
   [data-intensity='off'] .light-shafts::before,
   [data-intensity='off'] .light-shafts::after,
   [data-intensity='off'] .hero-deck-ring::before,

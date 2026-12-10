@@ -14,7 +14,7 @@ import { FaqList } from '@/components/content/faq-list';
 import { HeroArtwork, ArtBackdrop } from '@/components/art/hero-art';
 import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/cn';
-import { isOnSale } from '@/lib/catalog';
+import { pickSectionProducts } from '@/lib/home-products';
 import { BentoSection } from './bento';
 import { BentoTilt } from './bento-tilt';
 import { Reveal } from '@/components/ui/reveal';
@@ -144,7 +144,7 @@ function ProductsSection({ s, id, list, layout }: { s: HomeSection; id: string; 
         <ul className="rail mt-8 md:mt-10" aria-label={s.title}>
           {list.map((p, i) => (
             <Reveal as="li" key={p.id} index={i % 4}>
-              <ProductCard product={p} sizes="(min-width: 1024px) 26vw, (min-width: 640px) 40vw, 72vw" />
+              <ProductCard product={p} sizes="(min-width: 1440px) 26rem, (min-width: 1024px) 30vw, (min-width: 640px) 46vw, 80vw" />
             </Reveal>
           ))}
         </ul>
@@ -210,14 +210,7 @@ export async function HomeSections({ sections, data, locale }: { sections: HomeS
           case 'featuredProducts':
           case 'newArrivals':
           case 'offers': {
-            // Never repeat a product that an earlier section already showed.
-            const pool =
-              s.type === 'featuredProducts'
-                ? data.products.filter((p) => p.featured)
-                : s.type === 'offers'
-                  ? data.products.filter(isOnSale)
-                  : [...data.products].filter((p) => p.isNew).sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
-            const list = pool.filter((p) => !shown.has(p.id)).slice(0, s.limit ?? 4);
+            const list = pickSectionProducts(s, data.products, shown);
             if (list.length === 0) return null;
             list.forEach((p) => shown.add(p.id));
             return <ProductsSection key={s.key} s={s} id={id} list={list} layout={layout} />;

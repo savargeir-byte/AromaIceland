@@ -1,6 +1,34 @@
 # Progress checklist
 
-## Status 2026-12-09 – P0 catalog reconciliation + Cloudflare migration (branch `feat/cloudflare-migration`)
+## Status 2026-12-10 – product-first homepage; site content served from Sanity (branch `feat/v3-imagery`)
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| H1 | Homepage order: hero, 7 category tiles, Offers, Best Sellers, New Arrivals, delivery, service; lifestyle banner removed | [x] | `src/data/site/content.ts`, Sanity `homePage` synced; `tests/unit/home-products.test.ts`, `tests/e2e/home.spec.ts` |
+| H2 | Owner picks products per product section in Studio (Forsíða → Hluti → „Valdar vörur“), drag to reorder; empty = automatic rule | [x] | `homeSection.products`, `src/lib/home-products.ts`; only published products, offers only on active sale |
+| H3 | New Arrivals never empty: "new" products first, then the most recently published | [x] | unit test |
+| H4 | Larger product cards, real catalog photo without vignette or overlay, price row with arrow | [x] | `product-card.tsx`, `globals.css` rail columns |
+| S1 | Sanity site content in parity with the website (dry-run → backup → one guarded transaction) | [x] | `scripts/sanity/sync-site-content.ts`; backups `reports/backups/production-2026-12-10T07-14-01-182Z.ndjson`, `…07-20-18-932Z.ndjson`; re-run: „Nothing to change“ |
+| S2 | Production hybrid mode reads settings, menu, footer, homepage, pages, FAQ and announcements from Sanity (repo fallback per call on error); catalog unchanged | [x] | `src/lib/content/index.ts` `SITE_METHODS`; `tests/unit/category-tree.test.ts` |
+| C1 | Catalog re-verified (not ready for handover) | [!] | `catalog-reconcile.ts` (read only) 2026-12-10: 112 records, 13 collections. Live: 40 products, 4 categories (sitemap; category pages 28 / 14 / 2 / 7). 40 shown, 72 documented restriction (D24: 48 alkyl nitrites, 8 inhalation accessories, 2 delay sprays, 14 prescription medicines), **0 technical defects**, 0 missing in Sanity, 0 missing categories. The 9 unpublished categories contain only restricted products (0 tier A), so none is eligible to publish |
+| C2 | Draft preview in a real browser on the live URL | [x] | Chrome (Playwright) 2026-12-10, https://aroma-iceland.vercel.app/is/flokkar/sleipiefni: temporary category draft shown only with a valid preview secret, banner „Forskoðun á drögum“, `X-Robots-Tag: noindex`, `Cache-Control: no-store`; forged secret refused; other visitors and exited preview see the published text; draft and secret deleted, published revision unchanged |
+| C3 | Sanity authoritative for the catalog | [!] | All 40 tier A products are published in Sanity but unsigned (`approval: pending`); the website therefore still serves them from the repository. Approval needs a project **administrator** in Studio (Vörur → select → „Samþykkja valdar“); the agent's Editor token cannot and must not sign (safeguard) |
+| C4 | Automatic updates without redeploy, live | [!] | Webhook still 401/401 on live (V6, re-checked 2026-12-10); safety net 10 min. Not measured on live: needs a published change (owner, MASTER_TODO H8) |
+| R1 | Regression on the second machine (2026-12-10, head 3d8b76d) | [x] | tsc (both configs) + eslint clean, vitest 36 files / 450, `next build` OK, Playwright full suite `PLAYWRIGHT_CHANNEL=msedge --workers=1` (production :3418 + fixtures :3419): 102 passed, 0 failed, 13 skipped (device-specific). Clean-checkout build OK. Lighthouse: see S9 below |
+| S3 | Live on https://aroma-iceland.vercel.app | [ ] | Needs owner approval to update `main` (BLOCKERS V20) |
+
+## Status 2026-12-09 – premium imagery and bento tiles (branch `feat/v3-imagery`)
+
+| # | Task | Status | Evidence |
+| --- | --- | --- | --- |
+| B1 | Seven owner-approved bento images (PIC/01–07) on the homepage, local + Sanity | [x] | MASTER_TODO_V2 I3–I6 |
+| B2 | Gap-free desktop / tablet / phone bento composition | [x] | Screenshots 1440, 820, 390; CLS 0 |
+| B3 | Regression | [x] | vitest 442/442, tsc + eslint clean, `npm run build`; Playwright `--workers=1` on the production server: 98 passed, 13 skipped (viewport skips), 3 failed on expectations the intended imagery change made stale (About hero is now the lodge, hero scene 1 is hero-04, tiles come from /media/bento). Those expectations were updated, no assertion removed; rerun content-pages + imagery 12/12 |
+| B4 | Hero 01–03, higher-resolution bento sources | [!] | BLOCKERS V3-I1, V3-I2 |
+
+## Status 2026-12-09 – P0 catalog reconciliation; Cloudflare stopped, Vercel finalization (branch `feat/v3-imagery`)
+
+Owner decision 2026-12-09: Cloudflare migration **stopped**; the site stays on Vercel. The Cloudflare work stays on branch `feat/cloudflare-migration` (b380b14). Its catalog, CMS and test changes were carried over to `feat/v3-imagery`; Cloudflare-only parts (wrangler/OpenNext config, image loader, DEPLOY_ENV, static OG cards, safety-net variable) were not.
 
 Handover is **not** ready. Not done: merge to `main`, DNS, indexing, Vercel cancellation.
 
@@ -11,10 +39,10 @@ Handover is **not** ready. Not done: merge to `main`, DNS, indexing, Vercel canc
 | P0-c | Studio shows why each record is not on the website | [x] | `src/sanity/lib/site-visibility.ts` + test |
 | P0-d | Acceptance tests (reconciliation + category navigation) | [x] | `tests/unit/catalog-reconciliation.test.ts`, `tests/e2e/catalog.spec.ts` |
 | P0-e | Owner/legal decision on 72 restricted records | [!] | BLOCKERS V13 (MASTER_TODO_V2 P0.8) |
-| CF-1 | OpenNext build, bundle 2,032 KiB gzip, no secrets in bundle check, CONTENT_SOURCE guard | [x] | `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` |
-| CF-2 | Local Worker e2e (serial): catalog 16, a11y 12, responsive+bag 10 passed | [x] | same |
+| CF-1 | OpenNext build, bundle 2,032 KiB gzip, no secrets in bundle check, CONTENT_SOURCE guard | [x] | branch `feat/cloudflare-migration`, `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` |
+| CF-2 | Local Worker e2e (serial): catalog 16, a11y 12, responsive+bag 10 passed | [x] | same (CF branch) |
 | CF-4 | Vercel path regression (`npm run build`, `next start`, full Playwright `--workers=1`) | [x] | 101 passed, 13 skipped (viewport skips), 0 failed; vitest 441/441, tsc + eslint clean, secret scan passed |
-| CF-3 | Deploy to workers.dev, CPU and KV measurements | [!] | Needs the customer's Cloudflare account and token |
+| CF-3 | Deploy to workers.dev, CPU and KV measurements | – | Stopped by owner decision |
 
 ## Status 2026-12-09 – preview approval, SEO, Cloudflare readiness (branch `feat/v3-imagery`)
 
@@ -30,7 +58,7 @@ Not approved and not done: merge to `main`, DNS, production indexing (`SITE_INDE
 | S6 | Webhook signed locally, draft mode fails closed | [x] | `tests/unit/revalidate-route.test.ts` 5; `tests/e2e/security.spec.ts` |
 | S7 | Cloudflare assessment | [x] | `docs/CLOUDFLARE_MIGRATION_ASSESSMENT.md` on branch `feat/cloudflare-migration` (owner decided 2026-12-09 to migrate to Workers Free) |
 | S8 | Regression | [x] | vitest 425/425, tsc + eslint clean. Playwright on the rebuilt production server (2 workers): 95 passed, 13 skipped (mobile-only/viewport skips and content-dependent offers skips now covered by `fixtures.spec.ts`), 4 failed on the 30 s test timeout only (no assertion failed). Those tests load 12 pages or wait for every photo on a cold image cache; their time budget was raised (90–120 s), assertions unchanged; rerun 13/13 and imagery 18/18 (`--repeat-each=3`). Live: 94/94 Wix redirects on aroma-iceland.vercel.app |
-| S9 | Visual polish (P3), Lighthouse, clean-checkout build (P5) | [ ] | |
+| S9 | Visual polish (P3), Lighthouse, clean-checkout build (P5) | [x] | 2026-12-10 on 3d8b76d: clean worktree (no .env.local, no ignored files): npm ci, tsc, eslint, vitest 450/450, `next build` 126 pages OK. Lighthouse 13 (Edge headless, local production build of 3d8b76d, 2026-12-10), perf/a11y/BP/SEO mobile | desktop: home 99/100/100/69 | 99/100/100/69 (LCP 1.9 s / 1.0 s); catalog 97/100/100/69 | 100/100/100/69; offers 100/100/100/69 | 100/100/100/69; product 100/100/100/69 | 100/100/100/69; CLS 0 everywhere, TBT ≤ 80 ms. SEO 69 = only `is-crawlable` (intentional noindex). Raw JSON in `reports/lighthouse/raw/final-*.json` (git-ignored) |
 
 ## Category and content audit (2026-12-08, branch `feat/v3-imagery`)
 

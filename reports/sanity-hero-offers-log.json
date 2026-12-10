@@ -1,0 +1,15 @@
+{
+  "importedAt": "2026-12-09T22:49:08.667Z",
+  "target": "iwtlvc0i/production",
+  "backup": "reports/backups/production-2026-12-09T22-48-55-899Z.ndjson",
+  "assetsUploaded": 6,
+  "changes": [
+    "hero welcome: image",
+    "hero welcome: mobileImage",
+    "hero delivery: image",
+    "hero delivery: mobileImage",
+    "hero contact: image",
+    "hero contact: mobileImage",
+    "offers tile: link → /offers"
+  ]
+}

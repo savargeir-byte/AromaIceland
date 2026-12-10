@@ -354,13 +354,20 @@ describe('provider V2 homepage mapping', () => {
 
   it('mapHeroMotion defaults and clamps', () => {
     expect(mapHeroMotion(null)).toEqual(DEFAULT_HERO_MOTION);
-    expect(mapHeroMotion({ enabled: false, preset: 'calm', speed: 'slow', sceneDuration: 99 })).toEqual({
+    expect(mapHeroMotion({ enabled: false, preset: 'calm', speed: 'slow', sceneDuration: 99, autoRotate: false, transitionSeconds: 9 })).toEqual({
       enabled: false,
       preset: 'calm',
       speed: 'slow',
       sceneDuration: 20,
+      autoRotate: false,
+      transitionSeconds: 4,
     });
-    expect(mapHeroMotion({ preset: 'warp', speed: 'ludicrous', sceneDuration: 1 })).toEqual({ ...DEFAULT_HERO_MOTION, sceneDuration: 5 });
+    expect(mapHeroMotion({ preset: 'warp', speed: 'ludicrous', sceneDuration: 1, transitionSeconds: 0.1 })).toEqual({
+      ...DEFAULT_HERO_MOTION,
+      sceneDuration: 5,
+      transitionSeconds: 0.6,
+    });
+    expect(mapHeroMotion({ transitionSeconds: 1.26 }).transitionSeconds).toBe(1.3);
   });
 
   it('mapHeroLayer needs an image or valid art and defaults unknown presets', () => {
@@ -416,6 +423,29 @@ describe('provider V2 homepage mapping', () => {
       art: 'silk',
       href: { pathname: '/categories/[slug]', params: { slug: 'kerti' } },
     });
+  });
+
+  it('mapBentoTile keeps the product photograph as its own layer and normalizes its placement', () => {
+    expect(mapBentoTile({ _key: 'n', title: 'Án vöru', product: null })).not.toHaveProperty('product');
+    // The projection yields null for an unapproved, hidden or archived product: no layer at all.
+    expect(mapBentoTile({ _key: 'u', title: 'Óvirk', product: { image: null } })).not.toHaveProperty('product');
+    const tile = mapBentoTile({
+      _key: 'p',
+      title: 'Sleipiefni',
+      image: img('image-bg-1600x900-jpg'),
+      product: { image: img(), frame: 'cutout', position: 'left', scale: 'huge' },
+      animationIntensity: 'expressive',
+    })!;
+    expect(tile.image?.url).toContain('image-bg');
+    expect(tile.product).toMatchObject({ frame: 'cutout', position: 'left', mobilePosition: 'left', scale: 'md' });
+    expect(tile.product!.image.url).toContain('image-abc');
+    expect(tile.intensity).toBe('expressive');
+    expect(mapBentoTile({ _key: 'h', title: 'H', product: { image: img(), frame: 'x', position: 'center', mobilePosition: 'hidden' } })!.product).toMatchObject({
+      frame: 'plate',
+      position: 'center',
+      mobilePosition: 'hidden',
+    });
+    expect(mapBentoTile({ _key: 'i', title: 'I' })).not.toHaveProperty('intensity');
   });
 
   it('mapHomeSection resolves layouts and keeps only usable bento sections', () => {

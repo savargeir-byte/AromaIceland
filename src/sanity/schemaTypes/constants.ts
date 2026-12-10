@@ -218,6 +218,8 @@ export const SECTION_LAYOUTS: Record<HomeSectionType, readonly SectionLayout[]> 
 
 /** Section types that list products / categories / FAQs and therefore use "Max items". */
 export const LIST_SECTION_TYPES: readonly HomeSectionType[] = ['featuredCategories', 'featuredProducts', 'newArrivals', 'offers', 'faq'];
+/** Section types that list products: the owner can pick the products shown. */
+export const PRODUCT_SECTION_TYPES: readonly HomeSectionType[] = ['featuredProducts', 'newArrivals', 'offers'];
 /** Section types that show free body text. */
 export const BODY_SECTION_TYPES: readonly HomeSectionType[] = ['about', 'delivery', 'customerService'];
 /** Section types that show a section image or generated artwork. */

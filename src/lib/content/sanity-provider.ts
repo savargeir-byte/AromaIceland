@@ -8,8 +8,13 @@ import { toImageAsset, type SanityImageResult } from '@/sanity/image';
 import {
   normalizeAspect,
   normalizeHeroVisual,
+  normalizeIntensity,
   normalizeLighting,
   normalizeOverlay,
+  normalizeProductFrame,
+  normalizeProductMobilePosition,
+  normalizeProductPosition,
+  normalizeProductScale,
   normalizeSectionVisual,
   normalizeTextPlacement,
 } from './presets';
@@ -82,6 +87,20 @@ export const LINK_PROJECTION = `{
   "productSlug": select(product->approvalStatus == "approved" && product->archived != true && product->hidden != true => product->slug.current),
   "categorySlug": select(category->archived != true && category->visible != false => category->slug.current)
 }`;
+
+/**
+ * A bento tile's product layer exists only while the referenced product is publicly
+ * visible (approved, not archived, not hidden): withdrawing the product removes it
+ * from every composition too. Its first catalog photograph is used unless the
+ * editor supplied a cut-out of it.
+ */
+export const PRODUCT_SHOT_PROJECTION = `select(productShot.product->approvalStatus == "approved" && productShot.product->archived != true && productShot.product->hidden != true => productShot{
+  "image": coalesce(cutout${IMAGE_PROJECTION}, product->images[0]${IMAGE_PROJECTION}),
+  "frame": select(defined(cutout.asset) => "cutout", "plate"),
+  position,
+  mobilePosition,
+  scale
+})`;
 
 export const CTA_PROJECTION = `{ "label": ${loc('label')}, "link": link${LINK_PROJECTION}, variant }`;
 
@@ -217,7 +236,7 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
       "layers": layers[]{ _key, "image": image${IMAGE_PROJECTION}, art, slot, depth, size, hideOnMobile },
       lighting
     },
-    "motion": motion{ enabled, preset, speed, sceneDuration },
+    "motion": motion{ enabled, preset, speed, sceneDuration, autoRotate, transitionSeconds },
     "video": video{ "src": file.asset->url, "poster": poster${IMAGE_PROJECTION} },
     visualPreset,
     animationIntensity,
@@ -233,6 +252,7 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
     "body": ${loc('body')},
     "cta": cta${CTA_PROJECTION},
     limit,
+    "productSlugs": products[]->slug.current,
     layout,
     lighting,
     "image": image${IMAGE_PROJECTION},
@@ -250,6 +270,8 @@ export const HOME_PAGE_QUERY = `*[_id == "homePage"][0]{
       "image": image${IMAGE_PROJECTION},
       "mobileImage": mobileImage${IMAGE_PROJECTION},
       "foreground": foreground${IMAGE_PROJECTION},
+      "product": ${PRODUCT_SHOT_PROJECTION},
+      animationIntensity,
       art,
       "link": link${LINK_PROJECTION},
       size,
@@ -468,6 +490,7 @@ export interface RawHomeSection {
   body?: Maybe<string>;
   cta?: Maybe<RawCta>;
   limit?: Maybe<number>;
+  productSlugs?: Maybe<Maybe<string>[]>;
   layout?: Maybe<string>;
   lighting?: Maybe<string>;
   image?: Maybe<SanityImageResult>;
@@ -487,6 +510,8 @@ export interface RawBentoTile {
   image?: Maybe<SanityImageResult>;
   mobileImage?: Maybe<SanityImageResult>;
   foreground?: Maybe<SanityImageResult>;
+  product?: Maybe<{ image?: Maybe<SanityImageResult>; frame?: Maybe<string>; position?: Maybe<string>; mobilePosition?: Maybe<string>; scale?: Maybe<string> }>;
+  animationIntensity?: Maybe<string>;
   art?: Maybe<string>;
   link?: Maybe<RawLink>;
   size?: Maybe<string>;
@@ -519,7 +544,14 @@ export interface RawHeroScene {
 }
 export interface RawHero {
   scenes?: Maybe<RawHeroScene[]>;
-  motion?: Maybe<{ enabled?: Maybe<boolean>; preset?: Maybe<string>; speed?: Maybe<string>; sceneDuration?: Maybe<number> }>;
+  motion?: Maybe<{
+    enabled?: Maybe<boolean>;
+    preset?: Maybe<string>;
+    speed?: Maybe<string>;
+    sceneDuration?: Maybe<number>;
+    autoRotate?: Maybe<boolean>;
+    transitionSeconds?: Maybe<number>;
+  }>;
   video?: Maybe<{ src?: Maybe<string>; poster?: Maybe<SanityImageResult> }>;
   visualPreset?: Maybe<string>;
   animationIntensity?: Maybe<string>;
@@ -852,6 +884,9 @@ export function mapHomeSection(raw: RawHomeSection): HomeSection | null {
   if (body.length) section.body = body;
   if (cta) section.cta = cta;
   if (typeof raw.limit === 'number' && raw.limit > 0) section.limit = Math.floor(raw.limit);
+  // Dangling references (deleted products) project to null; drop them.
+  const productSlugs = (raw.productSlugs ?? []).filter((slug): slug is string => typeof slug === 'string' && slug.length > 0);
+  if (productSlugs.length) section.productSlugs = productSlugs;
   section.layout = resolveSectionLayout(section.type, raw.layout);
   if (typeof raw.lighting === 'string' && raw.lighting) section.lighting = normalizeLighting(raw.lighting);
   const image = toImageAsset(raw.image);
@@ -882,18 +917,23 @@ export function pickPreset<T extends string>(list: PresetList<T>, value: unknown
 /** The value if valid, else the list's first entry (the schema default). */
 const presetOr = <T extends string>(list: PresetList<T>, value: unknown): T => pickPreset(list, value) ?? list[0]!.value;
 
-export const DEFAULT_HERO_MOTION: HeroMotion = { enabled: true, preset: 'float', speed: 'normal', sceneDuration: 9 };
+export const DEFAULT_HERO_MOTION: HeroMotion = { enabled: true, preset: 'float', speed: 'normal', sceneDuration: 9, autoRotate: true, transitionSeconds: 2.2 };
 const SCENE_DURATION_MIN = 5;
 const SCENE_DURATION_MAX = 20;
+const TRANSITION_MIN = 0.6;
+const TRANSITION_MAX = 4;
 
 export function mapHeroMotion(raw: RawHero['motion']): HeroMotion {
   const d = DEFAULT_HERO_MOTION;
   const duration = typeof raw?.sceneDuration === 'number' && Number.isFinite(raw.sceneDuration) ? Math.round(raw.sceneDuration) : d.sceneDuration;
+  const fade = typeof raw?.transitionSeconds === 'number' && Number.isFinite(raw.transitionSeconds) ? Math.round(raw.transitionSeconds * 10) / 10 : d.transitionSeconds;
   return {
     enabled: raw?.enabled !== false,
     preset: pickPreset(MOTION_PRESETS, raw?.preset) ?? d.preset,
     speed: pickPreset(MOTION_SPEEDS, raw?.speed) ?? d.speed,
     sceneDuration: Math.min(SCENE_DURATION_MAX, Math.max(SCENE_DURATION_MIN, duration)),
+    autoRotate: raw?.autoRotate !== false,
+    transitionSeconds: Math.min(TRANSITION_MAX, Math.max(TRANSITION_MIN, fade)),
   };
 }
 
@@ -976,6 +1016,19 @@ export function mapBentoTile(raw: RawBentoTile): BentoTile | null {
   const foreground = toImageAsset(raw.foreground);
   if (mobileImage) tile.mobileImage = mobileImage;
   if (foreground) tile.foreground = foreground;
+  const productImage = toImageAsset(raw.product?.image);
+  if (productImage) {
+    const position = normalizeProductPosition(raw.product?.position);
+    tile.product = {
+      image: productImage,
+      frame: normalizeProductFrame(raw.product?.frame),
+      position,
+      // Phones follow the desktop position unless the editor chose otherwise.
+      mobilePosition: normalizeProductMobilePosition(raw.product?.mobilePosition ?? position),
+      scale: normalizeProductScale(raw.product?.scale),
+    };
+  }
+  if (raw.animationIntensity) tile.intensity = normalizeIntensity(raw.animationIntensity);
   const art = pickPreset(HERO_ART_OPTIONS, raw.art);
   const href = mapInternalHref(raw.link);
   if (eyebrow) tile.eyebrow = eyebrow;

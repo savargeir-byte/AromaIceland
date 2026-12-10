@@ -33,7 +33,8 @@ test.describe('content page imagery', () => {
     await section.scrollIntoViewIfNeeded();
     const video = section.locator('video');
     await expect(video).toHaveAttribute('data-active');
-    await expect(video).toHaveAttribute('src', /delivery-handoff\.mp4$/);
+    // The bundled file, or the same file from the Sanity CDN (a Sanity file id is the file's SHA-1).
+    await expect(video).toHaveAttribute('src', /delivery-handoff\.mp4$|cdn\.sanity\.io\/files\/iwtlvc0i\/production\/7c26cc115d157bf3c92544d9dae822a374814cfc\.mp4$/);
     await expect(video).toHaveAttribute('aria-hidden', 'true');
     const poster = section.locator('img').first();
     expect((await poster.getAttribute('alt'))?.length).toBeGreaterThan(5);
@@ -55,12 +56,17 @@ test.describe('content page imagery', () => {
     expect(running).toBe(0);
   });
 
-  test('about and contact pages carry an original photograph header', async ({ page }) => {
-    for (const path of ['/is/um-okkur', '/is/hafa-samband']) {
+  test('about and contact pages carry a photograph header (lodge, office retreat)', async ({ page }) => {
+    for (const [path, file] of [
+      // lifestyle-lodge.webp, bundled or as its Sanity asset (the id is the file's SHA-1).
+      ['/is/um-okkur', /media(%2F|\/)editorial(%2F|\/)lifestyle-lodge|a8b07b611198ee18b0310af3d020806edc9db43f/],
+      // office-retreat.webp, bundled or as its Sanity asset.
+      ['/is/hafa-samband', /media(%2F|\/)original|0c64945e9bdc418cc71d413bc18390aa8edde89c/],
+    ] as const) {
       await page.goto(path);
       const img = page.getByTestId('page-hero-image').locator('img');
       await expect.poll(() => img.evaluate(loaded), { message: path, timeout: 15_000 }).toBe(true);
-      expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(/media(%2F|\/)original/);
+      expect(await img.evaluate((el: HTMLImageElement) => el.currentSrc)).toMatch(file);
     }
   });
 

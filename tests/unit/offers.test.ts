@@ -115,7 +115,7 @@ describe('Sanity offers import plan (never overwrites owner edits)', () => {
     const home = { ...seed.get('homePage')!, _rev: 'r', sections: (seed.get('homePage')!.sections as { _key: string }[]).filter((s) => s._key !== 'offers') };
     const nav = { ...seed.get('navigation')!, _rev: 'r', main: (seed.get('navigation')!.main as { _key: string }[]).filter((s) => s._key !== 'Offers') };
     const { plans } = planOffers(new Map([['homePage', home], ['navigation', nav], ['category-tilbod', seed.get('category-tilbod')!]]), seed);
-    expect(plans.find((p) => p.id === 'homePage')!.ops).toMatchObject([{ kind: 'insert', after: 'sections[_key=="categories"]' }]);
+    expect(plans.find((p) => p.id === 'homePage')!.ops).toMatchObject([{ kind: 'insert', after: 'sections[_key=="discover"]' }]);
     expect(plans.find((p) => p.id === 'navigation')!.ops).toMatchObject([{ kind: 'insert', after: 'main[_key=="Categories"]' }]);
     const again = planOffers(new Map([['homePage', seed.get('homePage')!], ['navigation', seed.get('navigation')!]]), seed);
     expect(again.plans.find((p) => p.id === 'homePage')!.ops).toEqual([]);

@@ -25,7 +25,7 @@ const SECRET = 'fixture-signing-secret-'.padEnd(48, 'x');
 vi.stubEnv('APPROVAL_SIGNING_SECRET', SECRET);
 
 const { createApproval } = await import('@/lib/approval/approval');
-const { sanityProvider, CATEGORIES_QUERY, PRODUCTS_QUERY, APPROVED_PRODUCT_FILTER, PUBLIC_CATEGORY_FILTER, LINK_PROJECTION } = await import(
+const { sanityProvider, CATEGORIES_QUERY, PRODUCTS_QUERY, APPROVED_PRODUCT_FILTER, PUBLIC_CATEGORY_FILTER, LINK_PROJECTION, PRODUCT_SHOT_PROJECTION } = await import(
   '@/lib/content/sanity-provider'
 );
 const { withCategoryTree, publicProduct, primaryCategoryOf, menuCategories } = await import('@/lib/content/category-tree');
@@ -121,6 +121,13 @@ describe('GROQ filters (evaluated on fixtures)', () => {
     ).get();
     const resolved = (links as { productSlug?: string | null; categorySlug?: string | null }[]).map((l) => l.productSlug ?? l.categorySlug ?? null);
     expect(resolved).toEqual([null, null, 'toys']);
+  });
+
+  it('a bento tile shows a product photograph only for an approved, visible product', async () => {
+    const tiles = ['hidden', 'archived', 'pending', 'plain'].map((slug) => ({ productShot: { product: { _ref: `prod-${slug}` }, position: 'left' } }));
+    const shots = await (await evaluate(parse(`${JSON.stringify(tiles)}[]{ "product": ${PRODUCT_SHOT_PROJECTION} }.product`), { dataset })).get();
+    expect((shots as unknown[]).map((s) => s !== null)).toEqual([false, false, false, true]);
+    expect((shots as { frame: string; position: string }[])[3]).toMatchObject({ frame: 'plate', position: 'left' });
   });
 });
 

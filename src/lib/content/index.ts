@@ -56,18 +56,42 @@ export function allowLocalFallback(env: NodeJS.ProcessEnv = process.env): boolea
   return env.NODE_ENV === 'development' && !env.VERCEL;
 }
 
+/** Site content the owner edits in Studio (everything except the catalog). */
+export const SITE_METHODS = ['getSiteSettings', 'getNavigation', 'getHomePage', 'getPage', 'getFaqs', 'getAnnouncements'] as const;
+type SiteMethod = (typeof SITE_METHODS)[number];
+
 /**
- * Repository content with the owner's live catalog structure from Sanity.
+ * The owner's Sanity content on top of the reviewed repository catalog.
  *
- * Used when the site runs on repository content (CONTENT_SOURCE=local) but a Sanity
- * project is configured: categories (names, images, descriptions, order, parents,
- * visibility, archive) come from the published Sanity documents, and products the
- * owner has APPROVED in Sanity (signed approval gate) replace or extend the reviewed
- * repository catalog. Unapproved Sanity products never appear. Every Sanity read
- * is cached by tag and refreshed by the revalidation webhook, so a published change
- * shows without a deployment. If Sanity cannot be read, the repository content is used.
+ * Used when the site runs with CONTENT_SOURCE=local and a Sanity project is configured:
+ *  - Site content (settings, menu, footer, homepage, pages, FAQ, announcements) comes
+ *    from the published Sanity documents when the given provider supplies it.
+ *  - Categories (names, images, descriptions, order, parents, visibility, archive)
+ *    come from Sanity.
+ *  - Products the owner has APPROVED in Sanity (signed approval gate) replace or extend
+ *    the reviewed repository catalog; unapproved Sanity products never appear.
+ * Every Sanity read is cached by tag and refreshed by the revalidation webhook, so a
+ * published change shows without a deployment. If Sanity cannot be read, the
+ * repository content is used for that call.
  */
-export function hybridProvider(local: ContentProvider, sanity: Pick<ContentProvider, 'getCategories' | 'getProducts'>, onError?: (method: string, error: unknown) => void): ContentProvider {
+export function hybridProvider(
+  local: ContentProvider,
+  sanity: Pick<ContentProvider, 'getCategories' | 'getProducts'> & Partial<Pick<ContentProvider, SiteMethod>>,
+  onError?: (method: string, error: unknown) => void,
+): ContentProvider {
+  const site: Partial<ContentProvider> = {};
+  for (const m of SITE_METHODS) {
+    const fromSanity = sanity[m] as ((...a: unknown[]) => Promise<unknown>) | undefined;
+    if (!fromSanity) continue;
+    (site as Record<string, unknown>)[m] = async (...args: unknown[]) => {
+      try {
+        return await fromSanity.apply(sanity, args);
+      } catch (error) {
+        onError?.(m, error);
+        return (local[m] as (...a: unknown[]) => Promise<unknown>).apply(local, args);
+      }
+    };
+  }
   const categories = cache(async (locale: Locale): Promise<Category[]> => {
     try {
       const live = await sanity.getCategories(locale);
@@ -91,6 +115,7 @@ export function hybridProvider(local: ContentProvider, sanity: Pick<ContentProvi
   });
   return {
     ...local,
+    ...site,
     name: 'local',
     getCategories: (locale) => categories(locale),
     getCategory: async (locale, slug) => (await categories(locale)).find((c) => c.slug === slug) ?? null,

@@ -5,14 +5,25 @@ test.describe('homepage', () => {
     const res = await page.goto('/is');
     expect(res?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'is');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Velkomin til Aroma Iceland');
+    // The hero rotates scenes and makes inactive ones inert, so read the h1 from the DOM.
+    await expect(page.locator('h1')).toHaveText('Velkomin til Aroma Iceland');
     await expect(page.getByText('Þróunarútgáfa')).toHaveCount(0);
-    for (const s of ['home-discover', 'home-featured', 'home-about', 'home-service', 'home-delivery', 'home-faq', 'home-contact']) {
-      await expect(page.locator(`[data-section="${s}"]`)).toBeVisible();
-    }
     await expect(page.getByTestId('product-card').first()).toBeVisible();
-    // Only the verified public contact text from the old site is shown.
-    await expect(page.locator('[data-section="home-contact"]')).toContainText('Takk fyrir áhugann á Aroma Iceland');
+  });
+
+  test('product-first order: categories, offers, best sellers, new arrivals, then delivery and service', async ({ page }) => {
+    await page.goto('/is');
+    const order = ['home-discover', 'home-offers', 'home-featured', 'home-new', 'home-delivery', 'home-service'];
+    for (const s of order) await expect(page.locator(`[data-section="${s}"]`)).toBeVisible();
+    const rendered = await page.locator('#main [data-section]').evaluateAll((els) => els.map((e) => e.getAttribute('data-section')));
+    expect(rendered.filter((s) => order.includes(s ?? ''))).toEqual(order);
+    // No full-width lifestyle banner between the categories and the products.
+    expect(rendered).not.toContain('home-aurora');
+    for (const s of ['home-featured', 'home-new']) {
+      await expect(page.locator(`[data-section="${s}"]`).getByTestId('product-card').first()).toBeVisible();
+    }
+    await expect(page.locator('[data-section="home-featured"]')).toContainText('Mest seldu vörurnar');
+    await expect(page.locator('[data-section="home-new"]')).toContainText('Nýjar vörur');
   });
 
   test('English homepage is translated', async ({ page }) => {

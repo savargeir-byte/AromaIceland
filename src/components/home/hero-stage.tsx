@@ -21,7 +21,8 @@ export interface StageScene {
  * on the server and passed in as nodes; this component only decides which
  * scene is active and whether motion runs:
  *
- *  - crossfades scenes every `sceneDuration` seconds (2+ scenes only),
+ *  - crossfades scenes (over `transitionSeconds`) every `sceneDuration` seconds
+ *    (2+ scenes, unless the owner turned `autoRotate` off),
  *  - pauses on the user's request (WCAG 2.2.2), when the hero is off screen,
  *    when the tab is hidden and while keyboard focus is inside the hero,
  *  - never moves anything for `prefers-reduced-motion` (scene 0 stays),
@@ -58,7 +59,7 @@ export function HeroStage({
   const count = scenes.length;
   const parallax = visual.preset === 'minimal' ? 0 : intensityFactor(visual.intensity);
   const playing = motion.enabled && !userPaused && inView && pageVisible && !reduced;
-  const rotating = playing && !focusInside && count > 1;
+  const rotating = playing && motion.autoRotate && !focusInside && count > 1;
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -154,7 +155,7 @@ export function HeroStage({
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocusInside(false);
       }}
-      style={{ '--scene-duration': `${Math.max(4, motion.sceneDuration)}s` } as CSSProperties}
+      style={{ '--scene-duration': `${Math.max(4, motion.sceneDuration)}s`, '--scene-fade': `${motion.transitionSeconds}s` } as CSSProperties}
     >
       {/* Backdrops (photographs or atmosphere), crossfading */}
       <div aria-hidden className="hero-backdrop absolute inset-0 -z-10">
@@ -197,7 +198,16 @@ export function HeroStage({
 
       {/* Readability scrims + film grain */}
       <div aria-hidden className="pointer-events-none absolute inset-0 z-[3]">
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_4%,rgb(3_5_10/0.86)_34%,rgb(3_5_10/0.25)_62%,rgb(3_5_10/0.45)_100%)] lg:bg-[linear-gradient(100deg,rgb(3_5_10/0.9)_8%,rgb(3_5_10/0.55)_42%,rgb(3_5_10/0.2)_70%,rgb(3_5_10/0.35)_100%)]" />
+        {/* Immersive: the full-colour photograph fills the screen, so on wide screens only the copy
+            side is darkened and the right half keeps its natural light. */}
+        <div
+          className={cn(
+            'absolute inset-0 bg-[linear-gradient(to_top,var(--color-ink-950)_4%,rgb(3_5_10/0.86)_34%,rgb(3_5_10/0.25)_62%,rgb(3_5_10/0.45)_100%)]',
+            visual.preset === 'immersive'
+              ? 'lg:bg-[linear-gradient(100deg,rgb(3_5_10/0.8)_0%,rgb(3_5_10/0.52)_30%,rgb(3_5_10/0.12)_56%,transparent_78%)]'
+              : 'lg:bg-[linear-gradient(100deg,rgb(3_5_10/0.9)_8%,rgb(3_5_10/0.55)_42%,rgb(3_5_10/0.2)_70%,rgb(3_5_10/0.35)_100%)]',
+          )}
+        />
         <div className="absolute inset-x-0 top-0 h-48 bg-gradient-to-b from-ink-950/70 to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-ink-900 to-transparent" />
         <div className="rule-glow absolute inset-x-0 bottom-0 opacity-50" />

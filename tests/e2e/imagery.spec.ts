@@ -59,24 +59,29 @@ test.describe('image-led hero and bento (V3)', () => {
     await expect(page.locator('.hero-copy[data-active]').getByRole('link').first()).toBeVisible();
   });
 
+  // A hero or tile photograph: bundled (name) or published in Sanity (asset id = SHA-1 of the file).
+  const PHOTO = /\/media\/(?:original|editorial)\/([a-z0-9-]+)\.webp|cdn\.sanity\.io\/images\/iwtlvc0i\/production\/([0-9a-f]{40})-\d+x\d+\.\w+/;
+  const widthOf = (s: string) => s.match(/[?&]w=(\d+)|\/_img\/(\d+)\//)?.slice(1).find(Boolean);
   for (const vp of [
     { name: 'phone', width: 390, height: 844 },
     { name: 'desktop', width: 1440, height: 900 },
   ]) {
-    test(`original photographs download once, at one size (${vp.name})`, async ({ page }) => {
+    test(`hero and tile photographs download once, at one size (${vp.name})`, async ({ page }) => {
       const requested: { name: string; w: string }[] = [];
       page.on('request', (r) => {
         const url = decodeURIComponent(r.url());
-        // Next optimiser (/_next/image?url=…&w=N) or the Cloudflare loader's variants (/_img/N/…).
-        const m = url.match(/(?:\/_img\/(\d+))?\/media\/original\/([a-z0-9-]+)\.webp(?:&w=(\d+))?/);
-        if (m) requested.push({ name: m[2]!, w: m[1] ?? m[3] ?? 'orig' });
+        // Width from the Next optimiser (&w=N), the Cloudflare loader's local variants (/_img/N/…)
+        // or Sanity's image CDN (?w=N, Cloudflare loader).
+        const m = url.match(PHOTO);
+        if (m) requested.push({ name: (m[1] ?? m[2])!, w: widthOf(url) ?? 'orig' });
       });
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await page.goto('/is');
-      // The first hero scene is the owner's original photograph.
+      // The first hero scene is a photograph, bundled or published in Sanity (owner-approved hero imagery or an original).
       await expect.poll(() => page.getByTestId('hero-image').evaluate(loaded), { timeout: 15_000 }).toBe(true);
-      expect(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/%2Fmedia%2Foriginal%2F|\/media\/original\//);
-      const heroName = requested[0]?.name;
+      const heroSrc = decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc));
+      const heroMatch = heroSrc.match(PHOTO);
+      const heroName = heroMatch?.[1] ?? heroMatch?.[2];
       expect(heroName).toBeTruthy();
       await loadTileImages(page);
       await page.waitForLoadState('networkidle');
@@ -85,17 +90,16 @@ test.describe('image-led hero and bento (V3)', () => {
       for (let i = 0; i < (await tiles.count()); i++) {
         await expect.poll(() => tiles.nth(i).evaluate(loaded), { timeout: 15_000 }).toBe(true);
         const src = await tiles.nth(i).evaluate((img: HTMLImageElement) => img.currentSrc);
-        // A tile shows either a bundled original photograph or an image the owner uploaded in
-        // Sanity (this project's CDN), resized by the Next optimizer (Vercel, next start) or,
-        // on Cloudflare, by Sanity's image CDN itself (src/lib/image-loader.ts).
-        expect(src).toMatch(/media(%2F|\/)original|cdn\.sanity\.io(%2F|\/)images(%2F|\/)iwtlvc0i(%2F|\/)/);
-        if (!/media(%2F|\/)original/.test(src)) expect(src).toMatch(/\/_next\/image\?|^https:\/\/cdn\.sanity\.io\/images\/iwtlvc0i\/.*[?&]w=\d+/);
+        // A tile shows a bundled image (owner-approved bento scene or original photograph) or an image the owner uploaded in
+        // Sanity (this project's CDN), resized by the Next optimizer (Vercel, next start) or, on Cloudflare, by the
+        // pre-built /_img variants and Sanity's image CDN (src/lib/image-loader.ts).
+        expect(src).toMatch(/media(%2F|\/)(original|bento)|cdn\.sanity\.io(%2F|\/)images(%2F|\/)iwtlvc0i(%2F|\/)/);
+        if (!/media(%2F|\/)(original|bento)/.test(src)) expect(src).toMatch(/\/_next\/image\?|^https:\/\/cdn\.sanity\.io\/images\/iwtlvc0i\/.*[?&]w=\d+/);
         tileSrcs.push(decodeURIComponent(src));
       }
       // The blurred backdrop reuses the hero's srcset (desktop) and is a 1px placeholder on phones,
       // so the hero file is fetched at one width. A bento tile may show the same photograph at its own size.
-      const widthOf = (s: string) => s.match(/&w=(\d+)|\/_img\/(\d+)\//)?.slice(1).find(Boolean);
-      const tileWidths = new Set(tileSrcs.filter((s) => s.includes(`/${heroName}.webp`)).map(widthOf));
+      const tileWidths = new Set(tileSrcs.filter((s) => s.includes(`/${heroName}`)).map(widthOf));
       const heroW = widthOf(decodeURIComponent(await page.getByTestId('hero-image').evaluate((img: HTMLImageElement) => img.currentSrc))) ?? 'orig';
       const heroWidths = new Set(requested.filter((r) => r.name === heroName && (r.w === heroW || !tileWidths.has(r.w))).map((r) => r.w));
       expect([...heroWidths], `${heroName} requested at ${[...heroWidths].join(', ')}`).toEqual([heroW]);

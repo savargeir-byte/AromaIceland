@@ -177,7 +177,7 @@ describe('sanity seed (dry run)', () => {
       expect(['auto', 'landscape', 'portrait', 'square']).toContain(t.aspect);
     }
 
-    // Every homepage image is a local editorial or original photograph that carries its alt text in both languages.
+    // Every homepage image is a local editorial, original or bento image that carries its alt text in both languages.
     const images: Img[] = [
       ...home.hero.scenes.flatMap((s) => [s.image, s.mobileImage, ...s.layers.map((l) => l.image)]),
       ...tiles.flatMap((t) => [t.image, t.mobileImage, t.foreground]),
@@ -185,14 +185,14 @@ describe('sanity seed (dry run)', () => {
     ].filter((i): i is Img => Boolean(i));
     for (const img of images) {
       expect(img.asset._ref.startsWith(LOCAL_ASSET_PREFIX)).toBe(true);
-      expect(img.asset._ref).toMatch(/\/media\/(editorial|original)\/[a-z0-9-]+\.webp$/);
+      expect(img.asset._ref).toMatch(/\/media\/(editorial|original|bento)\/[a-z0-9-]+\.webp$/);
       expect(img.alt.is.trim()).not.toBe('');
       expect(img.alt.en.trim()).not.toBe('');
       const asset = assets.find((a) => a.ref === img.asset._ref)!;
       expect(asset.alt.is).toBe(img.alt.is);
     }
     // Once the local content carries imagery, the seed must carry it too.
-    const localImageCount = JSON.stringify([siteHero, siteHomeSections]).match(/\/media\/(editorial|original)\/[a-z0-9-]+\.webp/g)?.length ?? 0;
+    const localImageCount = JSON.stringify([siteHero, siteHomeSections]).match(/\/media\/(editorial|original|bento)\/[a-z0-9-]+\.webp/g)?.length ?? 0;
     expect(images.length).toBe(localImageCount);
   });
 

@@ -122,6 +122,17 @@ describe('home tiles follow the live categories', () => {
     expect(tile.title).toBe('Nýr flokkur');
   });
 
+  it('does not add a featured category tile when a tile already has its title', async () => {
+    const home = await localProvider.getHomePage('is');
+    const tiles = home.sections.flatMap((s) => s.tiles ?? []);
+    const offers = tiles.find((t) => t.key === 'offers')!;
+    expect(offers.href).toEqual({ pathname: '/offers' });
+    const live = [...(await localProvider.getCategories('is')), cat('tilbod-2', 60, { featured: true, title: '  TILBOD ' })];
+    const keys = liveCategoryTiles(home, live).sections.flatMap((s) => s.tiles ?? []).map((t) => t.key);
+    expect(keys).not.toContain('category-tilbod-2');
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
   it('leaves bento sections without category tiles untouched', () => {
     const home = { hero: {} as HomePage['hero'], seo: {}, sections: [{ key: 'b', type: 'bento' as const, visible: true, title: 'B', tiles: [] }] };
     expect(liveCategoryTiles(home, [cat('x', 1, { featured: true })])).toEqual(home);
@@ -150,5 +161,31 @@ describe('hybrid provider (repository content + live Sanity categories)', () => 
     expect((await down.getCategories('is')).map((c) => c.slug)).toEqual((await localProvider.getCategories('is')).map((c) => c.slug));
     expect(await down.getProducts('is')).toHaveLength(repo.length);
     expect(errors).toEqual(['getCategories', 'getProducts']);
+  });
+
+  it('serves the owner’s site content from Sanity and falls back to the repository per call', async () => {
+    const { hybridProvider, SITE_METHODS } = await import('@/lib/content');
+    const repoHome = await localProvider.getHomePage('is');
+    const ownerHome = { ...repoHome, sections: repoHome.sections.map((s) => (s.key === 'featured' ? { ...s, title: 'Breytt í Studio' } : s)) };
+    const errors: string[] = [];
+    const live = hybridProvider(
+      localProvider,
+      {
+        getCategories: async () => cats,
+        getProducts: async () => [],
+        getHomePage: async () => ownerHome,
+        getFaqs: async () => [],
+        getNavigation: async () => Promise.reject(new Error('down')),
+      },
+      (m) => errors.push(m),
+    );
+    expect((await live.getHomePage('is')).sections.find((s) => s.key === 'featured')?.title).toBe('Breytt í Studio');
+    // An empty FAQ list from Sanity is the owner's choice, not an error.
+    expect(await live.getFaqs('is')).toEqual([]);
+    expect(await live.getNavigation('is')).toEqual(await localProvider.getNavigation('is'));
+    expect(errors).toEqual(['getNavigation']);
+    // Methods Sanity does not supply stay on the repository content.
+    expect(await live.getSiteSettings('is')).toEqual(await localProvider.getSiteSettings('is'));
+    expect(SITE_METHODS).toEqual(['getSiteSettings', 'getNavigation', 'getHomePage', 'getPage', 'getFaqs', 'getAnnouncements']);
   });
 });
