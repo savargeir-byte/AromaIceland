@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   bumpGeneration,
   createEdgeCache,
+  edgeRequestKind,
   edgeCacheHost,
   isAnonymousCookieHeader,
   isEdgeCacheableRequest,
@@ -9,7 +10,7 @@ import {
   resetEdgeCacheMemo,
   type CacheLike,
 } from '@/lib/edge/html-cache';
-import { createEdgeHandler, noindexFor, type EdgeEnv } from '@/lib/edge/entry';
+import { createEdgeHandler, globalEdgeGeneration, noindexFor, type EdgeEnv } from '@/lib/edge/entry';
 
 const req = (url: string, init: RequestInit = {}) => new Request(url, init);
 const HOST = 'https://www.example.test';
@@ -50,6 +51,15 @@ describe('edge cache: which requests', () => {
     no(`${HOST}/is`, { headers: { rsc: '1' } });
     no(`${HOST}/is`, { headers: { 'next-router-prefetch': '1' } });
     no(`${HOST}/is`, { headers: { range: 'bytes=0-9' } });
+  });
+
+  it('RSC payloads of client navigations: only with RSC: 1 and a lone _rsc parameter', () => {
+    const rsc = { rsc: '1', 'next-router-state-tree': '%5B%22%22%5D' };
+    expect(edgeRequestKind(req(`${HOST}/is/vorur?_rsc=ab12c`, { headers: rsc }))).toBe('rsc');
+    expect(edgeRequestKind(req(`${HOST}/is/vorur`))).toBe('html');
+    expect(edgeRequestKind(req(`${HOST}/is/vorur?_rsc=ab12c&x=1`, { headers: rsc }))).toBeNull();
+    expect(edgeRequestKind(req(`${HOST}/is/vorur?_rsc=ab12c`))).toBeNull();
+    expect(edgeRequestKind(req(`${HOST}/is/vorur?_rsc=ab12c`, { headers: { ...rsc, cookie: 'sid=1' } }))).toBeNull();
   });
 
   it('tolerates only the next-intl locale cookie', () => {
@@ -190,6 +200,51 @@ describe('edge cache: serve', () => {
     expect(await bumpGeneration(undefined, `${HOST}/api/revalidate`)).toBe(false);
   });
 
+  it('with a global generation: long-lived, stale after 10 min (served at once, refreshed in the background), purged by a version or tag change', async () => {
+    let global: string | null = 'v1.100';
+    const serveG = (r: Request) =>
+      createEdgeCache({ cache, background: (w) => pending.push(w), now: () => clock.now, log: () => undefined, globalGeneration: async () => global })(r, () => origin());
+    await serveG(req(`${HOST}/is/vorur/x`));
+    await flush();
+    expect([...cache.store].find(([k]) => k.includes('/is/vorur/x'))![1].res.headers.get('cache-control')).toBe('public, max-age=86400');
+
+    clock.now += 599_000;
+    expect((await serveG(req(`${HOST}/is/vorur/x`))).headers.get('x-edge-cache')).toBe('HIT');
+    clock.now += 2_000;
+    const stale = await serveG(req(`${HOST}/is/vorur/x`));
+    expect(stale.headers.get('x-edge-cache')).toBe('STALE');
+    expect(stale.headers.get('x-edge-stored-at')).toBeNull();
+    await flush();
+    expect(origin).toHaveBeenCalledTimes(2); // the background refresh
+    expect((await serveG(req(`${HOST}/is/vorur/x`))).headers.get('x-edge-cache')).toBe('HIT');
+
+    clock.now += 20_000; // beyond the global memo
+    global = 'v1.200'; // a CMS change (newest revalidateTag) in any colo
+    expect((await serveG(req(`${HOST}/is/vorur/x`))).headers.get('x-edge-cache')).toBeNull();
+    expect(origin).toHaveBeenCalledTimes(3);
+    await flush();
+    clock.now += 20_000;
+    global = 'v2.200'; // a deploy
+    await serveG(req(`${HOST}/is/vorur/x`));
+    expect(origin).toHaveBeenCalledTimes(4);
+  });
+
+  it('RSC payloads are stored per router-header variant; an HTML answer to an RSC request is not stored', async () => {
+    const flight = () => new Response('0:["x"]', { headers: { 'content-type': 'text/x-component', vary: 'RSC, Next-Router-State-Tree' } });
+    origin.mockImplementation(async () => flight());
+    const nav = (tree: string) => req(`${HOST}/en/products?_rsc=abc`, { headers: { rsc: '1', 'next-router-state-tree': tree } });
+    await serve(nav('A'));
+    await flush();
+    expect((await serve(nav('A'))).headers.get('x-edge-cache')).toBe('HIT');
+    expect(origin).toHaveBeenCalledTimes(1);
+    await serve(nav('B')); // same _rsc, other router state: never the stored payload
+    expect(origin).toHaveBeenCalledTimes(2);
+    origin.mockImplementation(async () => html());
+    await serve(req(`${HOST}/en/faq?_rsc=abc`, { headers: { rsc: '1' } }));
+    await flush();
+    expect([...cache.store.keys()].some((k) => k.includes('/en/faq'))).toBe(false);
+  });
+
   it('a failing or missing Cache API only costs the speed-up', async () => {
     const broken: CacheLike = { match: async () => Promise.reject(new Error('cache down')), put: async () => Promise.reject(new Error('cache down')) };
     const res = await createEdgeCache({ cache: broken, background: () => undefined, log: () => undefined })(req(`${HOST}/is`), async () => html());
@@ -229,6 +284,16 @@ describe('Worker entry (redirects + cache in front of OpenNext)', () => {
     await handle(req('https://x.workers.dev/cms-old'), { ...env, CONTENT_SOURCE: 'local' }, ctx, next);
     await handle(req('https://x.workers.dev/cms-old', { method: 'POST', body: 'x' }), env, ctx, next);
     expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it('global generation = deploy version + newest revalidateTag; null without bindings or when D1 fails', async () => {
+    const db = (m: number | null) => ({ prepare: () => ({ all: async () => ({ results: [{ m }] }) }) }) as never;
+    expect(await globalEdgeGeneration({ CF_VERSION_METADATA: { id: 'abc' }, NEXT_TAG_CACHE_D1: db(42) })).toBe('abc.42');
+    expect(await globalEdgeGeneration({ CF_VERSION_METADATA: { id: 'abc' }, NEXT_TAG_CACHE_D1: db(null) })).toBe('abc.0');
+    expect(await globalEdgeGeneration({ NEXT_TAG_CACHE_D1: db(42) })).toBeNull();
+    const broken = { prepare: () => ({ all: async () => Promise.reject(new Error('d1 down')) }) } as never;
+    vi.spyOn(console, 'warn').mockImplementationOnce(() => undefined);
+    expect(await globalEdgeGeneration({ CF_VERSION_METADATA: { id: 'abc' }, NEXT_TAG_CACHE_D1: broken })).toBeNull();
   });
 
   it('noindex follows the site rule: indexable only when approved and on the canonical host', () => {

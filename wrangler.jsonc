@@ -32,6 +32,9 @@
     "binding": "ASSETS"
   },
   "observability": { "enabled": true },
+  // Deploy version id: part of the edge HTML cache generation (src/lib/edge/html-cache.ts), so a
+  // deploy orphans every page stored by the previous version (its /_next/static files are gone).
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "services": [
     // Self-reference used by the cache and the revalidation queue.
     { "binding": "WORKER_SELF_REFERENCE", "service": "aromaiceland-web" }

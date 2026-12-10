@@ -7,25 +7,40 @@
  * only for anonymous, query-less GET/HEAD requests of public locale pages. The bag, checkout and
  * search pages are static shells (cart, order config and search run in the browser; prices are
  * recomputed by the order API), so they are cached like any page: sending them through Next.js
- * on every visit caused error 1102 (P0 2026-12-10). Never cached: draft preview, a search with a
+ * on every visit caused error 1102 (P0 2026-12-10). The RSC payload of a client-side navigation
+ * (`RSC: 1`, `?_rsc=` only) is cached the same way, keyed additionally by a hash of the router
+ * headers it depends on (rscVariant), so a forged `_rsc` cannot store a payload for other
+ * visitors. Never cached: draft preview, a search with a
  * query string, /api/**, assets, error responses, responses that set cookies (except the next-intl
  * NEXT_LOCALE cookie, which is stripped before storing and rebuilt on a hit from the path's
  * locale: identical to what the origin sets), `private` / `no-store` responses.
  *
- * Purge: there is no purge-by-tag on Workers Free. Entries live at most EDGE_TTL_SECONDS and are
- * keyed by a per-host GENERATION. A CMS revalidation call bumps the generation in the colo that
- * receives it (bumpGeneration), which orphans every entry of that host there at once. Other colos
- * converge within EDGE_TTL_SECONDS. The noindex headers etc. are stored with the response, so
- * they are served unchanged.
+ * Purge: there is no purge-by-tag on Workers Free. Entries are keyed by a per-host GENERATION. A
+ * CMS revalidation call bumps the generation in the colo that receives it (bumpGeneration), which
+ * orphans every entry of that host there at once. With a GLOBAL generation (deps.globalGeneration:
+ * the deploy version plus the newest Next.js tag revalidation in D1, so every colo sees a CMS
+ * change or a deploy within GLOBAL_MEMO_MS) entries live up to EDGE_MAX_TTL_SECONDS: after
+ * EDGE_FRESH_SECONDS a hit is still served at once and refreshed in the background
+ * (stale-while-revalidate), so a quiet page does not go cold and send every visitor through
+ * Next.js (10-100 ms CPU on a cold isolate, error 1102; P0 2026-12-10). Time-based changes (a sale
+ * or announcement ending) are therefore shown late by at most one stale view per page and colo;
+ * prices are recomputed by the order API anyway. Without a global generation entries live at most
+ * EDGE_TTL_SECONDS and other colos converge within that. The noindex headers etc. are stored with
+ * the response, so they are served unchanged.
  *
  * Pure of Cloudflare types (structural interfaces below) so the decision logic is unit-tested.
  */
 
 export const EDGE_TTL_SECONDS = 300;
-/** Must exceed EDGE_TTL_SECONDS: a generation pointer outlives every entry stored under the previous one. */
-export const GENERATION_TTL_SECONDS = 600;
+export const EDGE_FRESH_SECONDS = 600;
+export const EDGE_MAX_TTL_SECONDS = 86_400;
+/** Must exceed EDGE_MAX_TTL_SECONDS: a generation pointer outlives every entry stored under the previous one. */
+export const GENERATION_TTL_SECONDS = 2 * EDGE_MAX_TTL_SECONDS;
 const GENERATION_MEMO_MS = 5_000;
+const GLOBAL_MEMO_MS = 15_000;
 const GENERATION_PATH = '/__edge-generation';
+const GLOBAL_GENERATION_PATH = '/__edge-global-generation';
+const STORED_AT = 'x-edge-stored-at';
 const ORIGINAL_CC = 'x-edge-origin-cache-control';
 const ORIGINAL_VARY = 'x-edge-origin-vary';
 const LOCALE_COOKIE = 'NEXT_LOCALE';
@@ -34,7 +49,11 @@ const GA_COOKIE = /^(_ga(_[A-Z0-9]+)?|_gid|_gat.*)$/;
 
 const PLATFORM_HOSTS = /(?:^|\.)(?:workers\.dev|pages\.dev)$/i;
 const PUBLIC_PAGE = /^\/(?:is|en)(?:\/[^?#]*)?$/;
-const BYPASS_REQUEST_HEADERS = ['authorization', 'range', 'rsc', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch', 'x-prerender-revalidate', 'x-middleware-prefetch'];
+const BYPASS_REQUEST_HEADERS = ['authorization', 'range', 'x-prerender-revalidate', 'x-middleware-prefetch'];
+const RSC_HEADERS = ['rsc', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch', 'next-url'];
+/** The router headers an RSC payload depends on (Next.js hashes the same ones into `_rsc`). */
+const RSC_VARIANT_HEADERS = ['next-router-prefetch', 'next-router-segment-prefetch', 'next-router-state-tree', 'next-url'];
+const RSC_QUERY = /^\?_rsc=[A-Za-z0-9_-]{1,64}$/;
 
 /** True on a hostname where the Cache API actually stores things (not workers.dev / pages.dev / localhost). */
 export function edgeCacheHost(hostname: string): boolean {
@@ -66,19 +85,33 @@ export interface RequestFacts {
   headers: HeadersLike;
 }
 
-/** Whether this request may be answered from / stored in the edge cache. */
-export function isEdgeCacheableRequest(req: RequestFacts): boolean {
-  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+/** What the edge cache may answer: an HTML page, the RSC payload of a client-side navigation, or nothing. */
+export function edgeRequestKind(req: RequestFacts): 'html' | 'rsc' | null {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return null;
   let url: URL;
   try {
     url = new URL(req.url);
   } catch {
-    return false;
+    return null;
   }
-  if (!edgeCacheHost(url.hostname) || url.search !== '' || url.hash !== '') return false;
-  if (!PUBLIC_PAGE.test(url.pathname) || url.pathname.includes('//')) return false;
-  if (!isAnonymousCookieHeader(req.headers.get('cookie'))) return false;
-  return !BYPASS_REQUEST_HEADERS.some((h) => req.headers.has(h));
+  if (!edgeCacheHost(url.hostname) || url.hash !== '') return null;
+  if (!PUBLIC_PAGE.test(url.pathname) || url.pathname.includes('//')) return null;
+  if (!isAnonymousCookieHeader(req.headers.get('cookie'))) return null;
+  if (BYPASS_REQUEST_HEADERS.some((h) => req.headers.has(h))) return null;
+  if (req.headers.get('rsc') === '1') return RSC_QUERY.test(url.search) ? 'rsc' : null;
+  return url.search === '' && !RSC_HEADERS.some((h) => req.headers.has(h)) ? 'html' : null;
+}
+
+/** Whether this request may be answered from / stored in the edge cache. */
+export function isEdgeCacheableRequest(req: RequestFacts): boolean {
+  return edgeRequestKind(req) !== null;
+}
+
+/** Hash of the router headers an RSC payload depends on, part of its cache key. */
+export async function rscVariant(headers: HeadersLike): Promise<string> {
+  const raw = RSC_VARIANT_HEADERS.map((h) => headers.get(h) ?? '').join('\n');
+  const digest = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(raw));
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 /** The locale a public path belongs to, as next-intl would resolve it. */
@@ -95,8 +128,9 @@ function setCookies(headers: Headers): string[] {
 }
 
 /** Whether a response may be stored. Only the NEXT_LOCALE cookie (for the path's own locale) is tolerated. */
-export function isEdgeCacheableResponse(res: Response, pathname: string): boolean {
-  if (res.status !== 200 || !(res.headers.get('content-type') ?? '').toLowerCase().startsWith('text/html')) return false;
+export function isEdgeCacheableResponse(res: Response, pathname: string, kind: 'html' | 'rsc' = 'html'): boolean {
+  const type = kind === 'rsc' ? 'text/x-component' : 'text/html';
+  if (res.status !== 200 || !(res.headers.get('content-type') ?? '').toLowerCase().startsWith(type)) return false;
   if (/(?:^|[ ,])(?:private|no-store|no-cache)(?:[ ,=]|$)/i.test(res.headers.get('cache-control') ?? '')) return false;
   const locale = pathLocale(pathname);
   const cookies = setCookies(res.headers);
@@ -117,9 +151,12 @@ export interface EdgeCacheDeps {
   background: (work: Promise<unknown>) => void;
   now?: () => number;
   log?: (message: string) => void;
+  /** Deploy version + newest tag revalidation (src/lib/edge/entry.ts); null = not available (short TTL). */
+  globalGeneration?: () => Promise<string | null>;
 }
 
 const memoOf = new Map<string, { gen: string; at: number }>();
+const globalMemoOf = new Map<string, { gen: string | null; at: number }>();
 
 function generationRequest(origin: string): Request {
   return new Request(`${origin}${GENERATION_PATH}`);
@@ -144,11 +181,28 @@ export async function bumpGeneration(cache: CacheLike | null | undefined, reques
   const gen = String(now);
   await cache.put(generationRequest(url.origin), new Response(gen, { headers: { 'Cache-Control': `public, max-age=${GENERATION_TTL_SECONDS}` } }));
   memoOf.set(url.origin, { gen, at: now });
+  globalMemoOf.delete(url.origin);
   return true;
+}
+
+/** The global generation, read at most every GLOBAL_MEMO_MS per isolate and per colo (Cache API copy). */
+async function readGlobalGeneration(cache: CacheLike, origin: string, now: number, source: () => Promise<string | null>): Promise<string | null> {
+  const memo = globalMemoOf.get(origin);
+  if (memo && now - memo.at < GLOBAL_MEMO_MS) return memo.gen;
+  const pointer = new Request(`${origin}${GLOBAL_GENERATION_PATH}`);
+  const hit = await cache.match(pointer);
+  let gen = hit ? (await hit.text()).slice(0, 96) || null : undefined;
+  if (gen === undefined) {
+    gen = await source();
+    if (gen) await cache.put(pointer, new Response(gen, { headers: { 'Cache-Control': `public, max-age=${GLOBAL_MEMO_MS / 1000}` } }));
+  }
+  globalMemoOf.set(origin, { gen, at: now });
+  return gen;
 }
 
 export function resetEdgeCacheMemo(): void {
   memoOf.clear();
+  globalMemoOf.clear();
 }
 
 /**
@@ -161,51 +215,67 @@ export function createEdgeCache(deps: EdgeCacheDeps) {
 
   return async function serve(request: Request, next: () => Promise<Response>): Promise<Response> {
     const cache = deps.cache;
-    if (!cache || !isEdgeCacheableRequest(request)) return next();
+    const kind = cache ? edgeRequestKind(request) : null;
+    if (!cache || !kind) return next();
     const url = new URL(request.url);
     let key: Request;
+    let ttl = EDGE_TTL_SECONDS;
+    const store = (res: Response) => {
+      if (!isEdgeCacheableResponse(res, url.pathname, kind)) return;
+      const copy = res.clone();
+      deps.background(
+        cache.put(key, toStorable(copy, ttl, now())).catch((error) => log(`[edge-cache] store failed: ${error instanceof Error ? error.message : String(error)}`)),
+      );
+    };
     try {
       const gen = await readGeneration(cache, url.origin, now());
-      key = new Request(`${url.origin}${url.pathname}?__edge=${gen}`);
+      const global = deps.globalGeneration ? await readGlobalGeneration(cache, url.origin, now(), deps.globalGeneration) : null;
+      if (global) ttl = EDGE_MAX_TTL_SECONDS;
+      const variant = kind === 'rsc' ? `&__rsc=${await rscVariant(request.headers)}` : '';
+      key = new Request(`${url.origin}${url.pathname}?__edge=${encodeURIComponent(global ? `${gen}.${global}` : gen)}${variant}`);
       const hit = await cache.match(key);
-      if (hit) return fromCache(hit, url.pathname, request.method === 'HEAD');
+      if (hit) {
+        const stale = global !== null && now() - Number(hit.headers.get(STORED_AT) ?? 0) > EDGE_FRESH_SECONDS * 1000;
+        // Background refresh: this visitor gets the stored page at once, the next one a fresh copy.
+        if (stale && request.method === 'GET') {
+          deps.background(next().then(store, (error) => log(`[edge-cache] refresh failed: ${error instanceof Error ? error.message : String(error)}`)));
+        }
+        return fromCache(hit, url.pathname, request.method === 'HEAD', stale);
+      }
     } catch (error) {
       log(`[edge-cache] lookup failed: ${error instanceof Error ? error.message : String(error)}`);
       return next();
     }
 
     const res = await next();
-    if (request.method === 'GET' && isEdgeCacheableResponse(res, url.pathname)) {
-      const copy = res.clone();
-      deps.background(
-        cache.put(key, toStorable(copy)).catch((error) => log(`[edge-cache] store failed: ${error instanceof Error ? error.message : String(error)}`)),
-      );
-    }
+    if (request.method === 'GET') store(res);
     return res;
   };
 }
 
-/** The stored copy: no cookie, no Vary (the Cache API would otherwise vary on it), short TTL; originals kept in helper headers. */
-function toStorable(res: Response): Response {
+/** The stored copy: no cookie, no Vary (the Cache API would otherwise vary on it), bounded TTL; originals kept in helper headers. */
+function toStorable(res: Response, ttl: number, storedAt: number): Response {
   const headers = new Headers(res.headers);
   headers.delete('set-cookie');
   headers.set(ORIGINAL_CC, res.headers.get('cache-control') ?? '');
   headers.set(ORIGINAL_VARY, res.headers.get('vary') ?? '');
+  headers.set(STORED_AT, String(storedAt));
   headers.delete('vary');
-  headers.set('cache-control', `public, max-age=${EDGE_TTL_SECONDS}`);
+  headers.set('cache-control', `public, max-age=${ttl}`);
   return new Response(res.body, { status: 200, headers });
 }
 
-function fromCache(hit: Response, pathname: string, head: boolean): Response {
+function fromCache(hit: Response, pathname: string, head: boolean, stale = false): Response {
   const headers = new Headers(hit.headers);
   const cc = headers.get(ORIGINAL_CC);
   const vary = headers.get(ORIGINAL_VARY);
   headers.delete(ORIGINAL_CC);
   headers.delete(ORIGINAL_VARY);
+  headers.delete(STORED_AT);
   if (cc) headers.set('cache-control', cc);
   else headers.delete('cache-control');
   if (vary) headers.set('vary', vary);
-  headers.set('x-edge-cache', 'HIT');
+  headers.set('x-edge-cache', stale ? 'STALE' : 'HIT');
   const locale = pathLocale(pathname);
   if (locale) headers.append('set-cookie', `${LOCALE_COOKIE}=${locale}; Path=/; SameSite=lax`);
   return new Response(head ? null : hit.body, { status: hit.status, headers });

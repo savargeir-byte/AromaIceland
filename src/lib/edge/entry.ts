@@ -9,7 +9,7 @@ import { createRedirectStore, lookupRedirect, redirectLocation, skipsRedirects, 
 /**
  * What the Worker entry (cloudflare/worker.ts) adds in front of the OpenNext handler:
  *   1. D1 redirects (CONTENT_SOURCE=d1 only), see ./redirects.ts;
- *   2. the edge HTML cache on a custom domain, see ./html-cache.ts;
+ *   2. the edge HTML cache on a custom domain, see ./html-cache.ts (global generation: below);
  *   3. the anonymous aggregate page counter (./page-counter.ts), after the cache so hits count too;
  *   4. GET /api/analytics-config: the GA4 id from the CMS settings (./analytics-config.ts);
  *   5. GET /media/u/**: CMS uploads straight from KV + the Cache API (./media.ts), never through Next.
@@ -29,6 +29,10 @@ export interface EdgeEnv {
   NEXT_PUBLIC_GA4_ID?: string;
   /** CMS uploads (read-only KV aromaiceland-media). */
   MEDIA?: KvMediaLike;
+  /** revalidateTag() timestamps (OpenNext D1 tag cache, table `revalidations`). */
+  NEXT_TAG_CACHE_D1?: D1Reader;
+  /** wrangler.jsonc `version_metadata`. */
+  CF_VERSION_METADATA?: { id?: string };
 }
 
 export interface EdgeContext {
@@ -67,6 +71,23 @@ export function wwwRedirect(env: Pick<EdgeEnv, 'NEXT_PUBLIC_SITE_URL'>, request:
 
 type CounterRequestCf = { verifiedBotCategory?: string; botManagement?: { verifiedBot?: boolean } };
 
+/**
+ * The edge HTML cache's global generation: deploy version + newest revalidateTag() (every CMS
+ * change revalidates at least one tag). null without either binding, or when D1 fails: the edge
+ * cache then keeps its short, per-colo mode.
+ */
+export async function globalEdgeGeneration(env: Pick<EdgeEnv, 'NEXT_TAG_CACHE_D1' | 'CF_VERSION_METADATA'>): Promise<string | null> {
+  const version = env.CF_VERSION_METADATA?.id;
+  if (!version || !env.NEXT_TAG_CACHE_D1) return null;
+  try {
+    const { results } = await env.NEXT_TAG_CACHE_D1.prepare('SELECT MAX(revalidatedAt) AS m FROM revalidations').all<{ m: number | null }>();
+    return `${version}.${results[0]?.m ?? 0}`;
+  } catch (error) {
+    console.warn('[edge-cache] global generation unavailable', error instanceof Error ? error.message : String(error));
+    return null;
+  }
+}
+
 let store: ReturnType<typeof createRedirectStore> | undefined;
 
 export function createEdgeHandler(options: EdgeOptions) {
@@ -99,7 +120,7 @@ export function createEdgeHandler(options: EdgeOptions) {
         }
       }
     }
-    const response = await createEdgeCache({ cache: options.cache, background }).call(null, request, next);
+    const response = await createEdgeCache({ cache: options.cache, background, globalGeneration: () => globalEdgeGeneration(env) }).call(null, request, next);
     if (env.ANALYTICS) {
       try {
         const page = countablePage(request as Request & { cf?: CounterRequestCf }, response, canonicalHostOf(env.NEXT_PUBLIC_SITE_URL));
