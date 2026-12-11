@@ -144,6 +144,9 @@ export const d1Provider: ContentProvider = {
 
   getFaqs: (locale) => read('faqs', locale, ['faqItem'], (r) => r.faqs(locale)),
 
+  // Locale-independent; its own tag so a policy change refreshes product pages without a broad `product` revalidation.
+  getMerchantPolicy: () => read('merchant-policy', 'is', ['merchantPolicy'], (r) => r.merchantPolicy()),
+
   async getAnnouncements(locale): Promise<Announcement[]> {
     // The active window is evaluated per request, not frozen inside the cached rows.
     const all = await read('announcements', locale, ['announcement', 'productLinks', 'category'], (r) => r.announcements(locale), true);

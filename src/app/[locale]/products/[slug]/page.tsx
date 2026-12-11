@@ -14,6 +14,8 @@ import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Badge } from '@/components/ui/badge';
 import { Price } from '@/components/ui/price';
 import { JsonLd } from '@/components/ui/json-ld';
+import { merchantListingJsonLd } from '@/lib/structured-data/merchant-listing';
+import { siteUrl } from '@/lib/env';
 import { ProductGallery } from '@/components/catalog/product-gallery';
 import { AddToBag } from '@/components/catalog/add-to-bag';
 import { ProductCard } from '@/components/catalog/product-card';
@@ -70,11 +72,22 @@ export default async function ProductPage({ params }: SlugParams) {
   const t = await getTranslations({ locale });
   // Related products are read one by one (not the whole catalog), so the page depends only on the
   // products it shows and a CMS change to another product leaves it cached.
-  const [categories, related, delivery] = await Promise.all([
+  // The merchant policy is read only for products the owner marked eligible for merchant listings.
+  const listed = product.merchantListing === 'eligible' || product.merchantListing === 'adult';
+  const [categories, related, delivery, merchantPolicy] = await Promise.all([
     content.getCategories(locale),
     content.getRelatedProducts(locale, product, 4),
     content.getPage(locale, 'delivery'),
+    listed && content.getMerchantPolicy ? content.getMerchantPolicy() : Promise.resolve(null),
   ]);
+  const productJsonLd = merchantListingJsonLd({
+    product,
+    price: effectivePrice(product),
+    availability: schemaAvailability[product.availability],
+    url: absoluteUrl(locale, { pathname: '/products/[slug]', params: { slug: product.slug } }),
+    siteUrl,
+    policy: merchantPolicy,
+  });
   const productCats = categories.filter((c) => product.categorySlugs.includes(c.slug));
   const primaryCat = primaryCategoryOf(product, productCats);
   const sale = isOnSale(product);
@@ -236,26 +249,8 @@ export default async function ProductPage({ params }: SlugParams) {
         </section>
       ) : null}
 
-      {/* Product structured data is emitted only for real, owner-approved products – never for demo data. */}
-      {!product.isDemo ? (
-        <JsonLd
-          data={{
-            '@context': 'https://schema.org',
-            '@type': 'Product',
-            name: product.title,
-            description: product.shortDescription,
-            sku: product.id,
-            ...(product.images[0]?.url ? { image: product.images.filter((i) => i.url).map((i) => i.url) } : {}),
-            offers: {
-              '@type': 'Offer',
-              url: absoluteUrl(locale, { pathname: '/products/[slug]', params: { slug: product.slug } }),
-              priceCurrency: 'ISK',
-              price: effectivePrice(product),
-              availability: schemaAvailability[product.availability],
-            },
-          }}
-        />
-      ) : null}
+      {/* Merchant listing structured data: owner-marked eligible products with real images only (src/lib/structured-data). */}
+      {productJsonLd ? <JsonLd data={productJsonLd} /> : null}
     </>
   );
 }

@@ -14,6 +14,7 @@
 import { passesD1ApprovalGate, type ApprovalColumns, type GateOptions } from '@/lib/d1/approval';
 import type { D1DatabaseLike } from '@/lib/d1/database';
 import { isStaticMediaPath, parseMediaUploadKey } from '@/lib/d1/media';
+import { parseMerchantPolicy } from '@/lib/structured-data/merchant-listing';
 import type {
   Announcement,
   Availability,
@@ -29,6 +30,7 @@ import type {
   HomeSectionType,
   ImageAsset,
   Locale,
+  MerchantPolicy,
   Navigation,
   Page,
   PageHero,
@@ -602,6 +604,13 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
     if (onSale !== null) product.onSale = onSale;
     if (optStr(s(r, 'sale_start'))) product.saleStart = str(s(r, 'sale_start'));
     if (optStr(s(r, 'sale_end'))) product.saleEnd = str(s(r, 'sale_end'));
+    // Identifiers and merchant listing eligibility (CMS migration 0010; absent columns read as unset).
+    for (const k of ['sku', 'gtin', 'mpn', 'brand'] as const) {
+      const v = optStr(s(r, k));
+      if (v) product[k] = v.trim();
+    }
+    const listing = s(r, 'merchant_listing');
+    product.merchantListing = listing === 'eligible' || listing === 'adult' || listing === 'excluded' ? listing : 'review';
     const primary = memberOf.find((m) => m.is_primary === 1)?.category_slug;
     if (primary && product.categorySlugs.includes(primary)) product.primaryCategorySlug = primary;
     const details = parseArr(r.details)
@@ -970,7 +979,14 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
     return out;
   }
 
-  return { siteSettings, navigation, home, categories, products, productIndex, page, faqs, announcements };
+  /* ---------------------------------------------------------------- merchant policy */
+
+  async function merchantPolicy(): Promise<MerchantPolicy | null> {
+    const row = await db.prepare(`SELECT value FROM settings WHERE key = 'merchantPolicy' AND status = 'published'`).first<Row>();
+    return row ? parseMerchantPolicy(parseObj(row.value)) : null;
+  }
+
+  return { siteSettings, navigation, home, categories, products, productIndex, page, faqs, announcements, merchantPolicy };
 }
 
 export type D1Reader = ReturnType<typeof createD1Reader>;

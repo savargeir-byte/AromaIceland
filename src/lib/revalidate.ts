@@ -93,6 +93,8 @@ const CMS_TAG_MAP: Readonly<Record<string, readonly string[]>> = {
   settings: ['siteSettings', 'contactInfo', 'footer', 'announcement'],
   offers: ['product', 'productPage', 'announcement'],
   media: ['media'],
+  // Returns and shipping for product structured data: read only by merchant-listed product pages.
+  merchantPolicy: ['merchantPolicy'],
 };
 const CMS_SLUG_TAG = /^(product|category|page):[A-Za-z0-9_.-]{1,150}$/;
 

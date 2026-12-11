@@ -381,7 +381,31 @@ export interface Product {
   isDemo: boolean;
   /** Draft preview only: not approved by the owner yet, so never on the public site. */
   previewUnapproved?: boolean;
+  /** Product identifiers from the CMS (never invented; validated again before structured data). */
+  sku?: string;
+  gtin?: string;
+  mpn?: string;
+  brand?: string;
+  /**
+   * Google merchant listing eligibility set by the owner in the CMS: 'eligible', 'adult' (eligible,
+   * marked hasAdultConsideration), 'excluded', or 'review' (default: not reviewed, no markup).
+   */
+  merchantListing?: MerchantListing;
   seo: Seo;
+}
+
+export type MerchantListing = 'review' | 'eligible' | 'adult' | 'excluded';
+
+/** Public merchant policy for structured data (CMS settings `merchantPolicy`); only complete parts. */
+export interface MerchantPolicy {
+  returns?: {
+    country: 'IS';
+    category: 'finite' | 'not_permitted' | 'unlimited';
+    days?: number;
+    method?: 'mail' | 'store' | 'kiosk';
+    fees?: 'free' | 'customer';
+  };
+  shipping?: { country: 'IS'; rateIsk: number; handlingDays: [number, number]; transitDays: [number, number] };
 }
 
 export type PortableBlock =
@@ -522,6 +546,8 @@ export interface ContentProvider {
   getPage(locale: Locale, key: PageKey): Promise<Page | null>;
   getFaqs(locale: Locale): Promise<FaqItem[]>;
   getAnnouncements(locale: Locale): Promise<Announcement[]>;
+  /** Optional: the CMS merchant policy (returns, shipping) for product structured data; null when not configured. */
+  getMerchantPolicy?(): Promise<MerchantPolicy | null>;
 }
 
 export interface ProductIndexEntry {
