@@ -81,24 +81,29 @@ describe('approval gate', () => {
     approved_at: '2026-12-08',
     approval_source: '{"price":1}',
   });
-  it('an unknown or missing scheme fails closed, with or without a secret, even outside production', () => {
+  it('an unknown or missing scheme fails closed, with or without a secret, even outside production', async () => {
     for (const scheme of ['future-v2', 'sanity-v2', '', null]) {
-      expect(passesD1ApprovalGate('product', row(scheme), gate)).toBe(false);
-      expect(passesD1ApprovalGate('product', row(scheme), { ...gate, secret: '', production: false })).toBe(false);
+      expect(await passesD1ApprovalGate('product', row(scheme), gate)).toBe(false);
+      expect(await passesD1ApprovalGate('product', row(scheme), { ...gate, secret: '', production: false })).toBe(false);
     }
   });
-  it('repository is for products only', () => {
-    expect(passesD1ApprovalGate('page', row('repository'), gate)).toBe(false);
+  it('repository is for products only', async () => {
+    expect(await passesD1ApprovalGate('page', row('repository'), gate)).toBe(false);
   });
-  it('verifies sanity-v1 and d1-v1 signatures (same algorithm, different source shape)', () => {
+  it('verifies sanity-v1 and d1-v1 signatures (same algorithm, different source shape)', async () => {
     for (const scheme of ['sanity-v1', 'd1-v1']) {
       const doc = { title: { is: 'x' }, price: 1 };
       const a = createApproval({ secret: APPROVAL_SECRET, documentId: 'product-x', documentType: 'product', doc, approvedBy: 'Admin' });
       const good = { ...row(scheme), approval_content_hash: a.contentHash, approval_signature: a.signature, approved_by: a.approvedBy, approved_at: a.approvedAt, approval_source: JSON.stringify(doc) };
-      expect(passesD1ApprovalGate('product', good, gate)).toBe(true);
-      expect(passesD1ApprovalGate('product', { ...good, approved_by: 'Someone else' }, gate)).toBe(false);
-      expect(passesD1ApprovalGate('product', { ...good, id: 'product-y' }, gate)).toBe(false);
+      expect(await passesD1ApprovalGate('product', good, gate)).toBe(true);
+      expect(await passesD1ApprovalGate('product', { ...good, approved_by: 'Someone else' }, gate)).toBe(false);
+      expect(await passesD1ApprovalGate('product', { ...good, id: 'product-y' }, gate)).toBe(false);
     }
+  });
+  it('d1-v2 (Ed25519) needs no shared secret, and a signature by an unknown key or a forged one fails', async () => {
+    const forged = { ...row('d1-v1'), approval_signature: `d1-v2:ed1-2026-12:${'A'.repeat(86)}`, approval_source: '{"price":1}' };
+    expect(await passesD1ApprovalGate('product', forged, gate)).toBe(false);
+    expect(await passesD1ApprovalGate('product', { ...forged, approval_signature: `d1-v2:nope:${'A'.repeat(86)}` }, { ...gate, secret: '' })).toBe(false);
   });
 });
 

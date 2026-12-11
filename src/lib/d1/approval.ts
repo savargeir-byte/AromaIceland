@@ -1,5 +1,6 @@
 import { contentHash, verifyApproval, type ApprovableType } from '@/lib/approval/approval';
 import { verifyD1V1Approval } from './approval-d1v1';
+import { D1_V2_SIGNATURE, verifyD1V2Approval } from './approval-d1v2';
 
 /**
  * Server-side approval gate of the D1 provider (publication safeguard).
@@ -12,6 +13,9 @@ import { verifyD1V1Approval } from './approval-d1v1';
  *  - `sanity-v1`  migrated Sanity approvals: the website's existing verifier
  *                 (src/lib/approval/approval.ts) over the verbatim Sanity-shaped `approval_source`.
  *  - `d1-v1`      approvals signed by the CMS (docs/SECURITY.md in the CMS repository).
+ *  - `d1-v2`      Ed25519 approvals by the CMS, verified with public keys only (./approval-d1v2.ts),
+ *                 recognised by their signature format inside `d1-v1` / `sanity-v1` rows; they do not
+ *                 need APPROVAL_SIGNING_SECRET.
  *  - `repository` records approved in the reviewed git catalog before the migration; no
  *                 signature (the repository catalog was published that way), but the content hash of
  *                 `approval_source` must match.
@@ -39,7 +43,7 @@ export interface GateOptions {
 
 let warnedNoSecret = false;
 
-export function passesD1ApprovalGate(type: ApprovableType, row: ApprovalColumns, opts: GateOptions): boolean {
+export async function passesD1ApprovalGate(type: ApprovableType, row: ApprovalColumns, opts: GateOptions): Promise<boolean> {
   if (opts.preview) return true;
   const scheme = row.approval_scheme;
   const source = parseSource(row.approval_source);
@@ -49,6 +53,15 @@ export function passesD1ApprovalGate(type: ApprovableType, row: ApprovalColumns,
     return type === 'product' && source !== null && row.approval_content_hash !== null && contentHash(type, source) === row.approval_content_hash;
   }
   if (scheme !== 'sanity-v1' && scheme !== 'd1-v1') return false; // unknown or missing scheme: fail closed
+  const approval = {
+    contentHash: row.approval_content_hash ?? undefined,
+    approvedBy: row.approved_by ?? undefined,
+    approvedAt: row.approved_at ?? undefined,
+    signature: row.approval_signature ?? undefined,
+  };
+  if (approval.signature && D1_V2_SIGNATURE.test(approval.signature)) {
+    return source !== null && verifyD1V2Approval({ id: row.id, type, source, approval });
+  }
   if (!opts.secret) {
     if (opts.production) return false;
     if (!warnedNoSecret) {
@@ -58,12 +71,6 @@ export function passesD1ApprovalGate(type: ApprovableType, row: ApprovalColumns,
     return true;
   }
   if (!source) return false;
-  const approval = {
-    contentHash: row.approval_content_hash ?? undefined,
-    approvedBy: row.approved_by ?? undefined,
-    approvedAt: row.approved_at ?? undefined,
-    signature: row.approval_signature ?? undefined,
-  };
   if (scheme === 'sanity-v1') {
     return verifyApproval({ secret: opts.secret, documentId: row.id, documentType: type, doc: source, approval }).valid;
   }

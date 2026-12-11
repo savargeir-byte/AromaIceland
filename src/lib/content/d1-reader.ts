@@ -310,7 +310,9 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
           .all<Row>()
       : await db.prepare(`SELECT * FROM public_products ${bySlug && `WHERE ${bySlug}`} ${order}`).bind(...(only ?? [])).all<Row>();
     // The SQL view is the first half of the rule; the signature check is the second (db/SCHEMA.md).
-    return preview ? results : results.filter((r) => passesD1ApprovalGate('product', r as unknown as ApprovalColumns, gate));
+    if (preview) return results;
+    const ok = await Promise.all(results.map((r) => passesD1ApprovalGate('product', r as unknown as ApprovalColumns, gate)));
+    return results.filter((_, i) => ok[i]);
   }
 
   async function categoryRows(): Promise<Row[]> {
@@ -740,7 +742,7 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
     const bodyEn = parseArr(row.body_en) as RawPortableBlock[];
     const heroImage = row.hero_visible === 0 ? undefined : media.slot(row, 'hero', locale);
     const hero: PageHero | undefined = heroImage ? { image: heroImage, ...(media.slot(row, 'hero_mobile', locale) ? { mobileImage: media.slot(row, 'hero_mobile', locale) } : {}) } : undefined;
-    const approved = !isLegal || passesD1ApprovalGate('page', row as unknown as ApprovalColumns, gate);
+    const approved = !isLegal || (await passesD1ApprovalGate('page', row as unknown as ApprovalColumns, gate));
     return {
       key: key,
       title: str(lv(row, 'title', locale)),
