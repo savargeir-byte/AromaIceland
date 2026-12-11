@@ -63,6 +63,17 @@ describe('edge cache: which requests', () => {
     expect(edgeRequestKind(req(`${HOST}/wp-login.php?_rsc=ab12c`, { headers: rsc }))).toBeNull();
   });
 
+  it('catalog listing pages ?page=2..999 alone (or before _rsc), nothing else', () => {
+    const rsc = { rsc: '1' };
+    expect(edgeRequestKind(req(`${HOST}/is/vorur?page=2`))).toBe('html');
+    expect(edgeRequestKind(req(`${HOST}/en/products?page=999`))).toBe('html');
+    expect(edgeRequestKind(req(`${HOST}/en/products?page=2&_rsc=ab12c`, { headers: rsc }))).toBe('rsc');
+    for (const q of ['?page=1', '?page=0', '?page=02', '?page=1000', '?page=2&sort=name', '?sort=name&page=2', '?page=2&_rsc=x']) {
+      expect(edgeRequestKind(req(`${HOST}/en/products${q}`)), q).toBeNull();
+    }
+    expect(edgeRequestKind(req(`${HOST}/wp-login.php?page=2`))).toBeNull();
+  });
+
   it('robots.txt and sitemap.xml as files; any other public path only for its 404', () => {
     expect(edgeRequestKind(req(`${HOST}/robots.txt`))).toBe('file');
     expect(edgeRequestKind(req(`${HOST}/sitemap.xml`))).toBe('file');
@@ -270,6 +281,18 @@ describe('edge cache: serve', () => {
     await serve(req(`${HOST}/en/faq?_rsc=abc`, { headers: { rsc: '1' } }));
     await flush();
     expect([...cache.store.keys()].some((k) => k.includes('/en/faq'))).toBe(false);
+  });
+
+  it('each listing page number is its own entry', async () => {
+    let n = 0;
+    origin.mockImplementation(async () => new Response(`<html>${++n}</html>`, { headers: { 'content-type': 'text/html' } }));
+    await serve(req(`${HOST}/en/products?page=2`));
+    await serve(req(`${HOST}/en/products?page=3`));
+    await flush();
+    const hit = await serve(req(`${HOST}/en/products?page=2`));
+    expect(hit.headers.get('x-edge-cache')).toBe('HIT');
+    expect(await hit.text()).toBe('<html>1</html>');
+    expect(origin).toHaveBeenCalledTimes(2);
   });
 
   it('a failing or missing Cache API only costs the speed-up', async () => {

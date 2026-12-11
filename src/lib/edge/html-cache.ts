@@ -15,7 +15,9 @@
  * (Next renders it `private, no-store` at 150-500 ms CPU, and scanners request the same
  * /wp-login.php, /security.txt etc. over and over; P0 1102 2026-12-11). A 404 depends only on the
  * path, so it is stored like a page and orphaned by the same generation when content is published.
- * Never cached: draft preview, a search with a
+ * Catalog listing pages `?page=2`..`?page=999` (alone, or before `_rsc`) are cached per page
+ * number: Googlebot walks them and each was a full render (20-130 ms CPU; P0 1102 2026-12-11).
+ * Never cached: draft preview, any other
  * query string, /api/**, assets, other error responses, responses that set cookies (except the next-intl
  * NEXT_LOCALE cookie, which is stripped before storing and rebuilt on a hit from the path's
  * locale: identical to what the origin sets), `private` / `no-store` responses.
@@ -58,7 +60,9 @@ const BYPASS_REQUEST_HEADERS = ['authorization', 'range', 'x-prerender-revalidat
 const RSC_HEADERS = ['rsc', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch', 'next-url'];
 /** The router headers an RSC payload depends on (Next.js hashes the same ones into `_rsc`). */
 const RSC_VARIANT_HEADERS = ['next-router-prefetch', 'next-router-segment-prefetch', 'next-router-state-tree', 'next-url'];
-const RSC_QUERY = /^\?_rsc=[A-Za-z0-9_-]{1,64}$/;
+const RSC_QUERY = /^\?(?:page=([2-9]|[1-9]\d{1,2})&)?_rsc=[A-Za-z0-9_-]{1,64}$/;
+/** A catalog listing page (`?page=2`..`?page=999`, nothing else): crawlers walk these, each a full render. */
+const PAGE_QUERY = /^\?page=([2-9]|[1-9]\d{1,2})$/;
 /** Generated files cached like pages, with the content type they must have. */
 const FILES: Readonly<Record<string, string>> = { '/robots.txt': 'text/plain', '/sitemap.xml': 'application/xml' };
 /** Never answered from the cache, not even a 404. */
@@ -112,7 +116,7 @@ export function edgeRequestKind(req: RequestFacts): EdgeKind | null {
   if (BYPASS_REQUEST_HEADERS.some((h) => req.headers.has(h))) return null;
   const page = PUBLIC_PAGE.test(url.pathname);
   if (req.headers.get('rsc') === '1') return page && RSC_QUERY.test(url.search) ? 'rsc' : null;
-  if (url.search !== '' || RSC_HEADERS.some((h) => req.headers.has(h))) return null;
+  if ((url.search !== '' && !(page && PAGE_QUERY.test(url.search))) || RSC_HEADERS.some((h) => req.headers.has(h))) return null;
   return page ? 'html' : url.pathname in FILES ? 'file' : 'missing';
 }
 
@@ -252,7 +256,9 @@ export function createEdgeCache(deps: EdgeCacheDeps) {
       const global = deps.globalGeneration ? await readGlobalGeneration(cache, url.origin, now(), deps.globalGeneration) : null;
       if (global) ttl = EDGE_MAX_TTL_SECONDS;
       const variant = kind === 'rsc' ? `&__rsc=${await rscVariant(request.headers)}` : '';
-      key = new Request(`${url.origin}${url.pathname}?__edge=${encodeURIComponent(global ? `${gen}.${global}` : gen)}${variant}`);
+      const listing = (kind === 'rsc' ? RSC_QUERY : PAGE_QUERY).exec(url.search)?.[1];
+      const pageKey = listing ? `&page=${listing}` : '';
+      key = new Request(`${url.origin}${url.pathname}?__edge=${encodeURIComponent(global ? `${gen}.${global}` : gen)}${pageKey}${variant}`);
       const hit = await cache.match(key);
       if (hit) {
         const stale = global !== null && now() - Number(hit.headers.get(STORED_AT) ?? 0) > EDGE_FRESH_SECONDS * 1000;
