@@ -10,8 +10,13 @@
  * on every visit caused error 1102 (P0 2026-12-10). The RSC payload of a client-side navigation
  * (`RSC: 1`, `?_rsc=` only) is cached the same way, keyed additionally by a hash of the router
  * headers it depends on (rscVariant), so a forged `_rsc` cannot store a payload for other
- * visitors. Never cached: draft preview, a search with a
- * query string, /api/**, assets, error responses, responses that set cookies (except the next-intl
+ * visitors. Also cached: /robots.txt and /sitemap.xml (generated per request, 130-150 ms CPU), and
+ * the 404 page of an anonymous query-less GET anywhere outside /api, /studio, /_next, /_img and /media
+ * (Next renders it `private, no-store` at 150-500 ms CPU, and scanners request the same
+ * /wp-login.php, /security.txt etc. over and over; P0 1102 2026-12-11). A 404 depends only on the
+ * path, so it is stored like a page and orphaned by the same generation when content is published.
+ * Never cached: draft preview, a search with a
+ * query string, /api/**, assets, other error responses, responses that set cookies (except the next-intl
  * NEXT_LOCALE cookie, which is stripped before storing and rebuilt on a hit from the path's
  * locale: identical to what the origin sets), `private` / `no-store` responses.
  *
@@ -54,6 +59,14 @@ const RSC_HEADERS = ['rsc', 'next-router-state-tree', 'next-router-prefetch', 'n
 /** The router headers an RSC payload depends on (Next.js hashes the same ones into `_rsc`). */
 const RSC_VARIANT_HEADERS = ['next-router-prefetch', 'next-router-segment-prefetch', 'next-router-state-tree', 'next-url'];
 const RSC_QUERY = /^\?_rsc=[A-Za-z0-9_-]{1,64}$/;
+/** Generated files cached like pages, with the content type they must have. */
+const FILES: Readonly<Record<string, string>> = { '/robots.txt': 'text/plain', '/sitemap.xml': 'application/xml' };
+/** Never answered from the cache, not even a 404. */
+const NEVER = /^\/(?:api|studio|_next|_img|media|__edge)(?:\/|$)/i;
+const STATUS = 'x-edge-status';
+
+/** html/rsc: a public locale page; file: robots.txt or sitemap.xml; missing: any other path, its 404 only. */
+export type EdgeKind = 'html' | 'rsc' | 'file' | 'missing';
 
 /** True on a hostname where the Cache API actually stores things (not workers.dev / pages.dev / localhost). */
 export function edgeCacheHost(hostname: string): boolean {
@@ -85,8 +98,8 @@ export interface RequestFacts {
   headers: HeadersLike;
 }
 
-/** What the edge cache may answer: an HTML page, the RSC payload of a client-side navigation, or nothing. */
-export function edgeRequestKind(req: RequestFacts): 'html' | 'rsc' | null {
+/** What the edge cache may answer (see EdgeKind), or nothing. */
+export function edgeRequestKind(req: RequestFacts): EdgeKind | null {
   if (req.method !== 'GET' && req.method !== 'HEAD') return null;
   let url: URL;
   try {
@@ -94,12 +107,13 @@ export function edgeRequestKind(req: RequestFacts): 'html' | 'rsc' | null {
   } catch {
     return null;
   }
-  if (!edgeCacheHost(url.hostname) || url.hash !== '') return null;
-  if (!PUBLIC_PAGE.test(url.pathname) || url.pathname.includes('//')) return null;
+  if (!edgeCacheHost(url.hostname) || url.hash !== '' || url.pathname.includes('//') || NEVER.test(url.pathname)) return null;
   if (!isAnonymousCookieHeader(req.headers.get('cookie'))) return null;
   if (BYPASS_REQUEST_HEADERS.some((h) => req.headers.has(h))) return null;
-  if (req.headers.get('rsc') === '1') return RSC_QUERY.test(url.search) ? 'rsc' : null;
-  return url.search === '' && !RSC_HEADERS.some((h) => req.headers.has(h)) ? 'html' : null;
+  const page = PUBLIC_PAGE.test(url.pathname);
+  if (req.headers.get('rsc') === '1') return page && RSC_QUERY.test(url.search) ? 'rsc' : null;
+  if (url.search !== '' || RSC_HEADERS.some((h) => req.headers.has(h))) return null;
+  return page ? 'html' : url.pathname in FILES ? 'file' : 'missing';
 }
 
 /** Whether this request may be answered from / stored in the edge cache. */
@@ -127,11 +141,17 @@ function setCookies(headers: Headers): string[] {
   return v ? [v] : [];
 }
 
-/** Whether a response may be stored. Only the NEXT_LOCALE cookie (for the path's own locale) is tolerated. */
-export function isEdgeCacheableResponse(res: Response, pathname: string, kind: 'html' | 'rsc' = 'html'): boolean {
-  const type = kind === 'rsc' ? 'text/x-component' : 'text/html';
-  if (res.status !== 200 || !(res.headers.get('content-type') ?? '').toLowerCase().startsWith(type)) return false;
-  if (/(?:^|[ ,])(?:private|no-store|no-cache)(?:[ ,=]|$)/i.test(res.headers.get('cache-control') ?? '')) return false;
+/**
+ * Whether a response may be stored. Only the NEXT_LOCALE cookie (for the path's own locale) is
+ * tolerated. A 404 HTML page (html/missing) is stored although Next marks it `private, no-store`:
+ * the request was anonymous, so it holds nothing personal.
+ */
+export function isEdgeCacheableResponse(res: Response, pathname: string, kind: EdgeKind = 'html'): boolean {
+  const type = kind === 'rsc' ? 'text/x-component' : kind === 'file' ? FILES[pathname] : 'text/html';
+  const notFound = res.status === 404 && (kind === 'html' || kind === 'missing');
+  if (!type || !(notFound || (res.status === 200 && kind !== 'missing'))) return false;
+  if (!(res.headers.get('content-type') ?? '').toLowerCase().startsWith(type)) return false;
+  if (!notFound && /(?:^|[ ,])(?:private|no-store|no-cache)(?:[ ,=]|$)/i.test(res.headers.get('cache-control') ?? '')) return false;
   const locale = pathLocale(pathname);
   const cookies = setCookies(res.headers);
   return cookies.every((c) => {
@@ -260,6 +280,7 @@ function toStorable(res: Response, ttl: number, storedAt: number): Response {
   headers.set(ORIGINAL_CC, res.headers.get('cache-control') ?? '');
   headers.set(ORIGINAL_VARY, res.headers.get('vary') ?? '');
   headers.set(STORED_AT, String(storedAt));
+  headers.set(STATUS, String(res.status));
   headers.delete('vary');
   headers.set('cache-control', `public, max-age=${ttl}`);
   return new Response(res.body, { status: 200, headers });
@@ -272,11 +293,13 @@ function fromCache(hit: Response, pathname: string, head: boolean, stale = false
   headers.delete(ORIGINAL_CC);
   headers.delete(ORIGINAL_VARY);
   headers.delete(STORED_AT);
+  const status = Number(headers.get(STATUS)) || hit.status;
+  headers.delete(STATUS);
   if (cc) headers.set('cache-control', cc);
   else headers.delete('cache-control');
   if (vary) headers.set('vary', vary);
   headers.set('x-edge-cache', stale ? 'STALE' : 'HIT');
   const locale = pathLocale(pathname);
   if (locale) headers.append('set-cookie', `${LOCALE_COOKIE}=${locale}; Path=/; SameSite=lax`);
-  return new Response(head ? null : hit.body, { status: hit.status, headers });
+  return new Response(head ? null : hit.body, { status, headers });
 }

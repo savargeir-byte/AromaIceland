@@ -43,7 +43,7 @@ describe('edge cache: which requests', () => {
     const no = (url: string, init?: RequestInit) => expect(isEdgeCacheableRequest(req(url, init)), `${init?.method ?? 'GET'} ${url}`).toBe(false);
     no(`${HOST}/is`, { method: 'POST', body: 'x' });
     no(`${HOST}/is?utm=1`);
-    for (const p of ['/', '/api/revalidate', '/api/preview', '/_next/static/a.js', '/media/u/k', '/_img/a.webp', '/studio', '/robots.txt', '/sitemap.xml', '/is/leit?term=x', '/en/search?term=x', '/iss', '/is//x', '/about-us']) no(`${HOST}${p}`);
+    for (const p of ['/api/revalidate', '/api/preview', '/_next/static/a.js', '/media/u/k', '/_img/a.webp', '/studio', '/is/leit?term=x', '/en/search?term=x', '/is//x', '/wp-login.php?x=1']) no(`${HOST}${p}`);
     no('https://aromaiceland-web.sendowebmaster.workers.dev/is');
     no(`${HOST}/is`, { headers: { cookie: '__prerender_bypass=abc' } });
     no(`${HOST}/is`, { headers: { cookie: 'NEXT_LOCALE=is; aroma_cms_preview=1.2' } });
@@ -60,6 +60,23 @@ describe('edge cache: which requests', () => {
     expect(edgeRequestKind(req(`${HOST}/is/vorur?_rsc=ab12c&x=1`, { headers: rsc }))).toBeNull();
     expect(edgeRequestKind(req(`${HOST}/is/vorur?_rsc=ab12c`))).toBeNull();
     expect(edgeRequestKind(req(`${HOST}/is/vorur?_rsc=ab12c`, { headers: { ...rsc, cookie: 'sid=1' } }))).toBeNull();
+    expect(edgeRequestKind(req(`${HOST}/wp-login.php?_rsc=ab12c`, { headers: rsc }))).toBeNull();
+  });
+
+  it('robots.txt and sitemap.xml as files; any other public path only for its 404', () => {
+    expect(edgeRequestKind(req(`${HOST}/robots.txt`))).toBe('file');
+    expect(edgeRequestKind(req(`${HOST}/sitemap.xml`))).toBe('file');
+    for (const p of ['/', '/wp-login.php', '/security.txt', '/iss', '/about-us']) expect(edgeRequestKind(req(`${HOST}${p}`)), p).toBe('missing');
+    const notFound = () => html({ status: 404, headers: { 'cache-control': 'private, no-cache, no-store, max-age=0, must-revalidate' } });
+    expect(isEdgeCacheableResponse(notFound(), '/wp-login.php', 'missing')).toBe(true);
+    expect(isEdgeCacheableResponse(notFound(), '/is/karfa', 'html')).toBe(true);
+    expect(isEdgeCacheableResponse(html(), '/about-us', 'missing')).toBe(false); // only its 404
+    expect(isEdgeCacheableResponse(html({ status: 307 }), '/', 'missing')).toBe(false);
+    expect(isEdgeCacheableResponse(html({ status: 404, cookies: ['sid=1'] }), '/x', 'missing')).toBe(false);
+    const robots = () => new Response('User-agent: *', { headers: { 'content-type': 'text/plain', 'cache-control': 'public, max-age=0, must-revalidate' } });
+    expect(isEdgeCacheableResponse(robots(), '/robots.txt', 'file')).toBe(true);
+    expect(isEdgeCacheableResponse(robots(), '/sitemap.xml', 'file')).toBe(false); // wrong type
+    expect(isEdgeCacheableResponse(html(), '/robots.txt', 'file')).toBe(false);
   });
 
   it('tolerates only the next-intl locale cookie', () => {
@@ -79,7 +96,7 @@ describe('edge cache: which responses', () => {
   });
 
   it('never errors, redirects, non-HTML, private/no-store or any other cookie', () => {
-    for (const status of [201, 301, 307, 308, 404, 410, 500, 503]) expect(isEdgeCacheableResponse(html({ status }), '/is'), String(status)).toBe(false);
+    for (const status of [201, 301, 307, 308, 410, 500, 503]) expect(isEdgeCacheableResponse(html({ status }), '/is'), String(status)).toBe(false);
     expect(isEdgeCacheableResponse(new Response('{}', { headers: { 'content-type': 'application/json' } }), '/is')).toBe(false);
     expect(isEdgeCacheableResponse(html({ headers: { 'cache-control': 'private, no-store' } }), '/is')).toBe(false);
     expect(isEdgeCacheableResponse(html({ headers: { 'cache-control': 'no-cache' } }), '/is')).toBe(false);
@@ -174,14 +191,24 @@ describe('edge cache: serve', () => {
     await serve(req(`${HOST}/is`, { headers: { cookie: '__prerender_bypass=x' } }));
     await serve(req(`${HOST}/is?x=1`));
     await serve(req(`${HOST}/api/revalidate`));
-    origin.mockResolvedValueOnce(html({ status: 404 }));
-    await serve(req(`${HOST}/is/missing`));
     origin.mockResolvedValueOnce(html({ cookies: ['sid=1'] }));
     await serve(req(`${HOST}/is/cart`));
     origin.mockResolvedValueOnce(html({ status: 503 }));
     await serve(req(`${HOST}/is/boom`));
     await flush();
     expect(cache.store.size).toBe(0);
+  });
+
+  it('a 404 is stored and served again as 404', async () => {
+    origin.mockImplementation(async () => html({ status: 404, headers: { 'cache-control': 'private, no-store' } }));
+    await serve(req(`${HOST}/wp-login.php`));
+    await flush();
+    const hit = await serve(req(`${HOST}/wp-login.php`));
+    expect(origin).toHaveBeenCalledTimes(1);
+    expect(hit.status).toBe(404);
+    expect(hit.headers.get('x-edge-cache')).toBe('HIT');
+    expect(hit.headers.get('x-edge-status')).toBeNull();
+    expect(hit.headers.get('set-cookie')).toBeNull();
   });
 
   it('a revalidation bump orphans every stored page of the host (and only that host)', async () => {
