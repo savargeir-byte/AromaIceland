@@ -18,8 +18,9 @@
   "main": "cloudflare/worker.ts",
   "compatibility_date": "2026-11-25",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "workers_dev": true,
-  "preview_urls": true,
+  // Only the Custom Domain serves the site (2026-12-11): no workers.dev or preview URL on the internet.
+  "workers_dev": false,
+  "preview_urls": false,
   // Custom Domains in the owner's zone aromaiceland.is (Sendo account), attached by the owner 2026-12-10.
   // Declared so every deploy keeps them. www is redirected to the apex by src/lib/edge/entry.ts.
   // Never touches nameservers, e-mail DNS or aromaiceland.com.

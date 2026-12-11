@@ -6,7 +6,7 @@
  *   NODE_OPTIONS=--use-system-ca node scripts/d1/check-revalidate.mjs [steps] [options]
  *
  *   steps    signed negative preview flow loop   (default: signed negative preview)
- *   --base   website origin            (default https://aromaiceland-web.sendowebmaster.workers.dev)
+ *   --base   website origin            (default https://aromaiceland.is)
  *   --slug   public product slug       (default: first public product without the "new" flag)
  *   --legacy use the website's own /api/cms/revalidate contract (v1= signature + nonce, website tag
  *            names) instead of the CMS wire format: for a deployment older than the CMS-format route
@@ -30,7 +30,7 @@ const opt = (name, fallback) => {
 const VALUE_OPTS = new Set(['--base', '--slug', '--env', '--count', '--pace']);
 const steps = args.filter((a, i) => !a.startsWith('--') && !VALUE_OPTS.has(args[i - 1]));
 if (steps.length === 0) steps.push('signed', 'negative', 'preview');
-const BASE = opt('base', 'https://aromaiceland-web.sendowebmaster.workers.dev').replace(/\/$/, '');
+const BASE = opt('base', 'https://aromaiceland.is').replace(/\/$/, '');
 const LEGACY = args.includes('--legacy');
 const ENV_FILE = opt('env', 'C:\\GitHub\\AromaIceland\\.env.local');
 const ACCOUNT_ID = 'e05fb6d818a0884f5a4ac26298eafdae';

@@ -126,5 +126,18 @@ X-Robots-Tag on the apex; workers.dev keeps `noindex` + `Disallow: /`; www → 3
   2026-12-10 (~20 min outage); fixed by deleting the tag row `<buildId>/d1` from
   `aromaiceland-web-tags.revalidations` and re-running `cf-populate-d1-cache.mjs` with fresh file
   times. CMS publishes revalidate narrow tags only.
+- **S3 (lesson, 2026-12-11): two broad `products` revalidations within minutes exhaust the Free CPU
+  burst.** Cold-cache test of the final hardening: `products` makes ~270 pages cold (menus and
+  announcements depend on `productLinks`, so a publish must refresh every page). A cold product page
+  costs 200-530 ms CPU, which Free tolerates as a burst: a single targeted save (4-5 cold pages) and
+  the first broad sweep passed (one at a time), but a paced 4-way sweep returned 19 % 503, and a second
+  broad revalidation 7 min later put the Worker on the strict 10 ms limit (ISR hits cost 10-15 ms):
+  503 on most /is pages 07:53-08:01 UTC. Fixed by deleting the three test rows
+  (`<buildId>/product|productLinks|productPage`, same `revalidatedAt`) from
+  `aromaiceland-web-tags.revalidations` and warming the edge cache gently (1 request per 0.5 s); 0
+  errors from 08:02. Since CMS 2c2b680, approve and publish send only `product:<slug>`; only removals
+  (revoke, unpublish, archive, restriction), bulk actions and offers stay broad. Never run broad
+  revalidations back to back; after one, let real traffic or a gentle 1-at-a-time warm-up refill the
+  edge cache.
 - Build: prerender now retries failed pages (`experimental.staticGenerationRetryCount`), because
   wrangler's remote D1 proxy drops connections (ECONNRESET/timeouts) and failed 3 builds in a row.
