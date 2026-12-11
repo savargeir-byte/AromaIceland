@@ -44,6 +44,9 @@ function subscribe(listener: () => void) {
   };
 }
 
+/** The bag as stored now (outside React's render, e.g. in an effect right after hydration). */
+export const currentBag = (): BagLine[] => read();
+
 export function useBag() {
   const lines = useSyncExternalStore(subscribe, read, () => EMPTY);
   return {

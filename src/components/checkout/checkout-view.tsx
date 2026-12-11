@@ -4,11 +4,11 @@ import { CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
-import { useBag } from '@/components/bag/bag-store';
+import { currentBag, useBag } from '@/components/bag/bag-store';
 import { Button, ButtonLink } from '@/components/ui/button';
 import { effectivePrice } from '@/lib/catalog';
 import { formatIsk } from '@/lib/format';
-import { OrderError, submitOrder, type OrderErrorCode, type OrderResult } from '@/lib/orders/client';
+import { IdempotencyConflictError, OrderError, submitOrder, type OrderErrorCode, type OrderRequest, type OrderResult } from '@/lib/orders/client';
 import {
   allEligible,
   emptyValues,
@@ -20,11 +20,12 @@ import {
   type FormValues,
   type Method,
 } from '@/lib/orders/form';
+import { pendingKey, storedResult } from '@/lib/orders/persist';
 import { useOrderConfig } from './use-order-config';
 
 const since = (t: number) => Date.now() - t;
 
-type Phase = { name: 'idle' } | { name: 'submitting' } | { name: 'done'; result: OrderResult } | { name: 'error'; code: OrderErrorCode; productIds: string[] };
+type Phase = { name: 'idle' } | { name: 'submitting' } | { name: 'done'; result: OrderResult; note?: string } | { name: 'error'; code: OrderErrorCode; productIds: string[] };
 
 function Notice({ children, tone = 'info', id }: { children: ReactNode; tone?: 'info' | 'error'; id?: string }) {
   return (
@@ -61,13 +62,19 @@ export function CheckoutView({ products, ordersEmail }: { products: EligibleProd
   const honeypot = useRef<HTMLInputElement>(null);
   const startedAt = useRef(0);
   const idempotencyKey = useRef<string | null>(null);
-  const pickedNote = useRef<string | undefined>(undefined);
   const inflight = useRef(false);
   const errorRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     startedAt.current = Date.now();
+    // After a reload: the confirmation of the order just placed (its bag was emptied), and the key of
+    // an order that may have been sent, so sending it again cannot create a second order.
+    const saved = currentBag().length === 0 ? storedResult.load() : (storedResult.clear(), null);
+    // sessionStorage exists only after hydration, so the restore cannot be the initial state.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setPhase({ name: 'done', result: saved.result, note: saved.note });
+    idempotencyKey.current = pendingKey.load();
   }, []);
   useEffect(() => {
     if (phase.name === 'done') doneRef.current?.focus();
@@ -96,11 +103,11 @@ export function CheckoutView({ products, ordersEmail }: { products: EligibleProd
           totalIsk={r.totalIsk}
           deliveryLabel={r.method === 'pickup' ? t('summary.pickup') : t('summary.delivery')}
         />
-        <OrderMeta seller={cfg.status === 'ready' ? cfg.config.seller : undefined} note={r.method === 'pickup' ? pickedNote.current : undefined} ordersEmail={ordersEmail} />
+        <OrderMeta seller={cfg.status === 'ready' ? cfg.config.seller : undefined} note={r.method === 'pickup' ? phase.note : undefined} ordersEmail={ordersEmail} />
         <h3 className="eyebrow mt-8 text-fg-subtle">{t('done.nextTitle')}</h3>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t('done.next')}</p>
         <p className="mt-3 text-sm leading-relaxed text-fg-muted">{t('paymentTerms')}</p>
-        <ButtonLink href="/products" variant="secondary" className="mt-8">
+        <ButtonLink href="/products" variant="secondary" className="mt-8" onClick={() => storedResult.clear()}>
           {t('done.continue')}
         </ButtonLink>
       </div>
@@ -172,12 +179,14 @@ export function CheckoutView({ products, ordersEmail }: { products: EligibleProd
       return;
     }
     inflight.current = true;
-    pickedNote.current = chosen.method === 'pickup' ? chosen.note : undefined;
+    const note = chosen.method === 'pickup' ? chosen.note : undefined;
     idempotencyKey.current ??= crypto.randomUUID();
+    pendingKey.save(idempotencyKey.current);
+    storedResult.clear();
     setPhase({ name: 'submitting' });
-    try {
-      const result = await submitOrder({
-        idempotencyKey: idempotencyKey.current,
+    const send = (key: string) =>
+      submitOrder({
+        idempotencyKey: key,
         locale,
         items: joined.map((l) => ({ productId: l.product.id, slug: l.product.slug, qty: l.qty })),
         customer: {
@@ -191,13 +200,29 @@ export function CheckoutView({ products, ordersEmail }: { products: EligibleProd
         consent: true,
         website: honeypot.current?.value ?? '',
         elapsedMs: since(startedAt.current),
-      });
+      } satisfies OrderRequest);
+    try {
+      let result: OrderResult;
+      try {
+        result = await send(idempotencyKey.current);
+      } catch (err) {
+        if (!(err instanceof IdempotencyConflictError)) throw err;
+        // A key kept from an earlier attempt (e.g. before a reload) with other details: a new order.
+        idempotencyKey.current = crypto.randomUUID();
+        pendingKey.save(idempotencyKey.current);
+        result = await send(idempotencyKey.current);
+      }
+      storedResult.save({ result, note });
+      pendingKey.clear();
       clear();
-      setPhase({ name: 'done', result });
+      setPhase({ name: 'done', result, note });
     } catch (err) {
       const oe = err instanceof OrderError ? err : new OrderError('server');
       // Retries of an unchanged request (network, rate limit, server) keep the key; a corrected request gets a new one.
-      if (oe.code === 'validation' || oe.code === 'product_unavailable') idempotencyKey.current = null;
+      if (oe.code === 'validation' || oe.code === 'product_unavailable') {
+        idempotencyKey.current = null;
+        pendingKey.clear();
+      }
       setPhase({ name: 'error', code: oe.code, productIds: oe.productIds });
     } finally {
       inflight.current = false;

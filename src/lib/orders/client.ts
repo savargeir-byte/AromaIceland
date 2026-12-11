@@ -72,6 +72,13 @@ export class OrderError extends Error {
   }
 }
 
+/** The idempotency key was already used for a different request (another cart or details). */
+export class IdempotencyConflictError extends OrderError {
+  constructor() {
+    super('server');
+  }
+}
+
 const TIMEOUT_MS = 15_000;
 
 async function request(path: string, init?: RequestInit): Promise<Response> {
@@ -139,6 +146,7 @@ export async function submitOrder(body: OrderRequest): Promise<OrderResult> {
     return data as unknown as OrderResult;
   }
   const ids = Array.isArray(data.productIds) ? data.productIds.filter((x): x is string => typeof x === 'string') : [];
+  if (data.error === 'idempotency_conflict') throw new IdempotencyConflictError();
   if (res.status === 429 || data.error === 'rate_limited') throw new OrderError('rate_limited');
   if (res.status === 403 || res.status === 503 || data.error === 'ordering_disabled') throw new OrderError('ordering_disabled');
   if (res.status === 409 || res.status === 422 || data.error === 'product_unavailable') throw new OrderError('product_unavailable', ids);
