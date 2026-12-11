@@ -52,7 +52,14 @@ describe('robots.txt depends on the request host', () => {
 
   it('the canonical host allows crawling and names the sitemap', async () => {
     const r = await robotsFor('aromaiceland.is');
-    expect(r.rules).toEqual([expect.objectContaining({ userAgent: '*', allow: '/' })]);
+    expect(r.rules).toEqual([
+      expect.objectContaining({ userAgent: '*', allow: '/' }),
+      { userAgent: expect.arrayContaining(['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot']), disallow: '/' },
+    ]);
+    const training = (r.rules as { userAgent: string[] }[])[1]!.userAgent;
+    for (const search of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Googlebot', 'Bingbot']) {
+      expect(training).not.toContain(search);
+    }
     expect(r.sitemap).toBe('https://aromaiceland.is/sitemap.xml');
   });
 
