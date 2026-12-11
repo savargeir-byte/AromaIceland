@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { getPathname } from '@/i18n/navigation';
 import { defaultLocale, locales, type Locale } from '@/i18n/routing';
 import type { ImageAsset, InternalHref } from '@/lib/content/types';
-import { isIndexable, siteUrl } from '@/lib/env';
+import { siteUrl } from '@/lib/env';
+import { isIndexable } from '@/lib/env.server';
 
 export const SITE_NAME = 'Aroma Iceland';
 

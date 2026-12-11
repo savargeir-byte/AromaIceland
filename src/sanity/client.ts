@@ -1,6 +1,6 @@
 import 'server-only';
 import { createClient, type SanityClient } from 'next-sanity';
-import { serverEnv } from '../lib/env';
+import { serverEnv } from '../lib/env.server';
 import { apiVersion, dataset, isSanityProjectConfigured, projectId } from './env';
 
 /**

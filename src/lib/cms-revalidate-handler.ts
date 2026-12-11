@@ -4,7 +4,7 @@ import { verifyRevalidation } from '@/lib/cms-signature';
 import { snapshotStore, tagCacheDatabase } from '@/lib/d1/binding';
 import { bumpGeneration } from '@/lib/edge/html-cache';
 import { REDIRECT_KV_KEY } from '@/lib/edge/redirects';
-import { serverEnv } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 import { CMS_REVALIDATE_TAGS, isAcceptedCmsTag, normalizeSecret, resolveCmsTags } from '@/lib/revalidate';
 
 /**

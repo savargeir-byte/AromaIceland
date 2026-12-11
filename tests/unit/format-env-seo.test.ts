@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatIsk } from '@/lib/format';
-import { indexingAllowed, parsePublicEnv, parseServerEnv, productionContentProblems } from '@/lib/env';
+import { parsePublicEnv } from '@/lib/env';
+import { indexingAllowed, parseServerEnv, productionContentProblems } from '@/lib/env.server';
 
 describe('formatIsk', () => {
   it('formats Icelandic krónur without decimals', () => {

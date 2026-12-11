@@ -1,6 +1,6 @@
 import { previewRefused, startPreview } from '@/lib/cms-preview-start';
 import { verifyPreviewToken } from '@/lib/cms-signature';
-import { serverEnv } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 import { normalizeSecret } from '@/lib/revalidate';
 
 /**

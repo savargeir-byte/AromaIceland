@@ -1,6 +1,7 @@
 import 'server-only';
 import { cache } from 'react';
-import { isSanityConfigured, productionContentProblems, publicEnv, serverEnv } from '@/lib/env';
+import { isSanityConfigured, publicEnv } from '@/lib/env';
+import { productionContentProblems, serverEnv } from '@/lib/env.server';
 import { withCategoryTree } from './category-tree';
 import { e2eFixturesEnabled } from './e2e-fixtures-guard';
 import { localProvider } from './local-provider';

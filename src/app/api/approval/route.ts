@@ -1,6 +1,6 @@
 import { revalidateTag } from 'next/cache';
 import { createClient } from 'next-sanity';
-import { serverEnv } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 import { handleApprovalRequest, type ApprovalUser } from '@/lib/approval/handler';
 import { apiVersion, dataset, isSanityProjectConfigured, projectId } from '@/sanity/env';
 

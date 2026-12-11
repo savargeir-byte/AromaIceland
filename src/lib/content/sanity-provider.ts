@@ -2,7 +2,8 @@ import 'server-only';
 import type { QueryParams } from 'next-sanity';
 import { draftMode } from 'next/headers';
 import { getSanityClient, getSanityPreviewClient } from '@/sanity/client';
-import { isProduction, serverEnv } from '@/lib/env';
+import { isProduction } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 import { verifyApproval, type ApprovableType, type ApprovalRecord } from '@/lib/approval/approval';
 import { toImageAsset, type SanityImageResult } from '@/sanity/image';
 import {

@@ -3,7 +3,7 @@ import { revalidateTag } from 'next/cache';
 import type { NextRequest } from 'next/server';
 import { parseBody } from 'next-sanity/webhook';
 import { handleCmsRevalidate } from '@/lib/cms-revalidate-handler';
-import { serverEnv } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 import { isUnpublishedId, tagsForWebhook, webhookSecrets } from '@/lib/revalidate';
 
 /**

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { headers } from 'next/headers';
-import { currentIndexing, siteUrl } from '@/lib/env';
+import { siteUrl } from '@/lib/env';
+import { currentIndexing } from '@/lib/env.server';
 import { requestIndexable } from '@/lib/seo-indexing';
 
 /**

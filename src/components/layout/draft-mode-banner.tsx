@@ -1,7 +1,7 @@
 import { draftMode } from 'next/headers';
 import { Eye } from 'lucide-react';
 import { VisualEditing } from 'next-sanity/visual-editing';
-import { serverEnv } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 
 /**
  * Visible only while draft preview is active (never for regular visitors): Sanity's

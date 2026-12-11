@@ -1,7 +1,7 @@
 import { unstable_rethrow } from 'next/navigation';
 import { createClient } from 'next-sanity';
 import { defineEnableDraftMode } from 'next-sanity/draft-mode';
-import { serverEnv } from '@/lib/env';
+import { serverEnv } from '@/lib/env.server';
 import { apiVersion, dataset, isSanityProjectConfigured, projectId } from '@/sanity/env';
 
 /**
