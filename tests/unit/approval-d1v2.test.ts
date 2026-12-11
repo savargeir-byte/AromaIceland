@@ -32,3 +32,14 @@ describe('d1-v2 approvals (Ed25519)', () => {
     expect(await verify({ ...approval(), signature: 'b'.repeat(64) })).toBe(false);
   });
 });
+
+describe('d1-v2 cross-vector from the CMS (AromeIce_CMS-orders tests/security/approval-v2.test.ts, test-only key)', () => {
+  it('verifies the signature the CMS produced', async () => {
+    const source = { title: { is: 'Vara', en: 'Item' }, price: 4990 };
+    expect(contentHash('product', source)).toBe('e2d4b11b085706235aa94172065b29119789dc4ca71cdd25dedb084ac1b2187a');
+    const approval = { contentHash: 'e2d4b11b085706235aa94172065b29119789dc4ca71cdd25dedb084ac1b2187a', approvedBy: 'Örn Steinar', approvedAt: '2026-12-11T07:00:00.000Z', signature: 'd1-v2:test-1:J3xIe1tog9SwQApgVr9zt-XBEYLdLg9h9WoJZlkqVOx0wJDZtDVuWdEe-P6SmnHY6W2XcmuEW3u_MkaqoaNFBw' };
+    const cms = { 'test-1': '1KIK-cJ3FI9yMvRUoy1JimKvNs5TZdQwvI6DsjJF1mk' };
+    expect(await verifyD1V2Approval({ id: 'product-vector', type: 'product', source, approval, keySet: cms })).toBe(true);
+    expect(await verifyD1V2Approval({ id: 'product-vector', type: 'product', source, approval })).toBe(false); // not a production key
+  });
+});

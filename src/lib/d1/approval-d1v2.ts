@@ -5,9 +5,9 @@ import { contentHash, type ApprovableType } from '@/lib/approval/approval';
  * DECISIONS "d1-v2"). The CMS alone holds the private key (Worker secret APPROVAL_ED25519_JWK); the
  * website holds only the public keys below, so a compromised website cannot create approvals.
  *
- * Stored inside the existing D1 schemes (the `approval_scheme` CHECK constraint cannot change without
- * rebuilding the tables): a d1-v2 approval is a `d1-v1` (or re-signed `sanity-v1`) row whose
- * `approval_signature` reads `d1-v2:<kid>:<base64url signature>`. Signed payload:
+ * Stored in `approval_signature_v2` (CMS migration 0009, additive) beside the d1-v1 HMAC in
+ * `approval_signature`, on `d1-v1` or re-signed `sanity-v1` rows: `d1-v2:<kid>:<base64url signature>`.
+ * When present it alone decides; rows without it fall back to d1-v1 until re-signed. Signed payload:
  * `d1-v2\n<id>\n<type>\n<contentHash>\n<approvedBy NFC>\n<approvedAt>\n<kid>`; the content hash is the
  * same as d1-v1 (canonical JSON of the substantive projection in `approval_source`).
  *
@@ -31,14 +31,11 @@ const fromBase64Url = (s: string): Uint8Array<ArrayBuffer> => {
 };
 
 const keys = new Map<string, Promise<CryptoKey>>();
-const publicKey = (kid: string, keySet: Readonly<Record<string, string>>): Promise<CryptoKey> | null => {
-  const x = keySet[kid];
-  if (!x) return null;
-  const id = `${kid}:${x}`;
-  let key = keys.get(id);
+const publicKey = (x: string): Promise<CryptoKey> => {
+  let key = keys.get(x);
   if (!key) {
     key = crypto.subtle.importKey('raw', fromBase64Url(x), { name: 'Ed25519' }, false, ['verify']);
-    keys.set(id, key);
+    keys.set(x, key);
   }
   return key;
 };
@@ -63,14 +60,15 @@ export async function verifyD1V2Approval(args: {
   if (!m) return false;
   if (contentHash(args.type, args.source) !== hash) return false;
   const kid = m[1]!;
+  const x = (args.keySet ?? APPROVAL_PUBLIC_KEYS)[kid];
+  if (!x) return false;
   const payload = d1V2Payload({ id: args.id, type: args.type, contentHash: hash, approvedBy, approvedAt, kid });
-  const memo = `${signature}\n${payload}`;
+  const memo = `${x}\n${signature}\n${payload}`;
   const known = verified.get(memo);
   if (known !== undefined) return known;
   let ok = false;
   try {
-    const key = publicKey(kid, args.keySet ?? APPROVAL_PUBLIC_KEYS);
-    ok = key ? await crypto.subtle.verify({ name: 'Ed25519' }, await key, fromBase64Url(m[2]!), new TextEncoder().encode(payload)) : false;
+    ok = await crypto.subtle.verify({ name: 'Ed25519' }, await publicKey(x), fromBase64Url(m[2]!), new TextEncoder().encode(payload));
   } catch {
     ok = false;
   }

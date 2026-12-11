@@ -29,6 +29,8 @@ export interface ApprovalColumns {
   approval_scheme: string | null;
   approval_content_hash: string | null;
   approval_signature: string | null;
+  /** d1-v2 Ed25519 signature (CMS migration 0009); absent on databases before it. */
+  approval_signature_v2?: string | null;
   approved_by: string | null;
   approved_at: string | null;
   approval_source: string | null;
@@ -59,8 +61,9 @@ export async function passesD1ApprovalGate(type: ApprovableType, row: ApprovalCo
     approvedAt: row.approved_at ?? undefined,
     signature: row.approval_signature ?? undefined,
   };
-  if (approval.signature && D1_V2_SIGNATURE.test(approval.signature)) {
-    return source !== null && verifyD1V2Approval({ id: row.id, type, source, approval });
+  // d1-v2 decides whenever present (no shared secret needed); a present but invalid one fails closed.
+  if (row.approval_signature_v2) {
+    return source !== null && D1_V2_SIGNATURE.test(row.approval_signature_v2) && verifyD1V2Approval({ id: row.id, type, source, approval: { ...approval, signature: row.approval_signature_v2 } });
   }
   if (!opts.secret) {
     if (opts.production) return false;
