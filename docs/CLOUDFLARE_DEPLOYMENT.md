@@ -75,6 +75,8 @@ Since the incremental cache moved to D1 (about 2 D1 row writes per page regenera
 
 Workers Free: 100,000 requests/day, 10 ms CPU per request, 50 subrequests per request; KV Free: 100,000 reads and **1,000 writes per day**; D1 Free: 100,000 rows written/day; Durable Objects (SQLite) are on Free.
 
+**Current setting (P0 1102, 2026-12-11): `CONTENT_SAFETY_NET_SECONDS=86400`** in `wrangler.jsonc` vars. With 600 s every visited page was re-rendered every 10 minutes inside a visitor's request (Worker CPU, error 1102). CMS saves revalidate their tags at once; reads whose result depends on the clock (sale prices, scheduled pages, announcement windows) expire at their next boundary (`timedRevalidate` in src/lib/content/d1-provider.ts), and the CMS cron also revalidates `offers` when a boundary passes. The safety net therefore only bounds a lost webhook. The text below describes the earlier KV-era trade-off.
+
 Every re-render of a page or of a cached Sanity query writes to KV. With the 10-minute safety net (`CONTENT_SAFETY_NET_SECONDS=600`) a crawler that visits all ~126 cached pages every 10 minutes would cause far more than 1,000 writes a day; at launch, when crawling starts, this is the first Free limit to watch. Writes over the limit fail (pages keep their last cached version) and reset daily. Options, owner decision:
 
 1. Keep 600 s and watch the KV write graph in the dashboard after launch (USD 0).

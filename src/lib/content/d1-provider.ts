@@ -1,5 +1,6 @@
 import 'server-only';
 import { unstable_cache } from 'next/cache';
+import { cache } from 'react';
 import { cookies, draftMode } from 'next/headers';
 import { verifyPreviewSession, PREVIEW_SESSION_COOKIE } from '@/lib/cms-signature';
 import { contentDatabase, runInBackground, snapshotStore } from '@/lib/d1/binding';
@@ -15,8 +16,11 @@ import type { Announcement, ContentProvider, Locale, PageKey } from './types';
  *
  *  - Public reads are cached with Next's data cache (`unstable_cache`, KV-backed on Workers) under
  *    the per-type tags the CMS revalidates (POST /api/cms/revalidate, src/lib/revalidate.ts) and a
- *    safety-net interval (CONTENT_SAFETY_NET_SECONDS, default 600 s) that also bounds how late a
- *    scheduled sale or publication appears.
+ *    safety-net interval (CONTENT_SAFETY_NET_SECONDS, default 600 s) for a missed webhook. Reads whose
+ *    result depends on the clock (scheduled pages, sale prices, announcement windows) expire at the next such
+ *    boundary instead (timedRevalidate), so a long safety net never delays a scheduled publication;
+ *    every other page is re-rendered only by the CMS webhook or the safety net (each re-render costs
+ *    Worker CPU, error 1102 on Workers Free; P0 2026-12-10).
  *  - Every successful public read refreshes the last-valid snapshot in KV (src/lib/d1/snapshot.ts);
  *    when D1 is unavailable the provider answers from it instead of failing the render.
  *  - Draft preview (signed CMS session, src/app/api/cms/preview) bypasses every cache and the snapshot
@@ -29,6 +33,30 @@ export function safetyNetSeconds(raw: string | undefined = process.env.CONTENT_S
   const v = Number(raw);
   return Number.isInteger(v) && v >= 60 && v <= 86_400 ? v : 600;
 }
+
+/** Seconds until the next scheduled page publication, sale or announcement start/end (null: none ahead). */
+const NEXT_BOUNDARY_SQL = `SELECT CAST(MIN(t - julianday('now')) * 86400 AS INTEGER) AS s FROM (
+  SELECT julianday(scheduled_at) AS t FROM pages WHERE status = 'scheduled' AND archived = 0
+  UNION ALL SELECT julianday(starts_at) FROM announcements WHERE status = 'published'
+  UNION ALL SELECT julianday(ends_at) FROM announcements WHERE status = 'published'
+  UNION ALL SELECT julianday(sale_start) FROM public_products
+  UNION ALL SELECT julianday(sale_end) FROM public_products
+) WHERE t > julianday('now')`;
+
+/**
+ * Cache lifetime of a clock-dependent read: until the next boundary, at least 60 s, at most the
+ * safety net. Uncached on purpose (one small query per render, deduplicated per request); 600 s when
+ * D1 cannot answer.
+ */
+export const timedRevalidate = cache(async (): Promise<number> => {
+  const net = safetyNetSeconds();
+  try {
+    const row = await (await contentDatabase()).prepare(NEXT_BOUNDARY_SQL).first<{ s: number | null }>();
+    return row?.s == null ? net : Math.min(net, Math.max(60, row.s));
+  } catch {
+    return Math.min(net, 600);
+  }
+});
 
 const keeper = createSnapshotKeeper({ store: snapshotStore, intervalSeconds: snapshotIntervalSeconds(), background: runInBackground });
 
@@ -46,12 +74,12 @@ async function isPreview(): Promise<boolean> {
 const gate = (preview: boolean) => ({ secret: normalizeSecret(serverEnv().APPROVAL_SIGNING_SECRET), production: isProduction, preview });
 
 /** Runs `read` against the D1 reader: uncached in preview, otherwise cached + snapshotted. */
-async function read<T>(method: string, locale: Locale, tags: readonly string[], run: (reader: D1Reader) => Promise<T>): Promise<T> {
+async function read<T>(method: string, locale: Locale, tags: readonly string[], run: (reader: D1Reader) => Promise<T>, timed = false): Promise<T> {
   if (await isPreview()) return run(createD1Reader(await contentDatabase(), { gate: gate(true), preview: true }));
   return unstable_cache(
     () => withSnapshot(keeper, `${method}:${locale}`, async () => run(createD1Reader(await contentDatabase(), { gate: gate(false), preview: false }))),
     ['d1', method, locale],
-    { tags: [D1_ALL_TAG, ...tags], revalidate: safetyNetSeconds() },
+    { tags: [D1_ALL_TAG, ...tags], revalidate: timed ? await timedRevalidate() : safetyNetSeconds() },
   )();
 }
 
@@ -62,7 +90,7 @@ export const d1Provider: ContentProvider = {
 
   getNavigation: (locale) => read('navigation', locale, ['navigation', 'footer', 'product', 'category'], (r) => r.navigation(locale)),
 
-  getHomePage: (locale) => read('home', locale, ['homePage', 'product', 'category', 'media'], (r) => r.home(locale)),
+  getHomePage: (locale) => read('home', locale, ['homePage', 'product', 'category', 'media'], (r) => r.home(locale), true),
 
   getCategories: (locale) => read('categories', locale, ['category', 'media'], (r) => r.categories(locale)),
 
@@ -70,19 +98,19 @@ export const d1Provider: ContentProvider = {
     return (await d1Provider.getCategories(locale)).find((c) => c.slug === slug) ?? null;
   },
 
-  getProducts: (locale) => read('products', locale, ['product', 'category', 'media'], (r) => r.products(locale)),
+  getProducts: (locale) => read('products', locale, ['product', 'category', 'media'], (r) => r.products(locale), true),
 
   async getProduct(locale, slug) {
     return (await d1Provider.getProducts(locale)).find((p) => p.slug === slug) ?? null;
   },
 
-  getPage: (locale: Locale, key: PageKey) => read(`page-${key}`, locale, ['page', 'media'], (r) => r.page(locale, key)),
+  getPage: (locale: Locale, key: PageKey) => read(`page-${key}`, locale, ['page', 'media'], (r) => r.page(locale, key), true),
 
   getFaqs: (locale) => read('faqs', locale, ['faqItem'], (r) => r.faqs(locale)),
 
   async getAnnouncements(locale): Promise<Announcement[]> {
     // The active window is evaluated per request, not frozen inside the cached rows.
-    const all = await read('announcements', locale, ['announcement', 'product', 'category'], (r) => r.announcements(locale));
+    const all = await read('announcements', locale, ['announcement', 'product', 'category'], (r) => r.announcements(locale), true);
     return activeAnnouncements(all);
   },
 };

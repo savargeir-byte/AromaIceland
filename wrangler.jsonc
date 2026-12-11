@@ -74,6 +74,11 @@
     "NEXT_PUBLIC_SITE_URL": "https://aromaiceland.is",
     "NEXT_PUBLIC_SITE_ENV": "production",
     "CONTENT_SOURCE": "d1",
+    // Missed-webhook safety net (src/lib/content/d1-provider.ts). CMS changes revalidate their tags at
+    // once, and sales, scheduled pages and announcements expire at their own boundary (plus the CMS
+    // cron's 'offers' revalidation), so this only bounds a lost webhook; 600 s re-rendered every
+    // visited page every 10 min (Worker CPU, P0 1102 2026-12-10).
+    "CONTENT_SAFETY_NET_SECONDS": "86400",
     // Host-neutral VERCEL_ENV (src/lib/seo-indexing.ts): a preview is never indexable.
     "DEPLOY_ENV": "production",
     // Owner's launch switch, approved 2026-12-10. Indexing still applies ONLY to requests on the

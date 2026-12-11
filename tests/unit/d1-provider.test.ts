@@ -16,6 +16,7 @@ const memoryKv: KvLike = {
 let draft = false;
 let sessionCookie: string | undefined;
 let cachedCalls = 0;
+const lifetimes = new Map<string, number | undefined>();
 
 vi.mock('@/lib/d1/binding', () => ({
   contentDatabase: async () => db,
@@ -24,8 +25,9 @@ vi.mock('@/lib/d1/binding', () => ({
 }));
 vi.mock('next/cache', () => ({
   // Pass-through: the Next data cache is not under test; count how often it would be consulted.
-  unstable_cache: (fn: () => Promise<unknown>) => () => {
+  unstable_cache: (fn: () => Promise<unknown>, keys: string[], opts: { revalidate?: number }) => () => {
     cachedCalls++;
+    lifetimes.set(keys.slice(1).join(':'), opts.revalidate);
     return fn();
   },
 }));
@@ -40,6 +42,7 @@ beforeEach(() => {
   draft = false;
   sessionCookie = undefined;
   cachedCalls = 0;
+  lifetimes.clear();
   vi.stubEnv('APPROVAL_SIGNING_SECRET', APPROVAL_SECRET);
   vi.stubEnv('PREVIEW_SECRET', PREVIEW_SECRET);
 });
@@ -101,5 +104,24 @@ describe('d1Provider', () => {
     vi.resetModules();
     const p = await provider();
     expect((await p.getProducts('is')).map((x) => x.slug)).toEqual(['repo']);
+  });
+
+  it('the safety net bounds plain reads; clock-dependent reads expire at the next scheduled boundary', async () => {
+    vi.stubEnv('CONTENT_SAFETY_NET_SECONDS', '21600');
+    const at = (seconds: number) => new Date(Date.now() + seconds * 1000).toISOString();
+    db.raw.prepare(`INSERT INTO announcements (id, source, title_is, status, starts_at, ends_at) VALUES ('a', 'cms', 'Útsala', 'published', ?, ?), ('b', 'cms', 'Drög', 'draft', ?, NULL)`).run(at(-60), at(3000), at(120));
+    const p = await provider();
+    await p.getCategories('is');
+    await p.getProducts('is');
+    await p.getAnnouncements('is');
+    expect(lifetimes.get('categories:is')).toBe(21600);
+    expect(lifetimes.get('products:is')).toBe(lifetimes.get('announcements:is')); // sale prices depend on the clock too
+    const ends = lifetimes.get('announcements:is')!;
+    expect(ends).toBeGreaterThan(2900); // the published sale's end, not the draft's start
+    expect(ends).toBeLessThanOrEqual(3000);
+    db.raw.prepare(`INSERT INTO pages (id, source, key, title_is, title_en, status, scheduled_at) VALUES ('page-about', 'cms', 'about', 'Um okkur', 'About', 'scheduled', ?)`).run(at(10));
+    vi.resetModules();
+    await (await provider()).getPage('is', 'about');
+    expect(lifetimes.get('page-about:is')).toBe(60); // at least a minute
   });
 });
