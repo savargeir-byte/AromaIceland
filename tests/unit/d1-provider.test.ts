@@ -17,6 +17,7 @@ let draft = false;
 let sessionCookie: string | undefined;
 let cachedCalls = 0;
 const lifetimes = new Map<string, number | undefined>();
+const epochs = new Map<string, string | undefined>();
 
 vi.mock('@/lib/d1/binding', () => ({
   contentDatabase: async () => db,
@@ -27,7 +28,8 @@ vi.mock('next/cache', () => ({
   // Pass-through: the Next data cache is not under test; count how often it would be consulted.
   unstable_cache: (fn: () => Promise<unknown>, keys: string[], opts: { revalidate?: number }) => () => {
     cachedCalls++;
-    lifetimes.set(keys.slice(1).join(':'), opts.revalidate);
+    lifetimes.set(keys.slice(1, 3).join(':'), opts.revalidate);
+    epochs.set(keys.slice(1, 3).join(':'), keys[3]);
     return fn();
   },
 }));
@@ -123,5 +125,12 @@ describe('d1Provider', () => {
     vi.resetModules();
     await (await provider()).getPage('is', 'about');
     expect(lifetimes.get('page-about:is')).toBe(60); // at least a minute
+    // A passed boundary changes the key, so an entry stored just before it is never read as fresh.
+    const before = epochs.get('products:is');
+    expect(epochs.get('categories:is')).toBeUndefined();
+    db.raw.prepare(`UPDATE pages SET scheduled_at = ? WHERE id = 'page-about'`).run(at(-1));
+    vi.resetModules();
+    await (await provider()).getProducts('is');
+    expect(epochs.get('products:is')).not.toBe(before);
   });
 });

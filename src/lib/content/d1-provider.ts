@@ -18,7 +18,7 @@ import type { Announcement, ContentProvider, Locale, PageKey } from './types';
  *    the per-type tags the CMS revalidates (POST /api/cms/revalidate, src/lib/revalidate.ts) and a
  *    safety-net interval (CONTENT_SAFETY_NET_SECONDS, default 600 s) for a missed webhook. Reads whose
  *    result depends on the clock (scheduled pages, sale prices, announcement windows) expire at the next such
- *    boundary instead (timedRevalidate), so a long safety net never delays a scheduled publication;
+ *    boundary instead (timedPolicy), so a long safety net never delays a scheduled publication;
  *    every other page is re-rendered only by the CMS webhook or the safety net (each re-render costs
  *    Worker CPU, error 1102 on Workers Free; P0 2026-12-10).
  *  - Every successful public read refreshes the last-valid snapshot in KV (src/lib/d1/snapshot.ts);
@@ -34,27 +34,33 @@ export function safetyNetSeconds(raw: string | undefined = process.env.CONTENT_S
   return Number.isInteger(v) && v >= 60 && v <= 86_400 ? v : 600;
 }
 
-/** Seconds until the next scheduled page publication, sale or announcement start/end (null: none ahead). */
-const NEXT_BOUNDARY_SQL = `SELECT CAST(MIN(t - julianday('now')) * 86400 AS INTEGER) AS s FROM (
+/**
+ * Scheduled page publications, sale and announcement starts/ends: seconds until the next one (null:
+ * none ahead) and the last one passed (null: none yet).
+ */
+const BOUNDARY_SQL = `SELECT CAST(MIN(CASE WHEN t > julianday('now') THEN t END - julianday('now')) * 86400 AS INTEGER) AS s,
+  MAX(CASE WHEN t <= julianday('now') THEN t END) AS last FROM (
   SELECT julianday(scheduled_at) AS t FROM pages WHERE status = 'scheduled' AND archived = 0
   UNION ALL SELECT julianday(starts_at) FROM announcements WHERE status = 'published'
   UNION ALL SELECT julianday(ends_at) FROM announcements WHERE status = 'published'
   UNION ALL SELECT julianday(sale_start) FROM public_products
   UNION ALL SELECT julianday(sale_end) FROM public_products
-) WHERE t > julianday('now')`;
+) WHERE t IS NOT NULL`;
 
 /**
- * Cache lifetime of a clock-dependent read: until the next boundary, at least 60 s, at most the
- * safety net. Uncached on purpose (one small query per render, deduplicated per request); 600 s when
- * D1 cannot answer.
+ * Cache policy of a clock-dependent read: lifetime until the next boundary (at least 60 s, at most the
+ * safety net), and the last boundary passed as part of the cache key. Next.js judges staleness by the
+ * revalidate of the reading call, so an entry stored just before a boundary would otherwise count as
+ * fresh again afterwards; with the key it is simply not found. Uncached on purpose (one small query
+ * per render, deduplicated per request); 600 s and no epoch when D1 cannot answer.
  */
-export const timedRevalidate = cache(async (): Promise<number> => {
+export const timedPolicy = cache(async (): Promise<{ revalidate: number; epoch: string }> => {
   const net = safetyNetSeconds();
   try {
-    const row = await (await contentDatabase()).prepare(NEXT_BOUNDARY_SQL).first<{ s: number | null }>();
-    return row?.s == null ? net : Math.min(net, Math.max(60, row.s));
+    const row = await (await contentDatabase()).prepare(BOUNDARY_SQL).first<{ s: number | null; last: number | null }>();
+    return { revalidate: row?.s == null ? net : Math.min(net, Math.max(60, row.s)), epoch: row?.last == null ? '0' : String(row.last) };
   } catch {
-    return Math.min(net, 600);
+    return { revalidate: Math.min(net, 600), epoch: 'x' };
   }
 });
 
@@ -76,10 +82,11 @@ const gate = (preview: boolean) => ({ secret: normalizeSecret(serverEnv().APPROV
 /** Runs `read` against the D1 reader: uncached in preview, otherwise cached + snapshotted. */
 async function read<T>(method: string, locale: Locale, tags: readonly string[], run: (reader: D1Reader) => Promise<T>, timed = false): Promise<T> {
   if (await isPreview()) return run(createD1Reader(await contentDatabase(), { gate: gate(true), preview: true }));
+  const policy = timed ? await timedPolicy() : { revalidate: safetyNetSeconds(), epoch: null };
   return unstable_cache(
     () => withSnapshot(keeper, `${method}:${locale}`, async () => run(createD1Reader(await contentDatabase(), { gate: gate(false), preview: false }))),
-    ['d1', method, locale],
-    { tags: [D1_ALL_TAG, ...tags], revalidate: timed ? await timedRevalidate() : safetyNetSeconds() },
+    policy.epoch === null ? ['d1', method, locale] : ['d1', method, locale, policy.epoch],
+    { tags: [D1_ALL_TAG, ...tags], revalidate: policy.revalidate },
   )();
 }
 
