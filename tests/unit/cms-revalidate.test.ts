@@ -41,8 +41,11 @@ describe('POST /api/cms/revalidate', () => {
     const res = await call({ tags: ['product', 'category', 'product'], nonce: nonce() });
     expect(res.status).toBe(200);
     expect(res.json.tags).toEqual(['product', 'category']);
+    // The product type covers its three tag groups (listings, links, product pages).
     expect(revalidated).toEqual([
       { tag: 'product', profile: { expire: 0 } },
+      { tag: 'productLinks', profile: { expire: 0 } },
+      { tag: 'productPage', profile: { expire: 0 } },
       { tag: 'category', profile: { expire: 0 } },
     ]);
     expect(res.cache).toBe('no-store');

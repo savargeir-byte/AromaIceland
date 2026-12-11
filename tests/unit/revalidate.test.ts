@@ -4,8 +4,8 @@ import { DERIVED_WEBHOOK_KEY_LABEL, isUnpublishedId, normalizeSecret, tagsForWeb
 describe('webhook revalidation tags', () => {
   it('refreshes only the changed type for known content types', () => {
     expect(tagsForWebhook('homePage')).toEqual(['homePage']);
-    expect(tagsForWebhook('product')).toEqual(['product']);
-    for (const t of TAGGED_TYPES) expect(tagsForWebhook(t)).toEqual([t]);
+    expect(tagsForWebhook('product')).toEqual(['product', 'productLinks', 'productPage']);
+    for (const t of TAGGED_TYPES) if (t !== 'product') expect(tagsForWebhook(t)).toEqual([t]);
   });
   it('refreshes everything for types projected into many queries (image assets)', () => {
     expect(tagsForWebhook('sanity.imageAsset')).toEqual(['sanity']);

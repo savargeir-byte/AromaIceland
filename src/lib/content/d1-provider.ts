@@ -8,7 +8,7 @@ import { createSnapshotKeeper, snapshotIntervalSeconds, withSnapshot } from '@/l
 import { isProduction, serverEnv } from '@/lib/env';
 import { D1_ALL_TAG, normalizeSecret } from '@/lib/revalidate';
 import { activeAnnouncements, createD1Reader, type D1Reader } from './d1-reader';
-import type { Announcement, ContentProvider, Locale, PageKey } from './types';
+import type { Announcement, ContentProvider, Locale, PageKey, Product } from './types';
 
 /**
  * Content provider backed by the D1 content database (`CONTENT_SOURCE=d1`, Worker
@@ -79,12 +79,30 @@ async function isPreview(): Promise<boolean> {
 
 const gate = (preview: boolean) => ({ secret: normalizeSecret(serverEnv().APPROVAL_SIGNING_SECRET), production: isProduction, preview });
 
-/** Runs `read` against the D1 reader: uncached in preview, otherwise cached + snapshotted. */
-async function read<T>(method: string, locale: Locale, tags: readonly string[], run: (reader: D1Reader) => Promise<T>, timed = false): Promise<T> {
+/**
+ * Runs `read` against the D1 reader: uncached in preview, otherwise cached + snapshotted. `recall`
+ * replaces the read's own snapshot with a lookup in another one (per-product reads, KV write budget).
+ */
+async function read<T>(
+  method: string,
+  locale: Locale,
+  tags: readonly string[],
+  run: (reader: D1Reader) => Promise<T>,
+  timed = false,
+  recall?: () => Promise<T | undefined>,
+): Promise<T> {
   if (await isPreview()) return run(createD1Reader(await contentDatabase(), { gate: gate(true), preview: true }));
   const policy = timed ? await timedPolicy() : { revalidate: safetyNetSeconds(), epoch: null };
+  const load = async () => run(createD1Reader(await contentDatabase(), { gate: gate(false), preview: false }));
   return unstable_cache(
-    () => withSnapshot(keeper, `${method}:${locale}`, async () => run(createD1Reader(await contentDatabase(), { gate: gate(false), preview: false }))),
+    () =>
+      recall
+        ? load().catch(async (error: unknown) => {
+            const fallback = await recall();
+            if (fallback === undefined) throw error;
+            return fallback;
+          })
+        : withSnapshot(keeper, `${method}:${locale}`, load),
     policy.epoch === null ? ['d1', method, locale] : ['d1', method, locale, policy.epoch],
     { tags: [D1_ALL_TAG, ...tags], revalidate: policy.revalidate },
   )();
@@ -95,7 +113,7 @@ export const d1Provider: ContentProvider = {
 
   getSiteSettings: (locale) => read('settings', locale, ['siteSettings', 'contactInfo', 'media'], (r) => r.siteSettings(locale)),
 
-  getNavigation: (locale) => read('navigation', locale, ['navigation', 'footer', 'product', 'category'], (r) => r.navigation(locale)),
+  getNavigation: (locale) => read('navigation', locale, ['navigation', 'footer', 'productLinks', 'category'], (r) => r.navigation(locale)),
 
   getHomePage: (locale) => read('home', locale, ['homePage', 'product', 'category', 'media'], (r) => r.home(locale), true),
 
@@ -107,9 +125,19 @@ export const d1Provider: ContentProvider = {
 
   getProducts: (locale) => read('products', locale, ['product', 'category', 'media'], (r) => r.products(locale), true),
 
-  async getProduct(locale, slug) {
-    return (await d1Provider.getProducts(locale)).find((p) => p.slug === slug) ?? null;
-  },
+  // One product page depends on that product's content alone (`product:<slug>`), so a CMS change to
+  // one product re-renders only the pages that show it (src/lib/revalidate.ts, CMS_TAG_MAP).
+  getProduct: (locale, slug) =>
+    read(
+      `product:${slug}`,
+      locale,
+      [`product:${slug}`, 'productPage', 'category', 'media'],
+      async (r) => (await r.products(locale, [slug]))[0] ?? null,
+      true,
+      async () => (await keeper.recall<Product[]>(`products:${locale}`))?.find((p) => p.slug === slug),
+    ),
+
+  getProductIndex: (locale) => read('product-index', locale, ['productLinks', 'category'], (r) => r.productIndex(locale)),
 
   getPage: (locale: Locale, key: PageKey) => read(`page-${key}`, locale, ['page', 'media'], (r) => r.page(locale, key), true),
 
@@ -117,7 +145,7 @@ export const d1Provider: ContentProvider = {
 
   async getAnnouncements(locale): Promise<Announcement[]> {
     // The active window is evaluated per request, not frozen inside the cached rows.
-    const all = await read('announcements', locale, ['announcement', 'product', 'category'], (r) => r.announcements(locale), true);
+    const all = await read('announcements', locale, ['announcement', 'productLinks', 'category'], (r) => r.announcements(locale), true);
     return activeAnnouncements(all);
   },
 };

@@ -68,7 +68,13 @@ const schemaAvailability = {
 export default async function ProductPage({ params }: SlugParams) {
   const { locale, product, content } = await load(params);
   const t = await getTranslations({ locale });
-  const [categories, all, delivery] = await Promise.all([content.getCategories(locale), content.getProducts(locale), content.getPage(locale, 'delivery')]);
+  // Related products are read one by one (not the whole catalog), so the page depends only on the
+  // products it shows and a CMS change to another product leaves it cached.
+  const [categories, related, delivery] = await Promise.all([
+    content.getCategories(locale),
+    content.getRelatedProducts(locale, product, 4),
+    content.getPage(locale, 'delivery'),
+  ]);
   const productCats = categories.filter((c) => product.categorySlugs.includes(c.slug));
   const primaryCat = primaryCategoryOf(product, productCats);
   const sale = isOnSale(product);
@@ -78,7 +84,6 @@ export default async function ProductPage({ params }: SlugParams) {
     sale && product.saleEnd
       ? new Intl.DateTimeFormat(locale === 'is' ? 'is-IS' : 'en-GB', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Atlantic/Reykjavik' }).format(new Date(product.saleEnd))
       : undefined;
-  const related = all.filter((p) => p.slug !== product.slug && p.categorySlugs.some((c) => product.categorySlugs.includes(c))).slice(0, 4);
 
   return (
     <>

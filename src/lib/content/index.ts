@@ -4,7 +4,7 @@ import { isSanityConfigured, productionContentProblems, publicEnv, serverEnv } f
 import { withCategoryTree } from './category-tree';
 import { e2eFixturesEnabled } from './e2e-fixtures-guard';
 import { localProvider } from './local-provider';
-import type { Category, ContentProvider, Locale, Product } from './types';
+import type { Category, ContentProvider, Locale, Product, SiteContent } from './types';
 
 export type ProviderSelection = {
   contentSource: 'local' | 'sanity' | 'd1';
@@ -127,7 +127,7 @@ export function hybridProvider(
   };
 }
 
-export const getContent = cache(async (): Promise<ContentProvider> => {
+export const getContent = cache(async (): Promise<SiteContent> => {
   // End-to-end test runs only (guarded: never on Vercel or the production site); see ./e2e-fixtures-guard.ts.
   if (e2eFixturesEnabled()) {
     const { fixtureProvider } = await import('./e2e-fixtures');

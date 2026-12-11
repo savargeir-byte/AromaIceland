@@ -33,8 +33,18 @@ export function isUnpublishedId(id: unknown): boolean {
   return typeof id === 'string' && (id.startsWith('drafts.') || id.startsWith('versions.'));
 }
 
+/**
+ * Cache tags to refresh when any record of a content type changed. Products are tagged in three
+ * groups (listings `product`, menu and related-product links `productLinks`, product pages
+ * `productPage` + `product:<slug>`) so one product's change can skip the others; a type-wide change
+ * refreshes all three.
+ */
+export function typeTags(type: string): string[] {
+  return type === 'product' ? ['product', 'productLinks', 'productPage'] : [type];
+}
+
 export function tagsForWebhook(type: string): string[] {
-  return TAGGED_TYPES.has(type) ? [type] : ['sanity'];
+  return TAGGED_TYPES.has(type) ? typeTags(type) : ['sanity'];
 }
 
 /** Label for the webhook key derived from APPROVAL_SIGNING_SECRET (bump to rotate). */
@@ -74,13 +84,14 @@ export function webhookSecrets(
  */
 export const REDIRECTS_TAG = 'redirects';
 const CMS_TAG_MAP: Readonly<Record<string, readonly string[]>> = {
-  products: ['product'],
+  // Any product may have changed (published, unpublished, renamed, moved): every page that shows one.
+  products: ['product', 'productLinks', 'productPage'],
   categories: ['category'],
   navigation: ['navigation', 'footer'],
   pages: ['page', 'homePage'],
   faq: ['faqItem'],
   settings: ['siteSettings', 'contactInfo', 'footer', 'announcement'],
-  offers: ['product', 'announcement'],
+  offers: ['product', 'productPage', 'announcement'],
   media: ['media'],
 };
 const CMS_SLUG_TAG = /^(product|category|page):[A-Za-z0-9_.-]{1,150}$/;
@@ -103,11 +114,15 @@ export function resolveCmsTags(tags: readonly string[]): ResolvedCmsTags {
   for (const tag of tags) {
     if (tag === REDIRECTS_TAG) redirects = true;
     else if (Object.hasOwn(CMS_TAG_MAP, tag)) for (const t of CMS_TAG_MAP[tag]!) next.add(t);
-    else if (CMS_REVALIDATE_TAGS.has(tag)) next.add(tag);
+    else if (CMS_REVALIDATE_TAGS.has(tag)) for (const t of typeTags(tag)) next.add(t);
     else {
       const m = CMS_SLUG_TAG.exec(tag);
       if (!m) continue;
       if (m[1] === 'page') next.add(tag === 'page:home' ? 'homePage' : 'page');
+      // One product's content: the catalog listings and the product pages that show it (its own and
+      // those listing it as related); menus and other product pages stay cached. Sent alone (without
+      // `products`) only when the product kept its slug, categories and visibility.
+      else if (m[1] === 'product') next.add('product').add(tag);
       else next.add(m[1]!);
     }
   }

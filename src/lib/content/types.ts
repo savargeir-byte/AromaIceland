@@ -513,7 +513,24 @@ export interface ContentProvider {
   getCategory(locale: Locale, slug: string): Promise<Category | null>;
   getProducts(locale: Locale): Promise<Product[]>;
   getProduct(locale: Locale, slug: string): Promise<Product | null>;
+  /**
+   * Optional: slug and category slugs of every public product, in `getProducts` order, without their
+   * content. Lets a product page find its related products without depending on every product's
+   * content (targeted revalidation, D1 provider).
+   */
+  getProductIndex?(locale: Locale): Promise<ProductIndexEntry[]>;
   getPage(locale: Locale, key: PageKey): Promise<Page | null>;
   getFaqs(locale: Locale): Promise<FaqItem[]>;
   getAnnouncements(locale: Locale): Promise<Announcement[]>;
+}
+
+export interface ProductIndexEntry {
+  slug: string;
+  categorySlugs: string[];
+}
+
+/** What the site reads: a provider behind the catalog rules (withCategoryTree). */
+export interface SiteContent extends ContentProvider {
+  /** Up to `limit` other public products sharing a category with `product`, in catalog order. */
+  getRelatedProducts(locale: Locale, product: Product, limit: number): Promise<Product[]>;
 }

@@ -1,5 +1,5 @@
 import { isSaleActive } from './pricing';
-import type { BentoTile, Category, ContentProvider, HomePage, InternalHref, NavItem, Product } from './types';
+import type { BentoTile, Category, ContentProvider, HomePage, InternalHref, NavItem, Product, SiteContent } from './types';
 
 /**
  * Category hierarchy helpers. Categories are flat records with an optional
@@ -181,14 +181,14 @@ export function primaryCategoryOf(product: Pick<Product, 'categorySlugs' | 'prim
  * include it. Products also pass through `publicProduct` (live categories only, active
  * sales only). Pure derivation, no extra data.
  */
-export function withCategoryTree(provider: ContentProvider): ContentProvider {
+export function withCategoryTree(provider: ContentProvider): SiteContent {
   const forSite = (product: Product, categories: Category[], now: Date) =>
     withAncestorCategories(publicProduct(product, new Set(categories.map((c) => c.slug)), now), categories);
   const productsIn = (products: Product[], categories: Category[]) => {
     const now = new Date();
     return products.map((p) => forSite(p, categories, now));
   };
-  return {
+  const site: SiteContent = {
     ...provider,
     async getNavigation(locale) {
       const [nav, categories] = await Promise.all([provider.getNavigation(locale), provider.getCategories(locale)]);
@@ -212,5 +212,20 @@ export function withCategoryTree(provider: ContentProvider): ContentProvider {
       const [product, categories] = await Promise.all([provider.getProduct(locale, slug), provider.getCategories(locale)]);
       return product ? forSite(product, categories, new Date()) : null;
     },
+    async getRelatedProducts(locale, product, limit) {
+      const related = (p: Pick<Product, 'slug' | 'categorySlugs'>) => p.slug !== product.slug && p.categorySlugs.some((c) => product.categorySlugs.includes(c));
+      if (!provider.getProductIndex) return (await site.getProducts(locale)).filter(related).slice(0, limit);
+      // Only the related products' own content is read, so a page depends on those products alone.
+      const [index, categories] = await Promise.all([provider.getProductIndex(locale), provider.getCategories(locale)]);
+      const live = new Set(categories.map((c) => c.slug));
+      const slugs = index
+        .map((e) => ({ slug: e.slug, categorySlugs: e.categorySlugs.filter((s) => live.has(s)).flatMap((s) => [s, ...ancestorSlugs(categories, s)]) }))
+        .filter(related)
+        .slice(0, limit)
+        .map((e) => e.slug);
+      const found = await Promise.all(slugs.map((s) => site.getProduct(locale, s)));
+      return found.filter((p): p is Product => p !== null);
+    },
   };
+  return site;
 }

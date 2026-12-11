@@ -49,8 +49,8 @@ describe('CMS revalidation on POST /api/revalidate (CMS wire format)', () => {
     expect(res.status).toBe(200);
     const json = (await res.json()) as { revalidated: boolean; nextTags: string[]; edgePurged: boolean };
     expect(json.revalidated).toBe(true);
-    expect(json.nextTags).toEqual(['product', 'navigation', 'footer']);
-    expect(revalidated.map((r) => r.tag)).toEqual(['product', 'navigation', 'footer']);
+    expect(json.nextTags).toEqual(['product', 'productLinks', 'productPage', 'product:neutral-product', 'navigation', 'footer']);
+    expect(revalidated.map((r) => r.tag)).toEqual(['product', 'productLinks', 'productPage', 'product:neutral-product', 'navigation', 'footer']);
     expect(revalidated.every((r) => JSON.stringify(r.profile) === '{"expire":0}')).toBe(true);
     expect(json.edgePurged).toBe(false); // no Cache API in unit tests / on workers.dev
     expect(res.headers.get('cache-control')).toBe('no-store');
@@ -89,6 +89,9 @@ describe('CMS tag vocabulary', () => {
 
   it('maps to Next tags (home page for page:home) and flags redirects', () => {
     expect(resolveCmsTags(['page:home', 'pages', 'redirects'])).toEqual({ nextTags: ['homePage', 'page'], redirects: true });
+    // One product alone (the CMS kept its slug, categories and visibility): listings + pages showing it.
+    expect(resolveCmsTags(['product:x-y']).nextTags).toEqual(['product', 'product:x-y']);
+    expect(resolveCmsTags(['product', 'offers']).nextTags).toEqual(['product', 'productLinks', 'productPage', 'announcement']);
     expect(resolveCmsTags(['category:a', 'settings']).nextTags).toEqual(['category', 'siteSettings', 'contactInfo', 'footer', 'announcement']);
   });
 });

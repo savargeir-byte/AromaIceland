@@ -18,6 +18,7 @@ let sessionCookie: string | undefined;
 let cachedCalls = 0;
 const lifetimes = new Map<string, number | undefined>();
 const epochs = new Map<string, string | undefined>();
+const tagsOf = new Map<string, string[] | undefined>();
 
 vi.mock('@/lib/d1/binding', () => ({
   contentDatabase: async () => db,
@@ -26,8 +27,9 @@ vi.mock('@/lib/d1/binding', () => ({
 }));
 vi.mock('next/cache', () => ({
   // Pass-through: the Next data cache is not under test; count how often it would be consulted.
-  unstable_cache: (fn: () => Promise<unknown>, keys: string[], opts: { revalidate?: number }) => () => {
+  unstable_cache: (fn: () => Promise<unknown>, keys: string[], opts: { revalidate?: number; tags?: string[] }) => () => {
     cachedCalls++;
+    tagsOf.set(keys.slice(1, 3).join(':'), opts.tags);
     lifetimes.set(keys.slice(1, 3).join(':'), opts.revalidate);
     epochs.set(keys.slice(1, 3).join(':'), keys[3]);
     return fn();
@@ -63,6 +65,22 @@ describe('d1Provider', () => {
     expect((await p.getCategory('is', 'cat-a'))?.slug).toBe('cat-a');
     expect(await p.getCategory('is', 'cat-hidden')).toBeNull();
     expect(cachedCalls).toBeGreaterThan(0);
+  });
+
+  it('tags one product page by that product only; menus depend on product links, not content', async () => {
+    const p = await provider();
+    // 'en': the snapshot keeper's per-isolate memory outlives kv.clear() between tests.
+    expect((await p.getProductIndex!('en')).map((x) => x.slug)).toEqual((await p.getProducts('en')).map((x) => x.slug));
+    await p.getProduct('is', 'repo');
+    await p.getNavigation('is').catch(() => null); // no menu in the fixture; the tags are what matters
+    expect(tagsOf.get('product:repo:is')).toEqual(['d1', 'product:repo', 'productPage', 'category', 'media']);
+    expect(tagsOf.get('product-index:en')).toEqual(['d1', 'productLinks', 'category']);
+    expect(tagsOf.get('navigation:is')).not.toContain('product');
+    // A D1 outage on a product read answers from the catalog snapshot (no per-product KV writes).
+    expect([...kv.keys()].some((k) => k.includes('product:'))).toBe(false);
+    db.failing = true;
+    expect((await p.getProduct('en', 'repo'))?.slug).toBe('repo');
+    db.failing = false;
   });
 
   it('answers from the last valid snapshot when D1 is unavailable, and fails when there is none', async () => {

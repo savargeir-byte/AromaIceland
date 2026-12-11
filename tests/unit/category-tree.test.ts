@@ -71,6 +71,25 @@ describe('category tree (Sanity-driven, no hardcoded list)', () => {
     ]);
   });
 
+  it('related products: the same answer from the product index as from the whole catalog', async () => {
+    const prod = (slug: string, categorySlugs: string[]) => ({ slug, categorySlugs }) as Product;
+    const all = [prod('a', ['dildos']), prod('b', ['lubes']), prod('c', ['toys']), prod('d', ['hidden']), prod('e', ['vibrators'])];
+    const base: ContentProvider = {
+      ...localProvider,
+      getCategories: async () => cats.filter((c) => c.slug !== 'lubes'),
+      getProducts: async () => all,
+      getProduct: async (_l, s) => all.find((p) => p.slug === s) ?? null,
+    };
+    const viaCatalog = await withCategoryTree(base).getRelatedProducts('is', withAncestorCategories(all[0]!, cats), 4);
+    const viaIndex = await withCategoryTree({ ...base, getProductIndex: async () => all.map(({ slug, categorySlugs }) => ({ slug, categorySlugs })) }).getRelatedProducts(
+      'is',
+      withAncestorCategories(all[0]!, cats),
+      4,
+    );
+    expect(viaCatalog.map((p) => p.slug)).toEqual(['c', 'e']);
+    expect(viaIndex.map((p) => p.slug)).toEqual(['c', 'e']);
+  });
+
   it('fills the "Categories" menu entry from whatever categories the provider returns', async () => {
     const provider: ContentProvider = { ...localProvider, getCategories: async () => cats };
     const { main } = await withCategoryTree(provider).getNavigation('is');

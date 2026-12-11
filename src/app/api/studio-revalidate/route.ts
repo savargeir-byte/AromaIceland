@@ -1,6 +1,6 @@
 import { revalidateTag } from 'next/cache';
 import { apiVersion, isSanityProjectConfigured, projectId } from '@/sanity/env';
-import { TAGGED_TYPES } from '@/lib/revalidate';
+import { TAGGED_TYPES, typeTags } from '@/lib/revalidate';
 import { parseStudioRevalidateBody } from '@/lib/studio-revalidate';
 
 /**
@@ -41,6 +41,6 @@ export async function POST(request: Request) {
     return Response.json({ revalidated: false, message: 'Sanity is temporarily unavailable.' }, { status: 503, headers: noStore });
   }
 
-  for (const tag of types) revalidateTag(tag, { expire: 0 });
+  for (const tag of types.flatMap(typeTags)) revalidateTag(tag, { expire: 0 });
   return Response.json({ revalidated: true, tags: types }, { headers: noStore });
 }

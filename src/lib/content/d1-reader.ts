@@ -35,6 +35,7 @@ import type {
   PageKey,
   PageSection,
   Product,
+  ProductIndexEntry,
   Seo,
   SiteSettings,
 } from './types';
@@ -298,11 +299,16 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
 
   /* ---------------------------------------------------------------- shared lookups */
 
-  async function publicProductRows(): Promise<Row[]> {
+  /** `only`: just the products with these slugs (one product page reads one row, not the catalog). */
+  async function publicProductRows(only?: readonly string[]): Promise<Row[]> {
     const order = 'ORDER BY published_at DESC, created_at ASC, id ASC';
+    const bySlug = only ? `slug IN (${only.map(() => '?').join(',') || 'NULL'})` : '';
     const { results } = preview
-      ? await db.prepare(`SELECT * FROM products WHERE archived = 0 AND hidden = 0 AND legal_restriction IS NULL ${order}`).all<Row>()
-      : await db.prepare(`SELECT * FROM public_products ${order}`).all<Row>();
+      ? await db
+          .prepare(`SELECT * FROM products WHERE archived = 0 AND hidden = 0 AND legal_restriction IS NULL ${bySlug && `AND ${bySlug}`} ${order}`)
+          .bind(...(only ?? []))
+          .all<Row>()
+      : await db.prepare(`SELECT * FROM public_products ${bySlug && `WHERE ${bySlug}`} ${order}`).bind(...(only ?? [])).all<Row>();
     // The SQL view is the first half of the rule; the signature check is the second (db/SCHEMA.md).
     return preview ? results : results.filter((r) => passesD1ApprovalGate('product', r as unknown as ApprovalColumns, gate));
   }
@@ -478,31 +484,64 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
     is_primary: number;
   }
 
-  async function products(locale: Locale): Promise<Product[]> {
-    const rows = await publicProductRows();
-    const ids = new Set(rows.map((r) => String(r.id)));
-    const [memberships, galleries, seo] = await Promise.all([
-      (preview
+  /** ` AND <column> IN (…)` for the given product ids, or nothing for all products. */
+  const ofProducts = (column: string, ids?: readonly string[]) => (ids ? ` AND ${column} IN (${ids.map(() => '?').join(',') || 'NULL'})` : '');
+
+  function memberships(ids?: readonly string[]) {
+    return (
+      preview
         ? db.prepare(
             `SELECT pc.product_id, pc.category_id, c.slug AS category_slug, pc.position, pc.is_primary
              FROM product_categories pc JOIN categories c ON c.id = pc.category_id
-             WHERE c.archived = 0 AND c.legal_restriction IS NULL ORDER BY pc.product_id, pc.position`,
+             WHERE c.archived = 0 AND c.legal_restriction IS NULL${ofProducts('pc.product_id', ids)} ORDER BY pc.product_id, pc.position`,
           )
-        : db.prepare(`SELECT product_id, category_id, category_slug, position, is_primary FROM public_product_categories ORDER BY product_id, position`)
-      ).all<Membership>(),
+        : db.prepare(
+            `SELECT product_id, category_id, category_slug, position, is_primary FROM public_product_categories WHERE 1${ofProducts('product_id', ids)} ORDER BY product_id, position`,
+          )
+    )
+      .bind(...(ids ?? []))
+      .all<Membership>();
+  }
+
+  /**
+   * Slug and category slugs of every public product, in catalog order: the same products and order
+   * as `products(locale)` without mapping their content (related-product lookups, product pages).
+   */
+  async function productIndex(locale: Locale): Promise<ProductIndexEntry[]> {
+    const [rows, { results }] = await Promise.all([publicProductRows(), memberships()]);
+    const cats = new Map<string, string[]>();
+    for (const m of results) if (optStr(m.category_slug)) (cats.get(m.product_id) ?? cats.set(m.product_id, []).get(m.product_id)!).push(m.category_slug);
+    return rows.flatMap((r) => {
+      const slug = optStr(s(r, 'slug'));
+      return slug && optStr(lv(r, 'title', locale)) && n(r, 'price') !== null ? [{ slug, categorySlugs: cats.get(String(r.id)) ?? [] }] : [];
+    });
+  }
+
+  /** Public products, or only those with the given slugs (one product page maps one product, not all). */
+  async function products(locale: Locale, only?: readonly string[]): Promise<Product[]> {
+    // A preview draft may rename the product, so the preview matches the slug after the draft is applied.
+    const rows = await publicProductRows(preview ? undefined : only);
+    const ids = new Set(rows.map((r) => String(r.id)));
+    const some = only && !preview ? [...ids] : undefined;
+    const [memberOf, galleries, seo] = await Promise.all([
+      memberships(some),
       (preview
         ? db.prepare(
             `SELECT pm.product_id, pm.position, pm.media_id, pm.alt_is, pm.alt_en, pm.hotspot, pm.crop, m.storage, m.key AS media_key, m.width, m.height, m.lqip
              FROM product_media pm JOIN media m ON m.id = pm.media_id
-             WHERE m.storage <> 'private' AND m.deleted_at IS NULL ORDER BY pm.product_id, pm.position`,
+             WHERE m.storage <> 'private' AND m.deleted_at IS NULL${ofProducts('pm.product_id', some)} ORDER BY pm.product_id, pm.position`,
           )
-        : db.prepare(`SELECT product_id, position, media_id, alt_is, alt_en, hotspot, crop, storage, media_key, width, height, lqip FROM public_product_media ORDER BY product_id, position`)
-      ).all<Gallery>(),
+        : db.prepare(
+            `SELECT product_id, position, media_id, alt_is, alt_en, hotspot, crop, storage, media_key, width, height, lqip FROM public_product_media WHERE 1${ofProducts('product_id', some)} ORDER BY product_id, position`,
+          )
+      )
+        .bind(...(some ?? []))
+        .all<Gallery>(),
       seoRows('product'),
     ]);
 
     const cats = new Map<string, Membership[]>();
-    for (const m of memberships.results) if (ids.has(m.product_id)) (cats.get(m.product_id) ?? cats.set(m.product_id, []).get(m.product_id)!).push(m);
+    for (const m of memberOf.results) if (ids.has(m.product_id)) (cats.get(m.product_id) ?? cats.set(m.product_id, []).get(m.product_id)!).push(m);
     const gal = new Map<string, Gallery[]>();
     for (const g of galleries.results) if (ids.has(g.product_id)) (gal.get(g.product_id) ?? gal.set(g.product_id, []).get(g.product_id)!).push(g);
     const media = await Media.load(db, mediaIds([...seo.values()], ['og']));
@@ -520,7 +559,7 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
       const product = mapProduct(row, memberOf, gallery, mapSeo(seo.get(id), media, locale), media, locale);
       if (product) out.push(draft ? { ...product, previewUnapproved: true } : product);
     }
-    return out;
+    return preview && only ? out.filter((p) => only.includes(p.slug)) : out;
   }
 
   function mapProduct(
@@ -929,7 +968,7 @@ export function createD1Reader(db: D1DatabaseLike, opts: ReaderOptions) {
     return out;
   }
 
-  return { siteSettings, navigation, home, categories, products, page, faqs, announcements };
+  return { siteSettings, navigation, home, categories, products, productIndex, page, faqs, announcements };
 }
 
 export type D1Reader = ReturnType<typeof createD1Reader>;
